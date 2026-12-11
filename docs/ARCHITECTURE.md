@@ -28,8 +28,10 @@ request creation and ends before output validation.
 [02_npu_stress_test.py](../experiments/02_npu_stress_test.py) builds the
 CNN with OpenVINO opset 13. [03_parallel_benchmark.py](../experiments/03_parallel_benchmark.py)
 imports the same model builder, random seed, warm-up output check, and latency
-accumulator. Input shape is static throughout a run. The CLI accepts width
-first, and the model uses NCHW order `[1, 3, height, width]`.
+accumulator. The CLI accepts width first and sets the static NCHW input shape
+`[1, 3, height, width]` before compilation. The parallel benchmark builds
+one graph and one input array for the whole run, so all scenarios use the
+same weights and input values.
 
 | Stage | Output channels | Spatial stride | Operation |
 |---|---:|---:|---|
@@ -52,11 +54,12 @@ type, finite values, and a nonnegative, nonconstant range.
 ## Request execution and memory
 
 The stress test compiles for `NPU` with the `THROUGHPUT` hint. The parallel
-test compiles separately for `GPU` and `NPU` and provides the configured request
-count as an additional compilation hint. Both validate that the compiled
-model reports only the requested device family. The queue depth limits
-the host's in-flight submissions, while actual scheduling is handled by the
-device plugin. [OpenVINO performance hints](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/high-level-performance-hints.html)
+test compiles separately for `GPU` and `NPU`. In both tests, `--requests`
+sets the queue depth. The parallel test also passes that value as
+`PERFORMANCE_HINT_NUM_REQUESTS`, so a request-count sweep can change both
+the host's in-flight limit and the plugin's scheduling choices. Both tests
+verify the reported execution device and abort on a mismatch.
+[OpenVINO performance hints](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/high-level-performance-hints.html)
 
 Each `AsyncInferQueue` preallocates a pool of inference requests. The producer
 waits for an idle slot before starting the latency clock and submits with
@@ -74,8 +77,12 @@ and concurrent runs. The plugins handle transfers to their devices.
 
 ## Parallel synchronization
 
-The parallel test compiles each device once. It warms the active queues
-before each scenario with three submissions per configured request slot.
+The parallel test compiles both models before the first scenario and keeps
+them alive across all three. In each standalone scenario only the selected
+device receives submissions. Keeping both compiled models and queues alive
+lets the benchmark reuse the same configuration for the concurrent scenario.
+It warms the active queues before each scenario with three submissions per
+configured request slot.
 The warm-up loop runs one device at a time and drains each queue. The
 measurement uses one submission thread per active device. A barrier sets a
 common start and deadline with a monotonic clock before releasing the workers.
@@ -83,9 +90,9 @@ This gives both devices the same window and lets each worker wait on its own
 queue without blocking submissions on the other device.
 
 Callbacks that arrive after the deadline are tracked separately by comparing
-submission and measured completion counts after the drain. The same window duration
-and accounting apply to standalone runs, so the degradation calculation uses
-comparable windows. The JSON records each device's first submission offset to
+submission and measured completion counts after the drain. The same window
+duration and accounting apply to standalone runs, so the degradation calculation
+uses comparable windows. The JSON records each device's first submission offset to
 show the host-side scheduling gap after barrier release. The
 [benchmark methodology](BENCHMARKS.md) describes the two experiments'
 different treatment of drained requests.

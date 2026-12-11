@@ -23,8 +23,9 @@ latencies describe repeated inference on a synthetic FP16 CNN.
   the two standalone scenarios in the parallel benchmark.
 
 Both asynchronous tests measure host-observed latency from submission after
-an idle request slot is available to the completion callback. The mean uses
-the accumulated elapsed times. The p50, p95, and p99 use the nearest rank
+an idle request slot is available to the completion callback. This interval
+can include runtime queueing and host callback scheduling. The mean uses the
+accumulated elapsed times. The p50, p95, and p99 use the nearest rank
 in a histogram with 0.1 ms buckets and report the upper edge of the selected
 bucket. A percentile whose rank falls in the overflow bucket at 10 seconds
 or more is reported as `null`. Parallel results use only in-window callbacks
@@ -72,10 +73,13 @@ scenario order and 0.1 ms p95 resolution.
 
 The [smoke-test JSON](../results/parallel_benchmark_20261211T103043.812325Z_a7ec8ad4.json)
 records a separate 192 × 128 run with two requests per device and a 1.5-second
-window per scenario. GPU throughput was 3,150.67 standalone and 2,886.67
-concurrent requests/s. NPU throughput was 5,398.67 standalone and 3,681.33
-concurrent requests/s. This run validates the custom CLI settings and exercises
-all three scenarios at the requested shape and queue depth.
+window per scenario. All three scenarios completed with those CLI settings.
+Metrics are shown as standalone → concurrent for each device.
+
+| Device | Throughput (req/s) | Mean (ms) | p95 (ms) | Throughput drop |
+|---|---:|---:|---:|---:|
+| GPU.0 | 3,150.67 → 2,886.67 | 0.605 → 0.649 | 0.8 → 0.9 | 8.38% |
+| NPU.0 | 5,398.67 → 3,681.33 | 0.349 → 0.500 | 0.6 → 0.8 | 31.81% |
 
 ## Limits of interpretation
 
@@ -83,6 +87,7 @@ Treat the figures as specific to the recorded device, plugin, shape, queue
 depth, and run conditions. The stress and parallel benchmarks use different
 throughput accounting, and the parallel benchmark also supplies a request-count
 compilation hint. Use standalone and concurrent values from the same parallel
-result to estimate contention. The scripts collect completion and latency
-data. Power, thermals, utilization, copy behavior within the device plugins,
-gaming frame times, and visual quality remain unmeasured.
+result to estimate contention. Scenario order is fixed, so the comparison
+cannot separate concurrent load from changes over the course of the run.
+Power, thermals, utilization, copy behavior within the device plugins, gaming
+frame times, and visual quality remain unmeasured.

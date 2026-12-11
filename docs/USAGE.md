@@ -41,10 +41,20 @@ Both benchmarks accept these arguments and provide `--help`.
 | `--requests COUNT` | 4 | 4 | Integer from 1 to 16 per device |
 
 Duration is the submission window for the stress test and the measurement
-window **per scenario** for the parallel test. Total runtime also includes
-compilation, warm-up, and draining in-flight requests. Accepted argument
-ranges describe the CLI. Successful compilation and allocation still depend
-on device and plugin capabilities.
+window **per scenario** for the parallel test. The default parallel run has
+30 seconds of measurement, plus compilation, warm-up, and time to drain
+in-flight requests. Accepted argument ranges describe the CLI. Successful
+compilation and allocation still depend on device and plugin capabilities.
+
+To reproduce the [recorded NPU request-count calibration](BENCHMARKS.md#npu-request-count-calibration),
+keep the shape and duration fixed and run the request counts in sequence.
+
+```powershell
+foreach ($requestCount in 1, 2, 4, 8) {
+    python experiments/02_npu_stress_test.py --duration 5 --resolution 224 224 --requests $requestCount
+    if ($LASTEXITCODE -ne 0) { break }
+}
+```
 
 ## Results and stopping
 
