@@ -1,0 +1,99 @@
+{
+  "started_at_utc": "2026-12-11T13:41:17.133893Z",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "implementation": "cpp",
+  "build_type": "Release",
+  "workload": "synthetic_fp16_cnn",
+  "model_source": "published_ir",
+  "model_element_type": "FP16",
+  "input_shape_nchw": [1, 3, 224, 224],
+  "model_manifest": "artifacts/benchmark_model/manifest.json",
+  "concurrent_requests_per_device": 4,
+  "measurement_window_seconds": 5,
+  "performance_hint": "THROUGHPUT",
+  "performance_hint_num_requests": 4,
+  "throughput_definition": "Completion callbacks within the common window divided by window seconds.",
+  "latency_definition": "Host time from submission after a slot is idle to a callback within the window.",
+  "device_metadata": {
+    "GPU": {"full_name": "Intel(R) Arc(TM) Graphics (iGPU)", "compilation_seconds": 0.16056300000000001, "execution_devices": ["GPU.0"]},
+    "NPU": {"full_name": "Intel(R) AI Boost", "compilation_seconds": 0.1181464, "execution_devices": ["NPU.0"]}
+  },
+  "scenarios": {
+    "gpu_only": {
+      "devices": {
+        "GPU": {
+          "warmup_requests": 12,
+          "warmup_seconds": 0.0080052000000000005,
+          "first_submission_offset_ms": 0.00029999999999999997,
+          "completed_during_drain": 4,
+          "elapsed_seconds": 5,
+          "completed_requests": 11050,
+          "throughput_requests_per_second": 2210,
+          "mean_latency_ms": 1.7919753665158371,
+          "p50_latency_ms": 1.8,
+          "p95_latency_ms": 2.1000000000000001,
+          "p99_latency_ms": 2.4000000000000004,
+          "latency_histogram_bin_ms": 0.1,
+          "latency_samples_at_or_above_10s": 0
+        }
+      }
+    },
+    "npu_only": {
+      "devices": {
+        "NPU": {
+          "warmup_requests": 12,
+          "warmup_seconds": 0.0112628,
+          "first_submission_offset_ms": 0.00029999999999999997,
+          "completed_during_drain": 3,
+          "elapsed_seconds": 5,
+          "completed_requests": 29090,
+          "throughput_requests_per_second": 5818,
+          "mean_latency_ms": 0.68140749398418698,
+          "p50_latency_ms": 0.70000000000000007,
+          "p95_latency_ms": 0.80000000000000004,
+          "p99_latency_ms": 1.2000000000000002,
+          "latency_histogram_bin_ms": 0.1,
+          "latency_samples_at_or_above_10s": 0
+        }
+      }
+    },
+    "gpu_and_npu": {
+      "devices": {
+        "GPU": {
+          "warmup_requests": 12,
+          "warmup_seconds": 0.0080628999999999996,
+          "first_submission_offset_ms": 0.0071999999999999998,
+          "completed_during_drain": 4,
+          "elapsed_seconds": 5,
+          "completed_requests": 9684,
+          "throughput_requests_per_second": 1936.8,
+          "mean_latency_ms": 2.0548441036761669,
+          "p50_latency_ms": 2,
+          "p95_latency_ms": 2.6000000000000001,
+          "p99_latency_ms": 3.2000000000000002,
+          "latency_histogram_bin_ms": 0.1,
+          "latency_samples_at_or_above_10s": 0
+        },
+        "NPU": {
+          "warmup_requests": 12,
+          "warmup_seconds": 0.0045443999999999997,
+          "first_submission_offset_ms": 0.0035000000000000001,
+          "completed_during_drain": 4,
+          "elapsed_seconds": 5,
+          "completed_requests": 19463,
+          "throughput_requests_per_second": 3892.5999999999999,
+          "mean_latency_ms": 1.0175196783640754,
+          "p50_latency_ms": 1.1000000000000001,
+          "p95_latency_ms": 1.2000000000000002,
+          "p99_latency_ms": 1.3,
+          "latency_histogram_bin_ms": 0.1,
+          "latency_samples_at_or_above_10s": 0
+        }
+      }
+    }
+  },
+  "degradation_vs_device_only": {
+    "GPU": {"throughput_decrease_percent": 12.361990950226243, "mean_latency_increase_percent": 14.669215998846518, "p95_latency_increase_percent": 23.809523809523814},
+    "NPU": {"throughput_decrease_percent": 33.093846682708836, "mean_latency_increase_percent": 49.326164937611971, "p95_latency_increase_percent": 50.000000000000021}
+  }
+}

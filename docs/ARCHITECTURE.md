@@ -1,10 +1,10 @@
 # Architecture
 
-NeuroBridge implements three Python inference experiments, an OpenVINO IR
-exporter, and a native C++ validator. The CPU orchestrates benchmark work
-and the GPU and NPU execute the selected models. The Python benchmarks
-build models from OpenVINO operators and NumPy arrays, and use callbacks to
-report completion to the host.
+NeuroBridge implements Python and C++ inference experiments and an OpenVINO
+IR exporter. The CPU orchestrates benchmark work and the GPU and NPU execute
+the selected models. The Python benchmarks can build models from OpenVINO
+operators and NumPy arrays. Both parallel benchmarks use callbacks to report
+completion to the host and can run the published IR.
 
 ## Hardware probe
 
@@ -140,6 +140,28 @@ show the host-side scheduling gap after barrier release. The
 [benchmark methodology](BENCHMARKS.md) describes the two experiments'
 different treatment of drained requests.
 
+## Matched Python and C++ parallel benchmarks
+
+The [C++17 performance target](../experiments/native/cpp/parallel_benchmark.cpp)
+and Python's `--published-ir` mode read the same pair of FP16 IR files and
+the same raw input at the selected resolution. Each device receives one
+host tensor with a copy of the fixture and reuses it for every request.
+Both benchmarks bind that tensor at each submission. Each compiles for
+`GPU` and `NPU` with `THROUGHPUT` and the same request-count hint, checks
+the execution devices, and retains the compiled models across scenarios.
+
+The Python version uses OpenVINO's `AsyncInferQueue`. The C++ version
+creates a fixed pool of `ov::InferRequest` objects and uses a condition
+variable to wait for an idle slot in a FIFO. Each version warms the active
+queues sequentially with three submissions per request slot and checks each
+warm-up output. During measurement each active device has one producer and
+one pool. A barrier publishes a shared monotonic start and deadline. The
+latency clock starts after a slot is available and ends at callback entry.
+The callback timestamp determines whether the request counts within the
+window. Both implementations drain outstanding requests before reading
+metrics or returning from interruption.
+[OpenVINO asynchronous inference](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-request.html)
+
 ## Optional Windows telemetry
 
 The parallel benchmark opens one Windows Performance Data Helper (PDH)
@@ -180,7 +202,13 @@ result format.
 
 ## Future work
 
-Frame capture, frame interpolation, super-resolution, game integration, and
-GPU–NPU zero-copy interoperability are future work or research questions.
-The current measurements cover repeated synthetic inference on the tested
-hardware and runtime.
+- **AI Super Resolution** is an independent objective to reconstruct
+  higher-resolution frames from lower-resolution inputs. Its evaluation
+  needs spatial quality and reconstruction latency measurements.
+- **Frame Generation** is an independent objective to synthesize additional
+  frames between rendered frames. Its evaluation needs motion consistency,
+  frame pacing, and end-to-end latency measurements.
+
+Frame capture, game integration, and GPU–NPU zero-copy interoperability
+remain future work or research questions. The current measurements cover
+synthetic inference on the tested hardware and runtime.

@@ -40,6 +40,7 @@ Both benchmarks accept these arguments and provide `--help`.
 | `--resolution WIDTH HEIGHT` | 224 224 | 224 224 | Both dimensions multiples of 4 from 32 to 1024 |
 | `--requests COUNT` | 4 | 4 | Integer from 1 to 16 per device |
 | `--telemetry` | — | Off | Enable Windows resource sampling in the parallel benchmark |
+| `--published-ir` | — | Off | Load the published IR and fixture at 224 × 224 or 1024 × 576 |
 
 Duration is the submission window for the stress test and the measurement
 window **per scenario** for the parallel test. The default parallel run has
@@ -154,6 +155,40 @@ compilation time, first synchronous inference latency, and numerical
 agreement with the saved reference tensors. It exits with status 1 if
 any case fails. After changing manifest tolerances, rebuild so CMake
 refreshes the values used by the executable.
+
+## Run the matched parallel benchmarks
+
+Use the same CMake configuration above and build the separate performance
+target in Release mode. From the repository root, run either implementation
+using the published 224 × 224 or 1024 × 576 bundle. The default native
+resolution is 224 × 224, with 10 seconds per scenario and four requests per
+device. It accepts `--duration` from 0.1 to 3600 seconds and `--requests`
+from 1 to 16. Ctrl+C stops both implementations after draining outstanding
+requests. A completed native run saves `results/native_parallel_<UTC timestamp>.json`.
+
+```powershell
+cmake --build $nativeBuild --config Release --target native_parallel_benchmark
+$nativeBenchmark = Join-Path $nativeBuild "Release\native_parallel_benchmark.exe"
+$benchmarkArgs = @('--resolution', '224', '224', '--duration', '5', '--requests', '4')
+python experiments/03_parallel_benchmark.py --published-ir @benchmarkArgs
+cmake -E env "PATH=$openvinoLibs;$env:Path" $nativeBenchmark @benchmarkArgs
+```
+
+Use `'1024', '576'` as the resolution arguments for the larger fixture.
+For paired measurements, omit `--telemetry`, alternate language order
+between repeats, and wait for the system to cool between runs. Review the
+[comparison protocol](BENCHMARKS.md#matched-c-and-python-comparison) for the
+thermal conditions used in the recorded runs.
+
+The corresponding read-only Windows counters can be inspected from a
+separate PowerShell session. The high-precision temperature is in tenths
+of a kelvin.
+
+```powershell
+Get-Counter '\Thermal Zone Information(*)\High Precision Temperature',
+            '\Thermal Zone Information(*)\Throttle Reasons',
+            '\Thermal Zone Information(*)\% Passive Limit' -Continuous
+```
 
 ## Troubleshooting
 

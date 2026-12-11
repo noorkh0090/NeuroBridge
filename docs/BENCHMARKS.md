@@ -176,6 +176,59 @@ runtime initialization and existing caches, so the two observations
 describe first-call behavior in the recorded runs. They provide no
 steady-state throughput or language-performance comparison.
 
+## Matched C++ and Python comparison
+
+The native Release target and Python's `--published-ir` mode used the
+same FP16 IR, input fixture, OpenVINO 2026.5.1 build, throughput hint,
+and four-request hint and pool depth. At each resolution, two repeats per
+language covered standalone GPU, standalone NPU, and concurrent GPU + NPU
+with five seconds per scenario. Language order was reversed for the second
+repeat at each resolution. Benchmark telemetry was disabled.
+
+An external Windows PDH monitor polled the ACPI thermal zone roughly once
+per second. After each run the next start required at least 15 seconds of
+cooldown and a reported zone temperature of 75 °C or below. The stop
+conditions were a reported throttle reason, a passive limit below 100%,
+a temperature at or above 95 °C, or unavailable safety readings. The
+temperature cutoffs were chosen for this comparison. ACPI zone
+temperature is a platform reading with limited temporal and sensor
+coverage. [Microsoft thermal zone counters](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/examples--requirements-and-diagnostics)
+
+Both languages count callbacks that enter within the shared measurement
+window, record latency from submission after a slot is available, and
+exclude warm-up, compilation, and drain from performance totals. The
+implementations still differ in request dispatch, callback delivery,
+thread synchronization, and binding overhead. Short runs, cache state,
+and hardware variation can affect the comparison.
+
+The [comparison record](../results/native_python_comparison_20261211T134043.774347Z.json)
+lists the eight raw result files in execution order, along with the
+thermal readings and cooldown intervals. All eight runs completed. The
+seven cooldowns lasted 15.0–17.0 seconds, starting temperatures were
+63.05–69.05 °C, and the highest sampled zone temperature was 87.05 °C.
+The monitor reported no thermal warnings.
+
+Each metric shows Python → C++, using the arithmetic mean of two runs.
+The p95 column averages the two reported p95s. Throughput change uses
+the Python mean as its baseline.
+
+| Resolution | Scenario and device | Throughput (req/s) | Mean (ms) | p95 (ms) | C++ throughput change |
+|---|---|---:|---:|---:|---:|
+| 224 × 224 | GPU standalone | 2124.6 → 2182.7 | 1.856 → 1.815 | 2.20 → 2.15 | +2.73% |
+| 224 × 224 | NPU standalone | 5807.2 → 5813.8 | 0.675 → 0.682 | 0.80 → 0.80 | +0.11% |
+| 224 × 224 | GPU concurrent | 1916.2 → 1965.4 | 2.045 → 2.026 | 2.40 → 2.50 | +2.57% |
+| 224 × 224 | NPU concurrent | 3896.8 → 3928.9 | 0.990 → 1.008 | 1.15 → 1.15 | +0.82% |
+| 1024 × 576 | GPU standalone | 216.0 → 206.8 | 18.469 → 19.293 | 19.70 → 20.90 | −4.26% |
+| 1024 × 576 | NPU standalone | 450.7 → 451.3 | 8.836 → 8.841 | 9.00 → 9.00 | +0.13% |
+| 1024 × 576 | GPU concurrent | 185.9 → 180.2 | 21.447 → 22.113 | 22.50 → 23.10 | −3.07% |
+| 1024 × 576 | NPU concurrent | 312.7 → 314.2 | 12.739 → 12.706 | 13.35 → 13.40 | +0.48% |
+
+The C++ GPU throughput mean was higher at the smaller resolution and lower
+at the larger resolution. The ordering of standalone GPU throughput also
+reversed between the two pairs at each resolution. NPU throughput means
+were within 1% at both resolutions. These observations describe the two
+implementations on the tested machine.
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

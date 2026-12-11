@@ -30,6 +30,7 @@ if TYPE_CHECKING:
 stress = import_module("02_npu_stress_test")
 PERFORMANCE_HINT = "THROUGHPUT"
 NS_PER_SECOND = stress.NS_PER_SECOND
+PUBLISHED_RESOLUTIONS = ((224, 224), (1024, 576))
 
 
 def parse_args() -> argparse.Namespace:
@@ -40,6 +41,7 @@ def parse_args() -> argparse.Namespace:
         default=(224, 224), help="Static input resolution.",
     )
     parser.add_argument("--requests", type=int, default=4, help="Asynchronous requests per device.")
+    parser.add_argument("--published-ir", action="store_true", help="Load the published FP16 IR and input fixture.")
     parser.add_argument("--telemetry", action="store_true", help="Sample Windows resource usage during each scenario.")
     args = parser.parse_args()
     if not 0.1 <= args.duration <= 3600:
@@ -48,6 +50,8 @@ def parse_args() -> argparse.Namespace:
         parser.error("--resolution dimensions must be multiples of 4 between 32 and 1024.")
     if not 1 <= args.requests <= 16:
         parser.error("--requests must be between 1 and 16.")
+    if args.published_ir and tuple(args.resolution) not in PUBLISHED_RESOLUTIONS:
+        parser.error("--published-ir supports --resolution 224 224 or 1024 576.")
     if args.telemetry and sys.platform != "win32":
         parser.error("--telemetry requires Windows.")
     return args
@@ -114,8 +118,9 @@ def measure(
             capture.begin(started_ns, deadline_ns)
 
     def record(target: str, request: ov.InferRequest, submitted_ns: int) -> None:
-        if perf_counter_ns() < deadline_ns:
-            stats[target].record(request, submitted_ns)
+        completed_ns = perf_counter_ns()
+        if completed_ns < deadline_ns:
+            stats[target].record(request, submitted_ns, completed_ns)
 
     def submit(device: Device) -> tuple[int, int | None]:
         submitted_count = 0
@@ -203,14 +208,35 @@ def print_summary(scenarios: dict, comparison: dict) -> None:
     print("Positive degradation means lower throughput or higher latency.")
 
 
+def load_published(core: ov.Core, width: int, height: int) -> tuple[ov.Model, np.ndarray]:
+    root = Path(__file__).resolve().parents[1] / "artifacts" / "benchmark_model" / f"{width}x{height}"
+    shape = (1, 3, height, width)
+    model = core.read_model(root / "model.xml", root / "model.bin")
+    if (
+        len(model.inputs) != 1 or len(model.outputs) != 1
+        or tuple(model.input().shape) != shape or model.input().element_type != ov.Type.f16
+        or tuple(model.output().shape) != (1, stress.LAYERS[-1][0])
+        or model.output().element_type != ov.Type.f16
+    ):
+        raise RuntimeError("Unexpected shape or data type in the published FP16 model.")
+    path = root / "input.fp16"
+    if path.stat().st_size != 2 * 3 * height * width:
+        raise RuntimeError("Published FP16 input fixture has the wrong byte size.")
+    inputs = np.fromfile(path, dtype="<f2").reshape(shape).astype(np.float16, copy=False)
+    return model, inputs
+
+
 def benchmark(args: argparse.Namespace, interrupted: Callable[[], bool]) -> Path:
     timestamp = datetime.now(UTC)
     width, height = args.resolution
     shape = (1, 3, height, width)
-    rng = np.random.default_rng(stress.SEED)
-    model = stress.build_model(shape, rng)
-    inputs = rng.random(shape, dtype=np.float32).astype(np.float16)
     core = ov.Core()
+    if args.published_ir:
+        model, inputs = load_published(core, width, height)
+    else:
+        rng = np.random.default_rng(stress.SEED)
+        model = stress.build_model(shape, rng)
+        inputs = rng.random(shape, dtype=np.float32).astype(np.float16)
     devices = {}
     for target in ("GPU", "NPU"):
         if interrupted():
@@ -251,12 +277,15 @@ def benchmark(args: argparse.Namespace, interrupted: Callable[[], bool]) -> Path
         "python": platform.python_version(),
         "openvino": ov.__version__,
         "workload": "synthetic_fp16_cnn",
+        "implementation": "python",
+        "model_source": "published_ir" if args.published_ir else "generated",
         "input_shape_nchw": shape,
         "model_element_type": "FP16",
         "conv_layers": [{"channels": channels, "stride": stride} for channels, stride in stress.LAYERS],
         "random_seed": stress.SEED,
         "concurrent_requests_per_device": args.requests,
         "performance_hint": PERFORMANCE_HINT,
+        "performance_hint_num_requests": args.requests,
         "device_metadata": {
             target: {
                 "full_name": device.full_name,
@@ -273,6 +302,8 @@ def benchmark(args: argparse.Namespace, interrupted: Callable[[], bool]) -> Path
     }
     if telemetry_metadata is not None:
         result["telemetry"] = telemetry_metadata
+    if args.published_ir:
+        result["model_manifest"] = "artifacts/benchmark_model/manifest.json"
     if interrupted():
         raise InterruptedError
     directory = Path(__file__).resolve().parents[1] / "results"

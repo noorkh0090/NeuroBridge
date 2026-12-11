@@ -1,0 +1,138 @@
+{
+  "started_at_utc": "2026-12-11T13:40:43.774347+00:00",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "model_manifest_sha256": "a99207855d2bcc1fc585785675a1a0b000b030de49eba21f70ab6874fe278e50",
+  "requests_per_device": 4,
+  "scenario_seconds": 5,
+  "benchmark_telemetry_enabled": false,
+  "external_thermal_guard": {
+    "source": "Windows PDH Thermal Zone Information",
+    "approximate_sample_interval_seconds": 1,
+    "minimum_cooldown_seconds_between_runs": 15,
+    "maximum_cooldown_zone_celsius": 75,
+    "abort_zone_celsius": 95,
+    "abort_if_throttle_reasons_nonzero_or_passive_limit_below_100": true
+  },
+  "runs": [
+    {
+      "sequence": 1,
+      "resolution_wh": [
+        224,
+        224
+      ],
+      "repeat": 1,
+      "implementation": "python",
+      "file": "parallel_benchmark_20261211T134044.366091Z_a8f0f1b3.json",
+      "cooldown_seconds": 0.006,
+      "start_zone_celsius": 66.05,
+      "maximum_sampled_zone_celsius": 66.05,
+      "thermal_samples": 17,
+      "thermal_warnings": 0
+    },
+    {
+      "sequence": 2,
+      "resolution_wh": [
+        224,
+        224
+      ],
+      "repeat": 1,
+      "implementation": "cpp",
+      "file": "native_parallel_20261211T134117.133893Z.json",
+      "cooldown_seconds": 17.044,
+      "start_zone_celsius": 63.05,
+      "maximum_sampled_zone_celsius": 63.05,
+      "thermal_samples": 17,
+      "thermal_warnings": 0
+    },
+    {
+      "sequence": 3,
+      "resolution_wh": [
+        224,
+        224
+      ],
+      "repeat": 2,
+      "implementation": "cpp",
+      "file": "native_parallel_20261211T134150.221304Z.json",
+      "cooldown_seconds": 17.048,
+      "start_zone_celsius": 69.05,
+      "maximum_sampled_zone_celsius": 83.05,
+      "thermal_samples": 17,
+      "thermal_warnings": 0
+    },
+    {
+      "sequence": 4,
+      "resolution_wh": [
+        224,
+        224
+      ],
+      "repeat": 2,
+      "implementation": "python",
+      "file": "parallel_benchmark_20261211T134223.683392Z_798f0b2b.json",
+      "cooldown_seconds": 17.049,
+      "start_zone_celsius": 67.05,
+      "maximum_sampled_zone_celsius": 83.05,
+      "thermal_samples": 17,
+      "thermal_warnings": 0
+    },
+    {
+      "sequence": 5,
+      "resolution_wh": [
+        1024,
+        576
+      ],
+      "repeat": 1,
+      "implementation": "cpp",
+      "file": "native_parallel_20261211T134255.418182Z.json",
+      "cooldown_seconds": 16.047,
+      "start_zone_celsius": 67.05,
+      "maximum_sampled_zone_celsius": 87.05,
+      "thermal_samples": 18,
+      "thermal_warnings": 0
+    },
+    {
+      "sequence": 6,
+      "resolution_wh": [
+        1024,
+        576
+      ],
+      "repeat": 1,
+      "implementation": "python",
+      "file": "parallel_benchmark_20261211T134328.889678Z_69f68152.json",
+      "cooldown_seconds": 16.048,
+      "start_zone_celsius": 69.05,
+      "maximum_sampled_zone_celsius": 85.05,
+      "thermal_samples": 18,
+      "thermal_warnings": 0
+    },
+    {
+      "sequence": 7,
+      "resolution_wh": [
+        1024,
+        576
+      ],
+      "repeat": 2,
+      "implementation": "python",
+      "file": "parallel_benchmark_20261211T134400.988658Z_fd325814.json",
+      "cooldown_seconds": 15.04,
+      "start_zone_celsius": 69.05,
+      "maximum_sampled_zone_celsius": 86.05,
+      "thermal_samples": 18,
+      "thermal_warnings": 0
+    },
+    {
+      "sequence": 8,
+      "resolution_wh": [
+        1024,
+        576
+      ],
+      "repeat": 2,
+      "implementation": "cpp",
+      "file": "native_parallel_20261211T134433.714587Z.json",
+      "cooldown_seconds": 16.038,
+      "start_zone_celsius": 69.05,
+      "maximum_sampled_zone_celsius": 85.05,
+      "thermal_samples": 17,
+      "thermal_warnings": 0
+    }
+  ]
+}

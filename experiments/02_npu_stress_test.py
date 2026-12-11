@@ -74,8 +74,10 @@ class LatencyStats:
         self.completed = 0
         self.lock = Lock()
 
-    def record(self, _request: ov.InferRequest, submitted_ns: int) -> None:
-        latency_ns = perf_counter_ns() - submitted_ns
+    def record(self, _request: ov.InferRequest, submitted_ns: int, completed_ns: int | None = None) -> None:
+        if completed_ns is None:
+            completed_ns = perf_counter_ns()
+        latency_ns = completed_ns - submitted_ns
         bin_index = min(latency_ns // LATENCY_BIN_NS, LATENCY_BINS)
         with self.lock:
             self.bins[bin_index] += 1
