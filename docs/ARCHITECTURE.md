@@ -282,6 +282,34 @@ sampling runs in the background with separate endpoint readings. The
 experiment processes a single frame at a time.
 [OpenCV video I/O](https://docs.opencv.org/3.3.1/d0/da7/videoio_overview.html)
 
+## Bounded asynchronous ESPCN video upscaling
+
+[07_async_upscaling.py](../experiments/07_async_upscaling.py) compiles the
+same static ESPCN model once with the NPU latency hint and checks
+`EXECUTION_DEVICES`. Each slot owns its decoded BGR frame, optimized color
+workspace, FP32 input and output tensors, and one bound infer request.
+With independent workspaces the producer can prepare a later frame while
+OpenVINO runs a request and the consumer converts an earlier output.
+
+The producer reserves a free slot before reading a frame, then queues the
+submitted slot in source order. The consumer waits for the oldest request,
+postprocesses its result, optionally writes it, and hashes its pixels
+before returning the slot. A completed later request may wait behind an
+earlier frame. FIFO retirement preserves order and the free-slot pool
+bounds work in flight even when the encoder slows down. The completion
+callback only records a monotonic timestamp and signals readiness. The
+consumer also calls `wait()` to synchronize the request and surface
+inference errors. On failure or interruption both sides stop accepting work,
+the producer joins, and submitted requests drain before the buffers are
+released. [OpenVINO InferRequest documentation](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-request.html)
+
+The serial control calls `infer()` inline with the same model, static
+shape, latency hint, and color pipeline as experiment 06. Both paths
+warm up three times per request on the first source frame and reopen
+the input for measurement. The reported slot bytes cover the owned
+arrays and bound tensors. OpenVINO, decoder, encoder, telemetry, and
+driver allocations contribute separately to process and system usage.
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct

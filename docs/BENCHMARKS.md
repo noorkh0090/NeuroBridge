@@ -439,6 +439,90 @@ softening. The metric is frame-aligned and includes both motion and
 changes to the frame markers. This synthetic clip does not establish
 temporal quality on natural footage, cuts, or camera shake.
 
+## Asynchronous NPU video processing
+
+Experiment 07 compares the sequential ESPCN control with bounded
+queues using the same original 90-frame, 640 × 360, 30 FPS fixture and
+1280 × 720 output. The sequential control reproduces experiment 06's
+synchronous model and color path with encoding switched off. All runs
+use the same pinned ESPCN weights and the NPU latency hint. Compilation,
+buffer setup, three warm-up passes per request, and the verification
+decode are outside the processing window.
+
+Throughput counts completed frames over wall time, including pipeline
+overhead, checksums, and FFV1 finalization when enabled. End-to-end
+latency is measured per frame from decode entry through postprocessing
+or the writer call. Inference latency spans submission through the
+Python completion callback in async mode, including any runtime queue
+time and callback scheduling. `slot_wait` measures producer backpressure
+before decoding and is outside the frame's end-to-end interval.
+`ready_wait` is the gap from callback completion to the start of
+in-order postprocessing. Percentiles are nearest ranks reported at
+the upper edge of a 0.1 ms bucket.
+
+The table shows each unencoded repetition's throughput and the arithmetic
+mean of the two runs' latency statistics. Percentiles are averaged across
+runs and are not pooled percentiles.
+
+| Mode | Processing FPS, runs 1 / 2 | Mean FPS | End-to-end mean / p50 / p95 / p99 (ms) | Slot buffers (MiB) | Peak process working set (MiB) |
+|---|---:|---:|---:|---:|---:|
+| Sequential | 44.18 / 44.85 | 44.51 | 21.00 / 20.55 / 24.75 / 36.95 | 34.06 | 228.3–228.6 |
+| Depth 1 | 47.14 / 46.72 | 46.93 | 19.70 / 19.15 / 23.70 / 37.55 | 34.06 | 225.0–225.5 |
+| Depth 2 | 88.82 / 94.49 | 91.66 | 20.07 / 19.65 / 24.10 / 35.25 | 68.12 | 317.5–318.1 |
+| Depth 4 | 108.02 / 114.79 | 111.41 | 33.15 / 32.40 / 39.60 / 45.15 | 136.23 | 502.9 |
+
+Per-stage values below are **mean / p95** milliseconds, averaged across
+the two repetitions. Each JSON retains the individual means and
+percentiles, along with the per-stage sample counts.
+
+| Mode | Decode | Preprocess | Inference | Postprocess | Slot wait | Ready wait |
+|---|---:|---:|---:|---:|---:|---:|
+| Sequential | 0.64 / 0.85 | 1.35 / 1.85 | 11.84 / 16.10 | 6.82 / 8.10 | — | — |
+| Depth 1 | 0.59 / 0.70 | 1.38 / 1.85 | 10.62 / 15.10 | 6.69 / 7.85 | 18.70 / 23.35 | 0.07 / 0.20 |
+| Depth 2 | 0.71 / 1.10 | 1.52 / 2.05 | 10.44 / 14.00 | 6.79 / 7.85 | 8.03 / 12.20 | 0.25 / 1.00 |
+| Depth 4 | 0.94 / 1.30 | 1.84 / 2.50 | 21.52 / 29.20 | 6.84 / 8.40 | 5.33 / 7.85 | 1.59 / 5.75 |
+
+Depth 1 is the low-latency choice for this offline proxy. It has the
+lowest measured mean and p95 end-to-end latency and uses one 34.06 MiB
+slot. Depth 2 nearly doubles its throughput at a cost of around 0.4 ms
+in average p95 and one additional slot. The latency difference is small
+relative to run-to-run variability. Depth 4 achieves the highest throughput
+and has the highest latency, with more time spent between submission
+and the completion callback. The test drives a finite clip as fast as
+possible and measures time from decode entry. Live input pacing and
+the display path would add different latency and scheduling behavior.
+
+The two depth-4 FFV1 runs processed **23.95 and 20.22 FPS** while
+writing verified 30 FPS files. Mean encoding latency was 32.68 and
+39.83 ms. End-to-end means were 161.72 and 190.92 ms, with p95 of
+173.5 and 207.7 ms. The average ready wait grew to 111.80 ms because
+completed outputs waited behind earlier postprocessing and writer calls.
+Peak process working set was about 592 MiB in both runs. The two AVIs
+are byte-identical.
+
+The [validation index](../results/async_upscaling_validation_20261211T184136.798624Z.json)
+links all ten runs in execution order. Every run reported `NPU.0` and
+matched the original sequential run's ordered input and output pixel
+SHA-256 for all 90 frames. Both encoded outputs were also checked
+frame by frame against the sequential output. All position markers
+matched, and the maximum 8-bit channel difference was zero.
+
+The first two runs used a 15-second minimum cooldown with a 75 °C
+restart threshold. The next cooldown exceeded two minutes near 85 °C,
+so the remaining runs used at least 25 seconds and an 86 °C restart
+threshold. The abort conditions stayed at 95 °C, reported throttling,
+or a passive limit below 100%. No abort condition was reported during the
+runs, and their highest recorded temperature was 83.05 °C. A separate
+post-run spot check reached 96.05 °C, so the pending hardware interruption
+smoke test was canceled. A simulated SIGINT verified request draining
+and worker cleanup.
+The 13 in-window samples across all runs reported 12.7–32.9% system CPU
+use, 33.1–80.9% busiest matched NPU process engine, and 22.0–40.5 W
+package power. GPU utilization was unavailable. Three unencoded runs
+finished before the first one-second sample and retain endpoint readings
+and the process peak working set. The ACPI zone is a coarse thermal
+signal, separate from NPU die temperature.
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

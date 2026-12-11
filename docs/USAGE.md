@@ -270,6 +270,32 @@ telemetry is collected automatically. Metrics without valid samples have
 unavailable status or null values. See the [original motion fixture](../artifacts/espcn_x2/video/README.md)
 for the sequence and frame markers.
 
+## Compare sequential and asynchronous NPU upscaling
+
+Use the same local constant-frame-rate video in each run. `--sequential`
+runs one synchronous request. `--queue-depth` accepts 1, 2, or 4 and
+defaults to 2. `--no-encode` skips the writer while retaining decoding,
+inference, color reconstruction, and ordered pixel checksums.
+
+```powershell
+$fixture = 'artifacts/espcn_x2/video/motion_input.avi'
+python experiments/07_async_upscaling.py $fixture results --sequential --no-encode
+python experiments/07_async_upscaling.py $fixture results --queue-depth 1 --no-encode
+python experiments/07_async_upscaling.py $fixture results --queue-depth 2 --no-encode
+python experiments/07_async_upscaling.py $fixture results --queue-depth 4 --no-encode
+python experiments/07_async_upscaling.py $fixture results --queue-depth 4
+```
+
+Omit `--no-encode` to write and verify a lossless `npu.avi` at the
+source playback rate. The output directory for each run includes
+`metrics.json` with the processing FPS, latency percentiles, slot
+memory, source and output hashes, and Windows resource samples.
+Compare hashes across runs to check pixel and frame-order equivalence.
+Ctrl+C stops submissions and drains outstanding requests before exit.
+An interrupted run or a thermal warning can leave an incomplete
+output directory without a completed measurement record. A reported
+NPU compilation or execution failure stops the run.
+
 ## Troubleshooting
 
 | Symptom | Check |

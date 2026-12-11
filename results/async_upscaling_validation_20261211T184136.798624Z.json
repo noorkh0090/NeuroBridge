@@ -1,0 +1,66 @@
+{
+    "indexed_at_utc":  "2026-12-11T18:41:36.7986242Z",
+    "source_fps":  30,
+    "initial_minimum_cooldown_seconds":  15,
+    "initial_maximum_restart_thermal_zone_celsius":  75,
+    "initial_restart_timeout_seconds":  120,
+    "continuation_minimum_cooldown_seconds":  25,
+    "continuation_maximum_restart_thermal_zone_celsius":  86,
+    "thermal_abort_celsius":  95,
+    "selection":  "Highest arithmetic mean of unencoded asynchronous throughput",
+    "throughput_winner":  4,
+    "original_sequential_reference":  "results/video_20261211T152214.311778Z_npu_633fce6b/metrics.json",
+    "source_and_ordered_output_sha256_matched_all_runs":  true,
+    "runs":  [
+                 {
+                     "path":  "results/async_upscaling_20261211T183450.072558Z_sequential_noencode_69710876/metrics.json",
+                     "depth":  0,
+                     "encoded":  false
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T183509.513417Z_q1_noencode_a8c86336/metrics.json",
+                     "depth":  1,
+                     "encoded":  false
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T183808.747517Z_q2_noencode_5ea7e7de/metrics.json",
+                     "depth":  2,
+                     "encoded":  false
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T183836.894391Z_q4_noencode_4d5773cd/metrics.json",
+                     "depth":  4,
+                     "encoded":  false
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T183905.022746Z_q4_noencode_4a909dff/metrics.json",
+                     "depth":  4,
+                     "encoded":  false
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T183933.150229Z_q2_noencode_c31bac3b/metrics.json",
+                     "depth":  2,
+                     "encoded":  false
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T184001.341370Z_q1_noencode_32c7387c/metrics.json",
+                     "depth":  1,
+                     "encoded":  false
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T184030.299835Z_sequential_noencode_6cd7e03f/metrics.json",
+                     "depth":  0,
+                     "encoded":  false
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T184059.272105Z_q4_ffv1_9cee39a9/metrics.json",
+                     "depth":  4,
+                     "encoded":  true
+                 },
+                 {
+                     "path":  "results/async_upscaling_20261211T184130.643822Z_q4_ffv1_7f9d1372/metrics.json",
+                     "depth":  4,
+                     "encoded":  true
+                 }
+             ]
+}
