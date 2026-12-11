@@ -1,5 +1,7 @@
 """Measure the same synthetic CNN on the GPU, NPU, and both concurrently."""
 
+from __future__ import annotations
+
 import argparse
 import json
 import platform
@@ -7,6 +9,7 @@ import signal
 import sys
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import partial
@@ -14,10 +17,14 @@ from importlib import import_module
 from pathlib import Path
 from threading import Barrier, BrokenBarrierError, Event
 from time import perf_counter_ns
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import numpy as np
 import openvino as ov
+
+if TYPE_CHECKING:
+    from windows_telemetry import WindowsTelemetry
 
 
 stress = import_module("02_npu_stress_test")
@@ -33,6 +40,7 @@ def parse_args() -> argparse.Namespace:
         default=(224, 224), help="Static input resolution.",
     )
     parser.add_argument("--requests", type=int, default=4, help="Asynchronous requests per device.")
+    parser.add_argument("--telemetry", action="store_true", help="Sample Windows resource usage during each scenario.")
     args = parser.parse_args()
     if not 0.1 <= args.duration <= 3600:
         parser.error("--duration must be between 0.1 and 3600 seconds.")
@@ -40,6 +48,8 @@ def parse_args() -> argparse.Namespace:
         parser.error("--resolution dimensions must be multiples of 4 between 32 and 1024.")
     if not 1 <= args.requests <= 16:
         parser.error("--requests must be between 1 and 16.")
+    if args.telemetry and sys.platform != "win32":
+        parser.error("--telemetry requires Windows.")
     return args
 
 
@@ -82,7 +92,10 @@ def warm_up(device: Device, requests: int, interrupted: Callable[[], bool]) -> f
     return (perf_counter_ns() - started) / NS_PER_SECOND
 
 
-def measure(devices: dict[str, Device], duration: float, interrupted: Callable[[], bool]) -> dict:
+def measure(
+    devices: dict[str, Device], duration: float, interrupted: Callable[[], bool],
+    telemetry: WindowsTelemetry | None,
+) -> dict:
     warmup_requests = {target: 3 * len(device.queue) for target, device in devices.items()}
     warmup_seconds = {
         target: warm_up(device, warmup_requests[target], interrupted) for target, device in devices.items()
@@ -97,6 +110,8 @@ def measure(devices: dict[str, Device], duration: float, interrupted: Callable[[
         window_started_at = datetime.now(UTC)
         started_ns = perf_counter_ns()
         deadline_ns = started_ns + int(duration * NS_PER_SECOND)
+        if capture is not None:
+            capture.begin(started_ns, deadline_ns)
 
     def record(target: str, request: ov.InferRequest, submitted_ns: int) -> None:
         if perf_counter_ns() < deadline_ns:
@@ -131,7 +146,8 @@ def measure(devices: dict[str, Device], duration: float, interrupted: Callable[[
     if interrupted():
         raise InterruptedError
     print(f"Measuring {' + '.join(devices)} for {duration:g} s...", flush=True)
-    with ThreadPoolExecutor(max_workers=len(devices)) as executor:
+    capture_context = telemetry.capture() if telemetry is not None else nullcontext()
+    with capture_context as capture, ThreadPoolExecutor(max_workers=len(devices)) as executor:
         workers = {target: executor.submit(submit, device) for target, device in devices.items()}
         submissions = {target: worker.result() for target, worker in workers.items()}
     if interrupted():
@@ -149,7 +165,10 @@ def measure(devices: dict[str, Device], duration: float, interrupted: Callable[[
             "completed_during_drain": count - device_stats.completed,
             **device_stats.summarize(deadline_ns - started_ns),
         }
-    return {"started_at_utc": window_started_at.isoformat(), "devices": measurements}
+    scenario = {"started_at_utc": window_started_at.isoformat(), "devices": measurements}
+    if capture is not None:
+        scenario["telemetry"] = capture.summarize()
+    return scenario
 
 
 def degradation(baseline: dict, concurrent: dict) -> dict:
@@ -200,11 +219,26 @@ def benchmark(args: argparse.Namespace, interrupted: Callable[[], bool]) -> Path
             raise RuntimeError(f"OpenVINO did not discover a {target}.")
         devices[target] = prepare_device(core, model, inputs, target, args.requests)
 
-    scenarios = {
-        "gpu_only": measure({"GPU": devices["GPU"]}, args.duration, interrupted),
-        "npu_only": measure({"NPU": devices["NPU"]}, args.duration, interrupted),
-        "gpu_and_npu": measure(devices, args.duration, interrupted),
-    }
+    telemetry_context = nullcontext()
+    if args.telemetry:
+        from windows_telemetry import WindowsTelemetry
+
+        device_luids = {}
+        for target, device in devices.items():
+            if len(device.execution_devices) == 1:
+                try:
+                    device_luids[target] = core.get_property(device.execution_devices[0], "DEVICE_LUID")
+                except RuntimeError:
+                    # Unavailable adapter IDs are reported in the telemetry metadata.
+                    continue
+        telemetry_context = WindowsTelemetry(device_luids)
+    with telemetry_context as telemetry:
+        scenarios = {
+            "gpu_only": measure({"GPU": devices["GPU"]}, args.duration, interrupted, telemetry),
+            "npu_only": measure({"NPU": devices["NPU"]}, args.duration, interrupted, telemetry),
+            "gpu_and_npu": measure(devices, args.duration, interrupted, telemetry),
+        }
+        telemetry_metadata = telemetry.describe(scenarios) if telemetry is not None else None
     comparison = {
         target: degradation(
             scenarios[f"{target.lower()}_only"]["devices"][target],
@@ -237,6 +271,8 @@ def benchmark(args: argparse.Namespace, interrupted: Callable[[], bool]) -> Path
         "scenarios": scenarios,
         "degradation_vs_device_only": comparison,
     }
+    if telemetry_metadata is not None:
+        result["telemetry"] = telemetry_metadata
     if interrupted():
         raise InterruptedError
     directory = Path(__file__).resolve().parents[1] / "results"

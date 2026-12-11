@@ -69,6 +69,18 @@ percentages varied, including from a 0.8 ms standalone p95 in the second NPU
 run versus 1.0 ms in the first. These are two observations with fixed
 scenario order and 0.1 ms p95 resolution.
 
+### Earlier 640 × 360 and 1024 × 576 runs
+
+These runs used four requests per device and 10 seconds per scenario.
+Each metric is shown as standalone → concurrent for the same device.
+
+| Resolution | Device | Throughput (req/s) | Mean (ms) | p95 (ms) | Throughput drop |
+|---|---|---:|---:|---:|---:|
+| [640 × 360](../results/parallel_benchmark_20261211T113508.793100Z_fa24f2c0.json) | GPU.0 | 712.4 → 650.2 | 5.572 → 6.112 | 6.5 → 6.8 | 8.73% |
+| 640 × 360 | NPU.0 | 1,045.4 → 708.9 | 3.803 → 5.605 | 3.9 → 6.0 | 32.19% |
+| [1024 × 576](../results/parallel_benchmark_20261211T113558.712932Z_f4e37e6a.json) | GPU.0 | 249.7 → 205.5 | 15.959 → 19.402 | 17.2 → 20.9 | 17.70% |
+| 1024 × 576 | NPU.0 | 446.6 → 310.7 | 8.921 → 12.823 | 9.6 → 13.9 | 30.43% |
+
 ### CLI smoke test
 
 The [smoke-test JSON](../results/parallel_benchmark_20261211T103043.812325Z_a7ec8ad4.json)
@@ -81,6 +93,47 @@ Metrics are shown as standalone → concurrent for each device.
 | GPU.0 | 3,150.67 → 2,886.67 | 0.605 → 0.649 | 0.8 → 0.9 | 8.38% |
 | NPU.0 | 5,398.67 → 3,681.33 | 0.349 → 0.500 | 0.6 → 0.8 | 31.81% |
 
+## Windows telemetry validation
+
+The [telemetry-off run](../results/parallel_benchmark_20261211T115848.200466Z_abf2f33b.json)
+and [adapter-matched telemetry run](../results/parallel_benchmark_20261211T120113.940557Z_48073e8a.json)
+used 1024 × 576 input, four requests per device, and 10 seconds per scenario.
+Each metric shows telemetry off → on. The percentage column uses the off run
+as the baseline.
+
+| Scenario | Device | Throughput (req/s) | Throughput change | Mean (ms) | p95 (ms) |
+|---|---|---:|---:|---:|---:|
+| GPU only | GPU.0 | 254.6 → 241.0 | −5.34% | 15.652 → 16.524 | 17.0 → 18.7 |
+| NPU only | NPU.0 | 453.9 → 447.7 | −1.37% | 8.776 → 8.891 | 9.0 → 9.6 |
+| Concurrent | GPU.0 | 201.9 → 194.2 | −3.81% | 19.740 → 20.511 | 21.6 → 22.9 |
+| Concurrent | NPU.0 | 315.0 → 306.8 | −2.60% | 12.633 → 12.960 | 14.0 → 14.1 |
+
+The enabled run retained nine samples per scenario, at roughly one through
+nine seconds. The table reports means of valid samples for each metric.
+
+| Scenario | System RAM (GiB) | Process working set (MiB) | System CPU (%) | GPU engine (%) | NPU engine (%) | Package power (W) | ACPI zone (°C) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GPU only | 11.72 | 669.99 | 18.65 | 98.38 | 0.00 (9/9) | 34.17 | 72.05 |
+| NPU only | 11.43 | 354.39 | 10.80 | 0.00 | 99.95 (7/9) | 34.21 | 78.05 |
+| Concurrent | 11.46 | 356.27 | 24.25 | 97.81 | 99.87 (6/9) | 41.22 | 82.38 |
+
+The engine values describe the busiest engine for the benchmark process on
+each matched adapter. The NPU-only and concurrent windows contained two
+and three missing NPU readings, respectively. Those readings were saved as
+`null` and omitted from the means. The zero in the GPU-only NPU column
+comes from valid zero-activity samples. The greatest observed ACPI zone
+temperature was 91.05 °C during concurrent execution.
+
+The [initial counter-discovery run](../results/parallel_benchmark_20261211T115919.995510Z_9bc4b228.json)
+is preserved. That run collected the process-wide GPU Engine counter before
+adapter IDs were matched. Windows exposed multiple adapters through that set,
+so use the adapter-matched result for device-specific utilization.
+
+The paired runs show a throughput difference of 1.37% to 5.34% with
+monitoring enabled. Each mode ran once for the comparison, with fixed
+scenario order and uncontrolled background load and thermal conditions.
+The experiment does not isolate the sampler's overhead.
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue
@@ -89,5 +142,8 @@ throughput accounting, and the parallel benchmark also supplies a request-count
 compilation hint. Use standalone and concurrent values from the same parallel
 result to estimate contention. Scenario order is fixed, so the comparison
 cannot separate concurrent load from changes over the course of the run.
-Power, thermals, utilization, copy behavior within the device plugins, gaming
-frame times, and visual quality remain unmeasured.
+Telemetry reports package-level power and the available ACPI zone temperature.
+It does not identify per-device power or die temperatures. The one-second
+sampler can miss short spikes, and driver counter coverage varies by machine.
+Copy behavior within the device plugins, gaming frame times, and visual
+quality remain unmeasured.

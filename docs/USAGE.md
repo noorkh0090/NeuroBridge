@@ -39,6 +39,7 @@ Both benchmarks accept these arguments and provide `--help`.
 | `--duration SECONDS` | 30 | 10 | 0.1–3600, including fractional seconds |
 | `--resolution WIDTH HEIGHT` | 224 224 | 224 224 | Both dimensions multiples of 4 from 32 to 1024 |
 | `--requests COUNT` | 4 | 4 | Integer from 1 to 16 per device |
+| `--telemetry` | — | Off | Enable Windows resource sampling in the parallel benchmark |
 
 Duration is the submission window for the stress test and the measurement
 window **per scenario** for the parallel test. The default parallel run has
@@ -55,6 +56,24 @@ foreach ($requestCount in 1, 2, 4, 8) {
     if ($LASTEXITCODE -ne 0) { break }
 }
 ```
+
+### Windows telemetry
+
+Run the same configuration with and without the flag to compare observed
+performance. Both commands use a 10-second window per scenario.
+
+```powershell
+python experiments/03_parallel_benchmark.py --resolution 1024 576 --duration 10 --requests 4
+python experiments/03_parallel_benchmark.py --resolution 1024 576 --duration 10 --requests 4 --telemetry
+```
+
+The enabled run adds top-level `telemetry.metrics` with units, sources, and
+availability. Under each scenario, `telemetry.samples` holds the timestamped
+values and `telemetry.summary` reports the valid sample count, minimum,
+mean, and maximum. Missing readings are `null`. Use a window longer than one
+second to allow time to prime rate counters and collect the first sample.
+The [benchmark notes](BENCHMARKS.md) describe the observed differences and
+counter coverage.
 
 ## Results and stopping
 

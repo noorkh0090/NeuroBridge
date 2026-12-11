@@ -97,6 +97,44 @@ show the host-side scheduling gap after barrier release. The
 [benchmark methodology](BENCHMARKS.md) describes the two experiments'
 different treatment of drained requests.
 
+## Optional Windows telemetry
+
+The parallel benchmark opens one Windows Performance Data Helper (PDH)
+query with `--telemetry`. A background worker waits for each scenario's
+barrier to publish the start and deadline. The worker primes rate counters
+at the start, then polls at approximately one-second intervals. The sampler
+uses the same monotonic clock as inference. Each retained sample records its
+collection timestamp and offset from the scenario start. Collections that
+finish at or after the deadline are discarded. The benchmark joins the
+worker before reading its samples or closing the query.
+[Microsoft PDH collection](https://learn.microsoft.com/en-us/windows/win32/perfctrs/collecting-performance-data)
+
+Win32 calls provide physical RAM in use (total minus available), the
+benchmark process's working set, and system CPU utilization over each
+interval (busy time divided by total time). Windows counts idle time as part
+of kernel time, so the CPU calculation subtracts idle time from the sum of
+kernel and user time. The working set includes shared and private resident
+pages. [Microsoft memory counters](https://learn.microsoft.com/en-us/windows/win32/memory/memory-performance-information) · [Microsoft system CPU timing](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-getsystemtimes)
+
+The query probes the Windows GPU Engine, Energy Meter, and thermal-zone
+counters. The GPU Engine counter set can contain both GPU and NPU
+instances on this machine. The collector filters by the benchmark process
+ID and the Windows adapter LUID reported by OpenVINO for each verified
+execution device. For each matched adapter it takes the busiest valid
+engine. Missing adapter IDs or counter instances produce null samples.
+[Microsoft GPU engine utilization](https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/) · [Windows adapter LUID](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-luid) · [OpenVINO NPU device properties](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html)
+
+Package power selects the `RAPL_Package0_PKG` instance and converts
+milliwatts to watts. Temperature is the maximum reported ACPI zone
+temperature converted to Celsius. The zone's sensor placement depends on
+the platform. [Microsoft thermal zone counters](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/examples--requirements-and-diagnostics)
+
+One native query and an in-process worker avoid launching a command or
+reading telemetry for each inference. The result summarizes the available
+samples for each metric with a count, minimum, mean, and maximum. With the
+flag omitted, the benchmark skips the collector and retains the existing
+result format.
+
 ## Future work
 
 Frame capture, frame interpolation, super-resolution, game integration, and
