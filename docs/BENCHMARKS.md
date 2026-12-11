@@ -149,10 +149,32 @@ All eight artifact SHA-256 hashes matched a second export in the same
 environment. Git preserves the published artifact bytes across checkouts.
 A fresh export with other runtime versions or hardware may produce different
 bytes. The [manifest](../artifacts/benchmark_model/manifest.json) records
-the validation and individual hashes. The CPU reference and NPU validation
-ran through Python. The native C/C++ checks verified linking and runtime
-loading with version-query calls. Rust execution and native-language
-inference remain unverified.
+the validation and individual hashes. The exporter ran its CPU reference
+and NPU round-trip validation through Python. The C++ experiment below
+uses those same exported files and references.
+
+## Native C++ first-inference validation
+
+The [initial run](../results/native_validation_20261211T131144.961460Z.json)
+and [repeat run](../results/native_validation_20261211T131251.909638Z.json)
+used OpenVINO 2026.5.1, the published FP16 fixtures, and the `LATENCY`
+hint. Each case made one synchronous inference. The table shows initial →
+repeat timings. The maximum absolute error was the same in both runs.
+
+| Resolution | Execution device | Compilation (ms) | First inference (ms) | Max absolute error vs CPU reference | Elements outside tolerance |
+|---|---|---:|---:|---:|---:|
+| 224 × 224 | GPU.0 | 338.501 → 234.872 | 3.647 → 2.320 | 9.765625 × 10⁻⁴ | 0/48 |
+| 224 × 224 | NPU.0 | 431.375 → 25.845 | 136.535 → 4.077 | 1.52587890625 × 10⁻⁵ | 0/48 |
+| 1024 × 576 | GPU.0 | 1169.312 → 45.422 | 12.719 → 5.108 | 9.765625 × 10⁻⁴ | 0/48 |
+| 1024 × 576 | NPU.0 | 448.756 → 4.911 | 27.901 → 10.795 | 3.814697265625 × 10⁻⁶ | 0/48 |
+
+Compilation timing covers the `compile_model()` call. First inference
+timing covers the blocking `infer()` call after request creation and input
+binding. Model and fixture I/O and output comparison are outside both
+timers. The runs used no warm-up or cache reset. The timings can reflect
+runtime initialization and existing caches, so the two observations
+describe first-call behavior in the recorded runs. They provide no
+steady-state throughput or language-performance comparison.
 
 ## Limits of interpretation
 

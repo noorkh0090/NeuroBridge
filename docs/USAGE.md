@@ -132,6 +132,29 @@ fails. Regenerating the C bindings with bindgen uses libclang. Compatibility
 between the Rust bindings and the installed 2026.5.1 DLLs remains untested
 on this machine. [Rust Windows MSVC targets](https://doc.rust-lang.org/rustc/platform-support/windows-msvc.html) · [Upstream bindings](https://github.com/intel/openvino-rs/tree/v0.11.1) · [Upstream releases](https://github.com/intel/openvino-rs/releases/tag/v0.11.1)
 
+## Build and run the native C++ validator
+
+Run from the repository root with the x64 MSVC and OpenVINO environment
+described above. The commands place build outputs in a temporary directory
+and expose the OpenVINO DLLs to the validator process.
+
+```powershell
+$openvinoCmake = python -c "from openvino.utils import get_cmake_path; print(get_cmake_path())"
+$openvinoLibs = Join-Path (Split-Path -Parent $openvinoCmake) "libs"
+$nativeBuild = Join-Path $env:TEMP ('neurobridge-cpp-' + [guid]::NewGuid().ToString('N'))
+cmake -S experiments/native/cpp -B $nativeBuild -G "Visual Studio 18 2026" -A x64 "-DOpenVINO_DIR=$openvinoCmake"
+cmake --build $nativeBuild --config Release
+cmake -E env "PATH=$openvinoLibs;$env:Path" (Join-Path $nativeBuild "Release\native_inference_validation.exe")
+```
+
+The executable takes no arguments. It reads `artifacts/benchmark_model/`
+relative to the current directory, runs both resolutions on GPU and NPU,
+and writes `results/native_validation_<UTC timestamp>.json`. It reports
+compilation time, first synchronous inference latency, and numerical
+agreement with the saved reference tensors. It exits with status 1 if
+any case fails. After changing manifest tolerances, rebuild so CMake
+refreshes the values used by the executable.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -142,6 +165,8 @@ on this machine. [Rust Windows MSVC targets](https://doc.rust-lang.org/rustc/pla
 | Compilation or allocation fails for a large configuration | Retry with the default shape and request count to distinguish a device or environment issue from configuration-specific limits. |
 | The parallel table shows `n/a` for a latency percentile | Inspect `latency_samples_at_or_above_10s` in the JSON. Percentiles whose rank falls beyond the histogram's finite buckets are unavailable. |
 | No JSON was saved | Check the exit status, the printed error, and write access to `results/`. An incomplete parallel run exits before saving the comparison. |
+| The native executable cannot load an OpenVINO DLL | Run it with the process-local DLL path shown in the native build commands. Use the DLL directory from the installation selected at configure time. |
+| The native validator cannot find the IR or fixture files | Run from the repository root and check that both resolution folders are present under `artifacts/benchmark_model/`. |
 
 For device-specific property and configuration details, see the official
 [GPU device guide](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/gpu-device.html)

@@ -1,9 +1,10 @@
 # Architecture
 
-NeuroBridge implements three Python inference experiments and an OpenVINO
-IR exporter. The CPU orchestrates benchmark work, the GPU and NPU execute
-the selected models, and callbacks report completion to the host. The
-experiments build models in memory from OpenVINO operators and NumPy arrays.
+NeuroBridge implements three Python inference experiments, an OpenVINO IR
+exporter, and a native C++ validator. The CPU orchestrates benchmark work
+and the GPU and NPU execute the selected models. The Python benchmarks
+build models from OpenVINO operators and NumPy arrays, and use callbacks to
+report completion to the host.
 
 ## Hardware probe
 
@@ -76,6 +77,22 @@ output with both references. The original NPU comparison checks whether
 serialization changed the result on the same backend. The CPU comparison
 checks agreement across backends within the tolerance recorded in the
 manifest.
+
+## Native C++ validation
+
+The [C++17 experiment](../experiments/native/cpp/) uses the published IR
+and tensor files directly. CMake reads `validation.atol` and
+`validation.rtol` from the manifest into a generated header. Changes to
+the manifest trigger reconfiguration on the next build.
+
+The validator checks the IR's static FP16 input and output contracts, then
+reads the little-endian fixtures into host tensors after checking their
+byte sizes. It compiles each model separately for GPU and NPU using
+`LATENCY` mode and checks `EXECUTION_DEVICES` before creating a request.
+Each case makes one blocking inference call. It converts FP16 outputs to
+floating-point values for comparison, flags nonfinite values, and records
+the maximum absolute error and the number of elements outside tolerance.
+[OpenVINO inference requests](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-request.html)
 
 ## Request execution and memory
 
