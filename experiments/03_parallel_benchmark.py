@@ -1,5 +1,6 @@
 """Measure the same synthetic CNN on the GPU, NPU, and both concurrently."""
 
+import argparse
 import json
 import platform
 import signal
@@ -20,12 +21,26 @@ import openvino as ov
 
 
 stress = import_module("02_npu_stress_test")
-INPUT_SHAPE = (1, 3, 224, 224)
-REQUESTS = 4
-WARMUP_REQUESTS = 3 * REQUESTS
-DURATION_SECONDS = 10
 PERFORMANCE_HINT = "THROUGHPUT"
 NS_PER_SECOND = stress.NS_PER_SECOND
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser.add_argument("--duration", type=float, default=10, help="Measurement window per scenario in seconds.")
+    parser.add_argument(
+        "--resolution", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"),
+        default=(224, 224), help="Static input resolution.",
+    )
+    parser.add_argument("--requests", type=int, default=4, help="Asynchronous requests per device.")
+    args = parser.parse_args()
+    if not 0.1 <= args.duration <= 3600:
+        parser.error("--duration must be between 0.1 and 3600 seconds.")
+    if any(size < 32 or size > 1024 or size % 4 for size in args.resolution):
+        parser.error("--resolution dimensions must be multiples of 4 between 32 and 1024.")
+    if not 1 <= args.requests <= 16:
+        parser.error("--requests must be between 1 and 16.")
+    return args
 
 
 @dataclass
@@ -37,28 +52,28 @@ class Device:
     compilation_seconds: float
 
 
-def prepare_device(core: ov.Core, model: ov.Model, inputs: np.ndarray, target: str) -> Device:
+def prepare_device(core: ov.Core, model: ov.Model, inputs: np.ndarray, target: str, requests: int) -> Device:
     full_name = core.get_property(target, "FULL_DEVICE_NAME")
     print(f"Compiling for {target} ({full_name})...", flush=True)
     started = perf_counter_ns()
     compiled = core.compile_model(
-        model, target, {"PERFORMANCE_HINT": PERFORMANCE_HINT, "PERFORMANCE_HINT_NUM_REQUESTS": REQUESTS}
+        model, target, {"PERFORMANCE_HINT": PERFORMANCE_HINT, "PERFORMANCE_HINT_NUM_REQUESTS": requests}
     )
     compilation_seconds = (perf_counter_ns() - started) / NS_PER_SECOND
     execution_devices = compiled.get_property("EXECUTION_DEVICES")
     if not execution_devices or any(device.split(".")[0] != target for device in execution_devices):
         raise RuntimeError(f"{target} compiled for unexpected devices: {execution_devices}")
     return Device(
-        ov.AsyncInferQueue(compiled, REQUESTS), ov.Tensor(inputs),
+        ov.AsyncInferQueue(compiled, requests), ov.Tensor(inputs),
         full_name, execution_devices, compilation_seconds,
     )
 
 
-def warm_up(device: Device, interrupted: Callable[[], bool]) -> float:
+def warm_up(device: Device, requests: int, interrupted: Callable[[], bool]) -> float:
     device.queue.set_callback(stress.validate_output)
     started = perf_counter_ns()
     try:
-        for _ in range(WARMUP_REQUESTS):
+        for _ in range(requests):
             if interrupted():
                 raise InterruptedError
             device.queue.start_async(device.tensor)
@@ -67,8 +82,11 @@ def warm_up(device: Device, interrupted: Callable[[], bool]) -> float:
     return (perf_counter_ns() - started) / NS_PER_SECOND
 
 
-def measure(devices: dict[str, Device], interrupted: Callable[[], bool]) -> dict:
-    warmup_seconds = {target: warm_up(device, interrupted) for target, device in devices.items()}
+def measure(devices: dict[str, Device], duration: float, interrupted: Callable[[], bool]) -> dict:
+    warmup_requests = {target: 3 * len(device.queue) for target, device in devices.items()}
+    warmup_seconds = {
+        target: warm_up(device, warmup_requests[target], interrupted) for target, device in devices.items()
+    }
     stats = {target: stress.LatencyStats() for target in devices}
     stop = Event()
     window_started_at = None
@@ -78,7 +96,7 @@ def measure(devices: dict[str, Device], interrupted: Callable[[], bool]) -> dict
         nonlocal window_started_at, started_ns, deadline_ns
         window_started_at = datetime.now(UTC)
         started_ns = perf_counter_ns()
-        deadline_ns = started_ns + DURATION_SECONDS * NS_PER_SECOND
+        deadline_ns = started_ns + int(duration * NS_PER_SECOND)
 
     def record(target: str, request: ov.InferRequest, submitted_ns: int) -> None:
         if perf_counter_ns() < deadline_ns:
@@ -112,7 +130,7 @@ def measure(devices: dict[str, Device], interrupted: Callable[[], bool]) -> dict
 
     if interrupted():
         raise InterruptedError
-    print(f"Measuring {' + '.join(devices)} for {DURATION_SECONDS} s...", flush=True)
+    print(f"Measuring {' + '.join(devices)} for {duration:g} s...", flush=True)
     with ThreadPoolExecutor(max_workers=len(devices)) as executor:
         workers = {target: executor.submit(submit, device) for target, device in devices.items()}
         submissions = {target: worker.result() for target, worker in workers.items()}
@@ -125,7 +143,7 @@ def measure(devices: dict[str, Device], interrupted: Callable[[], bool]) -> dict
         if not device_stats.completed or first_ns is None:
             raise RuntimeError(f"{target} completed no requests within the measurement window.")
         measurements[target] = {
-            "warmup_requests": WARMUP_REQUESTS,
+            "warmup_requests": warmup_requests[target],
             "warmup_seconds": warmup_seconds[target],
             "first_submission_offset_ms": (first_ns - started_ns) / 1_000_000,
             "completed_during_drain": count - device_stats.completed,
@@ -148,11 +166,31 @@ def degradation(baseline: dict, concurrent: dict) -> dict:
     }
 
 
-def benchmark(interrupted: Callable[[], bool]) -> Path:
+def print_summary(scenarios: dict, comparison: dict) -> None:
+    metrics = (
+        ("Throughput (req/s)", "throughput_requests_per_second", "throughput_decrease_percent"),
+        ("Mean latency (ms)", "mean_latency_ms", "mean_latency_increase_percent"),
+        ("p95 latency (ms)", "p95_latency_ms", "p95_latency_increase_percent"),
+    )
+    print(f"\n{'Device':<7} {'Metric':<20} {'Standalone':>11} {'Concurrent':>11} {'Degradation':>12}")
+    for target, changes in comparison.items():
+        standalone = scenarios[f"{target.lower()}_only"]["devices"][target]
+        concurrent = scenarios["gpu_and_npu"]["devices"][target]
+        for label, metric, change in metrics:
+            alone = f"{standalone[metric]:.3f}" if standalone[metric] is not None else "n/a"
+            together = f"{concurrent[metric]:.3f}" if concurrent[metric] is not None else "n/a"
+            percent = f"{changes[change]:+.2f}%" if changes[change] is not None else "n/a"
+            print(f"{target:<7} {label:<20} {alone:>11} {together:>11} {percent:>12}")
+    print("Positive degradation means lower throughput or higher latency.")
+
+
+def benchmark(args: argparse.Namespace, interrupted: Callable[[], bool]) -> Path:
     timestamp = datetime.now(UTC)
+    width, height = args.resolution
+    shape = (1, 3, height, width)
     rng = np.random.default_rng(stress.SEED)
-    model = stress.build_model(INPUT_SHAPE, rng)
-    inputs = rng.random(INPUT_SHAPE, dtype=np.float32).astype(np.float16)
+    model = stress.build_model(shape, rng)
+    inputs = rng.random(shape, dtype=np.float32).astype(np.float16)
     core = ov.Core()
     devices = {}
     for target in ("GPU", "NPU"):
@@ -160,12 +198,12 @@ def benchmark(interrupted: Callable[[], bool]) -> Path:
             raise InterruptedError
         if not any(device.split(".")[0] == target for device in core.available_devices):
             raise RuntimeError(f"OpenVINO did not discover a {target}.")
-        devices[target] = prepare_device(core, model, inputs, target)
+        devices[target] = prepare_device(core, model, inputs, target, args.requests)
 
     scenarios = {
-        "gpu_only": measure({"GPU": devices["GPU"]}, interrupted),
-        "npu_only": measure({"NPU": devices["NPU"]}, interrupted),
-        "gpu_and_npu": measure(devices, interrupted),
+        "gpu_only": measure({"GPU": devices["GPU"]}, args.duration, interrupted),
+        "npu_only": measure({"NPU": devices["NPU"]}, args.duration, interrupted),
+        "gpu_and_npu": measure(devices, args.duration, interrupted),
     }
     comparison = {
         target: degradation(
@@ -179,11 +217,11 @@ def benchmark(interrupted: Callable[[], bool]) -> Path:
         "python": platform.python_version(),
         "openvino": ov.__version__,
         "workload": "synthetic_fp16_cnn",
-        "input_shape_nchw": INPUT_SHAPE,
+        "input_shape_nchw": shape,
         "model_element_type": "FP16",
         "conv_layers": [{"channels": channels, "stride": stride} for channels, stride in stress.LAYERS],
         "random_seed": stress.SEED,
-        "concurrent_requests_per_device": REQUESTS,
+        "concurrent_requests_per_device": args.requests,
         "performance_hint": PERFORMANCE_HINT,
         "device_metadata": {
             target: {
@@ -193,7 +231,7 @@ def benchmark(interrupted: Callable[[], bool]) -> Path:
             }
             for target, device in devices.items()
         },
-        "measurement_window_seconds": DURATION_SECONDS,
+        "measurement_window_seconds": args.duration,
         "throughput_definition": "Completion callbacks within the common window divided by window seconds.",
         "latency_definition": "Host time from submission after a slot is idle to a callback within the window.",
         "scenarios": scenarios,
@@ -207,11 +245,12 @@ def benchmark(interrupted: Callable[[], bool]) -> Path:
     with path.open("x", encoding="utf-8") as file:
         json.dump(result, file, indent=2, allow_nan=False)
         file.write("\n")
-    print(json.dumps({"scenarios": scenarios, "degradation_vs_device_only": comparison}, indent=2))
+    print_summary(scenarios, comparison)
     return path
 
 
 def main() -> int:
+    args = parse_args()
     stop_requested = False
 
     def handle_interrupt(_signum: int, _frame: object) -> None:
@@ -220,7 +259,7 @@ def main() -> int:
 
     previous_handler = signal.signal(signal.SIGINT, handle_interrupt)
     try:
-        path = benchmark(lambda: stop_requested)
+        path = benchmark(args, lambda: stop_requested)
         print(f"Saved: {path}")
     except InterruptedError:
         print("Interrupted after draining in-flight requests.", file=sys.stderr)

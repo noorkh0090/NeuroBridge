@@ -1,0 +1,98 @@
+# Architecture
+
+NeuroBridge currently implements three Python experiments on the OpenVINO
+runtime. The CPU orchestrates work, the GPU and NPU execute the selected
+models, and callbacks report completion to the host. The experiments build
+models in memory from OpenVINO operators and NumPy arrays.
+
+## Hardware probe
+
+[01_hardware_probe.py](../experiments/01_hardware_probe.py) enumerates
+`Core.available_devices` and queries each device's name, architecture,
+supported properties, capabilities, and inference precision hint. It handles
+optional property failures individually so a discovery report can still be useful
+on a plugin with a different property set. The precision hint describes a
+runtime preference. [OpenVINO device properties](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/query-device-properties.html)
+
+The probe builds a small FP16 model with shape `[1, 1, 8, 8]`. A 3 × 3
+convolution with an all-ones kernel computes local sums. ReLU clamps negative
+values to zero. The probe compiles explicitly for `NPU`, verifies
+`EXECUTION_DEVICES`, and makes one blocking `infer()` call. NumPy constructs
+the expected output from sliding-window sums so the check verifies both output
+shape and numerical values. The probe measures compilation and the first
+synchronous inference call separately. The timed inference begins after
+request creation and ends before output validation.
+
+## Synthetic CNN
+
+[02_npu_stress_test.py](../experiments/02_npu_stress_test.py) builds the
+CNN with OpenVINO opset 13. [03_parallel_benchmark.py](../experiments/03_parallel_benchmark.py)
+imports the same model builder, random seed, warm-up output check, and latency
+accumulator. Input shape is static throughout a run. The CLI accepts width
+first, and the model uses NCHW order `[1, 3, height, width]`.
+
+| Stage | Output channels | Spatial stride | Operation |
+|---|---:|---:|---|
+| 1 | 24 | 2 | 3 × 3 convolution and ReLU |
+| 2 | 32 | 1 | 3 × 3 convolution and ReLU |
+| 3 | 48 | 2 | 3 × 3 convolution and ReLU |
+| 4 | 48 | 1 | 3 × 3 convolution and ReLU |
+| Output | 48 | — | Mean over height and width |
+
+All convolutions use padding of one on each side and dilation of one. The
+strided layers reduce spatial size while the later layers process more
+channels. Weights are drawn from a seed-0 normal distribution with a scale of
+`sqrt(2 / (9 × input_channels))` and cast to FP16. After building the
+weights, the same generator produces a uniform input that is also cast to
+FP16. Reusing the input removes per-request data generation from the
+measurements. Spatial pooling reduces the output to `[1, 48]`, keeping output
+sanity checks small. Every warm-up callback checks the output shape, FP16 data
+type, finite values, and a nonnegative, nonconstant range.
+
+## Request execution and memory
+
+The stress test compiles for `NPU` with the `THROUGHPUT` hint. The parallel
+test compiles separately for `GPU` and `NPU` and provides the configured request
+count as an additional compilation hint. Both validate that the compiled
+model reports only the requested device family. The queue depth limits
+the host's in-flight submissions, while actual scheduling is handled by the
+device plugin. [OpenVINO performance hints](https://docs.openvino.ai/2026/openvino-workflow/running-inference/optimize-inference/high-level-performance-hints.html)
+
+Each `AsyncInferQueue` preallocates a pool of inference requests. The producer
+waits for an idle slot before starting the latency clock and submits with
+`start_async()`. The completion callback updates a count, a latency sum, and
+a fixed-size histogram under a lock. Timed callbacks avoid reading output
+tensors. Each queue drains with `wait_all()` before the experiment reads its
+stats or leaves the scenario. [OpenVINO Python asynchronous inference](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-request/python-api-exclusives.html)
+
+The NPU stress test wraps an immutable NumPy input in one host tensor using
+`shared_memory=True`. This shares storage between NumPy and the OpenVINO
+host tensor. In the parallel test each device gets a separate host tensor
+with the same input values, and it reuses that tensor across its standalone
+and concurrent runs. The plugins handle transfers to their devices.
+[OpenVINO Python tensor memory](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-request/python-api-advanced-inference.html)
+
+## Parallel synchronization
+
+The parallel test compiles each device once. It warms the active queues
+before each scenario with three submissions per configured request slot.
+The warm-up loop runs one device at a time and drains each queue. The
+measurement uses one submission thread per active device. A barrier sets a
+common start and deadline with a monotonic clock before releasing the workers.
+This gives both devices the same window and lets each worker wait on its own
+queue without blocking submissions on the other device.
+
+Callbacks that arrive after the deadline are tracked separately by comparing
+submission and measured completion counts after the drain. The same window duration
+and accounting apply to standalone runs, so the degradation calculation uses
+comparable windows. The JSON records each device's first submission offset to
+show the host-side scheduling gap after barrier release. The
+[benchmark methodology](BENCHMARKS.md) describes the two experiments'
+different treatment of drained requests.
+
+## Future work
+
+Frame capture, frame interpolation, super-resolution, game integration, and
+GPU–NPU zero-copy interoperability are future work or research questions.
+The current measurements cover repeated synthetic inference on the tested
+hardware and runtime.
