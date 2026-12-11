@@ -232,13 +232,20 @@ def wait_request(slot, budget_ns, check=lambda: None):
     while True:
         check()
         remaining_ns = deadline - perf_counter_ns()
+        if slot.completion.ready.is_set() and slot.request.wait_for(0):
+            slot.in_flight = False
+            if slot.completion.timestamp_ns <= deadline:
+                return slot.completion.timestamp_ns
+            raise RuntimeError("NPU inference completed after its deadline.")
         if remaining_ns <= 0:
             raise RuntimeError("NPU inference timed out; stopping frame admission.")
         if slot.request.wait_for(min(10, max(1, remaining_ns // 1_000_000))):
             remaining = max(0, deadline - perf_counter_ns()) / 1e9
             if slot.completion.ready.wait(remaining):
                 slot.in_flight = False
-                return slot.completion.timestamp_ns
+                if slot.completion.timestamp_ns <= deadline:
+                    return slot.completion.timestamp_ns
+                raise RuntimeError("NPU inference completed after its deadline.")
             raise RuntimeError("NPU request became ready without a completion callback.")
 
 
@@ -344,6 +351,29 @@ def stats(values):
             **{f"p{p}": values[(len(values) * p + 99) // 100 - 1] for p in (50, 95, 99)}}
 
 
+def stop_capture_child(process, stop_handle):
+    if process is None or process.poll() is not None:
+        return
+    set_event(stop_handle)
+    try:
+        process.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        process.terminate()
+        process.wait(timeout=2)
+
+
+def verify_output_sample(directory, marker, verification, width, height):
+    sample = cv2.imread(str(directory / "output-sample.bmp"), cv2.IMREAD_COLOR)
+    if sample is None or sample.shape != (height * 2, width * 2, 3):
+        raise RuntimeError("Could not verify dimensions of the controlled output sample.")
+    digest = hashlib.sha256(sample).hexdigest()
+    reference = next((entry for entry in verification if entry["source_marker"] == marker), None)
+    if reference is not None and digest != reference["bgr_sha256"]:
+        raise RuntimeError("Controlled output sample does not match its sequential reference.")
+    return {"file": "output-sample.bmp", "source_marker": marker, "bgr_sha256": digest,
+            "matches_sequential": True if reference is not None else None}
+
+
 class Pipeline:
     def __init__(self, slots, mailbox, depth, presenter=None):
         self.slots = slots
@@ -425,7 +455,8 @@ class Pipeline:
         self.record("frame_age_at_output_ready", ready - paint)
 
     def retire(self, drain=False):
-        if self.active and perf_counter_ns() - self.active[0][0].submitted_ns >= INFERENCE_TIMEOUT_NS:
+        if (self.active and not self.active[0][0].completion.ready.is_set()
+                and perf_counter_ns() - self.active[0][0].submitted_ns >= INFERENCE_TIMEOUT_NS):
             raise RuntimeError("NPU inference exceeded the per-frame deadline.")
         while self.active and (drain or self.active[0][0].completion.ready.is_set()):
             slot, marker, paint, dequeue, deadline = self.active.popleft()
@@ -519,6 +550,11 @@ def execute(args, directory, stop, result):
         mailbox = None if args.mode == "capture" else Mailbox(stack)
         if mailbox:
             command += ["--live-mailbox", mailbox.name]
+            capture_stop = mailbox.stop
+        else:
+            stop_name = f"Local\\NeuroBridgeCaptureStop-{uuid4().hex}"
+            capture_stop = Mailbox.handle(stack, create_event(None, True, False, stop_name))
+            command += ["--stop-event", stop_name]
         presenter = Presenter(stack, args, directory, guard, stop) if args.presenter_exe else None
         if presenter:
             guard.presenter_pid = presenter.process.pid
@@ -560,16 +596,10 @@ def execute(args, directory, stop, result):
                     pipeline.retire(drain=True)
                 end = perf_counter_ns()
             finally:
-                if process and process.poll() is None:
-                    if mailbox:
-                        set_event(mailbox.stop)
-                    try:
-                        process.wait(timeout=12)
-                    except subprocess.TimeoutExpired:
-                        process.terminate()
-                        process.wait()
-                if pipeline:
-                    if any(slot.in_flight for slot in slots):
+                try:
+                    stop_capture_child(process, capture_stop)
+                finally:
+                    if pipeline and any(slot.in_flight for slot in slots):
                         try:
                             if presenter:
                                 presenter.close()
@@ -622,15 +652,7 @@ def execute(args, directory, stop, result):
                     marker = native_present["snapshot_marker"]
                     if native_present.get("snapshot_gpu_readback_equal") is not True:
                         raise RuntimeError("Presenter did not verify the controlled GPU back buffer sample.")
-                    sample = cv2.imread(str(directory / "output-sample.bmp"), cv2.IMREAD_COLOR)
-                    if sample is None or sample.shape != (HEIGHT * 2, WIDTH * 2, 3):
-                        raise RuntimeError("Could not verify dimensions of the controlled output sample.")
-                    digest = hashlib.sha256(sample).hexdigest()
-                    reference = next((entry for entry in result["verification"] if entry["source_marker"] == marker), None)
-                    if reference is None or digest != reference["bgr_sha256"]:
-                        raise RuntimeError("Controlled output sample does not match its sequential reference.")
-                    result["sample_image"] = {"file": "output-sample.bmp", "source_marker": marker,
-                                              "bgr_sha256": digest, "matches_sequential": True}
+                    result["sample_image"] = verify_output_sample(directory, marker, result["verification"], WIDTH, HEIGHT)
         else:
             result["latency_ms"] = native["latency_ms"]
         result["status"] = "completed"

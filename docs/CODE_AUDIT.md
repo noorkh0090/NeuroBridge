@@ -1,0 +1,58 @@
+# Engineering audit
+
+## Scope and sequence
+
+The first pass reviewed the Python experiments from hardware detection
+through live presentation, the native inference and interoperability
+benchmarks, WGC and DXGI components, CMake targets, test code, and the
+published benchmark descriptions. The review followed request and
+buffer ownership, capture and output mailbox transitions, clock
+boundaries, thermal decisions, and child-process shutdown. The fixes
+and regression checks below preceded external-window implementation.
+
+## Confirmed defects and regressions
+
+| Finding | Focused fix | Regression |
+|---|---|---|
+| Live request retirement applied the timeout to the consumer's current clock even when the callback had already completed on time. Waiting behind FIFO retirement could therefore misclassify a finished request as hung. | Use the recorded completion time after confirming runtime readiness. Keep a deadline for requests without a completed callback. | Simulated on-time completion retired long after its deadline, and a genuinely late completion. |
+| The offline async consumer inspected producer errors before joining the producer. An error raised during cancellation could be lost. | Inspect producer errors after joining and draining, with the original consumer exception still propagated when it fails first. | An injected decoder blocks until stop and then raises. Its error reaches the caller. |
+| The live wrapper's capture-only mode had no stop event. A Python-side safety or cancellation decision had to wait for the standalone native duration to elapse. | Supply a named stop event even without a frame mailbox. Native capture checks it during preflight and capture. The wrapper signals first and bounds its wait before terminating the isolated capture process. | Mock child verifies signal-before-wait ordering. The Release capture-only smoke exercised the new interface. |
+| An optional GPU sample could land on a marker for which the wrapper retained no sequential reference. That was reported as a pixel mismatch even when no comparison had been made. | Keep the dimension and GPU readback checks. Report the same-marker comparison as unavailable when its reference is missing. A real hash mismatch remains an error. | Tests cover both a missing marker and a divergent hash. |
+
+## Validation before external capture
+
+- The two existing unit tests passed before edits. After the fixes,
+  `python -m unittest discover -s experiments/tests` passed six tests,
+  and `python -m compileall -q experiments` succeeded.
+- MSVC built both Release Windows targets with Windows SDK 10.0.26100.0.
+  The two-second capture-only regression completed with 60 captured
+  frames. [Regression result](../results/code_audit/live_upscaling_20261211T195753.681611Z_c4b068/metrics.json)
+- The pinned ESPCN bytes and the BT.601 implementation were preserved.
+  Experiment 06 remains a standalone, synchronous reference. Live
+  reference checks rerun retained inputs synchronously in sequence.
+
+## Limits and deferred work
+
+- The IPC mailboxes are single-producer, single-consumer and use a
+  mutex plus an acknowledgement sequence. Each reader copies into
+  private storage before acknowledgement. The native presenter has
+  an isolated process lifetime, while unresolved NPU ownership stays
+  in-process until a terminal state is established. There is no
+  proven recovery for a device driver that never returns from its API.
+- Fixture capture uses paint markers to detect repeated or missed
+  source submissions. WGC surface timestamps have previously led
+  dequeue on this machine. They remain diagnostic. DXGI success
+  measures submission at the API, with physical display timing
+  unavailable.
+- The synthetic benchmarks have distinct measurement boundaries.
+  Experiment 02 includes drain in elapsed time. Experiment 03 and the
+  native parallel benchmark count only in-window completions. Existing
+  results preserve those definitions.
+- Multiple paths deliberately contain separate model loading, color
+  validation, or GPU staging code so historical and sequential results
+  can be reproduced. The review identified no measured justification
+  for consolidating them in this change. The existing Windows-only
+  experiments still need matching SDK/runtime tooling, a local graphics
+  session, and driver-provided telemetry. Earlier experiments expose
+  different thermal coverage. The live path requires valid temperature,
+  passive-limit and throttle readings before it starts.

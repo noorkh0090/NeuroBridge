@@ -417,7 +417,7 @@ public:
 
 struct Settings {
     fs::path root{L"results"};
-    std::wstring mailbox;
+    std::wstring mailbox, stop_event;
     int width{640}, height{360}, fps{30}, seconds{3};
     bool enabled{}, thermal_only{}, lifecycle{};
 };
@@ -446,6 +446,7 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--seconds") s.seconds = integer();
         else if (option == L"--output-dir") s.root = next();
         else if (option == L"--live-mailbox") s.mailbox = next();
+        else if (option == L"--stop-event") s.stop_event = next();
         else throw std::runtime_error("Unknown argument.");
     }
     require(s.enabled != s.thermal_only, "Select exactly one of --test-window or --thermal-only.");
@@ -565,7 +566,8 @@ struct Run {
 };
 
 void run_capture(const Settings& config, Fixture& fixture, Capture& capture, CounterQuery& pdh,
-                 Run& run, std::vector<Reading>& readings, const char*& status, LiveMailbox* mailbox) {
+                 Run& run, std::vector<Reading>& readings, const char*& status, LiveMailbox* mailbox,
+                 HANDLE stop_event) {
     unsigned id = 0;
     fixture.draw(id);
     const double setup = qpc_seconds();
@@ -581,7 +583,10 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
     require(bool(timer), "Could not create a high-resolution source pacing timer.");
     const HANDLE handles[] = {capture.signals->closed.get(), capture.signals->frame.get(), timer.get()};
     while (true) {
-        if (interrupted || (mailbox && mailbox->stopped())) { status = "interrupted"; break; }
+        if (interrupted || (mailbox && mailbox->stopped()) ||
+            (stop_event && WaitForSingleObject(stop_event, 0) == WAIT_OBJECT_0)) {
+            status = "interrupted"; break;
+        }
         MSG msg{};
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&msg);
         const auto now = qpc_seconds();
@@ -700,6 +705,9 @@ fs::path write_result(const Settings& config, const std::string& contents) {
 }
 
 int execute(const Settings& config) {
+    winrt::handle stop_event{config.stop_event.empty() ? nullptr :
+        OpenEventW(SYNCHRONIZE, FALSE, config.stop_event.c_str())};
+    require(config.stop_event.empty() || bool(stop_event), "Could not open capture stop event.");
     CounterQuery pdh;
     std::vector<Reading> readings;
     readings.reserve(20);
@@ -713,7 +721,9 @@ int execute(const Settings& config) {
         if (i) Sleep(1000);
         readings.push_back(sample(pdh));
         const auto& reading = readings.back();
-        if (interrupted) { status = "interrupted"; break; }
+        if (interrupted || (stop_event && WaitForSingleObject(stop_event.get(), 0) == WAIT_OBJECT_0)) {
+            status = "interrupted"; break;
+        }
         if (!reading.safety_valid || !reading.safe(abort_limit_c)) {
             status = reading.safety_valid ? "thermal_stop" : "thermal_unavailable";
             break;
@@ -729,7 +739,7 @@ int execute(const Settings& config) {
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             fixture = std::make_unique<Fixture>(config.width, config.height);
             capture = std::make_unique<Capture>(fixture->hwnd());
-            run_capture(config, *fixture, *capture, pdh, run, readings, status, mailbox.get());
+            run_capture(config, *fixture, *capture, pdh, run, readings, status, mailbox.get(), stop_event.get());
             readings.push_back(sample(pdh));
             if (!readings.back().safe(abort_limit_c)) status = "thermal_stop";
             const bool dimensions = config.lifecycle

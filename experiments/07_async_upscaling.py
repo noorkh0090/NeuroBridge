@@ -198,8 +198,6 @@ def process(reader, writer, slots, asynchronous, stop):
                     break
                 finish(slot, slot.submitted_ns, complete(slot))
                 free.put_nowait(slot)
-            if errors:
-                raise errors[0]
         finally:
             stop.set()
             producer.join()
@@ -207,6 +205,8 @@ def process(reader, writer, slots, asynchronous, stop):
                 for slot in slots:
                     if slot.in_flight:
                         drain.callback(complete, slot)
+        if errors:
+            raise errors[0]
     else:
         slot = slots[0]
         while not stop.is_set() and prepare(slot):
