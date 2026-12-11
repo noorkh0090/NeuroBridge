@@ -210,6 +210,33 @@ A rejected optional import is a probe result. A staging failure returns
 exit status 1 and records its error. See the [interoperability results](BENCHMARKS.md#gpu-and-npu-interoperability-and-host-staging)
 for device and driver details.
 
+## Upscale a still image
+
+The experiment uses the checked-in ESPCN x2 ONNX release and the existing
+Python packages OpenVINO, NumPy, and OpenCV (`cv2`). Model provenance,
+the published SHA-256, and the [Apache-2.0 license](../artifacts/espcn_x2/LICENSE)
+are in [artifacts/espcn_x2/](../artifacts/espcn_x2/). The repository's
+original code and synthetic test images use its MIT license.
+
+Run from the repository root. The second positional argument is the
+parent output directory. `--reference` is optional and should point to
+an aligned image with twice the input width and height. `--samples`
+sets the timed iterations per method from 1 to 100 (default 12).
+
+```powershell
+python experiments/05_image_upscaling.py artifacts/espcn_x2/fixtures/320x180_input.png results --reference artifacts/espcn_x2/fixtures/320x180_reference.png
+python experiments/05_image_upscaling.py artifacts/espcn_x2/fixtures/640x360_input.png results --reference artifacts/espcn_x2/fixtures/640x360_reference.png
+```
+
+Each invocation writes PNGs and `metrics.json` in a new timestamped
+`upscaling_…` subdirectory. The model runs explicitly on NPU and GPU.
+A GPU runtime error is recorded while the NPU and bicubic outputs remain
+available. The experiment returns exit status 1 on NPU failure or a
+failed numerical check. The input must decode as a still image within
+the 1,048,576-pixel experiment bound. Static device compilation can
+impose additional shape limits. Without a reference, the quality
+fields are `null`.
+
 ## Troubleshooting
 
 | Symptom | Check |

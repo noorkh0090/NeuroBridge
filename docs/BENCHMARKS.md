@@ -265,6 +265,43 @@ host allocation used as NPU input, and the measurements do not
 isolate physical DMA or driver-internal copies. They provide no
 evidence of GPU/NPU zero-copy or graphics-pipeline performance.
 
+## ESPCN 2× still-image super-resolution
+
+The [320 × 180 run](../results/upscaling_20261211T144427.340586Z_27d61ce0/metrics.json)
+and [640 × 360 run](../results/upscaling_20261211T144429.134651Z_293e9adc/metrics.json)
+used the Apache-2.0 [ESPCN 1.0.0 ONNX release](../artifacts/espcn_x2/provenance.json)
+with OpenVINO 2026.5.1. Both compiled and inferred on `NPU.0` and `GPU.0`
+with FP32 input and output tensors. No operation in the statically
+shaped graphs blocked compilation for either tested resolution.
+The unreshaped dynamic NPU graph failed compilation with
+`ZE_RESULT_ERROR_INVALID_ARGUMENT` and a negative shape dimension bound.
+The experiment reshapes the OpenVINO graph in memory for each input.
+
+The two fixtures are purpose-built synthetic images with gradients,
+colored shapes, edges, and fine patterns. The inputs are bicubic
+downsamples of their known 2× references. PSNR uses full-frame 8-bit
+color, and SSIM averages channel scores over valid 11 × 11 Gaussian
+windows. Bicubic times cover the resize. Device totals cover
+preprocessing, synchronous inference, and postprocessing. Decoding,
+encoding, compilation, three warm-ups, and numerical and quality checks
+are outside the 12 timed samples. Results record raw samples and p50/p95.
+
+| Input → output | Method | Pre (ms) | Inference (ms) | Post (ms) | Total mean / p95 (ms) | PSNR (dB) | SSIM |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 320 × 180 → 640 × 360 | Bicubic | — | — | — | 0.704 / 0.753 | 23.95 | 0.8634 |
+| 320 × 180 → 640 × 360 | NPU.0 | 0.212 | 4.873 | 3.877 | 8.962 / 9.835 | 26.16 | 0.9089 |
+| 320 × 180 → 640 × 360 | GPU.0 | 0.285 | 1.743 | 4.767 | 6.794 / 7.697 | 26.15 | 0.9074 |
+| 640 × 360 → 1280 × 720 | Bicubic | — | — | — | 2.432 / 2.746 | 24.72 | 0.9350 |
+| 640 × 360 → 1280 × 720 | NPU.0 | 1.020 | 17.831 | 17.492 | 36.343 / 38.292 | 28.73 | 0.9703 |
+| 640 × 360 → 1280 × 720 | GPU.0 | 1.138 | 7.314 | 18.939 | 27.391 / 28.971 | 28.73 | 0.9689 |
+
+Against the separate FP32 CPU reference, the maximum absolute normalized
+luminance error was 0.001197 and 0.001300 on the NPU and 0.008056 and
+0.006574 on the GPU, in resolution order. All four passed the 0.01
+absolute limit. The quality scores describe these two synthetic fixtures
+and their known degradation. Photographic quality, video, and game
+performance remain unmeasured.
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

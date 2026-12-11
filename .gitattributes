@@ -2,3 +2,4 @@
 /artifacts/benchmark_model/*/model.xml -text whitespace=trailing-space,space-before-tab,cr-at-eol
 /artifacts/benchmark_model/*/model.bin binary
 /artifacts/benchmark_model/*/*.fp16 binary
+/artifacts/espcn_x2/*.onnx binary

@@ -231,11 +231,30 @@ against known patterns. Blocking copy-call timing includes any
 synchronization inside the call. The probe measures inference submission
 and wait separately. [OpenVINO remote tensor API](https://docs.openvino.ai/2026/api/c_cpp_api/classov_1_1_remote_tensor.html)
 
+## Still-image ESPCN super-resolution
+
+[05_image_upscaling.py](../experiments/05_image_upscaling.py) loads the
+published 2× ESPCN ONNX model and specializes its FP32 NCHW input to the
+image size in the OpenVINO graph before compiling for each device. Three
+convolutions and two Tanh activations extract features. DepthToSpace
+performs the 2× sub-pixel rearrangement and Clip bounds the result.
+The graph consumes only normalized, studio-range BT.601 luminance.
+[Pinned upstream model release](https://github.com/clibdev/ESPCN-PyTorch/releases/tag/1.0.0)
+
+The image pipeline converts decoded BGR pixels to normalized YCbCr and
+feeds Y to the model. It quantizes the reconstructed Y to 8-bit levels,
+rebuilds Cb and Cr with bicubic interpolation, and converts the combined
+result back to BGR. It binds reusable FP32 input and output tensors to
+each inference request. The numerical check compares the resulting
+luminance with a separately compiled CPU FP32 reference, outside the
+measured loop. The RGB bicubic baseline resizes the original image.
+[Pinned upstream inference example](https://github.com/clibdev/ESPCN-PyTorch/blob/d2df4b3b9a275899538ce1909d5efec9cd808e94/inference.py)
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct
-  higher-resolution frames from lower-resolution inputs. Its evaluation
-  needs spatial quality and reconstruction latency measurements.
+  higher-resolution frames from lower-resolution inputs. The still-image
+  experiment provides initial spatial quality and latency measurements.
 - **Frame Generation** is an independent objective to synthesize additional
   frames between rendered frames. Its evaluation needs motion consistency,
   frame pacing, and end-to-end latency measurements.

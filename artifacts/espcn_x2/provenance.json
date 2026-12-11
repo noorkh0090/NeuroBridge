@@ -1,0 +1,17 @@
+{
+  "name": "ESPCN x2",
+  "file": "espcn-x2.onnx",
+  "source": "https://github.com/clibdev/ESPCN-PyTorch/releases/download/1.0.0/espcn-x2.onnx",
+  "release": "1.0.0",
+  "release_commit": "d2df4b3b9a275899538ce1909d5efec9cd808e94",
+  "training_upstream": "https://github.com/Lornatang/ESPCN-PyTorch",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE",
+  "sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044",
+  "bytes": 86884,
+  "onnx_ir_version": 8,
+  "onnx_opset": 17,
+  "onnx_operations": {"Conv": 3, "Tanh": 2, "Constant": 2, "DepthToSpace": 1, "Clip": 1},
+  "input": "FP32 NCHW [1,1,H,W], normalized MATLAB/BT.601 studio-range Y",
+  "output": "FP32 NCHW [1,1,2H,2W], super-resolved Y clipped to [0,1]"
+}

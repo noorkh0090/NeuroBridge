@@ -1,0 +1,262 @@
+{
+  "started_at_utc": "2026-12-11T14:44:27.340586+00:00",
+  "python": "3.14.7",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "model": {
+    "name": "ESPCN x2",
+    "source": "https://github.com/clibdev/ESPCN-PyTorch/releases/download/1.0.0/espcn-x2.onnx",
+    "release": "1.0.0",
+    "license": "Apache-2.0",
+    "sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044"
+  },
+  "input": "320x180_input.png",
+  "reference": "320x180_reference.png",
+  "input_resolution_wh": [
+    320,
+    180
+  ],
+  "output_resolution_wh": [
+    640,
+    360
+  ],
+  "warmup_iterations_per_method": 3,
+  "timed_iterations_per_method": 12,
+  "cpu_validation": {
+    "execution_devices": [
+      "CPU"
+    ],
+    "compilation_ms": 118.5711,
+    "precision_hint": "f32",
+    "absolute_tolerance": 0.01
+  },
+  "methods": {
+    "bicubic": {
+      "status": "passed",
+      "warmup_ms": 14.4365,
+      "latency_ms": {
+        "preprocessing": null,
+        "inference": null,
+        "postprocessing": null,
+        "total": {
+          "mean": 0.7043083333333334,
+          "p50": 0.7014,
+          "p95": 0.75319,
+          "samples": [
+            0.6694,
+            0.7103,
+            0.6703,
+            0.7413,
+            0.6836,
+            0.6725,
+            0.745,
+            0.6705,
+            0.6943,
+            0.7085,
+            0.7632,
+            0.7228
+          ]
+        }
+      },
+      "quality": {
+        "psnr_db": 23.948696169579847,
+        "ssim": 0.863379164030465,
+        "identical_to_reference": false
+      },
+      "image": "bicubic.png"
+    },
+    "npu": {
+      "status": "passed",
+      "execution_devices": [
+        "NPU.0"
+      ],
+      "compilation_ms": 40.5912,
+      "warmup_ms": 68.2225,
+      "latency_ms": {
+        "preprocessing": {
+          "mean": 0.2116916666666667,
+          "p50": 0.2151,
+          "p95": 0.28256,
+          "samples": [
+            0.1567,
+            0.1588,
+            0.135,
+            0.1672,
+            0.1368,
+            0.2695,
+            0.263,
+            0.2918,
+            0.1468,
+            0.2711,
+            0.2686,
+            0.275
+          ]
+        },
+        "inference": {
+          "mean": 4.8730416666666665,
+          "p50": 4.953049999999999,
+          "p95": 5.10878,
+          "samples": [
+            5.0433,
+            4.9894,
+            4.9326,
+            5.0915,
+            4.9735,
+            5.1299,
+            5.0744,
+            4.8876,
+            4.7422,
+            4.6405,
+            4.5798,
+            4.3918
+          ]
+        },
+        "postprocessing": {
+          "mean": 3.87745,
+          "p50": 4.0639,
+          "p95": 4.72982,
+          "samples": [
+            3.7164,
+            2.7036,
+            4.1185,
+            3.2242,
+            3.2456,
+            4.5597,
+            4.1769,
+            2.6861,
+            4.0093,
+            4.6013,
+            4.8847,
+            4.6031
+          ]
+        },
+        "total": {
+          "mean": 8.962183333333336,
+          "p50": 9.05125,
+          "p95": 9.8348,
+          "samples": [
+            8.9164,
+            7.8518,
+            9.1861,
+            8.4829,
+            8.3559,
+            9.9591,
+            9.5143,
+            7.8655,
+            8.8983,
+            9.5129,
+            9.7331,
+            9.2699
+          ]
+        }
+      },
+      "numerical_validation": {
+        "max_abs_error_vs_cpu_f32": 0.0011969208717346191,
+        "passed": true
+      },
+      "quality": {
+        "psnr_db": 26.15915887828031,
+        "ssim": 0.9088808067527779,
+        "identical_to_reference": false
+      },
+      "image": "npu.png"
+    },
+    "gpu": {
+      "status": "passed",
+      "execution_devices": [
+        "GPU.0"
+      ],
+      "compilation_ms": 272.6601,
+      "warmup_ms": 22.9101,
+      "latency_ms": {
+        "preprocessing": {
+          "mean": 0.28459166666666663,
+          "p50": 0.27790000000000004,
+          "p95": 0.36966999999999994,
+          "samples": [
+            0.4305,
+            0.2671,
+            0.3199,
+            0.3018,
+            0.1856,
+            0.2885,
+            0.2606,
+            0.2322,
+            0.3023,
+            0.28,
+            0.2758,
+            0.2708
+          ]
+        },
+        "inference": {
+          "mean": 1.7427333333333335,
+          "p50": 1.6789,
+          "p95": 2.0443599999999997,
+          "samples": [
+            1.6338,
+            1.5861,
+            2.1174,
+            1.7096,
+            1.8803,
+            1.6025,
+            1.582,
+            1.8785,
+            1.9846,
+            1.7335,
+            1.6482,
+            1.5563
+          ]
+        },
+        "postprocessing": {
+          "mean": 4.767058333333334,
+          "p50": 4.6837,
+          "p95": 5.6121099999999995,
+          "samples": [
+            5.3395,
+            4.6773,
+            4.1702,
+            4.668,
+            4.8963,
+            4.8088,
+            4.6573,
+            5.9453,
+            4.6901,
+            3.9822,
+            4.7466,
+            4.6231
+          ]
+        },
+        "total": {
+          "mean": 6.794383333333333,
+          "p50": 6.675000000000001,
+          "p95": 7.69729,
+          "samples": [
+            7.4038,
+            6.5305,
+            6.6075,
+            6.6794,
+            6.9622,
+            6.6998,
+            6.4999,
+            8.056,
+            6.977,
+            5.9957,
+            6.6706,
+            6.4502
+          ]
+        }
+      },
+      "numerical_validation": {
+        "max_abs_error_vs_cpu_f32": 0.00805586576461792,
+        "passed": true
+      },
+      "quality": {
+        "psnr_db": 26.14885573362471,
+        "ssim": 0.9074099934734112,
+        "identical_to_reference": false
+      },
+      "image": "gpu.png"
+    }
+  }
+}

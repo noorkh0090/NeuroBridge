@@ -1,0 +1,262 @@
+{
+  "started_at_utc": "2026-12-11T14:44:29.134651+00:00",
+  "python": "3.14.7",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "model": {
+    "name": "ESPCN x2",
+    "source": "https://github.com/clibdev/ESPCN-PyTorch/releases/download/1.0.0/espcn-x2.onnx",
+    "release": "1.0.0",
+    "license": "Apache-2.0",
+    "sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044"
+  },
+  "input": "640x360_input.png",
+  "reference": "640x360_reference.png",
+  "input_resolution_wh": [
+    640,
+    360
+  ],
+  "output_resolution_wh": [
+    1280,
+    720
+  ],
+  "warmup_iterations_per_method": 3,
+  "timed_iterations_per_method": 12,
+  "cpu_validation": {
+    "execution_devices": [
+      "CPU"
+    ],
+    "compilation_ms": 50.707,
+    "precision_hint": "f32",
+    "absolute_tolerance": 0.01
+  },
+  "methods": {
+    "bicubic": {
+      "status": "passed",
+      "warmup_ms": 11.5979,
+      "latency_ms": {
+        "preprocessing": null,
+        "inference": null,
+        "postprocessing": null,
+        "total": {
+          "mean": 2.4320749999999998,
+          "p50": 2.3592,
+          "p95": 2.7456399999999994,
+          "samples": [
+            2.3785,
+            3.1874,
+            2.3669,
+            2.3552,
+            2.3566,
+            2.3535,
+            2.3579,
+            2.3842,
+            2.3605,
+            2.3572,
+            2.3719,
+            2.3551
+          ]
+        }
+      },
+      "quality": {
+        "psnr_db": 24.722302609612036,
+        "ssim": 0.9349975307146248,
+        "identical_to_reference": false
+      },
+      "image": "bicubic.png"
+    },
+    "npu": {
+      "status": "passed",
+      "execution_devices": [
+        "NPU.0"
+      ],
+      "compilation_ms": 39.2699,
+      "warmup_ms": 138.0308,
+      "latency_ms": {
+        "preprocessing": {
+          "mean": 1.0198500000000001,
+          "p50": 1.0741,
+          "p95": 1.3190299999999997,
+          "samples": [
+            1.0335,
+            1.0387,
+            0.674,
+            1.1253,
+            1.1528,
+            1.1241,
+            0.6508,
+            1.1261,
+            1.1095,
+            0.9541,
+            0.7271,
+            1.5222
+          ]
+        },
+        "inference": {
+          "mean": 17.8307,
+          "p50": 18.000999999999998,
+          "p95": 18.69195,
+          "samples": [
+            18.0418,
+            18.5961,
+            18.3594,
+            18.2976,
+            18.8091,
+            18.0236,
+            17.7485,
+            17.9784,
+            17.3501,
+            16.6233,
+            16.9918,
+            17.1487
+          ]
+        },
+        "postprocessing": {
+          "mean": 17.492241666666665,
+          "p50": 17.9306,
+          "p95": 18.969935,
+          "samples": [
+            17.9545,
+            16.3751,
+            18.4383,
+            19.0823,
+            18.1548,
+            16.5637,
+            13.31,
+            17.499,
+            17.38,
+            18.878,
+            17.9067,
+            18.3645
+          ]
+        },
+        "total": {
+          "mean": 36.34279166666667,
+          "p50": 36.52945,
+          "p95": 38.291525,
+          "samples": [
+            37.0298,
+            36.0099,
+            37.4717,
+            38.5052,
+            38.1167,
+            35.7114,
+            31.7093,
+            36.6035,
+            35.8396,
+            36.4554,
+            35.6256,
+            37.0354
+          ]
+        }
+      },
+      "numerical_validation": {
+        "max_abs_error_vs_cpu_f32": 0.0013003349304199219,
+        "passed": true
+      },
+      "quality": {
+        "psnr_db": 28.734192305086758,
+        "ssim": 0.9703006784693317,
+        "identical_to_reference": false
+      },
+      "image": "npu.png"
+    },
+    "gpu": {
+      "status": "passed",
+      "execution_devices": [
+        "GPU.0"
+      ],
+      "compilation_ms": 244.0308,
+      "warmup_ms": 77.6378,
+      "latency_ms": {
+        "preprocessing": {
+          "mean": 1.1384666666666667,
+          "p50": 1.1559,
+          "p95": 1.311855,
+          "samples": [
+            1.1431,
+            1.2028,
+            1.2975,
+            1.1469,
+            0.7105,
+            1.0906,
+            1.3294,
+            1.1275,
+            1.1936,
+            1.0872,
+            1.1676,
+            1.1649
+          ]
+        },
+        "inference": {
+          "mean": 7.313666666666666,
+          "p50": 7.274850000000001,
+          "p95": 8.04379,
+          "samples": [
+            7.7556,
+            8.0266,
+            7.3715,
+            7.7574,
+            7.1782,
+            6.8612,
+            7.1096,
+            6.5338,
+            7.938,
+            6.5692,
+            8.0648,
+            6.5981
+          ]
+        },
+        "postprocessing": {
+          "mean": 18.938916666666668,
+          "p50": 18.9456,
+          "p95": 20.427364999999998,
+          "samples": [
+            20.4778,
+            19.4098,
+            18.4248,
+            18.5152,
+            19.8876,
+            20.3861,
+            19.298,
+            18.283,
+            19.2518,
+            18.6394,
+            17.9809,
+            16.7126
+          ]
+        },
+        "total": {
+          "mean": 27.391049999999996,
+          "p50": 27.578249999999997,
+          "p95": 28.970985,
+          "samples": [
+            29.3765,
+            28.6392,
+            27.0938,
+            27.4195,
+            27.7763,
+            28.3379,
+            27.737,
+            25.9443,
+            28.3834,
+            26.2958,
+            27.2133,
+            24.4756
+          ]
+        }
+      },
+      "numerical_validation": {
+        "max_abs_error_vs_cpu_f32": 0.006573975086212158,
+        "passed": true
+      },
+      "quality": {
+        "psnr_db": 28.73061118385442,
+        "ssim": 0.9689304709504213,
+        "identical_to_reference": false
+      },
+      "image": "gpu.png"
+    }
+  }
+}
