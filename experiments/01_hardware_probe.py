@@ -43,11 +43,16 @@ def verify_npu(core: ov.Core) -> None:
     inputs = np.arange(-32, 32, dtype=np.float16).reshape(shape)
     windows = np.lib.stride_tricks.sliding_window_view(inputs, (3, 3), axis=(2, 3))
     expected = np.maximum(windows.sum(axis=(-2, -1), dtype=np.float32), 0)
-    output = compiled.create_infer_request().infer(inputs)[compiled.output(0)]
+    request = compiled.create_infer_request()
+    started = perf_counter()
+    result = request.infer(inputs)
+    inference_ms = (perf_counter() - started) * 1_000
+    output = result[compiled.output(0)]
     if output.shape != expected.shape or not np.array_equal(output, expected):
         raise RuntimeError("NPU output did not match the expected convolution and ReLU.")
     print(f"\nNPU inference passed on {devices}.")
     print(f"Compilation: {compile_seconds:.3f} s")
+    print(f"First synchronous inference latency: {inference_ms:.3f} ms")
     print(f"Verified output: shape={output.shape}, dtype={output.dtype}")
 
 

@@ -11,8 +11,10 @@ python experiments/01_hardware_probe.py
 python experiments/02_npu_stress_test.py --duration 2 --resolution 224 224 --requests 4
 ```
 
-The probe checks a convolution and ReLU against a known output. Both experiments
-target `NPU` directly and verify the compiled model's execution device.
+The probe checks a convolution and ReLU against a known output. It reports
+compilation time separately from the wall-clock latency of the first synchronous
+inference call. Both experiments target `NPU` directly and verify the compiled
+model's execution device.
 
 The stress test uses a synthetic FP16 CNN with four convolution layers. Set
 `--duration` in seconds (default 30, range 0.1–3600), `--resolution WIDTH HEIGHT` (default
@@ -23,7 +25,8 @@ Latency runs from submission with an idle request slot to its completion callbac
 Percentiles use 0.1 ms histogram buckets and report the bucket's upper edge.
 A percentile at or above the 10 s histogram limit is recorded as `null`.
 
-Timestamped JSON files are saved under the Git-ignored `results/` directory.
+Timestamped JSON benchmark results under `results/` are intentionally tracked in
+Git for external review.
 Ctrl+C stops submissions, drains in-flight requests, and saves partial measurements
 if measurement has started. For a contention comparison, repeat the same game
 scenario with and without the stress test. Collect game frame times and power
