@@ -16,6 +16,8 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <iostream>
 #include <map>
@@ -415,6 +417,7 @@ public:
 
 struct Settings {
     fs::path root{L"results"};
+    std::wstring mailbox;
     int width{640}, height{360}, fps{30}, seconds{3};
     bool enabled{}, thermal_only{}, lifecycle{};
 };
@@ -442,6 +445,7 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--fps") s.fps = integer();
         else if (option == L"--seconds") s.seconds = integer();
         else if (option == L"--output-dir") s.root = next();
+        else if (option == L"--live-mailbox") s.mailbox = next();
         else throw std::runtime_error("Unknown argument.");
     }
     require(s.enabled != s.thermal_only, "Select exactly one of --test-window or --thermal-only.");
@@ -449,6 +453,8 @@ Settings arguments(int argc, wchar_t** argv) {
             "Select 640x360 or 1280x720.");
     require(s.fps == 30 || s.fps == 60, "Select 30 or 60 FPS.");
     require(s.seconds >= 2 && s.seconds <= 6, "Select a duration in [2, 6] seconds.");
+    require(s.mailbox.empty() || (s.enabled && !s.lifecycle && s.width == 640 && s.height == 360),
+            "The live mailbox requires the fixed 640x360 test window.");
     return s;
 }
 
@@ -494,20 +500,72 @@ struct Timing {
     }
 };
 
+// Python owns the named objects. The mutex covers metadata, pixels and acknowledgement.
+class LiveMailbox {
+    struct Header {
+        uint64_t sequence, acknowledged, marker;
+        double paint_qpc, dequeue_qpc, copied_qpc, deadline_qpc;
+    };
+    static_assert(sizeof(Header) == 56);
+    winrt::handle mapping_, mutex_, ready_, stop_;
+    void* view_{};
+
+public:
+    unsigned published{}, replaced{}, busy{};
+    Timing copy;
+
+    explicit LiveMailbox(const std::wstring& name)
+        : mapping_(OpenFileMappingW(FILE_MAP_WRITE, FALSE, (name + L".pixels").c_str())),
+          mutex_(OpenMutexW(SYNCHRONIZE | MUTEX_MODIFY_STATE, FALSE, (name + L".mutex").c_str())),
+          ready_(OpenEventW(EVENT_MODIFY_STATE, FALSE, (name + L".ready").c_str())),
+          stop_(OpenEventW(SYNCHRONIZE, FALSE, (name + L".stop").c_str())) {
+        require(mapping_ && mutex_ && ready_ && stop_, "Could not open live mailbox objects.");
+        view_ = MapViewOfFile(mapping_.get(), FILE_MAP_WRITE, 0, 0, sizeof(Header) + 640 * 360 * 3);
+        require(view_ != nullptr, "Could not map the live mailbox.");
+    }
+    ~LiveMailbox() { if (view_) UnmapViewOfFile(view_); }
+
+    bool stopped() const { return WaitForSingleObject(stop_.get(), 0) == WAIT_OBJECT_0; }
+
+    void publish(const std::vector<unsigned char>& pixels, unsigned marker,
+                 double paint, double dequeue, double deadline) {
+        require(pixels.size() == 640 * 360 * 3, "Unexpected size for a live frame.");
+        const auto lock = WaitForSingleObject(mutex_.get(), 0);
+        if (lock == WAIT_TIMEOUT) { ++busy; return; }
+        if (lock == WAIT_ABANDONED) ReleaseMutex(mutex_.get());
+        require(lock == WAIT_OBJECT_0, "Live mailbox mutex was lost.");
+        auto* bytes = static_cast<unsigned char*>(view_);
+        Header header{};
+        std::memcpy(&header, bytes, sizeof(header));
+        if (header.sequence != header.acknowledged) ++replaced;
+        const auto started = qpc_seconds();
+        std::memcpy(bytes + sizeof(Header), pixels.data(), pixels.size());
+        const auto copied = qpc_seconds();
+        ++published;
+        header = {published, header.acknowledged, marker, paint, dequeue, copied, deadline};
+        std::memcpy(bytes, &header, sizeof(header));
+        ReleaseMutex(mutex_.get());
+        SetEvent(ready_.get());
+        copy.add((copied - started) * 1000);
+    }
+};
+
 struct Run {
     std::array<double, 512> drawn{};
     std::array<bool, 512> seen{};
     unsigned submitted{}, distinct{}, skipped{}, frames{}, duplicate{}, mismatched{}, regression{}, unknown{};
     unsigned last_id{}, future_surface_timestamps{}, missing_surface_timestamps{};
     int last_width{}, last_height{};
+    unsigned future_after_readback{};
     bool window_closed{};
     double elapsed{}, begin{}, previous_arrival{}, previous_draw{};
     std::set<std::pair<int, int>> verified_sizes;
     Timing age, interval, source_interval, repaint_latency, submit, map, conversion;
+    Timing surface_lead;
 };
 
 void run_capture(const Settings& config, Fixture& fixture, Capture& capture, CounterQuery& pdh,
-                 Run& run, std::vector<Reading>& readings, const char*& status) {
+                 Run& run, std::vector<Reading>& readings, const char*& status, LiveMailbox* mailbox) {
     unsigned id = 0;
     fixture.draw(id);
     const double setup = qpc_seconds();
@@ -523,7 +581,7 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
     require(bool(timer), "Could not create a high-resolution source pacing timer.");
     const HANDLE handles[] = {capture.signals->closed.get(), capture.signals->frame.get(), timer.get()};
     while (true) {
-        if (interrupted) { status = "interrupted"; break; }
+        if (interrupted || (mailbox && mailbox->stopped())) { status = "interrupted"; break; }
         MSG msg{};
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&msg);
         const auto now = qpc_seconds();
@@ -580,6 +638,7 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
             capture.readback(frame, submit, map, convert);
             const auto marker = capture.marker();
             frame.Close();
+            const auto readback_done = qpc_seconds();
             if (dequeued < begin) continue;
             const bool in_window = dequeued < deadline;
             if (in_window) {
@@ -587,7 +646,11 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
                 run.last_width = size.Width;
                 run.last_height = size.Height;
                 if (stamp <= 0) ++run.missing_surface_timestamps;
-                else if (dequeued < stamp) ++run.future_surface_timestamps;
+                else if (dequeued < stamp) {
+                    ++run.future_surface_timestamps;
+                    run.surface_lead.add((stamp - dequeued) * 1000);
+                    if (readback_done < stamp) ++run.future_after_readback;
+                }
                 else run.age.add((dequeued - stamp) * 1000);
                 if (run.previous_arrival) run.interval.add((dequeued - run.previous_arrival) * 1000);
                 run.previous_arrival = dequeued;
@@ -605,6 +668,7 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
             if (run.seen[*marker]) { if (in_window) ++run.duplicate; continue; }
             run.seen[*marker] = true;
             ++run.distinct;
+            if (in_window && mailbox) mailbox->publish(capture.rgb, *marker, run.drawn[*marker], dequeued, deadline);
             if (dequeued >= run.drawn[*marker])
                 run.repaint_latency.add((dequeued - run.drawn[*marker]) * 1000);
         }
@@ -642,6 +706,7 @@ int execute(const Settings& config) {
     const char* status = "completed";
     std::unique_ptr<Fixture> fixture;
     std::unique_ptr<Capture> capture;
+    std::unique_ptr<LiveMailbox> mailbox;
     Run run;
     std::cout << std::boolalpha;
     for (int i = 0; i < (config.thermal_only ? 5 : 2); ++i) {
@@ -660,10 +725,11 @@ int execute(const Settings& config) {
     }
     if (config.enabled && std::string_view(status) == "completed") {
         try {
+            if (!config.mailbox.empty()) mailbox = std::make_unique<LiveMailbox>(config.mailbox);
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             fixture = std::make_unique<Fixture>(config.width, config.height);
             capture = std::make_unique<Capture>(fixture->hwnd());
-            run_capture(config, *fixture, *capture, pdh, run, readings, status);
+            run_capture(config, *fixture, *capture, pdh, run, readings, status, mailbox.get());
             readings.push_back(sample(pdh));
             if (!readings.back().safe(abort_limit_c)) status = "thermal_stop";
             const bool dimensions = config.lifecycle
@@ -701,6 +767,7 @@ int execute(const Settings& config) {
         << ",\"duplicate_measured_markers\":" << run.duplicate << ",\"integrity_failures\":" << run.mismatched
         << ",\"unknown_markers\":" << run.unknown << ",\"out_of_order_markers\":" << run.regression
         << ",\"future_surface_timestamps\":" << run.future_surface_timestamps
+        << ",\"future_surface_timestamps_after_readback\":" << run.future_after_readback
         << ",\"missing_surface_timestamps\":" << run.missing_surface_timestamps
         << ",\"verified_sizes_wh\":[";
     bool comma = false;
@@ -729,7 +796,14 @@ int execute(const Settings& config) {
     number(out, fixture ? std::optional<double>{double(fixture->peak_bytes())} : std::nullopt);
     out << ",\"gpu_utilization_scope\":\"busiest matched capture process engine, excludes external compositor process\""
         << ",\"npu_utilization\":null,\"npu_utilization_reason\":\"No NPU workload or device monitoring\"},"
-        << "\n\"thermal_limits_c\":{\"start_at_most\":" << start_limit_c << ",\"abort_at_or_above\":" << abort_limit_c
+        << "\n\"live_mailbox\":";
+    if (mailbox) {
+        out << "{\"published\":" << mailbox->published << ",\"replaced\":" << mailbox->replaced
+            << ",\"writer_busy_drops\":" << mailbox->busy << ",\"native_copy_ms\":";
+        mailbox->copy.write(out);
+        out << '}';
+    } else out << "null";
+    out << ",\"thermal_limits_c\":{\"start_at_most\":" << start_limit_c << ",\"abort_at_or_above\":" << abort_limit_c
         << "},\"telemetry\":[";
     for (size_t i = 0; i < readings.size(); ++i) {
         if (i) out << ',';
@@ -742,6 +816,7 @@ int execute(const Settings& config) {
         timing.write(out);
     };
     print("surface_timestamp_to_dequeue", run.age, true);
+    print("future_surface_lead_at_dequeue", run.surface_lead);
     print("dequeue_interval", run.interval);
     print("source_paint_interval", run.source_interval);
     print("first_observation_from_paint", run.repaint_latency);

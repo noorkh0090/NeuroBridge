@@ -342,6 +342,48 @@ its bitwise complement. The marker also associates observed content
 with the original paint time and identifies missed or repeated
 submissions.
 
+## Live capture-to-ESPCN bridge
+
+[`08_live_upscaling.py`](../experiments/08_live_upscaling.py) starts the
+native capture executable on its built-in test window. It reuses the
+pinned ESPCN model loader, explicit `NPU` compilation and execution
+check, and optimized BT.601 pipeline from experiments 05–07. The
+fixed 640 × 360 input is compiled once and produces 1280 × 720 BGR8.
+The native experiment's ordinary capture-only command still runs
+without Python or OpenVINO.
+
+The processes share one page-file-backed RGB mailbox. Windows
+named events signal readiness and shutdown. A mutex protects the
+frame ID, timestamps, pixels, and acknowledgement. The producer
+tries the mutex without blocking. It replaces an unread frame with
+the newest frame or drops the current frame if the reader owns the
+mutex. The consumer claims work only when an inference slot is free.
+It acknowledges the mailbox after copying and swapping RGB into
+the slot's private BGR buffer. Frames waiting more than 50 ms since
+dequeue, or admitted after the capture deadline, are discarded.
+
+Each of the one or two request slots owns its input, color workspace,
+bound tensors, and output. The consumer preprocesses and starts
+requests asynchronously. The completion callback records time and
+signals the consumer. FIFO retirement waits for the oldest accepted
+request, reconstructs color, and returns the slot only when output
+is ready. Completed requests drain on normal shutdown. No image is
+presented or saved. Two retained input/output pairs per NPU run are
+checked against the existing synchronous ESPCN sequence after timing.
+
+The path moves pixels through D3D11 staging, native RGB, shared host
+memory, and private Python buffers. The bridge probe measures both
+explicit host copies before NPU work is enabled. Keeping the Python
+consumer reuses the deployed OpenCV color code and avoids maintaining
+a separate C++ port of its resize, quantization, and color conversion.
+
+Source paint and native dequeue use QPC. Python brackets native QPC
+reads with `perf_counter_ns()` before comparing times across processes.
+The native result records WGC surface timestamps that are ahead of
+dequeue and whether they are still ahead after readback. Frame-marker
+timestamps provide the latency measurements used in the live
+comparison. [WGC timestamp contract](https://learn.microsoft.com/en-us/uwp/api/windows.graphics.capture.direct3d11captureframe.systemrelativetime)
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct
@@ -351,5 +393,5 @@ submissions.
   frames between rendered frames. Its evaluation needs motion consistency,
   frame pacing, and end-to-end latency measurements.
 
-Capture-to-inference integration, game integration, and GPU–NPU
-zero-copy interoperability remain future work or research questions.
+Display presentation, game integration, and GPU–NPU zero-copy
+interoperability remain future work or research questions.

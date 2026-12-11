@@ -608,6 +608,98 @@ reason, a passive limit below 100%, or a temperature of at least
 95 °C. It also samples immediately after the capture loop.
 [Microsoft ACPI thermal counters](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/examples--requirements-and-diagnostics)
 
+## Live capture-to-ESPCN validation
+
+The benchmark uses the same animated window and marker checks as the
+standalone capture experiment. The 640 × 360 source is paced at 30
+or 60 FPS for three seconds per run. Capture-only runs use the same
+native executable. The NPU runs use one or two independent request
+slots and compile and warm up before opening the window. The output
+is reconstructed 1280 × 720 BGR in memory.
+
+In a separate two-second, 60 FPS bridge-only probe, all 114 eligible
+markers crossed the mailbox. The native host copy had 0.086 ms p95,
+the consumer's RGB-to-BGR copy had 0.137 ms p95, and publish-to-reader
+wait had 0.101 ms p95. The native and consumer copies are measured
+separately from staging readback and inference. This overhead was
+small enough to keep the shared-memory bridge and reuse the existing
+OpenCV pipeline. The alternative would require a separately validated
+C++ color pipeline, so the comparison uses implementation effort
+alongside the bridge measurements.
+
+Capture latency starts immediately before the test window's draw
+and ends at the first WGC dequeue carrying that marker. Capture to
+output-ready begins at dequeue and ends after ESPCN color
+postprocessing. Frame age at output-ready starts at the draw and
+ends at the same output-ready event. Mailbox queue delay runs from
+the native payload copy finishing to the consumer acquiring the
+mailbox. Inference spans async submission through its callback.
+FIFO retirement wait spans that callback through the start of
+postprocessing.
+
+The native record distinguishes WGC frames dequeued during the run,
+unique measured source markers, and source submissions never
+observed. Its short end-of-run marker drain can count additional
+unique markers, but publishes only before the deadline. Integration
+drops include mailbox overwrite, a busy writer lock, expiry, and
+any unread frame remaining in the mailbox at shutdown. Accepted counts
+refer to markers copied into a private slot. Processed counts refer
+to synchronized inference results, and completed counts refer to
+reconstructed outputs. Unique output-ready FPS counts only outputs
+ready before the deadline, even when the corresponding timing
+distribution includes a drained in-flight request.
+
+| Source and mode | Unique capture FPS, runs 1 / 2 | Output-ready FPS, runs 1 / 2 | Source markers unobserved | Bridge drops before admission | Dequeue-to-output mean / p50 / p95 / p99 (ms) | Frame-age p95 (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| 30 FPS, capture only | 29.67 / 30.00 | — | 1 / 0 | — | — | — |
+| 30 FPS, NPU depth 1 | 29.67 / 29.67 | 29.33 / 29.67 | 1 / 1 | 0 / 0 | 21.57 / 21.18 / 24.50 / 29.31 | 51.87 |
+| 30 FPS, NPU depth 2 | 30.00 / 29.67 | 29.67 / 29.33 | 0 / 1 | 0 / 0 | 21.28 / 21.05 / 23.37 / 28.40 | 53.94 |
+| 60 FPS, capture only | 58.00 / 58.67 | — | 6 / 4 | — | — | — |
+| 60 FPS, NPU depth 1 | 57.67 / 58.67 | 57.00 / 57.67 | 7 / 4 | 1 / 2 | 17.69 / 16.20 / 28.21 / 36.59 | 38.77 |
+| 60 FPS, NPU depth 2 | 54.67 / 57.33 | 54.00 / 57.00 | 16 / 8 | 1 / 0 | 17.96 / 17.33 / 23.84 / 27.05 | 32.76 |
+
+Latency columns average the two individual run statistics.
+
+| Source and mode | Paint-to-dequeue p95 (ms) | Staging map p95 (ms) | Mailbox wait p95 (ms) | Preprocessing p95 (ms) | Inference p95 (ms) | Postprocessing p95 (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| 30 FPS, capture only | 31.51 | 0.99 | — | — | — | — |
+| 30 FPS, NPU depth 1 | 29.09 | 0.84 | 1.48 | 1.08 | 16.19 | 5.93 |
+| 30 FPS, NPU depth 2 | 32.85 | 0.86 | 0.09 | 1.19 | 15.35 | 6.20 |
+| 60 FPS, capture only | 12.08 | 0.87 | — | — | — | — |
+| 60 FPS, NPU depth 1 | 11.45 | 0.99 | 8.31 | 1.23 | 11.81 | 6.15 |
+| 60 FPS, NPU depth 2 | 8.78 | 1.06 | 2.88 | 1.45 | 11.15 | 6.87 |
+
+All eight NPU runs reported `NPU.0`, retired accepted markers in
+order, and matched two same-input sequential ESPCN outputs per run
+byte for byte. At 60 FPS, depth 2 had a smaller mailbox-delay tail
+and fewer bridge drops, while its two runs also captured fewer
+unique source markers. Two repetitions cannot separate capture
+variability from effects of the request count. Inference,
+postprocessing, and the capture cadence mattered more to frame age
+than the host copies.
+
+In-window Intel package power was 10.25–34.05 W and system CPU was
+0–22.5%. The busiest matched native capture GPU engine was
+1.15–2.80%, and the busiest matched Python NPU engine was 2.35–83.88%
+where available. These are process engine counters and package power.
+System RAM was 9.61–10.18 GiB. Working sets sampled in-window were
+59.1–60.9 MiB for the native process and 71.7–290.6 MiB for Python,
+including the capture-only wrapper. Each NPU slot owned 34.06 MiB
+of frame and workspace buffers. The bridge-only probe reached
+84.05 °C, the highest recorded temperature. The fixed restart
+and abort limits remained 75 °C and 95 °C, and neither process
+reported a thermal abort.
+
+In every run, all eight native QPC samples fell inside their Python
+clock brackets, which ranged from 0.4 to 4.2 µs. WGC surface timestamps
+were still ahead at dequeue for 1,709 of 1,710 frames and remained
+ahead after readback for 1,708. The steady scenario averages of
+the per-run p95 lead were 14.27–15.21 ms. The clock check rules out
+an epoch mismatch between the capture and consumer clocks. The
+reason for the compositor timestamp lead remains undetermined.
+The comparison uses the validated marker and QPC events.
+[Raw results and validation index](../results/live_upscaling_validation_20261211T192159.781964Z.json)
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

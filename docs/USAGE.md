@@ -325,6 +325,32 @@ matching ACPI zone coverage for high-precision and coarse temperature,
 throttle reason, and passive limit. It records missing readings as
 `null`. `--thermal-only` samples the counters without opening a window.
 
+## Run the controlled live ESPCN experiment
+
+Use the Release capture executable from the previous section and the
+Python environment used for experiment 07. The bridge only attaches
+to its own controlled 640 × 360 window. Select 30 or 60 FPS source
+pacing and use `--queue-depth 1` or `--queue-depth 2` for NPU runs.
+
+```powershell
+$capture = Join-Path $env:TEMP 'neurobridge-window-capture/Release/native_window_capture.exe'
+python experiments/08_live_upscaling.py --capture-exe $capture --mode capture --fps 30 --seconds 3
+python experiments/08_live_upscaling.py --capture-exe $capture --mode bridge --fps 60 --seconds 2
+python experiments/08_live_upscaling.py --capture-exe $capture --mode npu --fps 60 --queue-depth 2 --seconds 3
+```
+
+`capture` measures the native capture baseline. `bridge` measures
+host transfer without OpenVINO inference. `npu` measures the full
+pipeline through 1280 × 720 output-ready pixels in memory. Each run
+writes a timestamped result directory containing the live metrics and
+the native capture JSON. Keep the window visible and allow at least
+25 seconds of cooldown between runs. Both processes apply the 75 °C
+start and 95 °C stop gates and stop on unreliable safety readings
+or reported throttling. Exit 3 means cooldown is still required.
+Exit 4 means to stop the campaign and inspect the recorded safety
+samples. Ctrl+C stops admissions and lets submitted requests finish
+before releasing their buffers.
+
 ## Troubleshooting
 
 | Symptom | Check |
