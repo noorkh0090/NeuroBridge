@@ -1,6 +1,21 @@
 cmake_minimum_required(VERSION 3.26)
 project(neurobridge_native_validation LANGUAGES CXX)
 
+option(NEUROBRIDGE_CAPTURE_ONLY "Configure only the Windows capture experiment" OFF)
+if(WIN32)
+    add_executable(native_window_capture window_capture.cpp)
+    target_compile_features(native_window_capture PRIVATE cxx_std_17)
+    target_compile_definitions(native_window_capture PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    if(MSVC)
+        # The SDK's C++17 projection includes the deprecated coroutine header.
+        target_compile_definitions(native_window_capture PRIVATE _SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+    endif()
+    target_link_libraries(native_window_capture PRIVATE d3d11 dxgi windowsapp user32 gdi32 pdh psapi)
+endif()
+if(NEUROBRIDGE_CAPTURE_ONLY)
+    return()
+endif()
+
 find_package(OpenVINO REQUIRED COMPONENTS Runtime)
 find_package(Threads REQUIRED)
 

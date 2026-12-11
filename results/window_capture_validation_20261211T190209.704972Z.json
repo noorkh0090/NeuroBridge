@@ -1,0 +1,388 @@
+{
+  "indexed_utc": "2026-12-11T19:02:09.704972+00:00",
+  "historical_reading": {
+    "source": "previous post-benchmark console PDH spot check",
+    "raw_tenths_kelvin": 3692,
+    "converted_celsius": 96.05,
+    "throttle_reasons": 0,
+    "passive_limit_percent": 100,
+    "system_log_utc_query": [
+      "2026-12-11T18:40:00Z",
+      "2026-12-11T18:46:00Z"
+    ],
+    "system_log_providers": [
+      "Microsoft-Windows-Kernel-Power",
+      "Microsoft-Windows-Kernel-Processor-Power"
+    ],
+    "matching_events": 0,
+    "non_elevated_wmi_hresult": "0x80041003",
+    "independent_sensor_confirmation": null
+  },
+  "os_build": 26300,
+  "sdk": "10.0.26100.0",
+  "cmake": "4.4.4",
+  "desktop_wh_refresh_hz": [
+    1920,
+    1080,
+    60
+  ],
+  "capture_config": "Release",
+  "minimum_cooldown_seconds": 25,
+  "start_at_most_celsius": 75,
+  "abort_at_or_above_celsius": 95,
+  "planned_repetitions": 2,
+  "completed_lifecycle_runs": [
+    "results/window_capture_20261211T190137.821Z_8772.json"
+  ],
+  "records": [
+    {
+      "file": "results/window_capture_20261211T185500.387Z_23576.json",
+      "test": "window_capture",
+      "status": "verification_failed"
+    },
+    {
+      "file": "results/window_capture_20261211T185626.496Z_19884.json",
+      "test": "thermal_only",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T185628.256Z_25984.json",
+      "test": "window_capture",
+      "status": "thermal_gate"
+    },
+    {
+      "file": "results/window_capture_20261211T185709.604Z_22524.json",
+      "test": "window_capture",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T185740.832Z_4060.json",
+      "test": "window_capture",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T185812.073Z_19716.json",
+      "test": "window_capture",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T185901.717Z_3968.json",
+      "test": "window_capture",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T185932.923Z_13560.json",
+      "test": "window_capture",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T190004.255Z_20352.json",
+      "test": "window_capture",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T190035.508Z_3936.json",
+      "test": "window_capture",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T190106.680Z_2288.json",
+      "test": "window_capture",
+      "status": "completed"
+    },
+    {
+      "file": "results/window_capture_20261211T190137.821Z_8772.json",
+      "test": "window_lifecycle",
+      "status": "completed"
+    }
+  ],
+  "scenario_summary": {
+    "640x360@30": {
+      "captured_fps_runs": [
+        30.0,
+        30.0
+      ],
+      "source_submissions_runs": [
+        90,
+        90
+      ],
+      "unobserved_markers_runs": [
+        3,
+        1
+      ],
+      "peak_process_working_set_bytes_runs": [
+        61440000.0,
+        61587456.0
+      ],
+      "latency_ms_mean_of_run_statistics": {
+        "surface_timestamp_to_dequeue": null,
+        "dequeue_interval": {
+          "mean": 33.3259355,
+          "p50": 33.3143,
+          "p95": 34.0466,
+          "p99": 49.7101
+        },
+        "source_paint_interval": {
+          "mean": 33.3335985,
+          "p50": 33.346599999999995,
+          "p95": 33.6893,
+          "p99": 44.08695
+        },
+        "first_observation_from_paint": {
+          "mean": 24.095874,
+          "p50": 24.2794,
+          "p95": 24.8907,
+          "p99": 40.369600000000005
+        },
+        "d3d_copy_submit": {
+          "mean": 0.0091325,
+          "p50": 0.00835,
+          "p95": 0.0139,
+          "p99": 0.0289
+        },
+        "staging_map_wait": {
+          "mean": 0.7004815,
+          "p50": 0.6668499999999999,
+          "p95": 0.9924999999999999,
+          "p99": 1.2036
+        },
+        "bgra_to_rgb": {
+          "mean": 0.20689449999999998,
+          "p50": 0.19105,
+          "p95": 0.36660000000000004,
+          "p99": 0.4896
+        }
+      }
+    },
+    "640x360@60": {
+      "captured_fps_runs": [
+        58.333333,
+        57.333333
+      ],
+      "source_submissions_runs": [
+        180,
+        180
+      ],
+      "unobserved_markers_runs": [
+        15,
+        10
+      ],
+      "peak_process_working_set_bytes_runs": [
+        61448192.0,
+        61669376.0
+      ],
+      "latency_ms_mean_of_run_statistics": {
+        "surface_timestamp_to_dequeue": null,
+        "dequeue_interval": {
+          "mean": 17.2939565,
+          "p50": 16.7276,
+          "p95": 18.4844,
+          "p99": 33.2228
+        },
+        "source_paint_interval": {
+          "mean": 16.6688975,
+          "p50": 16.6793,
+          "p95": 17.14605,
+          "p99": 19.330849999999998
+        },
+        "first_observation_from_paint": {
+          "mean": 11.7437675,
+          "p50": 10.844149999999999,
+          "p95": 19.5127,
+          "p99": 27.6357
+        },
+        "d3d_copy_submit": {
+          "mean": 0.0086305,
+          "p50": 0.00805,
+          "p95": 0.01225,
+          "p99": 0.024550000000000002
+        },
+        "staging_map_wait": {
+          "mean": 0.661179,
+          "p50": 0.6161000000000001,
+          "p95": 1.0566499999999999,
+          "p99": 1.2676500000000002
+        },
+        "bgra_to_rgb": {
+          "mean": 0.214445,
+          "p50": 0.19995,
+          "p95": 0.33635,
+          "p99": 0.52285
+        }
+      }
+    },
+    "1280x720@30": {
+      "captured_fps_runs": [
+        30.0,
+        30.0
+      ],
+      "source_submissions_runs": [
+        90,
+        90
+      ],
+      "unobserved_markers_runs": [
+        1,
+        10
+      ],
+      "peak_process_working_set_bytes_runs": [
+        68714496.0,
+        68775936.0
+      ],
+      "latency_ms_mean_of_run_statistics": {
+        "surface_timestamp_to_dequeue": null,
+        "dequeue_interval": {
+          "mean": 33.3241895,
+          "p50": 33.3389,
+          "p95": 41.780550000000005,
+          "p99": 50.13485
+        },
+        "source_paint_interval": {
+          "mean": 33.3304785,
+          "p50": 33.3387,
+          "p95": 33.764849999999996,
+          "p99": 43.76975
+        },
+        "first_observation_from_paint": {
+          "mean": 28.795946999999998,
+          "p50": 30.0978,
+          "p95": 31.716,
+          "p99": 37.65025
+        },
+        "d3d_copy_submit": {
+          "mean": 0.010231,
+          "p50": 0.00895,
+          "p95": 0.0177,
+          "p99": 0.040400000000000005
+        },
+        "staging_map_wait": {
+          "mean": 0.820844,
+          "p50": 0.76445,
+          "p95": 1.29975,
+          "p99": 2.4482
+        },
+        "bgra_to_rgb": {
+          "mean": 0.8138215,
+          "p50": 0.8069,
+          "p95": 1.1545999999999998,
+          "p99": 1.6998000000000002
+        }
+      }
+    },
+    "1280x720@60": {
+      "captured_fps_runs": [
+        54.666667,
+        57.666667
+      ],
+      "source_submissions_runs": [
+        180,
+        180
+      ],
+      "unobserved_markers_runs": [
+        24,
+        21
+      ],
+      "peak_process_working_set_bytes_runs": [
+        68964352.0,
+        68644864.0
+      ],
+      "latency_ms_mean_of_run_statistics": {
+        "surface_timestamp_to_dequeue": {
+          "mean": 1.10945,
+          "p50": 1.0788,
+          "p95": 1.1401,
+          "p99": 1.1401
+        },
+        "dequeue_interval": {
+          "mean": 17.8202785,
+          "p50": 16.73425,
+          "p95": 25.787799999999997,
+          "p99": 33.6539
+        },
+        "source_paint_interval": {
+          "mean": 16.667504,
+          "p50": 16.6968,
+          "p95": 17.5664,
+          "p99": 20.30325
+        },
+        "first_observation_from_paint": {
+          "mean": 11.927609,
+          "p50": 11.16685,
+          "p95": 20.4208,
+          "p99": 27.99205
+        },
+        "d3d_copy_submit": {
+          "mean": 0.009613,
+          "p50": 0.00845,
+          "p95": 0.01665,
+          "p99": 0.02965
+        },
+        "staging_map_wait": {
+          "mean": 0.9099065,
+          "p50": 0.8422000000000001,
+          "p95": 1.5279500000000001,
+          "p99": 1.80375
+        },
+        "bgra_to_rgb": {
+          "mean": 0.739027,
+          "p50": 0.7031499999999999,
+          "p95": 1.22195,
+          "p99": 1.5689
+        }
+      }
+    }
+  },
+  "in_window_sample_bounds": {
+    "acpi_max_celsius": {
+      "count": 24,
+      "min": 66.05,
+      "max": 74.05
+    },
+    "process_working_set_bytes": {
+      "count": 24,
+      "min": 61046784.0,
+      "max": 68952064.0
+    },
+    "system_cpu_percent": {
+      "count": 24,
+      "min": 0.0,
+      "max": 24.067595
+    },
+    "package_watts": {
+      "count": 24,
+      "min": 13.951401,
+      "max": 35.180268
+    },
+    "capture_process_busiest_gpu_engine_percent": {
+      "count": 16,
+      "min": 0.84482,
+      "max": 2.734655
+    }
+  },
+  "sample_bounds_including_endpoints": {
+    "acpi_max_celsius": {
+      "count": 48,
+      "min": 66.05,
+      "max": 74.05
+    },
+    "process_working_set_bytes": {
+      "count": 48,
+      "min": 14127104.0,
+      "max": 68964352.0
+    },
+    "system_cpu_percent": {
+      "count": 42,
+      "min": 0.0,
+      "max": 100.0
+    },
+    "package_watts": {
+      "count": 48,
+      "min": 0.0,
+      "max": 117.920709
+    },
+    "capture_process_busiest_gpu_engine_percent": {
+      "count": 24,
+      "min": 0.609182,
+      "max": 2.734655
+    }
+  }
+}

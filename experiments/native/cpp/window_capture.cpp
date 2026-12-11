@@ -1,0 +1,779 @@
+#include <windows.h>
+#include <pdh.h>
+#include <pdhmsg.h>
+#include <psapi.h>
+#include <d3d11.h>
+#include <dxgi1_2.h>
+#include <windows.graphics.capture.interop.h>
+#include <windows.graphics.directx.direct3d11.interop.h>
+#include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Graphics.Capture.h>
+#include <winrt/Windows.Graphics.DirectX.Direct3D11.h>
+
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <filesystem>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <numeric>
+#include <optional>
+#include <set>
+#include <sstream>
+#include <stdexcept>
+#include <string_view>
+#include <vector>
+
+namespace {
+namespace wgc = winrt::Windows::Graphics::Capture;
+namespace dx = winrt::Windows::Graphics::DirectX;
+using winrt::Windows::Graphics::SizeInt32;
+using Seconds = std::chrono::duration<double>;
+namespace fs = std::filesystem;
+constexpr auto format = DXGI_FORMAT_B8G8R8A8_UNORM;
+constexpr auto pool_format = dx::DirectXPixelFormat::B8G8R8A8UIntNormalized;
+constexpr int pool_depth = 2;
+constexpr double start_limit_c = 75.0;
+constexpr double abort_limit_c = 95.0;
+constexpr COLORREF background = RGB(25, 82, 146);
+constexpr COLORREF swatch = RGB(212, 49, 100);
+std::atomic_bool interrupted{false};
+
+BOOL WINAPI stop_console(DWORD event) {
+    if (event != CTRL_C_EVENT && event != CTRL_BREAK_EVENT) return FALSE;
+    interrupted = true;
+    return TRUE;
+}
+
+double qpc_seconds() {
+    static const auto frequency = [] {
+        LARGE_INTEGER value{};
+        QueryPerformanceFrequency(&value);
+        return static_cast<double>(value.QuadPart);
+    }();
+    LARGE_INTEGER value{};
+    QueryPerformanceCounter(&value);
+    return value.QuadPart / frequency;
+}
+
+void require(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
+
+struct CounterQuery {
+    PDH_HQUERY query{};
+    PDH_HCOUNTER high{}, coarse{}, throttle{}, passive{}, cpu{}, power{}, engines{};
+    std::vector<PDH_FMT_COUNTERVALUE_ITEM_W> buffer;
+
+    PDH_HCOUNTER add(const wchar_t* path) {
+        PDH_HCOUNTER result{};
+        return query && PdhAddEnglishCounterW(query, path, 0, &result) == ERROR_SUCCESS ? result : nullptr;
+    }
+
+    CounterQuery() {
+        if (PdhOpenQueryW(nullptr, 0, &query) != ERROR_SUCCESS) return;
+        high = add(L"\\Thermal Zone Information(*)\\High Precision Temperature");
+        coarse = add(L"\\Thermal Zone Information(*)\\Temperature");
+        throttle = add(L"\\Thermal Zone Information(*)\\Throttle Reasons");
+        passive = add(L"\\Thermal Zone Information(*)\\% Passive Limit");
+        cpu = add(L"\\Processor(_Total)\\% Processor Time");
+        power = add(L"\\Energy Meter(*)\\Power");
+        engines = add(L"\\GPU Engine(*)\\Utilization Percentage");
+        PdhCollectQueryData(query);
+    }
+
+    ~CounterQuery() { if (query) PdhCloseQuery(query); }
+
+    std::map<std::wstring, double> values(PDH_HCOUNTER counter) {
+        DWORD bytes = 0, count = 0;
+        constexpr DWORD style = PDH_FMT_DOUBLE | PDH_FMT_NOCAP100;
+        if (!counter || PdhGetFormattedCounterArrayW(counter, style, &bytes, &count, nullptr) != PDH_MORE_DATA)
+            return {};
+        buffer.resize((bytes + sizeof(buffer[0]) - 1) / sizeof(buffer[0]));
+        if (PdhGetFormattedCounterArrayW(counter, style, &bytes, &count, buffer.data()) != ERROR_SUCCESS)
+            return {};
+        std::map<std::wstring, double> result;
+        for (DWORD i = 0; i < count; ++i) {
+            const auto& item = buffer[i];
+            auto status = item.FmtValue.CStatus;
+            if (item.szName && (status == PDH_CSTATUS_VALID_DATA || status == PDH_CSTATUS_NEW_DATA) &&
+                std::isfinite(item.FmtValue.doubleValue))
+                result.emplace(item.szName, item.FmtValue.doubleValue);
+        }
+        return result;
+    }
+};
+
+struct Reading {
+    double qpc{};
+    std::optional<double> high_raw, coarse_kelvin, temperature, throttle, passive;
+    std::optional<double> working_set, peak_working_set, ram_used, cpu, power, gpu_engine;
+    bool safety_valid{};
+    bool safe(double limit) const {
+        return safety_valid && *temperature < abort_limit_c && *temperature <= limit &&
+            *throttle == 0 && *passive >= 100;
+    }
+};
+
+Reading sample(CounterQuery& pdh) {
+    Reading r{};
+    r.qpc = qpc_seconds();
+    MEMORYSTATUSEX memory{sizeof(MEMORYSTATUSEX)};
+    if (GlobalMemoryStatusEx(&memory)) r.ram_used = double(memory.ullTotalPhys - memory.ullAvailPhys);
+    PROCESS_MEMORY_COUNTERS process{};
+    if (GetProcessMemoryInfo(GetCurrentProcess(), &process, sizeof(process))) {
+        r.working_set = double(process.WorkingSetSize);
+        r.peak_working_set = double(process.PeakWorkingSetSize);
+    }
+    if (!pdh.query || PdhCollectQueryData(pdh.query) != ERROR_SUCCESS) return r;
+    PDH_FMT_COUNTERVALUE cpu{};
+    if (pdh.cpu && PdhGetFormattedCounterValue(pdh.cpu, PDH_FMT_DOUBLE, nullptr, &cpu) == ERROR_SUCCESS &&
+        (cpu.CStatus == PDH_CSTATUS_VALID_DATA || cpu.CStatus == PDH_CSTATUS_NEW_DATA) &&
+        0 <= cpu.doubleValue && cpu.doubleValue <= 100)
+        r.cpu = cpu.doubleValue;
+    const auto power = pdh.values(pdh.power);
+    for (const auto& [name, value] : power)
+        if (_wcsicmp(name.c_str(), L"RAPL_Package0_PKG") == 0 && value >= 0) r.power = value / 1000;
+    const auto prefix = L"pid_" + std::to_wstring(GetCurrentProcessId()) + L"_";
+    for (const auto& [name, value] : pdh.values(pdh.engines))
+        if (name.compare(0, prefix.size(), prefix) == 0 && 0 <= value && value <= 100)
+            r.gpu_engine = std::max(r.gpu_engine.value_or(value), value);
+    const auto high = pdh.values(pdh.high);
+    const auto coarse = pdh.values(pdh.coarse);
+    const auto throttle = pdh.values(pdh.throttle);
+    const auto passive = pdh.values(pdh.passive);
+    r.safety_valid = !high.empty() && high.size() == coarse.size() &&
+        high.size() == throttle.size() && high.size() == passive.size();
+    for (const auto& [zone, raw] : high) {
+        r.high_raw = std::max(r.high_raw.value_or(raw), raw);
+        if (auto it = coarse.find(zone); it != coarse.end()) {
+            r.coarse_kelvin = std::max(r.coarse_kelvin.value_or(it->second), it->second);
+            if (std::abs(raw / 10 - it->second) > 1.0) r.safety_valid = false;
+        } else r.safety_valid = false;
+        if (auto it = throttle.find(zone); it != throttle.end() && it->second >= 0)
+            r.throttle = std::max(r.throttle.value_or(it->second), it->second);
+        else r.safety_valid = false;
+        if (auto it = passive.find(zone); it != passive.end() && it->second >= 0 && it->second <= 100)
+            r.passive = std::min(r.passive.value_or(it->second), it->second);
+        else r.safety_valid = false;
+        const double celsius = raw / 10 - 273.15;
+        if (celsius < 0 || celsius > 130) r.safety_valid = false;
+        else r.temperature = std::max(r.temperature.value_or(celsius), celsius);
+    }
+    return r;
+}
+
+class Fixture {
+    HWND hwnd_{};
+    HBRUSH background_brush_{CreateSolidBrush(background)};
+    HBRUSH swatch_brush_{CreateSolidBrush(swatch)};
+    HDC backing_{CreateCompatibleDC(nullptr)};
+    HBITMAP bitmap_{};
+    HGDIOBJ original_{};
+    int width_{}, height_{};
+    unsigned peak_bytes_{};
+
+    void allocate(int width, int height) {
+        if (bitmap_) {
+            SelectObject(backing_, original_);
+            DeleteObject(bitmap_);
+        }
+        BITMAPINFO info{};
+        info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        info.bmiHeader.biWidth = width;
+        info.bmiHeader.biHeight = -height;
+        info.bmiHeader.biPlanes = 1;
+        info.bmiHeader.biBitCount = 32;
+        info.bmiHeader.biCompression = BI_RGB;
+        void* pixels{};
+        bitmap_ = CreateDIBSection(backing_, &info, DIB_RGB_COLORS, &pixels, nullptr, 0);
+        require(bitmap_ != nullptr, "Could not allocate the fixture paint buffer.");
+        original_ = SelectObject(backing_, bitmap_);
+        width_ = width;
+        height_ = height;
+        peak_bytes_ = std::max(peak_bytes_, unsigned(width * height * 4));
+    }
+
+    static LRESULT CALLBACK dispatch(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
+        if (msg == WM_ERASEBKGND) return 1;
+        if (msg == WM_PAINT) {
+            PAINTSTRUCT paint{};
+            BeginPaint(hwnd, &paint);
+            EndPaint(hwnd, &paint);
+            return 0;
+        }
+        return DefWindowProcW(hwnd, msg, wparam, lparam);
+    }
+
+public:
+    Fixture(int width, int height) {
+        const auto instance = GetModuleHandleW(nullptr);
+        WNDCLASSW klass{};
+        klass.lpfnWndProc = dispatch;
+        klass.hInstance = instance;
+        klass.lpszClassName = L"NeuroBridgeCaptureFixture";
+        require(RegisterClassW(&klass) != 0, "Could not register the test window.");
+        hwnd_ = CreateWindowExW(WS_EX_APPWINDOW, klass.lpszClassName, L"NeuroBridge capture test",
+            WS_POPUP, 10, 10, width, height, nullptr, nullptr, instance, nullptr);
+        require(hwnd_ && backing_ && background_brush_ && swatch_brush_, "Could not create the test window.");
+        ShowWindow(hwnd_, SW_SHOWNORMAL);
+        UpdateWindow(hwnd_);
+    }
+    ~Fixture() {
+        close();
+        if (bitmap_) {
+            SelectObject(backing_, original_);
+            DeleteObject(bitmap_);
+        }
+        DeleteDC(backing_);
+        DeleteObject(background_brush_);
+        DeleteObject(swatch_brush_);
+    }
+    HWND hwnd() const { return hwnd_; }
+    unsigned peak_bytes() const { return peak_bytes_; }
+    void close() {
+        if (IsWindow(hwnd_)) DestroyWindow(hwnd_);
+    }
+    void resize(int width, int height) {
+        require(SetWindowPos(hwnd_, nullptr, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER) != 0,
+                "Could not resize the test window.");
+    }
+    void draw(unsigned id) {
+        RECT rect{};
+        require(GetClientRect(hwnd_, &rect) != 0, "Could not read the test window size.");
+        if (rect.right != width_ || rect.bottom != height_) allocate(rect.right, rect.bottom);
+        FillRect(backing_, &rect, background_brush_);
+        RECT chip{12, 12, 36, 36};
+        FillRect(backing_, &chip, swatch_brush_);
+        RECT motion{40 + int((id * 7) % (rect.right - 108)), 104, 0, 156};
+        motion.right = motion.left + 38;
+        FillRect(backing_, &motion, swatch_brush_);
+        const auto marker = (id & 0xffffu) | ((~id & 0xffffu) << 16);
+        for (int bit = 0; bit < 32; ++bit) {
+            RECT patch{8 + 12 * bit, 46, 18 + 12 * bit, 66};
+            const auto brush = GetStockObject((marker >> bit) & 1 ? WHITE_BRUSH : BLACK_BRUSH);
+            FillRect(backing_, &patch, static_cast<HBRUSH>(brush));
+        }
+        auto dc = GetDC(hwnd_);
+        require(dc != nullptr, "Could not paint the test window.");
+        const auto painted = BitBlt(dc, 0, 0, width_, height_, backing_, 0, 0, SRCCOPY);
+        GdiFlush();
+        ReleaseDC(hwnd_, dc);
+        require(painted != 0, "Could not present the fixture paint buffer.");
+    }
+};
+
+struct Signals {
+    winrt::handle frame{CreateEventW(nullptr, FALSE, FALSE, nullptr)};
+    winrt::handle closed{CreateEventW(nullptr, TRUE, FALSE, nullptr)};
+};
+
+class Capture {
+public:
+    winrt::com_ptr<ID3D11Device> device;
+    winrt::com_ptr<ID3D11DeviceContext> context;
+    dx::Direct3D11::IDirect3DDevice projected{nullptr};
+    wgc::GraphicsCaptureItem item{nullptr};
+    wgc::Direct3D11CaptureFramePool pool{nullptr};
+    wgc::GraphicsCaptureSession session{nullptr};
+    std::shared_ptr<Signals> signals{std::make_shared<Signals>()};
+    winrt::com_ptr<ID3D11Texture2D> staging;
+    std::vector<unsigned char> rgb;
+    SizeInt32 size{};
+    bool dxgi_output1{};
+    int recreations{};
+    int adapter_vendor{}, adapter_device{};
+    unsigned staging_bytes{}, row_pitch{};
+    unsigned max_staging_bytes{}, max_rgb_bytes{};
+    wgc::GraphicsCaptureItem::Closed_revoker on_closed;
+    wgc::Direct3D11CaptureFramePool::FrameArrived_revoker on_frame;
+
+    explicit Capture(HWND window) {
+        require(bool(signals->frame) && bool(signals->closed), "Could not allocate capture events.");
+        require(wgc::GraphicsCaptureSession::IsSupported(), "Windows Graphics Capture is unsupported.");
+        winrt::check_hresult(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
+            D3D11_CREATE_DEVICE_BGRA_SUPPORT, nullptr, 0, D3D11_SDK_VERSION, device.put(), nullptr, context.put()));
+        auto dxgi_device = device.as<IDXGIDevice>();
+        winrt::com_ptr<IDXGIAdapter> adapter;
+        winrt::check_hresult(dxgi_device->GetAdapter(adapter.put()));
+        DXGI_ADAPTER_DESC desc{};
+        winrt::check_hresult(adapter->GetDesc(&desc));
+        adapter_vendor = desc.VendorId;
+        adapter_device = desc.DeviceId;
+        for (UINT i = 0;; ++i) {
+            winrt::com_ptr<IDXGIOutput> output;
+            const auto status = adapter->EnumOutputs(i, output.put());
+            if (status == DXGI_ERROR_NOT_FOUND) break;
+            winrt::check_hresult(status);
+            dxgi_output1 = dxgi_output1 || bool(output.try_as<IDXGIOutput1>());
+        }
+        winrt::com_ptr<::IInspectable> inspectable;
+        winrt::check_hresult(CreateDirect3D11DeviceFromDXGIDevice(dxgi_device.get(), inspectable.put()));
+        projected = inspectable.as<dx::Direct3D11::IDirect3DDevice>();
+        auto interop = winrt::get_activation_factory<wgc::GraphicsCaptureItem, IGraphicsCaptureItemInterop>();
+        winrt::check_hresult(interop->CreateForWindow(window, winrt::guid_of<wgc::IGraphicsCaptureItem>(),
+            winrt::put_abi(item)));
+        allocate(item.Size());
+        pool = wgc::Direct3D11CaptureFramePool::CreateFreeThreaded(projected, pool_format, pool_depth, size);
+        session = pool.CreateCaptureSession(item);
+        session.IsCursorCaptureEnabled(false);
+        on_closed = item.Closed(winrt::auto_revoke, [state = signals](auto&&, auto&&) { SetEvent(state->closed.get()); });
+        on_frame = pool.FrameArrived(winrt::auto_revoke, [state = signals](auto&&, auto&&) { SetEvent(state->frame.get()); });
+        session.StartCapture();
+    }
+
+    ~Capture() {
+        on_frame.revoke();
+        on_closed.revoke();
+        try { if (session) session.Close(); } catch (const winrt::hresult_error&) {}
+        try { if (pool) pool.Close(); } catch (const winrt::hresult_error&) {}
+    }
+
+    void allocate(SizeInt32 new_size) {
+        require(new_size.Width >= 400 && new_size.Height >= 160 &&
+                new_size.Width <= 1920 && new_size.Height <= 1080, "Unexpected or unsupported capture size.");
+        size = new_size;
+        D3D11_TEXTURE2D_DESC desc{};
+        desc.Width = size.Width;
+        desc.Height = size.Height;
+        desc.MipLevels = desc.ArraySize = desc.SampleDesc.Count = 1;
+        desc.Format = format;
+        desc.Usage = D3D11_USAGE_STAGING;
+        desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        staging = nullptr;
+        winrt::check_hresult(device->CreateTexture2D(&desc, nullptr, staging.put()));
+        rgb.resize(static_cast<size_t>(size.Width) * size.Height * 3);
+        max_rgb_bytes = std::max(max_rgb_bytes, static_cast<unsigned>(rgb.size()));
+    }
+
+    void resize(SizeInt32 new_size) {
+        allocate(new_size);
+        pool.Recreate(projected, pool_format, pool_depth, new_size);
+        ++recreations;
+    }
+
+    void readback(const wgc::Direct3D11CaptureFrame& frame, double& submit_ms, double& map_ms, double& convert_ms) {
+        auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
+        winrt::com_ptr<ID3D11Texture2D> surface;
+        winrt::check_hresult(access->GetInterface(__uuidof(ID3D11Texture2D), surface.put_void()));
+        D3D11_TEXTURE2D_DESC desc{};
+        surface->GetDesc(&desc);
+        require(desc.Format == format && desc.Width >= UINT(size.Width) && desc.Height >= UINT(size.Height),
+                "Unexpected WGC texture format or dimensions.");
+        const auto copy_start = qpc_seconds();
+        D3D11_BOX box{0, 0, 0, UINT(size.Width), UINT(size.Height), 1};
+        context->CopySubresourceRegion(staging.get(), 0, 0, 0, 0, surface.get(), 0, &box);
+        const auto copy_end = qpc_seconds();
+        D3D11_MAPPED_SUBRESOURCE mapped{};
+        winrt::check_hresult(context->Map(staging.get(), 0, D3D11_MAP_READ, 0, &mapped));
+        const auto map_end = qpc_seconds();
+        row_pitch = mapped.RowPitch;
+        if (row_pitch < UINT(size.Width) * 4 || !mapped.pData) {
+            context->Unmap(staging.get(), 0);
+            throw std::runtime_error("Invalid staging buffer row pitch or data.");
+        }
+        staging_bytes = row_pitch * size.Height;
+        max_staging_bytes = std::max(max_staging_bytes, staging_bytes);
+        auto* out = rgb.data();
+        const auto* base = static_cast<const unsigned char*>(mapped.pData);
+        for (int y = 0; y < size.Height; ++y) {
+            auto* in = base + size_t(y) * row_pitch;
+            for (int x = 0; x < size.Width; ++x, in += 4, out += 3) {
+                out[0] = in[2];
+                out[1] = in[1];
+                out[2] = in[0];
+            }
+        }
+        const auto conversion_end = qpc_seconds();
+        context->Unmap(staging.get(), 0);
+        submit_ms = (copy_end - copy_start) * 1000;
+        map_ms = (map_end - copy_end) * 1000;
+        convert_ms = (conversion_end - map_end) * 1000;
+    }
+
+    std::optional<unsigned> marker() const {
+        const auto pixel = [&](int x, int y, COLORREF color) {
+            const auto i = (size_t(y) * size.Width + x) * 3;
+            return rgb[i] == GetRValue(color) && rgb[i + 1] == GetGValue(color) && rgb[i + 2] == GetBValue(color);
+        };
+        if (!pixel(24, 24, swatch) || !pixel(4, 4, background)) return {};
+        unsigned marker = 0;
+        for (int bit = 0; bit < 32; ++bit) {
+            const int x = 12 + 12 * bit;
+            if (pixel(x, 55, RGB(255, 255, 255))) marker |= 1u << bit;
+            else if (!pixel(x, 55, RGB(0, 0, 0))) return {};
+        }
+        const unsigned id = marker & 0xffff;
+        if ((marker >> 16) != ((~id) & 0xffffu)) return {};
+        return id;
+    }
+};
+
+struct Settings {
+    fs::path root{L"results"};
+    int width{640}, height{360}, fps{30}, seconds{3};
+    bool enabled{}, thermal_only{}, lifecycle{};
+};
+
+Settings arguments(int argc, wchar_t** argv) {
+    Settings s;
+    for (int i = 1; i < argc; ++i) {
+        const std::wstring option = argv[i];
+        const auto next = [&] {
+            require(i + 1 < argc, "Missing argument value.");
+            return std::wstring(argv[++i]);
+        };
+        const auto integer = [&] {
+            const auto value = next();
+            size_t used{};
+            const int n = std::stoi(value, &used);
+            require(used == value.size(), "Expected an integer argument.");
+            return n;
+        };
+        if (option == L"--test-window") s.enabled = true;
+        else if (option == L"--thermal-only") s.thermal_only = true;
+        else if (option == L"--lifecycle") s.lifecycle = true;
+        else if (option == L"--width") s.width = integer();
+        else if (option == L"--height") s.height = integer();
+        else if (option == L"--fps") s.fps = integer();
+        else if (option == L"--seconds") s.seconds = integer();
+        else if (option == L"--output-dir") s.root = next();
+        else throw std::runtime_error("Unknown argument.");
+    }
+    require(s.enabled != s.thermal_only, "Select exactly one of --test-window or --thermal-only.");
+    require((s.width == 640 && s.height == 360) || (s.width == 1280 && s.height == 720),
+            "Select 640x360 or 1280x720.");
+    require(s.fps == 30 || s.fps == 60, "Select 30 or 60 FPS.");
+    require(s.seconds >= 2 && s.seconds <= 6, "Select a duration in [2, 6] seconds.");
+    return s;
+}
+
+void number(std::ostream& out, std::optional<double> value) {
+    if (value) out << *value;
+    else out << "null";
+}
+
+void reading_json(std::ostream& out, const Reading& r) {
+    out << "{\"qpc_seconds\":" << r.qpc;
+    const auto property = [&](const char* name, auto value) {
+        out << ",\"" << name << "\":";
+        number(out, value);
+    };
+    property("acpi_high_precision_tenths_kelvin", r.high_raw);
+    property("acpi_coarse_kelvin", r.coarse_kelvin);
+    property("acpi_max_celsius", r.temperature);
+    property("throttle_reasons", r.throttle);
+    property("passive_limit_percent", r.passive);
+    property("system_ram_used_bytes", r.ram_used);
+    property("process_working_set_bytes", r.working_set);
+    property("process_peak_working_set_bytes", r.peak_working_set);
+    property("system_cpu_percent", r.cpu);
+    property("package_watts", r.power);
+    property("capture_process_busiest_gpu_engine_percent", r.gpu_engine);
+    out << ",\"safety_valid\":" << r.safety_valid << '}';
+}
+
+struct Timing {
+    std::vector<double> ms;
+    Timing() { ms.reserve(2048); }
+    void add(double value) {
+        require(ms.size() < 2048 && std::isfinite(value) && value >= 0, "Invalid or excessive timing samples.");
+        ms.push_back(value);
+    }
+    void write(std::ostream& out) {
+        if (ms.empty()) { out << "null"; return; }
+        std::sort(ms.begin(), ms.end());
+        const auto p = [&](double rank) { return ms[size_t(std::ceil(rank * ms.size())) - 1]; };
+        out << "{\"samples\":" << ms.size() << ",\"mean\":"
+            << std::accumulate(ms.begin(), ms.end(), 0.0) / ms.size()
+            << ",\"p50\":" << p(.50) << ",\"p95\":" << p(.95) << ",\"p99\":" << p(.99) << '}';
+    }
+};
+
+struct Run {
+    std::array<double, 512> drawn{};
+    std::array<bool, 512> seen{};
+    unsigned submitted{}, distinct{}, skipped{}, frames{}, duplicate{}, mismatched{}, regression{}, unknown{};
+    unsigned last_id{}, future_surface_timestamps{}, missing_surface_timestamps{};
+    int last_width{}, last_height{};
+    bool window_closed{};
+    double elapsed{}, begin{}, previous_arrival{}, previous_draw{};
+    std::set<std::pair<int, int>> verified_sizes;
+    Timing age, interval, source_interval, repaint_latency, submit, map, conversion;
+};
+
+void run_capture(const Settings& config, Fixture& fixture, Capture& capture, CounterQuery& pdh,
+                 Run& run, std::vector<Reading>& readings, const char*& status) {
+    unsigned id = 0;
+    fixture.draw(id);
+    const double setup = qpc_seconds();
+    const double begin = setup + 0.50;
+    run.begin = begin;
+    const double deadline = begin + config.seconds;
+    double next_draw = setup + 1.0 / config.fps;
+    double next_sample = setup + 1;
+    bool resized = false;
+    double close_deadline = 0;
+    winrt::handle timer{CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                              TIMER_MODIFY_STATE | SYNCHRONIZE)};
+    require(bool(timer), "Could not create a high-resolution source pacing timer.");
+    const HANDLE handles[] = {capture.signals->closed.get(), capture.signals->frame.get(), timer.get()};
+    while (true) {
+        if (interrupted) { status = "interrupted"; break; }
+        MSG msg{};
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&msg);
+        const auto now = qpc_seconds();
+        if (WaitForSingleObject(handles[0], 0) == WAIT_OBJECT_0) {
+            run.window_closed = true;
+            status = config.lifecycle && close_deadline ? "completed" : "window_closed";
+            break;
+        }
+        if (!IsWindow(fixture.hwnd()) && !close_deadline) close_deadline = now + 0.5;
+        if (now >= next_sample) {
+            readings.push_back(sample(pdh));
+            if (!readings.back().safe(abort_limit_c)) { status = "thermal_stop"; break; }
+            next_sample = now + 1;
+        }
+        if (config.lifecycle && !resized && now >= begin + config.seconds / 2.0) {
+            fixture.resize(config.width == 640 ? 1280 : 640, config.height == 360 ? 720 : 360);
+            resized = true;
+        }
+        if (now >= deadline + 0.15 && !close_deadline) {
+            if (!config.lifecycle) { status = "completed"; break; }
+            fixture.close();
+            close_deadline = now + 0.5;
+        }
+        if (close_deadline && now >= close_deadline) { status = "closure_event_timeout"; break; }
+
+        if (now >= next_draw && now < deadline && !close_deadline) {
+            const auto behind = static_cast<unsigned>((now - next_draw) * config.fps);
+            next_draw += (behind + 1.0) / config.fps;
+            const auto submission = qpc_seconds();
+            ++id;
+            require(id < run.drawn.size(), "Fixture frame capacity exceeded.");
+            if (submission >= begin) {
+                run.drawn[id] = submission;
+                ++run.submitted;
+                run.skipped += behind;
+                if (run.previous_draw) run.source_interval.add((submission - run.previous_draw) * 1000);
+                run.previous_draw = submission;
+            }
+            fixture.draw(id);
+        }
+
+        for (int i = 0; i < pool_depth; ++i) {
+            auto frame = capture.pool.TryGetNextFrame();
+            if (!frame) break;
+            const auto dequeued = qpc_seconds();
+            const auto size = frame.ContentSize();
+            if (size.Width != capture.size.Width || size.Height != capture.size.Height) {
+                frame.Close();
+                capture.resize(size);
+                break;
+            }
+            const auto stamp = frame.SystemRelativeTime().count() * 1e-7;
+            double submit{}, map{}, convert{};
+            capture.readback(frame, submit, map, convert);
+            const auto marker = capture.marker();
+            frame.Close();
+            if (dequeued < begin) continue;
+            const bool in_window = dequeued < deadline;
+            if (in_window) {
+                ++run.frames;
+                run.last_width = size.Width;
+                run.last_height = size.Height;
+                if (stamp <= 0) ++run.missing_surface_timestamps;
+                else if (dequeued < stamp) ++run.future_surface_timestamps;
+                else run.age.add((dequeued - stamp) * 1000);
+                if (run.previous_arrival) run.interval.add((dequeued - run.previous_arrival) * 1000);
+                run.previous_arrival = dequeued;
+                run.submit.add(submit);
+                run.map.add(map);
+                run.conversion.add(convert);
+                if (!marker) ++run.mismatched;
+                else run.verified_sizes.emplace(size.Width, size.Height);
+            }
+            if (!marker) continue;
+            if (*marker > id) { if (in_window) ++run.unknown; continue; }
+            if (*marker < run.last_id) { if (in_window) ++run.regression; continue; }
+            run.last_id = *marker;
+            if (!run.drawn[*marker]) continue;
+            if (run.seen[*marker]) { if (in_window) ++run.duplicate; continue; }
+            run.seen[*marker] = true;
+            ++run.distinct;
+            if (dequeued >= run.drawn[*marker])
+                run.repaint_latency.add((dequeued - run.drawn[*marker]) * 1000);
+        }
+        const auto wake = std::min({next_sample, close_deadline ? close_deadline : deadline + 0.15,
+                                    now < deadline ? next_draw : deadline + 0.15});
+        LARGE_INTEGER delay{};
+        delay.QuadPart = -std::max(1LL, static_cast<long long>((wake - qpc_seconds()) * 1e7));
+        require(SetWaitableTimer(timer.get(), &delay, 0, nullptr, nullptr, FALSE) != 0,
+                "Could not arm the source pacing timer.");
+        MsgWaitForMultipleObjectsEx(3, handles, 100, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+    }
+    run.elapsed = std::clamp(qpc_seconds() - begin, 0.0, double(config.seconds));
+}
+
+fs::path write_result(const Settings& config, const std::string& contents) {
+    fs::create_directories(config.root);
+    SYSTEMTIME utc{};
+    GetSystemTime(&utc);
+    wchar_t name[128]{};
+    swprintf_s(name, L"window_capture_%04d%02d%02dT%02d%02d%02d.%03dZ_%lu.json", utc.wYear,
+        utc.wMonth, utc.wDay, utc.wHour, utc.wMinute, utc.wSecond, utc.wMilliseconds, GetCurrentProcessId());
+    const auto path = config.root / name;
+    FILE* file{};
+    require(_wfopen_s(&file, path.c_str(), L"wbx") == 0, "Could not create timestamped result file.");
+    const bool written = std::fwrite(contents.data(), 1, contents.size(), file) == contents.size();
+    const bool closed = std::fclose(file) == 0;
+    require(written && closed, "Could not write the full capture result.");
+    return path;
+}
+
+int execute(const Settings& config) {
+    CounterQuery pdh;
+    std::vector<Reading> readings;
+    readings.reserve(20);
+    const char* status = "completed";
+    std::unique_ptr<Fixture> fixture;
+    std::unique_ptr<Capture> capture;
+    Run run;
+    std::cout << std::boolalpha;
+    for (int i = 0; i < (config.thermal_only ? 5 : 2); ++i) {
+        if (i) Sleep(1000);
+        readings.push_back(sample(pdh));
+        const auto& reading = readings.back();
+        if (interrupted) { status = "interrupted"; break; }
+        if (!reading.safety_valid || !reading.safe(abort_limit_c)) {
+            status = reading.safety_valid ? "thermal_stop" : "thermal_unavailable";
+            break;
+        }
+        if (!config.thermal_only && !reading.safe(start_limit_c)) {
+            status = "thermal_gate";
+            break;
+        }
+    }
+    if (config.enabled && std::string_view(status) == "completed") {
+        try {
+            SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+            fixture = std::make_unique<Fixture>(config.width, config.height);
+            capture = std::make_unique<Capture>(fixture->hwnd());
+            run_capture(config, *fixture, *capture, pdh, run, readings, status);
+            readings.push_back(sample(pdh));
+            if (!readings.back().safe(abort_limit_c)) status = "thermal_stop";
+            const bool dimensions = config.lifecycle
+                ? run.verified_sizes.count({640, 360}) && run.verified_sizes.count({1280, 720}) && run.window_closed
+                : capture->recreations == 0 && run.last_width == config.width && run.last_height == config.height;
+            if (std::string_view(status) == "completed" &&
+                (!run.frames || !run.distinct || run.unknown || run.mismatched || run.regression || !dimensions))
+                status = "verification_failed";
+        } catch (const winrt::hresult_error& error) {
+            std::cerr << "Capture HRESULT 0x" << std::hex << uint32_t(error.code().value) << std::dec
+                      << ": " << winrt::to_string(error.message()) << '\n';
+            status = "capture_api_error";
+        } catch (const std::exception& error) {
+            std::cerr << error.what() << '\n';
+            status = "capture_error";
+        }
+    }
+
+    const auto* c = capture.get();
+    std::ostringstream out;
+    out << std::boolalpha << std::fixed;
+    out.precision(6);
+    out << "{\n\"status\":\"" << status << "\",\"test\":\""
+        << (config.thermal_only ? "thermal_only" : config.lifecycle ? "window_lifecycle" : "window_capture")
+        << "\",\"target\":\"owned_explicit_test_window\",\"readback_path\":\"WGC_D3D11_BGRA_to_staging_Map_to_CPU_RGB\","
+        << "\n\"source_resolution_wh\":[" << config.width << ',' << config.height << "],\"source_target_fps\":"
+        << config.fps << ",\"duration_requested_s\":" << config.seconds << ",\"measurement_elapsed_s\":" << run.elapsed
+        << ",\"warmup_seconds\":0.5,\"marker_drain_seconds\":0.15,\"measurement_start_qpc_seconds\":" << run.begin
+        << ",\"captured_frames\":" << run.frames << ",\"captured_fps\":";
+    number(out, run.elapsed ? std::optional<double>{run.frames / run.elapsed} : std::nullopt);
+    out << ",\"source_submissions\":" << run.submitted << ",\"source_submitted_fps\":";
+    number(out, run.elapsed ? std::optional<double>{run.submitted / run.elapsed} : std::nullopt);
+    out << ",\"distinct_measured_markers\":" << run.distinct << ",\"source_timer_ticks_skipped\":" << run.skipped
+        << ",\"submitted_markers_not_observed\":" << run.submitted - run.distinct
+        << ",\"duplicate_measured_markers\":" << run.duplicate << ",\"integrity_failures\":" << run.mismatched
+        << ",\"unknown_markers\":" << run.unknown << ",\"out_of_order_markers\":" << run.regression
+        << ",\"future_surface_timestamps\":" << run.future_surface_timestamps
+        << ",\"missing_surface_timestamps\":" << run.missing_surface_timestamps
+        << ",\"verified_sizes_wh\":[";
+    bool comma = false;
+    for (auto [w, h] : run.verified_sizes) {
+        if (comma) out << ',';
+        out << '[' << w << ',' << h << ']';
+        comma = true;
+    }
+    out << "],\"window_closed_event\":" << run.window_closed << ",\"capabilities\":{\"wgc_session_started\":"
+        << bool(c) << ",\"dxgi_output1_available\":";
+    if (c) out << c->dxgi_output1;
+    else out << "null";
+    out << ",\"desktop_duplication_tested\":false,\"adapter_vendor_id\":";
+    if (c) out << c->adapter_vendor;
+    else out << "null";
+    out << ",\"adapter_device_id\":";
+    if (c) out << c->adapter_device;
+    else out << "null";
+    out << "},\"resources\":{\"wgc_pool_depth\":" << pool_depth << ",\"staging_textures\":1,\"pool_recreations\":";
+    number(out, c ? std::optional<double>{double(c->recreations)} : std::nullopt);
+    out << ",\"max_mapped_staging_footprint_bytes\":";
+    number(out, c ? std::optional<double>{double(c->max_staging_bytes)} : std::nullopt);
+    out << ",\"max_cpu_rgb_bytes\":";
+    number(out, c ? std::optional<double>{double(c->max_rgb_bytes)} : std::nullopt);
+    out << ",\"max_fixture_paint_buffer_bytes\":";
+    number(out, fixture ? std::optional<double>{double(fixture->peak_bytes())} : std::nullopt);
+    out << ",\"gpu_utilization_scope\":\"busiest matched capture process engine, excludes external compositor process\""
+        << ",\"npu_utilization\":null,\"npu_utilization_reason\":\"No NPU workload or device monitoring\"},"
+        << "\n\"thermal_limits_c\":{\"start_at_most\":" << start_limit_c << ",\"abort_at_or_above\":" << abort_limit_c
+        << "},\"telemetry\":[";
+    for (size_t i = 0; i < readings.size(); ++i) {
+        if (i) out << ',';
+        reading_json(out, readings[i]);
+    }
+    out << "],\n\"latency_ms\":{";
+    const auto print = [&](const char* name, Timing& timing, bool first = false) {
+        if (!first) out << ',';
+        out << '\"' << name << "\":";
+        timing.write(out);
+    };
+    print("surface_timestamp_to_dequeue", run.age, true);
+    print("dequeue_interval", run.interval);
+    print("source_paint_interval", run.source_interval);
+    print("first_observation_from_paint", run.repaint_latency);
+    print("d3d_copy_submit", run.submit);
+    print("staging_map_wait", run.map);
+    print("bgra_to_rgb", run.conversion);
+    out << "}}\n";
+    capture.reset();
+    fixture.reset();
+    const auto file = write_result(config, out.str());
+    std::wcout << L"Result: " << file.wstring() << L"\n";
+    std::cout << "Status: " << status << ", frames: " << run.frames << '\n';
+    if (std::string_view(status) == "interrupted") return 130;
+    if (std::string_view(status) == "thermal_gate") return 3;
+    if (std::string_view(status) == "thermal_unavailable" || std::string_view(status) == "thermal_stop") return 4;
+    return std::string_view(status) == "completed" ? 0 : 1;
+}
+} // namespace
+
+int wmain(int argc, wchar_t** argv) {
+    try {
+        const auto config = arguments(argc, argv);
+        require(SetConsoleCtrlHandler(stop_console, TRUE) != 0, "Could not register Ctrl+C handler.");
+        winrt::init_apartment(winrt::apartment_type::multi_threaded);
+        const int status = execute(config);
+        winrt::uninit_apartment();
+        return status;
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    } catch (const winrt::hresult_error& error) {
+        std::cerr << winrt::to_string(error.message()) << '\n';
+        return 1;
+    }
+}

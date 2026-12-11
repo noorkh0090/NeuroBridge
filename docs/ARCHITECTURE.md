@@ -310,6 +310,38 @@ the input for measurement. The reported slot bytes cover the owned
 arrays and bound tensors. OpenVINO, decoder, encoder, telemetry, and
 driver allocations contribute separately to process and system usage.
 
+## Native Windows test-window capture
+
+[`native_window_capture`](../experiments/native/cpp/window_capture.cpp)
+creates a borderless animated Win32 window only after the user selects
+`--test-window`. It passes that window's HWND to Windows Graphics
+Capture via `IGraphicsCaptureItemInterop::CreateForWindow`. The cursor is
+excluded, and Windows controls the capture indicator. SDK 10.0.26100.0
+provides both the Windows Graphics Capture interop and DXGI Desktop
+Duplication headers. The experiment queries `IDXGIOutput1` availability
+without duplicating any monitor. [Window capture API](https://learn.microsoft.com/windows/win32/api/windows.graphics.capture.interop/nf-windows-graphics-capture-interop-igraphicscaptureiteminterop-createforwindow) · [Desktop Duplication API](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/desktop-dup-api)
+
+A high-resolution waitable timer schedules paint submissions. Each
+submission draws the scene and frame ID into a reusable DIB, then blits
+the finished image to the window in one call. A free-threaded WGC pool
+owns two BGRA8 frame surfaces. The frame callback signals the main loop,
+which dequeues a frame, checks its dimensions and texture format, and
+copies its content rectangle to one reusable D3D11 staging texture.
+`Map(D3D11_MAP_READ)` synchronizes GPU work and exposes readback rows to the
+CPU. A row-pitch-aware conversion writes RGB8 into a reusable CPU buffer.
+This path performs GPU readback and a CPU copy during format conversion.
+The experiment saves timing and pixel-check counts only.
+[WGC frame pool and timestamps](https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture)
+
+The loop closes each frame before reusing the pool. It recreates the
+pool and buffers when the frame content size changes, after releasing
+the old frame. Window closure and Ctrl+C wake or stop the loop, and
+shutdown revokes callbacks and closes the capture session and pool.
+The RGB checks cover two known color patches and a frame marker with
+its bitwise complement. The marker also associates observed content
+with the original paint time and identifies missed or repeated
+submissions.
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct
@@ -319,6 +351,5 @@ driver allocations contribute separately to process and system usage.
   frames between rendered frames. Its evaluation needs motion consistency,
   frame pacing, and end-to-end latency measurements.
 
-Frame capture, game integration, and GPU–NPU zero-copy interoperability
-remain future work or research questions. The current measurements cover
-synthetic inference on the tested hardware and runtime.
+Capture-to-inference integration, game integration, and GPU–NPU
+zero-copy interoperability remain future work or research questions.

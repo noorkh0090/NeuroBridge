@@ -523,6 +523,91 @@ finished before the first one-second sample and retain endpoint readings
 and the process peak working set. The ACPI zone is a coarse thermal
 signal, separate from NPU die temperature.
 
+## Native Windows test-window capture
+
+The controlled animation ran on the 1920 × 1080, 60 Hz desktop using
+the Intel graphics adapter and Windows Graphics Capture. The Release
+target was built with MSVC 19.52.37029 and Windows SDK 10.0.26100.0 on
+Windows build 26300. The two source resolutions and pacing rates use
+the same fixture, pixel checks, two-frame pool, and staging path.
+The fixed three-second measurement follows 0.5 seconds of warm-up
+and allows up to 0.15 seconds after the window to observe a final
+submitted marker.
+
+Captured FPS counts WGC frames dequeued within the three seconds,
+including repeats. For each valid marker, paint-to-dequeue latency
+starts just before the source draw and ends at its first observed
+dequeue. Inter-arrival intervals use successive dequeue times. Copy
+submission, blocking staging-map time, and CPU BGRA8-to-RGB8 conversion
+are recorded independently. The map can include previously queued GPU
+work, so it measures the application's wait for readable data.
+A submitted marker that never appears is counted as unobserved.
+Window composition, coalescing, and the capture pipeline can each
+contribute to that count. Skipped source timer ticks are recorded
+separately.
+
+| Resolution and pacing | Captured FPS, runs 1 / 2 | Unobserved submitted markers, runs 1 / 2 | Paint to dequeue mean / p95 / p99 (ms) | Dequeue interval p95 (ms) | Staging map p95 (ms) | RGB conversion p95 (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| 640 × 360 at 30 FPS | 30.00 / 30.00 | 3 / 1 | 24.10 / 24.89 / 40.37 | 34.05 | 0.99 | 0.37 |
+| 640 × 360 at 60 FPS | 58.33 / 57.33 | 15 / 10 | 11.74 / 19.51 / 27.64 | 18.48 | 1.06 | 0.34 |
+| 1280 × 720 at 30 FPS | 30.00 / 30.00 | 1 / 10 | 28.80 / 31.72 / 37.65 | 41.78 | 1.30 | 1.15 |
+| 1280 × 720 at 60 FPS | 54.67 / 57.67 | 24 / 21 | 11.93 / 20.42 / 27.99 | 25.79 | 1.53 | 1.22 |
+
+The latency columns average the two per-run statistics. All eight
+passes submitted at the selected source rate with zero skipped timer
+ticks and zero pixel-check, unknown-marker, or ordering failures.
+Duplicates explain how 30 captured frames per second can coexist with
+unobserved source markers. Almost all WGC surface timestamps were
+ahead of the QPC time sampled at dequeue, leaving only two usable
+surface-age samples across the steady runs. The table uses the source
+marker's paint timestamp and the first dequeue where it appeared.
+
+Peak process working set was 58.6–58.8 MiB at 640 × 360 and
+65.5–65.8 MiB at 1280 × 720. The mapped staging footprint was
+0.88 / 3.52 MiB, the CPU RGB buffer was 0.66 / 2.64 MiB, and the
+fixture's paint buffer was 0.88 / 3.52 MiB. These buffer figures cover
+the application-visible resources, with driver and compositor memory
+outside that accounting. Within the steady measurement windows,
+system RAM use was 9.80–10.57 GiB, system CPU was 0–24.1%, package
+power was 14.0–35.2 W, and the busiest matched capture-process GPU
+engine was 0.84–2.73% where exposed. The GPU counter does not cover
+the compositor's process. NPU utilization was unavailable.
+
+The lifecycle run captured 90 frames, verified both sizes with zero
+pixel-check failures, recreated the pool once, and observed the WGC
+window-closed event. All completed capture runs sampled 66.05–74.05 °C
+with no reported throttling and a 100% passive limit. The record also
+preserves the initial smoke test that failed five pixel checks before
+the fixture switched to a single blit, and one refused start at
+75.05 °C. [Raw runs and validation index](../results/window_capture_validation_20261211T190209.704972Z.json)
+
+### Thermal safeguard and the previous post-run reading
+
+The earlier 96.05 °C observation came from the ACPI zone's
+`High Precision Temperature` counter. A raw value of 3692 tenths of
+kelvin converts to 96.05 °C. The same spot check reported a throttle
+reason of 0 and a 100% passive limit. Those counters do not disprove
+the temperature reading. It came after the benchmark window and
+outside the fixed-rate telemetry recorded in its results.
+
+The follow-up System log query for Kernel-Power and
+Kernel-Processor-Power in the 18:40–18:46 UTC window on December 11
+returned no matching events. Non-elevated WMI access to
+`MSAcpi_ThermalZoneTemperature` returned `0x80041003` (access denied).
+The new validation compares the high-precision value with the coarse
+temperature counter for every visible ACPI zone. The counters are two
+views of the same telemetry, so this checks scale and coverage without
+establishing an independent die-temperature reading. The historical
+spike's duration and cause remain unknown.
+
+The campaign waits at least 25 seconds between repetitions. Capture
+requires two valid samples at or below 75 °C, one second apart.
+During capture the process samples about once per second and stops
+for missing or inconsistent safety readings, any nonzero throttle
+reason, a passive limit below 100%, or a temperature of at least
+95 °C. It also samples immediately after the capture loop.
+[Microsoft ACPI thermal counters](https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/examples--requirements-and-diagnostics)
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

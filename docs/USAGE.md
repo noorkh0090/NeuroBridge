@@ -296,6 +296,35 @@ An interrupted run or a thermal warning can leave an incomplete
 output directory without a completed measurement record. A reported
 NPU compilation or execution failure stops the run.
 
+## Run native capture on the built-in test window
+
+Use an interactive Windows desktop with WGC and a hardware D3D11
+device. The capture-only Release build uses the Windows SDK and can
+be configured without OpenVINO.
+
+```powershell
+$build = Join-Path $env:TEMP 'neurobridge-window-capture'
+cmake -S experiments/native/cpp -B $build -G 'Visual Studio 18 2026' -A x64 -DNEUROBRIDGE_CAPTURE_ONLY=ON
+cmake --build $build --config Release --target native_window_capture
+$capture = Join-Path $build 'Release/native_window_capture.exe'
+& $capture --thermal-only
+& $capture --test-window --width 640 --height 360 --fps 30 --seconds 3
+```
+
+Use 640 × 360 or 1280 × 720, 30 or 60 FPS, and a duration of two to
+six seconds. `--lifecycle` changes to the other resolution mid-run and
+closes the window at the end. `--output-dir` defaults to `results/`;
+only a timestamped JSON record is written. Ctrl+C requests cleanup.
+Keep the test window visible during measurement.
+
+Leave at least 25 seconds between repetitions and wait for the
+thermal zone to return to at most 75 °C. Exit 3 indicates the
+cooldown gate held the run. Exit 4 indicates invalid safety counters
+or a thermal stop. Stop the campaign on exit 4. The safety check requires
+matching ACPI zone coverage for high-precision and coarse temperature,
+throttle reason, and passive limit. It records missing readings as
+`null`. `--thermal-only` samples the counters without opening a window.
+
 ## Troubleshooting
 
 | Symptom | Check |
