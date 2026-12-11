@@ -384,6 +384,44 @@ dequeue and whether they are still ahead after readback. Frame-marker
 timestamps provide the latency measurements used in the live
 comparison. [WGC timestamp contract](https://learn.microsoft.com/en-us/uwp/api/windows.graphics.capture.direct3d11captureframe.systemrelativetime)
 
+## Native presentation of live ESPCN output
+
+[`native_window_present`](../experiments/native/cpp/window_present.cpp)
+owns a separate Win32 output window and a hardware D3D11 device.
+The capture process remains bound to the animated source HWND.
+After FIFO NPU retirement, Python copies BGR8 into a second
+single-frame mailbox. Its sequence number, source marker, QPC
+timestamps, and pixels share one mutex. The writer replaces unread
+output with the newest completed frame or drops a frame if the
+reader holds the mutex. The native reader acknowledges the frame
+only after copying it to private storage. The NPU slot can then
+be reused independently of presentation.
+
+The presenter converts the private image to BGRA8 and uploads it
+to a fixed 1280 × 720, two-buffer DXGI flip-discard swap chain.
+It uses the frame-latency waitable object with a maximum latency
+of one, then calls `Present(1, DXGI_PRESENT_DO_NOT_WAIT)`.
+Resizing the window scales the fixed back buffer via DXGI.
+Minimization suppresses consumption, and the Win32 message pump
+stays responsive while waiting for queue capacity. A frame
+older than 100 ms from output-ready is discarded. Successful
+Present calls mark submission boundaries. GPU upload completion
+and physical scanout require separate measurement.
+[DXGI flip model](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/for-best-performance--use-dxgi-flip-model) · [DXGI Present flags](https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/dxgi-present)
+
+Python polls OpenVINO with `InferRequest.wait_for()` in bounded
+steps. A live request that exceeds 250 ms stops admissions.
+On failure or interruption, capture and presentation stop before
+pending requests are settled. Python calls `cancel()` on separate
+threads and retains each request and its buffers until the
+runtime confirms a terminal state. If cancellation cannot
+be confirmed, the buffers stay quarantined and the process
+waits without reopening capture or reusing the slot.
+The isolated presenter can be terminated after a shutdown
+timeout because it owns private host copies and GPU resources
+independent of NPU requests.
+[OpenVINO wait and cancellation](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-request.html)
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct
@@ -393,5 +431,5 @@ comparison. [WGC timestamp contract](https://learn.microsoft.com/en-us/uwp/api/w
   frames between rendered frames. Its evaluation needs motion consistency,
   frame pacing, and end-to-end latency measurements.
 
-Display presentation, game integration, and GPU–NPU zero-copy
+Physical display timing, game integration, and GPU–NPU zero-copy
 interoperability remain future work or research questions.

@@ -16,7 +16,7 @@ from contextlib import ExitStack
 from datetime import UTC, datetime
 from importlib import import_module
 from pathlib import Path
-from threading import Event
+from threading import Event, Lock, Thread
 from time import perf_counter_ns, sleep
 from uuid import uuid4
 
@@ -24,7 +24,7 @@ import cv2
 import numpy as np
 import openvino as ov
 
-from windows_telemetry import NPU, TEMP, WindowsTelemetry, bind, engine_prefix
+from windows_telemetry import GPU, NPU, TEMP, WindowsTelemetry, bind, engine_prefix
 
 offline = import_module("07_async_upscaling")
 image = offline.image
@@ -32,6 +32,8 @@ WIDTH, HEIGHT = 640, 360
 PAYLOAD_BYTES = WIDTH * HEIGHT * 3
 HEADER = struct.Struct("<QQQdddd")
 MAX_PENDING_NS = 50_000_000
+INFERENCE_TIMEOUT_NS = 250_000_000
+STARTUP_TIMEOUT_NS = 1_500_000_000
 WARMUP = 3
 
 kernel = ct.WinDLL("kernel32", use_last_error=True)
@@ -115,11 +117,184 @@ class Mailbox:
             release_mutex(self.mutex)
 
 
+class Presenter:
+    """One output mailbox and a separately stoppable native DXGI process."""
+
+    HEADER = struct.Struct("<QQQddddd")
+
+    def __init__(self, stack, args, directory, guard, stop):
+        self.name = f"Local\\NeuroBridgeOutput-{uuid4().hex}"
+        self.path = directory / "presentation.json"
+        size = self.HEADER.size + HEIGHT * WIDTH * 12
+        self.mapping = stack.enter_context(mmap.mmap(-1, size, tagname=self.name + ".out-pixels"))
+        self.lock = Mailbox.handle(stack, create_mutex(None, False, self.name + ".out-lock"))
+        self.ready = Mailbox.handle(stack, create_event(None, False, False, self.name + ".out-ready"))
+        self.stop = Mailbox.handle(stack, create_event(None, True, False, self.name + ".out-stop"))
+        started = Mailbox.handle(stack, create_event(None, True, False, self.name + ".out-started"))
+        self.frame = np.ndarray((HEIGHT * 2, WIDTH * 2, 3), np.uint8, buffer=self.mapping, offset=self.HEADER.size)
+        stack.callback(delattr, self, "frame")
+        self.published = self.replaced = self.busy = 0
+        self.copies = []
+        self.attempts = []
+        self.process = subprocess.Popen([str(args.presenter_exe.resolve()), self.name, str(self.path.resolve()),
+                                         str(int(args.sample_image)), str(int(args.simulate_present_stall))],
+                                        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+        stack.callback(self.close)
+        deadline = perf_counter_ns() + 5_000_000_000
+        while True:
+            self.check()
+            guard.check()
+            if stop.is_set():
+                raise KeyboardInterrupt
+            if perf_counter_ns() >= deadline:
+                raise RuntimeError("Native presenter startup timed out.")
+            status = wait_one(started, 10)
+            if status == 0:
+                break
+            if status != 258:
+                raise RuntimeError("Native presenter startup event failed.")
+
+    def check(self):
+        status = self.process.poll()
+        if status == 130:
+            raise KeyboardInterrupt
+        if status is not None:
+            raise RuntimeError(f"Native presenter exited with status {status}.")
+
+    def publish(self, pixels, marker, paint, dequeue, ready, deadline):
+        start = perf_counter_ns()
+        status = wait_one(self.lock, 0)
+        if status == 258:
+            self.busy += 1
+            self.attempts.append((perf_counter_ns() - start) / 1e6)
+            return
+        if status == 128:
+            release_mutex(self.lock)
+        if status != 0:
+            raise RuntimeError("Output mailbox mutex was lost.")
+        try:
+            sequence, acknowledged = struct.unpack_from("<QQ", self.mapping)
+            if sequence != acknowledged:
+                self.replaced += 1
+            copying = perf_counter_ns()
+            np.copyto(self.frame, pixels)
+            published = perf_counter_ns()
+            self.HEADER.pack_into(self.mapping, 0, sequence + 1, acknowledged, marker, paint / 1e9,
+                                  dequeue / 1e9, ready / 1e9, published / 1e9, deadline / 1e9)
+            self.published += 1
+            self.copies.append((published - copying) / 1e6)
+        finally:
+            release_mutex(self.lock)
+        if not set_event(self.ready):
+            raise RuntimeError("Could not notify the native presenter.")
+        self.attempts.append((perf_counter_ns() - start) / 1e6)
+
+    def close(self):
+        if self.process.poll() is None:
+            set_event(self.stop)
+            try:
+                self.process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                # This process owns only display resources and private copies, never NPU requests.
+                self.process.terminate()
+                self.process.wait(timeout=2)
+
+    def summarize(self, completed, interval):
+        self.close()
+        if self.process.returncode == 130:
+            raise KeyboardInterrupt
+        if self.process.returncode != 0:
+            raise RuntimeError(f"Native presenter exited with status {self.process.returncode}.")
+        native = json.loads(self.path.read_text(encoding="utf-8"))
+        markers = [entry["marker"] for entry in native["submissions"]]
+        if markers != sorted(set(markers)) or not set(markers).issubset(completed):
+            raise RuntimeError("Presented source markers did not match ordered NPU outputs.")
+        pending = self.published - self.replaced - native["acquired"]
+        submitted = len(markers)
+        dropped = native["expired"] + native["dxgi_busy"] + native["occluded"]
+        if (pending not in (0, 1) or self.published + self.busy != len(completed)
+                or native["acquired"] != submitted + dropped
+                or submitted != native["submitted_for_presentation"] or not submitted):
+            raise RuntimeError("Presentation ownership accounting did not balance.")
+        in_window = sum(item["in_window"] for item in native["submissions"])
+        return {"native_result": self.path.name, "published": self.published, "submitted": submitted,
+                "submitted_in_window": in_window, "unique_submission_fps": in_window / interval,
+                "drop_breakdown": {"overwritten": self.replaced, "writer_busy": self.busy,
+                                   "unread_at_shutdown": pending, "expired": native["expired"],
+                                   "dxgi_busy": native["dxgi_busy"], "occluded": native["occluded"]},
+                "dropped": self.replaced + self.busy + pending + dropped,
+                "python_copy_ms": stats(self.copies), "python_publish_attempt_ms": stats(self.attempts)}
+
+
+def wait_request(slot, budget_ns, check=lambda: None):
+    """Keep slot ownership until the runtime confirms the request is terminal."""
+    deadline = slot.submitted_ns + budget_ns
+    while True:
+        check()
+        remaining_ns = deadline - perf_counter_ns()
+        if remaining_ns <= 0:
+            raise RuntimeError("NPU inference timed out; stopping frame admission.")
+        if slot.request.wait_for(min(10, max(1, remaining_ns // 1_000_000))):
+            remaining = max(0, deadline - perf_counter_ns()) / 1e9
+            if slot.completion.ready.wait(remaining):
+                slot.in_flight = False
+                return slot.completion.timestamp_ns
+            raise RuntimeError("NPU request became ready without a completion callback.")
+
+
+def settle_cancelled(slots, result):
+    """Request cancellation off the control thread, without recycling a live slot."""
+    pending = {}
+    report = []
+    for slot in slots:
+        if not slot.in_flight:
+            continue
+        entry = {"cancel_returned": False, "terminal_confirmed": False, "quarantined": False}
+
+        def cancel(request=slot.request, record=entry):
+            try:
+                request.cancel()
+                record["cancel_returned"] = True
+            except RuntimeError as error:
+                record["cancel_error"] = str(error)
+
+        worker = Thread(target=cancel, name="openvino-cancel", daemon=True)
+        pending[id(slot)] = (slot, worker, entry)
+        report.append(entry)
+        worker.start()
+    if report:
+        result["inference_shutdown"] = report
+    timeout = perf_counter_ns() + INFERENCE_TIMEOUT_NS
+    while pending:
+        for key, (slot, worker, entry) in list(pending.items()):
+            if not worker.is_alive():
+                try:
+                    terminal = slot.request.wait_for(10)
+                except RuntimeError as error:
+                    # A completed callback or an acknowledged cancellation error establishes finality.
+                    terminal = slot.completion.ready.is_set() or (
+                        entry["cancel_returned"] and any(x in str(error).lower() for x in ("canceled", "cancelled")))
+                    if terminal:
+                        entry["terminal_status"] = str(error)
+                if terminal:
+                    entry["terminal_confirmed"] = True
+                    slot.in_flight = False
+                    del pending[key]
+                    continue
+            if perf_counter_ns() >= timeout and not entry["quarantined"]:
+                entry["quarantined"] = True
+                print("NPU did not settle after cancellation. Holding its buffers until terminal confirmation.",
+                      file=sys.stderr, flush=True)
+        if pending:
+            sleep(0.05)
+
+
 class Guard(WindowsTelemetry):
     """Cross-check the same ACPI fields that the native capture process checks."""
 
     def __init__(self, luids):
         super().__init__(luids)
+        self.presenter_pid = None
         self.failed = Event()
         self.reason = None
         add = bind(ct.WinDLL("pdh"), "PdhAddEnglishCounterW", wt.DWORD, wt.HANDLE,
@@ -143,6 +318,11 @@ class Guard(WindowsTelemetry):
                          and 0 <= throttle[k] and 0 <= passive[k] <= 100 for k in high))
         sample.update(safety_valid=valid, throttle_reasons=max(throttle.values(), default=None),
                       passive_limit_percent=min(passive.values(), default=None))
+        if self.presenter_pid is not None:
+            prefix = f"pid_{self.presenter_pid}_"
+            sample["presenter_process_busiest_gpu_engine_percent"] = max(
+                (value for name, value in self.counters.values(GPU)
+                 if name.startswith(prefix) and 0 <= value <= 100), default=None)
         if not valid or sample[TEMP] is None:
             self.reason = "Thermal safety counters are missing or inconsistent."
         elif sample[TEMP] >= 95 or sample["throttle_reasons"] or sample["passive_limit_percent"] < 100:
@@ -165,12 +345,13 @@ def stats(values):
 
 
 class Pipeline:
-    def __init__(self, slots, mailbox, depth):
+    def __init__(self, slots, mailbox, depth, presenter=None):
         self.slots = slots
         self.free = deque(slots)
         self.active = deque()
         self.mailbox = mailbox
         self.depth = depth
+        self.presenter = presenter
         self.sink = None if slots else np.empty((HEIGHT, WIDTH, 3), dtype=np.uint8)
         self.accepted = []
         self.processed = 0
@@ -187,13 +368,21 @@ class Pipeline:
             for _ in range(2)
         ] if slots else []
         self.reference_ids = []
+        self.callback_lock = Lock()
+        self.notify = True
 
         def notified(completion):
-            offline.Completion.mark(completion)
-            set_event(mailbox.ready)
+            with self.callback_lock:
+                offline.Completion.mark(completion)
+                if self.notify:
+                    set_event(mailbox.ready)
 
         for slot in slots:
             slot.request.set_callback(notified, slot.completion)
+
+    def stop_notifications(self):
+        with self.callback_lock:
+            self.notify = False
 
     def record(self, stage, nanoseconds):
         if nanoseconds < 0:
@@ -236,9 +425,11 @@ class Pipeline:
         self.record("frame_age_at_output_ready", ready - paint)
 
     def retire(self, drain=False):
+        if self.active and perf_counter_ns() - self.active[0][0].submitted_ns >= INFERENCE_TIMEOUT_NS:
+            raise RuntimeError("NPU inference exceeded the per-frame deadline.")
         while self.active and (drain or self.active[0][0].completion.ready.is_set()):
             slot, marker, paint, dequeue, deadline = self.active.popleft()
-            inference_done = offline.complete(slot)
+            inference_done = wait_request(slot, INFERENCE_TIMEOUT_NS)
             self.processed += 1
             self.callback_order.append((inference_done, marker))
             start = perf_counter_ns()
@@ -248,6 +439,8 @@ class Pipeline:
             self.record("ordered_retirement_wait", start - inference_done)
             self.record("postprocessing", ready - start)
             self.finish(marker, paint, dequeue, deadline, ready)
+            if self.presenter:
+                self.presenter.publish(slot.buffers.pixels, marker, paint, dequeue, ready, deadline)
             if len(self.completed) in (1, 30):
                 source, output = self.references[len(self.reference_ids)]
                 np.copyto(source, slot.buffers.image)
@@ -270,7 +463,8 @@ class Pipeline:
             np.copyto(slot.buffers.image, source)
             # Reproduce the synchronous optimized color/inference sequence from experiment 06.
             slot.buffers.preprocess()
-            slot.request.infer()
+            offline.submit(slot)
+            wait_request(slot, STARTUP_TIMEOUT_NS, guard.check)
             image.validate_luma(slot.buffers.output_tensor.data)
             slot.buffers.postprocess()
             guard.read()
@@ -303,6 +497,7 @@ def execute(args, directory, stop, result):
         slots = []
         if depth:
             slots, meta, luids = offline.allocate(WIDTH, HEIGHT, depth, True)
+            stack.callback(settle_cancelled, slots, result)
             result.update(meta)
             guard.engine_prefixes[NPU] = engine_prefix(luids.get("NPU", ""))
             started = perf_counter_ns()
@@ -314,7 +509,8 @@ def execute(args, directory, stop, result):
                     if stop.is_set():
                         raise KeyboardInterrupt
                     slot.buffers.preprocess()
-                    slot.request.infer()
+                    offline.submit(slot)
+                    wait_request(slot, STARTUP_TIMEOUT_NS, guard.check)
                     slot.buffers.postprocess()
                 image.validate_luma(slot.buffers.output_tensor.data)
             result["warmup_ms"] = (perf_counter_ns() - started) / 1e6
@@ -323,7 +519,12 @@ def execute(args, directory, stop, result):
         mailbox = None if args.mode == "capture" else Mailbox(stack)
         if mailbox:
             command += ["--live-mailbox", mailbox.name]
-        pipeline = Pipeline(slots, mailbox, depth) if mailbox else None
+        presenter = Presenter(stack, args, directory, guard, stop) if args.presenter_exe else None
+        if presenter:
+            guard.presenter_pid = presenter.process.pid
+        pipeline = Pipeline(slots, mailbox, depth, presenter) if mailbox else None
+        if pipeline:
+            stack.callback(pipeline.stop_notifications)
         before = guard.read()
         guard.check()
         start = perf_counter_ns()
@@ -339,6 +540,8 @@ def execute(args, directory, stop, result):
                         raise RuntimeError("Thermal safety sampling failed.") from window.error
                     if stop.is_set():
                         raise KeyboardInterrupt
+                    if presenter:
+                        presenter.check()
                     if pipeline:
                         pipeline.retire()
                         if not pipeline.accept():
@@ -351,6 +554,9 @@ def execute(args, directory, stop, result):
                         process.returncode, "capture_failed")
                     raise RuntimeError(f"Capture tool exited with status {process.returncode}.")
                 if pipeline:
+                    guard.check()
+                    if stop.is_set():
+                        raise KeyboardInterrupt
                     pipeline.retire(drain=True)
                 end = perf_counter_ns()
             finally:
@@ -363,10 +569,12 @@ def execute(args, directory, stop, result):
                         process.terminate()
                         process.wait()
                 if pipeline:
-                    with ExitStack() as drain:
-                        for slot in slots:
-                            if slot.in_flight:
-                                drain.callback(offline.complete, slot)
+                    if any(slot.in_flight for slot in slots):
+                        try:
+                            if presenter:
+                                presenter.close()
+                        finally:
+                            settle_cancelled(slots, result)
                 window.deadline_ns = end if end > start else perf_counter_ns()
         native_results = list(directory.glob("window_capture_*.json"))
         if len(native_results) != 1:
@@ -407,6 +615,22 @@ def execute(args, directory, stop, result):
                 shared_mailbox_bytes=HEADER.size + PAYLOAD_BYTES,
             )
             result["verification"] = pipeline.validate_references(guard, stop)
+            if presenter:
+                result["presentation"] = presenter.summarize(pipeline.completed, interval)
+                if args.sample_image:
+                    native_present = json.loads(presenter.path.read_text(encoding="utf-8"))
+                    marker = native_present["snapshot_marker"]
+                    if native_present.get("snapshot_gpu_readback_equal") is not True:
+                        raise RuntimeError("Presenter did not verify the controlled GPU back buffer sample.")
+                    sample = cv2.imread(str(directory / "output-sample.bmp"), cv2.IMREAD_COLOR)
+                    if sample is None or sample.shape != (HEIGHT * 2, WIDTH * 2, 3):
+                        raise RuntimeError("Could not verify dimensions of the controlled output sample.")
+                    digest = hashlib.sha256(sample).hexdigest()
+                    reference = next((entry for entry in result["verification"] if entry["source_marker"] == marker), None)
+                    if reference is None or digest != reference["bgr_sha256"]:
+                        raise RuntimeError("Controlled output sample does not match its sequential reference.")
+                    result["sample_image"] = {"file": "output-sample.bmp", "source_marker": marker,
+                                              "bgr_sha256": digest, "matches_sequential": True}
         else:
             result["latency_ms"] = native["latency_ms"]
         result["status"] = "completed"
@@ -420,18 +644,27 @@ def main():
     parser.add_argument("--fps", choices=(30, 60), required=True, type=int)
     parser.add_argument("--seconds", choices=range(2, 7), default=3, type=int)
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
+    parser.add_argument("--presenter-exe", type=Path, help="Enable the native DXGI output window.")
+    parser.add_argument("--sample-image", action="store_true", help="Save one submitted controlled output image.")
+    parser.add_argument("--simulate-present-stall", action="store_true",
+                        help="Pause native mailbox consumption briefly without blocking the device.")
     args = parser.parse_args()
     if not args.capture_exe.is_file():
         parser.error("Capture executable does not exist.")
+    if args.presenter_exe and (args.mode != "npu" or not args.presenter_exe.is_file()):
+        parser.error("Presentation requires NPU mode and an existing native presenter executable.")
+    if (args.sample_image or args.simulate_present_stall) and not args.presenter_exe:
+        parser.error("The output sample and stall simulation require --presenter-exe.")
     now = datetime.now(UTC)
-    directory = args.output_dir / f"live_upscaling_{now:%Y%m%dT%H%M%S.%fZ}_{uuid4().hex[:6]}"
+    prefix = "live_presentation" if args.presenter_exe else "live_upscaling"
+    directory = args.output_dir / f"{prefix}_{now:%Y%m%dT%H%M%S.%fZ}_{uuid4().hex[:6]}"
     directory.mkdir(parents=True, exist_ok=False)
     stop = Event()
     previous = signal.signal(signal.SIGINT, lambda *_: stop.set())
     result = {"started_at_utc": now.isoformat(), "status": "failed", "mode": args.mode, "source_fps": args.fps,
               "resolution_wh": [WIDTH, HEIGHT], "queue_depth": args.queue_depth if args.mode == "npu" else None,
               "seconds": args.seconds, "python": platform.python_version(), "openvino": ov.__version__,
-              "opencv": cv2.__version__}
+              "opencv": cv2.__version__, "presentation_enabled": bool(args.presenter_exe)}
     code = 0
     try:
         execute(args, directory, stop, result)

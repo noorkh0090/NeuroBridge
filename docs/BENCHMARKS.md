@@ -700,6 +700,93 @@ reason for the compositor timestamp lead remains undetermined.
 The comparison uses the validated marker and QPC events.
 [Raw results and validation index](../results/live_upscaling_validation_20261211T192159.781964Z.json)
 
+## Live ESPCN through DXGI presentation
+
+The comparison uses the 640 × 360 animated source and a fixed
+1280 × 720 swap-chain back buffer. Each display and headless
+configuration runs twice for three seconds, with the second
+pass in reverse order. The program keeps the preceding 25-second
+minimum cooldown, 75 °C restart gate, and 95 °C abort threshold.
+The capture and inference stages retain the same model, window
+source, marker checks, and request depths.
+
+Unique capture FPS counts observed source markers. Output-ready
+FPS counts reconstructed BGR frames completed within the capture
+window. Submission FPS counts successful DXGI Present returns
+within the same window. Input and output drop counts are separate.
+The native device may submit an output after the measurement
+deadline during drain. Those frames remain in the trace and are
+excluded from the in-window rate.
+
+Python output transfer measures the copy into the output mailbox.
+The presenter separately times its private copy, BGRA conversion
+and marker check, DXGI queue-capacity wait, texture upload call,
+and Present call. The texture timing measures the CPU call
+duration. GPU completion timing is unavailable. Frame pacing
+uses intervals between successive successful Present returns.
+The full frame-age measurement starts at the animated source
+paint and ends when Present returns. The capture boundary
+is the matched WGC dequeue, with no dependency on the WGC
+surface timestamp. Physical presentation and scanout timing
+are unavailable.
+
+| Source and queue | Headless output-ready FPS, runs 1 / 2 | Display output-ready FPS, runs 1 / 2 | DXGI submissions/s, runs 1 / 2 | Output drops, runs 1 / 2 | Paint-to-submission mean / p50 / p95 / p99 (ms) |
+|---|---:|---:|---:|---:|---:|
+| 30 FPS, depth 1 | 30.00 / 30.00 | 29.00 / 29.33 | 29.00 / 29.33 | 0 / 0 | 46.93 / 49.59 / 52.96 / 59.28 |
+| 30 FPS, depth 2 | 29.67 / 30.00 | 28.33 / 28.33 | 28.33 / 28.33 | 0 / 0 | 48.79 / 52.23 / 57.15 / 71.39 |
+| 60 FPS, depth 1 | 55.67 / 52.00 | 55.00 / 55.67 | 55.00 / 55.33 | 0 / 1 | 37.78 / 41.25 / 47.33 / 51.84 |
+| 60 FPS, depth 2 | 55.33 / 57.00 | 52.67 / 53.67 | 52.67 / 53.00 | 0 / 1 | 35.58 / 31.58 / 48.97 / 55.33 |
+
+Latency values average the two run statistics. All 16 steady runs
+completed on `NPU.0`. All 32 retained frame pairs matched their
+sequential ESPCN references. Accepted and completed markers were
+in order, and the presenter checked every consumed, unexpired
+marker against its upscaled patch pattern.
+
+| Source and queue | Python output copy p95 (ms) | Native mailbox copy p95 (ms) | DXGI capacity wait p95 (ms) | Texture upload call p95 (ms) | Present call p95 (ms) | Present-return interval p95 (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| 30 FPS, depth 1 | 0.40 | 0.41 | 0.001 | 0.64 | 0.36 | 48.16 |
+| 30 FPS, depth 2 | 0.38 | 0.39 | 0.001 | 0.60 | 0.36 | 53.33 |
+| 60 FPS, depth 1 | 0.38 | 0.36 | 0.001 | 0.64 | 16.15 | 24.05 |
+| 60 FPS, depth 2 | 0.36 | 0.36 | 4.21 | 0.67 | 16.58 | 28.18 |
+
+At 60 FPS pacing, the p95 time inside the Present call was close
+to one refresh interval even with the non-wait flag. The isolated
+process and latest-frame mailbox kept that delay off the NPU
+retirement path. Source-marker losses varied across the two repeats,
+so the rate differences cannot isolate the cost of presentation.
+
+In the steady windows, system RAM usage was 9.97–10.29 GiB, CPU use
+was 0–20.6%, and package power was 19.1–34.0 W. The observed
+capture, presenter, and NPU process engine counters reached 2.78%,
+4.97%, and 51.87% respectively. These are busiest matched engine
+counters for the named processes. The compositor can account
+for additional GPU work. Native presenter peak working sets
+were 71.8–73.1 MiB. The steady window ACPI samples were
+57.05–74.05 °C.
+
+During the simulated 350 ms presenter pause, capture and NPU
+processing continued. The NPU completed 99 outputs. Sixteen
+unread outputs were replaced, and the presenter submitted the
+remaining 83 in order after resuming. It observed one client
+resize while keeping the 1280 × 720 back buffer. A mock NPU
+request held ownership through a timeout and cancellation,
+then released the slot after delayed terminal confirmation.
+A mock presenter that exceeded its shutdown wait was stopped
+independently. A driver that never returns a terminal state
+can leave an NPU process quarantined. The experiment has no
+verified device-level recovery for that case.
+
+The controlled output-window close test returned status 130,
+destroyed the presenter window, and stopped the capture child.
+The sample run staged one GPU back-buffer copy before its
+successful Present call. Readback bytes matched the native BGR
+input plus opaque alpha, and the saved 1280 × 720 sample matched
+the sequential ESPCN output byte for byte. Sample readback was
+disabled in the steady measurements.
+[Validation index and raw results](../results/desktop_presentation/validation_20261211T194607.466701Z.json) ·
+[Verified GPU output sample](../results/desktop_presentation/live_presentation_20261211T194525.598940Z_745c0e/output-sample.bmp)
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

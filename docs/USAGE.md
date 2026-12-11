@@ -351,6 +351,35 @@ Exit 4 means to stop the campaign and inspect the recorded safety
 samples. Ctrl+C stops admissions and lets submitted requests finish
 before releasing their buffers.
 
+## Present the controlled live ESPCN output
+
+Build both native targets with the same capture-only configuration.
+Launch experiment 08 with `--presenter-exe` to open the separate
+resizable DXGI output window. The ordinary experiment 08 commands
+continue to run headless.
+
+```powershell
+$build = Join-Path $env:TEMP 'neurobridge-window-capture'
+cmake -S experiments/native/cpp -B $build -G 'Visual Studio 18 2026' -A x64 -DNEUROBRIDGE_CAPTURE_ONLY=ON
+cmake --build $build --config Release --target native_window_capture native_window_present
+$capture = Join-Path $build 'Release/native_window_capture.exe'
+$present = Join-Path $build 'Release/native_window_present.exe'
+python experiments/08_live_upscaling.py --capture-exe $capture --presenter-exe $present --fps 60 --queue-depth 2 --seconds 3 --output-dir results/desktop_presentation
+```
+
+Use 30 or 60 FPS and queue depth 1 or 2. `--sample-image` saves
+one controlled output image verified by GPU back-buffer readback.
+`--simulate-present-stall` pauses
+output consumption for 350 ms and resizes the window, then
+resumes from the latest frame. Leave at least 25 seconds between
+runs and keep the 75 °C restart and 95 °C abort thresholds.
+Close the output window or press Ctrl+C to stop. If shutdown
+reports an unsettled inference request, keep its process alive
+so the owned buffers remain valid until the runtime settles.
+The mock request and presenter-timeout tests require no device
+work. Run them with
+`python -m unittest discover -s experiments/tests -p test_live_request_shutdown.py`.
+
 ## Troubleshooting
 
 | Symptom | Check |

@@ -1,0 +1,17 @@
+{
+  "started_at_utc": "2026-12-11T19:35:50.134547+00:00",
+  "status": "passed",
+  "test": "mock_request_no_hardware",
+  "timeout_budget_ms": 30,
+  "timeout_elapsed_ms": 39.2486,
+  "delayed_terminal_confirmation_ms": 470.4338,
+  "owned_at_confirmation": true,
+  "cancel_observed": true,
+  "inference_shutdown": [
+    {
+      "cancel_returned": true,
+      "terminal_confirmed": true,
+      "quarantined": true
+    }
+  ]
+}
