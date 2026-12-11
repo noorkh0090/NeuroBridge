@@ -134,6 +134,26 @@ monitoring enabled. Each mode ran once for the comparison, with fixed
 scenario order and uncontrolled background load and thermal conditions.
 The experiment does not isolate the sampler's overhead.
 
+## Portable model validation
+
+Both exported FP16 IRs were reloaded and verified on `NPU.0` with
+OpenVINO 2026.5.1. Each output has 48 elements. A value passes when
+`abs(actual - reference) <= 0.0001 + 0.005 × abs(reference)`.
+
+| Resolution | Max absolute error vs CPU reference | Max absolute error vs original NPU graph | Elements outside tolerance |
+|---|---:|---:|---:|
+| 224 × 224 | 1.52587890625 × 10⁻⁵ | 0 | 0/48 |
+| 1024 × 576 | 3.814697265625 × 10⁻⁶ | 0 | 0/48 |
+
+All eight artifact SHA-256 hashes matched a second export in the same
+environment. Git preserves the published artifact bytes across checkouts.
+A fresh export with other runtime versions or hardware may produce different
+bytes. The [manifest](../artifacts/benchmark_model/manifest.json) records
+the validation and individual hashes. The CPU reference and NPU validation
+ran through Python. The native C/C++ checks verified linking and runtime
+loading with version-query calls. Rust execution and native-language
+inference remain unverified.
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

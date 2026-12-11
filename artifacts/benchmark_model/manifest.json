@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-11T12:32:14.546728+00:00",
+  "python": "3.14.7",
+  "numpy": "2.5.5",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "model": "synthetic_fp16_cnn",
+  "random_seed": 0,
+  "opset": 13,
+  "convolutions": [
+    {
+      "output_channels": 24,
+      "kernel": [
+        3,
+        3
+      ],
+      "stride": 2,
+      "padding": 1,
+      "dilation": 1
+    },
+    {
+      "output_channels": 32,
+      "kernel": [
+        3,
+        3
+      ],
+      "stride": 1,
+      "padding": 1,
+      "dilation": 1
+    },
+    {
+      "output_channels": 48,
+      "kernel": [
+        3,
+        3
+      ],
+      "stride": 2,
+      "padding": 1,
+      "dilation": 1
+    },
+    {
+      "output_channels": 48,
+      "kernel": [
+        3,
+        3
+      ],
+      "stride": 1,
+      "padding": 1,
+      "dilation": 1
+    }
+  ],
+  "activations": "ReLU after each convolution",
+  "reduction": "Mean over height and width",
+  "tensor_encoding": {
+    "element_type": "FP16",
+    "byte_order": "little-endian",
+    "storage_order": "C"
+  },
+  "input_layout": "NCHW",
+  "output_layout": "NC",
+  "validation": {
+    "rtol": 0.005,
+    "atol": 0.0001,
+    "reference": "Original FP16 graph on CPU with the f32 inference precision hint",
+    "npu_name": "Intel(R) AI Boost",
+    "npu_compile_config": {
+      "PERFORMANCE_HINT": "THROUGHPUT"
+    }
+  },
+  "models": [
+    {
+      "resolution_wh": [
+        224,
+        224
+      ],
+      "input_shape": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "output_shape": [
+        1,
+        48
+      ],
+      "files": {
+        "ir_xml": {
+          "path": "224x224/model.xml",
+          "bytes": 7751,
+          "sha256": "fae895efe3a626b9175d389708cce9ef836c1d9c711d94f41ff4395b733390d2"
+        },
+        "ir_weights": {
+          "path": "224x224/model.bin",
+          "bytes": 84256,
+          "sha256": "86d7d0e39dfc17c34ea309dfd774226f0f558b6846ae9a422e29f3f5413e753d"
+        },
+        "input": {
+          "path": "224x224/input.fp16",
+          "bytes": 301056,
+          "sha256": "2e5408bfe127db6c9418acb1589cb433507af92a765b0490363c5e31978d37ad"
+        },
+        "reference_output": {
+          "path": "224x224/reference.fp16",
+          "bytes": 96,
+          "sha256": "79708371486a533740691bef8c9171fde71ce02ff367a2387f13fe8b9492c3dd"
+        }
+      },
+      "validation": {
+        "status": "passed",
+        "cpu_reference_execution_devices": [
+          "CPU"
+        ],
+        "original_npu_execution_devices": [
+          "NPU.0"
+        ],
+        "reloaded_npu_execution_devices": [
+          "NPU.0"
+        ],
+        "reloaded_npu_vs_saved_cpu_reference": {
+          "passed": true,
+          "mismatched_elements": 0,
+          "max_absolute_error": 1.52587890625e-05,
+          "exact_match": false
+        },
+        "reloaded_npu_vs_original_npu": {
+          "passed": true,
+          "mismatched_elements": 0,
+          "max_absolute_error": 0.0,
+          "exact_match": true
+        }
+      }
+    },
+    {
+      "resolution_wh": [
+        1024,
+        576
+      ],
+      "input_shape": [
+        1,
+        3,
+        576,
+        1024
+      ],
+      "output_shape": [
+        1,
+        48
+      ],
+      "files": {
+        "ir_xml": {
+          "path": "1024x576/model.xml",
+          "bytes": 7818,
+          "sha256": "d8b9442453acc890771873bc0207e83355d0d5efcb2c9b9c9e047d5c7a1eab61"
+        },
+        "ir_weights": {
+          "path": "1024x576/model.bin",
+          "bytes": 84256,
+          "sha256": "86d7d0e39dfc17c34ea309dfd774226f0f558b6846ae9a422e29f3f5413e753d"
+        },
+        "input": {
+          "path": "1024x576/input.fp16",
+          "bytes": 3538944,
+          "sha256": "3b6a0047c7c34a1e5b18ccfb91a281c3fe03c0595f6346f9449d4ba3d775c9d9"
+        },
+        "reference_output": {
+          "path": "1024x576/reference.fp16",
+          "bytes": 96,
+          "sha256": "6cef5da8616a8b53f8ef7838f4ae7804bec0c7d4f99a5c5226c929e077b34089"
+        }
+      },
+      "validation": {
+        "status": "passed",
+        "cpu_reference_execution_devices": [
+          "CPU"
+        ],
+        "original_npu_execution_devices": [
+          "NPU.0"
+        ],
+        "reloaded_npu_execution_devices": [
+          "NPU.0"
+        ],
+        "reloaded_npu_vs_saved_cpu_reference": {
+          "passed": true,
+          "mismatched_elements": 0,
+          "max_absolute_error": 3.814697265625e-06,
+          "exact_match": false
+        },
+        "reloaded_npu_vs_original_npu": {
+          "passed": true,
+          "mismatched_elements": 0,
+          "max_absolute_error": 0.0,
+          "exact_match": true
+        }
+      }
+    }
+  ]
+}

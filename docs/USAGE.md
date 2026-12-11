@@ -84,6 +84,54 @@ already in flight. The NPU stress test writes a partial result if measurement
 started, with `interrupted` set to `true`. The parallel benchmark saves a result
 after all three scenarios complete. An interruption exits with status `130`.
 
+## Export and reuse the benchmark model
+
+```powershell
+python experiments/04_export_benchmark_model.py
+```
+
+The default destination is `artifacts/benchmark_model/`. The output directory
+must be new. In a checkout that already has the published bundle, use a
+fresh destination to regenerate it.
+
+```powershell
+$exportDir = Join-Path $env:TEMP "neurobridge-model-$([guid]::NewGuid())"
+python experiments/04_export_benchmark_model.py --output-dir $exportDir
+```
+
+Read `manifest.json` for tensor shapes, encoding, hashes, and validation
+status. Load `model.xml` with its adjacent `model.bin`, select the target
+device explicitly, and pass the raw `input.fp16` using the recorded shape.
+Compare the output with `reference.fp16` using the [recorded tolerance](BENCHMARKS.md#portable-model-validation).
+The exporter returns a nonzero status if either model fails validation.
+
+## Native environment readiness
+
+| Component | Checked on the benchmark machine |
+|---|---|
+| OpenVINO 2026.5.1 x64 | The installed Python package contains `include/openvino/openvino.hpp`, `include/openvino/c/openvino.h`, both C and C++ import libraries and DLLs in `libs/`, the IR frontend, NPU plugin, and `cmake/OpenVINOConfig.cmake`. |
+| MSVC and Windows SDK | Visual Studio Community 2026, x64 MSVC 19.52.37029.0, and Windows SDK 10.0.26100.0. CMake selected this compiler and SDK. |
+| CMake | 4.4.4 with the `Visual Studio 18 2026` x64 generator. Temporary C and C++ version probes compiled, linked, and reported the installed OpenVINO build. |
+| Rust and Cargo | `rustc`, `cargo`, and `rustup` were absent from `PATH` and the standard user Rust locations. LLVM's `libclang.dll` 23.1.5 was present. |
+
+Use the x64 MSVC and Windows SDK toolchain for a native Windows build. The
+OpenVINO C++ CMake target `openvino::runtime` requires C++17. C consumers use
+`openvino::runtime::c`. To find the installed CMake package, run
+`python -c "from openvino.utils import get_cmake_path; print(get_cmake_path())"`
+and pass the returned directory as `OpenVINO_DIR` when configuring. Native
+executables need the matching runtime DLLs and target plugin dependencies
+at execution time. [OpenVINO integration guide](https://docs.openvino.ai/2026/openvino-workflow/running-inference.html) · [OpenVINO system requirements](https://docs.openvino.ai/2026/about-openvino/release-notes-openvino/system-requirements.html)
+
+The upstream Rust `openvino` crate wraps the C API through `openvino-sys`.
+Use an x64 `x86_64-pc-windows-msvc` Rust toolchain with Cargo. The checked
+`openvino-rs` v0.11.1 manifest declares Rust 1.80 as its minimum and its
+release notes target OpenVINO 2026.4.1. Build-time linking on Windows uses
+the matching `.lib` import libraries. The `runtime-linking` feature loads
+the C API DLL at execution, with an explicit path available if discovery
+fails. Regenerating the C bindings with bindgen uses libclang. Compatibility
+between the Rust bindings and the installed 2026.5.1 DLLs remains untested
+on this machine. [Rust Windows MSVC targets](https://doc.rust-lang.org/rustc/platform-support/windows-msvc.html) · [Upstream bindings](https://github.com/intel/openvino-rs/tree/v0.11.1) · [Upstream releases](https://github.com/intel/openvino-rs/releases/tag/v0.11.1)
+
 ## Troubleshooting
 
 | Symptom | Check |

@@ -1,9 +1,9 @@
 # Architecture
 
-NeuroBridge currently implements three Python experiments on the OpenVINO
-runtime. The CPU orchestrates work, the GPU and NPU execute the selected
-models, and callbacks report completion to the host. The experiments build
-models in memory from OpenVINO operators and NumPy arrays.
+NeuroBridge implements three Python inference experiments and an OpenVINO
+IR exporter. The CPU orchestrates benchmark work, the GPU and NPU execute
+the selected models, and callbacks report completion to the host. The
+experiments build models in memory from OpenVINO operators and NumPy arrays.
 
 ## Hardware probe
 
@@ -50,6 +50,32 @@ FP16. Reusing the input removes per-request data generation from the
 measurements. Spatial pooling reduces the output to `[1, 48]`, keeping output
 sanity checks small. Every warm-up callback checks the output shape, FP16 data
 type, finite values, and a nonnegative, nonconstant range.
+
+## Portable model and validation files
+
+[04_export_benchmark_model.py](../experiments/04_export_benchmark_model.py)
+reuses the same CNN builder, seed, and input generation at 224 × 224 and
+1024 × 576. Each bundle contains an IR graph (`model.xml`), its weights
+(`model.bin`), and raw `input.fp16` and `reference.fp16` tensors. The graph
+already uses FP16, so export disables the extra weight compression pass.
+These are portable OpenVINO graphs that the selected runtime compiles for
+the target device. [OpenVINO IR documentation](https://docs.openvino.ai/2026/openvino-workflow/model-preparation/convert-model-to-ir.html)
+
+The tensor files contain contiguous little-endian IEEE 754 binary16
+values in C order. The input order is NCHW and the output order is NC.
+The [manifest](../artifacts/benchmark_model/manifest.json) records shapes,
+model configuration, runtime versions, and file hashes. Language bindings
+can consume the exact same fixture without reimplementing NumPy's random
+number generation.
+
+The exporter computes the reference on the original graph using the CPU
+plugin with the FP32 inference precision hint. The model inputs and
+returned outputs are FP16. It also runs the original graph and reloaded
+IR on the NPU, verifies the execution device, and compares the reloaded
+output with both references. The original NPU comparison checks whether
+serialization changed the result on the same backend. The CPU comparison
+checks agreement across backends within the tolerance recorded in the
+manifest.
 
 ## Request execution and memory
 
