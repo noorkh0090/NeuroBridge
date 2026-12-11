@@ -1,0 +1,142 @@
+{
+  "started_at_utc": "2026-12-11T09:16:01.716253+00:00",
+  "python": "3.14.7",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "workload": "synthetic_fp16_cnn",
+  "input_shape_nchw": [
+    1,
+    3,
+    224,
+    224
+  ],
+  "model_element_type": "FP16",
+  "conv_layers": [
+    {
+      "channels": 24,
+      "stride": 2
+    },
+    {
+      "channels": 32,
+      "stride": 1
+    },
+    {
+      "channels": 48,
+      "stride": 2
+    },
+    {
+      "channels": 48,
+      "stride": 1
+    }
+  ],
+  "random_seed": 0,
+  "concurrent_requests_per_device": 4,
+  "performance_hint": "THROUGHPUT",
+  "device_metadata": {
+    "GPU": {
+      "full_name": "Intel(R) Arc(TM) Graphics (iGPU)",
+      "execution_devices": [
+        "GPU.0"
+      ],
+      "compilation_seconds": 2.436336
+    },
+    "NPU": {
+      "full_name": "Intel(R) AI Boost",
+      "execution_devices": [
+        "NPU.0"
+      ],
+      "compilation_seconds": 0.0372833
+    }
+  },
+  "measurement_window_seconds": 10,
+  "throughput_definition": "Completion callbacks within the common window divided by window seconds.",
+  "latency_definition": "Host time from submission after a slot is idle to a callback within the window.",
+  "scenarios": {
+    "gpu_only": {
+      "started_at_utc": "2026-12-11T09:16:04.453105+00:00",
+      "devices": {
+        "GPU": {
+          "warmup_requests": 12,
+          "warmup_seconds": 0.0106881,
+          "first_submission_offset_ms": 0.0116,
+          "completed_during_drain": 4,
+          "elapsed_seconds": 10.0,
+          "completed_requests": 20340,
+          "throughput_requests_per_second": 2034.0,
+          "mean_latency_ms": 1.9328868584070797,
+          "p50_latency_ms": 1.9,
+          "p95_latency_ms": 2.5,
+          "p99_latency_ms": 3.1,
+          "latency_histogram_bin_ms": 0.1,
+          "latency_samples_at_or_above_10s": 0
+        }
+      }
+    },
+    "npu_only": {
+      "started_at_utc": "2026-12-11T09:16:14.479010+00:00",
+      "devices": {
+        "NPU": {
+          "warmup_requests": 12,
+          "warmup_seconds": 0.0169448,
+          "first_submission_offset_ms": 0.0128,
+          "completed_during_drain": 4,
+          "elapsed_seconds": 10.0,
+          "completed_requests": 56318,
+          "throughput_requests_per_second": 5631.8,
+          "mean_latency_ms": 0.6908038105046344,
+          "p50_latency_ms": 0.7,
+          "p95_latency_ms": 1.0,
+          "p99_latency_ms": 1.2,
+          "latency_histogram_bin_ms": 0.1,
+          "latency_samples_at_or_above_10s": 0
+        }
+      }
+    },
+    "gpu_and_npu": {
+      "started_at_utc": "2026-12-11T09:16:24.497771+00:00",
+      "devices": {
+        "GPU": {
+          "warmup_requests": 12,
+          "warmup_seconds": 0.0075955,
+          "first_submission_offset_ms": 0.0478,
+          "completed_during_drain": 4,
+          "elapsed_seconds": 10.0,
+          "completed_requests": 18621,
+          "throughput_requests_per_second": 1862.1,
+          "mean_latency_ms": 2.097749981204017,
+          "p50_latency_ms": 2.1,
+          "p95_latency_ms": 2.7,
+          "p99_latency_ms": 3.3,
+          "latency_histogram_bin_ms": 0.1,
+          "latency_samples_at_or_above_10s": 0
+        },
+        "NPU": {
+          "warmup_requests": 12,
+          "warmup_seconds": 0.0044806,
+          "first_submission_offset_ms": 0.0722,
+          "completed_during_drain": 4,
+          "elapsed_seconds": 10.0,
+          "completed_requests": 38691,
+          "throughput_requests_per_second": 3869.1,
+          "mean_latency_ms": 0.9928009097722984,
+          "p50_latency_ms": 1.0,
+          "p95_latency_ms": 1.1,
+          "p99_latency_ms": 1.3,
+          "latency_histogram_bin_ms": 0.1,
+          "latency_samples_at_or_above_10s": 0
+        }
+      }
+    }
+  },
+  "degradation_vs_device_only": {
+    "GPU": {
+      "throughput_decrease_percent": 8.45132743362832,
+      "mean_latency_increase_percent": 8.529372636575495,
+      "p95_latency_increase_percent": 8.000000000000007
+    },
+    "NPU": {
+      "throughput_decrease_percent": 31.299051812919497,
+      "mean_latency_increase_percent": 43.71676801363533,
+      "p95_latency_increase_percent": 10.000000000000009
+    }
+  }
+}
