@@ -264,6 +264,24 @@ The input/output model tensors and color coefficients are shared across
 both implementations. Workspace reuse assumes the synchronous
 preprocess → infer → postprocess sequence for one image.
 
+## Offline ESPCN video upscaling
+
+[06_video_upscaling.py](../experiments/06_video_upscaling.py) uses the
+still-image optimized buffers and explicit OpenVINO request setup. It
+specializes and compiles the model once for the video's static spatial
+shape. One decoder, request, set of processing buffers, and encoder are
+reused. The first frame supplies warm-up input and is then processed and
+written once in source order. The bicubic mode uses the same video I/O
+and a preallocated destination.
+
+The FFmpeg backend writes a lossless FFV1 AVI at the declared constant
+source FPS. The script reopens the output and checks its decoded frame
+count, dimensions, rate, and ordered pixel hash against the frames sent
+to the writer. Latency uses fixed-size histograms. Windows resource
+sampling runs in the background with separate endpoint readings. The
+experiment processes a single frame at a time.
+[OpenCV video I/O](https://docs.opencv.org/3.3.1/d0/da7/videoio_overview.html)
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct

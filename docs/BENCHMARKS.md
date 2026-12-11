@@ -380,6 +380,65 @@ chroma still uses bicubic interpolation. The results apply to the five
 aligned references and this degradation. They do not measure gameplay,
 motion, or quality on other forms of image degradation.
 
+## Offline video upscaling at 30 FPS source rate
+
+The [original fixture](../artifacts/espcn_x2/video/README.md) contains 90
+frames at 640 × 360. All three methods decoded the same ordered input
+pixels and wrote 90 frames at 1280 × 720 and 30 FPS. The output pixel
+hashes matched the frames passed to the encoder. The NPU and GPU runs
+reported `NPU.0` and `GPU.0` respectively.
+
+Each stage shows **mean / p95 / p99** milliseconds. The bicubic mode
+has a single resize stage. Per-frame total covers decode, resize or
+ESPCN processing, and the writer call. Processing throughput includes
+stream overhead, checksum work, and writer finalization. Both measures
+exclude compilation, three warm-up iterations, and the final verification
+pass. The first decode is included, so decoder startup can affect p99.
+
+| Method | Decode | Preprocess | Inference | Postprocess or resize | Encode | Per-frame total | Processing FPS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| NPU | 0.549 / 0.7 / 10.4 | 0.996 / 1.9 / 2.0 | 18.269 / 19.7 / 20.4 | 5.066 / 6.2 / 7.5 | 21.960 / 28.7 / 47.3 | 46.848 / 53.4 / 81.3 | 20.49 |
+| GPU | 0.682 / 0.9 / 10.8 | 1.505 / 2.3 / 2.7 | 7.699 / 9.3 / 10.3 | 6.946 / 8.5 / 9.2 | 32.341 / 41.1 / 58.2 | 49.182 / 60.0 / 75.5 | 19.55 |
+| Bicubic | 0.688 / 0.8 / 12.4 | — | — | 2.322 / 3.7 / 4.4 | 21.632 / 27.9 / 44.7 | 24.645 / 31.8 / 58.6 | 37.59 |
+
+The [NPU](../results/video_20261211T152214.311778Z_npu_633fce6b/metrics.json),
+[GPU](../results/video_20261211T152220.058381Z_gpu_8b5eaaa0/metrics.json),
+and [bicubic](../results/video_20261211T152226.092364Z_bicubic_d0e73d6c/metrics.json)
+results include resource samples. The Windows monitor collected four,
+four, and two in-window samples, respectively. Mean process working
+sets were approximately 313, 375, and 199 MiB, and mean system CPU
+utilization was 14.1%, 18.3%, and 12.9%. The highest sampled ACPI zone
+temperature was 80.05 °C. Endpoint temperatures differed between runs,
+and engine counters describe the busiest matched process engine.
+
+FFV1 encoding dominated these short runs. The GPU had shorter inference
+latency and a longer encoder call in its single run. These measurements
+depend on the codec, content, and host conditions. They do not establish
+a general device ranking or live-processing performance.
+
+### Frame order and temporal consistency
+
+The [validation record](../results/video_validation_20261211T152300.774604Z.json)
+confirms that all 90 binary frame markers matched the reference in order
+and that every low-resolution input frame matched the 2× area downsample
+of the reference. PSNR and SSIM use the decoded color output on all
+90 frames. Temporal error is the mean absolute difference between the
+output and reference signed grayscale frame differences, over all 89
+adjacent pairs. Lower temporal error means frame-to-frame changes are
+closer to the reference for this fixture.
+
+| Method | Mean PSNR (dB) | Mean SSIM | Temporal error (8-bit grayscale levels) |
+|---|---:|---:|---:|
+| NPU | 38.38726 | 0.97769 | 0.17353 |
+| GPU | 38.37931 | 0.97741 | 0.17678 |
+| Bicubic | 36.06872 | 0.97559 | 0.24727 |
+
+The ESPCN circle outline tracked the reference more closely in the
+representative view. Thin grid lines and small glyphs still show
+softening. The metric is frame-aligned and includes both motion and
+changes to the frame markers. This synthetic clip does not establish
+temporal quality on natural footage, cuts, or camera shake.
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

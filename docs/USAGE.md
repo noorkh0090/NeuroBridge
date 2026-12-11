@@ -248,6 +248,28 @@ records process working-set snapshots outside the timed loop. Reusable
 400 × 224 references and their 200 × 112 inputs are in
 [the quality fixture manifest](../artifacts/espcn_x2/quality/sources.json).
 
+## Upscale an offline video
+
+Use a local constant-frame-rate video supported by the installed OpenCV
+FFmpeg backend. The experiment writes lossless FFV1 AVI video only. Audio,
+variable frame timestamps, and mid-stream format changes are outside
+the supported input contract. The GPU and NPU modes use the published
+ESPCN model and require static compilation at the input dimensions.
+
+```powershell
+foreach ($device in 'npu', 'gpu', 'bicubic') {
+    python experiments/06_video_upscaling.py artifacts/espcn_x2/video/motion_input.avi results --device $device
+    if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
+Each run writes an AVI and `metrics.json` in a timestamped output
+subdirectory. Processing throughput is wall-clock frames per second.
+Encoded FPS is the playback rate read back from the file. Windows
+telemetry is collected automatically. Metrics without valid samples have
+unavailable status or null values. See the [original motion fixture](../artifacts/espcn_x2/video/README.md)
+for the sequence and frame markers.
+
 ## Troubleshooting
 
 | Symptom | Check |

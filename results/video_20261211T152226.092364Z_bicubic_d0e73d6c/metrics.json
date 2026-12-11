@@ -1,0 +1,212 @@
+{
+  "started_at_utc": "2026-12-11T15:22:26.092364+00:00",
+  "input": "motion_input.avi",
+  "source_resolution_wh": [
+    640,
+    360
+  ],
+  "source_fps": 30.0,
+  "source_decoded_frames": 90,
+  "source_decoded_sha256": "bad812560e4cd1bdbc5259de09d390c1728abc5ef4b7d8a4242baea626c038d4",
+  "method": "bicubic",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "5.1.0",
+  "python": "3.14.7",
+  "execution_devices": [],
+  "compilation_ms": null,
+  "model_sha256": null,
+  "warmup_iterations": 3,
+  "warmup_ms": 10.9492,
+  "codec": "FFV1",
+  "output": "bicubic.avi",
+  "output_verification": {
+    "frames": 90,
+    "fps": 30.0,
+    "resolution_wh": [
+      1280,
+      720
+    ],
+    "decoded_frames_sha256": "c31d8fcaba68b9e2190415b3e7a94c6c917b305fa5aec5d4379cd9ef48700500",
+    "lossless_and_order_verified": true
+  },
+  "processing_wall_seconds": 2.3941009,
+  "processing_throughput_fps": 37.592400554212226,
+  "encoder_finalize_ms": 4.5384,
+  "latency_histogram_bin_ms": 0.1,
+  "latency_ms": {
+    "decode": {
+      "samples": 90,
+      "mean": 0.6882677777777777,
+      "overflow_samples": 0,
+      "p95": 0.8,
+      "p99": 12.4
+    },
+    "preprocessing": null,
+    "inference": null,
+    "postprocessing": null,
+    "resize": {
+      "samples": 90,
+      "mean": 2.3218966666666665,
+      "overflow_samples": 0,
+      "p95": 3.7,
+      "p99": 4.4
+    },
+    "encode": {
+      "samples": 90,
+      "mean": 21.631672222222225,
+      "overflow_samples": 0,
+      "p95": 27.9,
+      "p99": 44.7
+    },
+    "total": {
+      "samples": 90,
+      "mean": 24.64503666666667,
+      "overflow_samples": 0,
+      "p95": 31.8,
+      "p99": 58.6
+    }
+  },
+  "resource_usage": {
+    "window_start_monotonic_ns": 121514995941700,
+    "window_end_monotonic_ns": 121517377720100,
+    "samples": [
+      {
+        "monotonic_ns": 121516000542800,
+        "offset_seconds": 1.0046011,
+        "values": {
+          "system_ram_used_bytes": 14331666432,
+          "process_working_set_bytes": 209059840,
+          "system_cpu_utilization_percent": 10.988074957410563,
+          "gpu_process_busiest_engine_percent": null,
+          "npu_process_busiest_engine_percent": null,
+          "package_power_watts": 24.522856519911926,
+          "thermal_zone_max_celsius": 80.05000000000001
+        }
+      },
+      {
+        "monotonic_ns": 121516999677800,
+        "offset_seconds": 2.0037361,
+        "values": {
+          "system_ram_used_bytes": 14335451136,
+          "process_working_set_bytes": 208896000,
+          "system_cpu_utilization_percent": 14.750762970498474,
+          "gpu_process_busiest_engine_percent": null,
+          "npu_process_busiest_engine_percent": null,
+          "package_power_watts": 23.820459731519446,
+          "thermal_zone_max_celsius": 80.05000000000001
+        }
+      }
+    ],
+    "summary": {
+      "system_ram_used_bytes": {
+        "status": "available",
+        "count": 2,
+        "min": 14331666432,
+        "mean": 14333558784.0,
+        "max": 14335451136
+      },
+      "process_working_set_bytes": {
+        "status": "available",
+        "count": 2,
+        "min": 208896000,
+        "mean": 208977920.0,
+        "max": 209059840
+      },
+      "system_cpu_utilization_percent": {
+        "status": "available",
+        "count": 2,
+        "min": 10.988074957410563,
+        "mean": 12.86941896395452,
+        "max": 14.750762970498474
+      },
+      "gpu_process_busiest_engine_percent": {
+        "status": "unavailable",
+        "count": 0,
+        "min": null,
+        "mean": null,
+        "max": null
+      },
+      "npu_process_busiest_engine_percent": {
+        "status": "unavailable",
+        "count": 0,
+        "min": null,
+        "mean": null,
+        "max": null
+      },
+      "package_power_watts": {
+        "status": "available",
+        "count": 2,
+        "min": 23.820459731519446,
+        "mean": 24.171658125715688,
+        "max": 24.522856519911926
+      },
+      "thermal_zone_max_celsius": {
+        "status": "available",
+        "count": 2,
+        "min": 80.05000000000001,
+        "mean": 80.05000000000001,
+        "max": 80.05000000000001
+      }
+    },
+    "before_processing": {
+      "system_ram_used_bytes": 14257356800,
+      "process_working_set_bytes": 116166656,
+      "system_cpu_utilization_percent": null,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": null,
+      "thermal_zone_max_celsius": 80.05000000000001
+    },
+    "after_processing": {
+      "system_ram_used_bytes": 14250954752,
+      "process_working_set_bytes": 115265536,
+      "system_cpu_utilization_percent": 6.576402321083172,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 20.496922061976406,
+      "thermal_zone_max_celsius": 80.05000000000001
+    },
+    "metadata": {
+      "sample_interval_seconds": 1.0,
+      "metrics": {
+        "system_ram_used_bytes": {
+          "unit": "bytes",
+          "source": "GlobalMemoryStatusEx",
+          "status": "available"
+        },
+        "process_working_set_bytes": {
+          "unit": "bytes",
+          "source": "GetProcessMemoryInfo",
+          "status": "available"
+        },
+        "system_cpu_utilization_percent": {
+          "unit": "percent",
+          "source": "GetSystemTimes",
+          "status": "available"
+        },
+        "gpu_process_busiest_engine_percent": {
+          "unit": "percent",
+          "source": "\\GPU Engine(*)\\Utilization Percentage",
+          "status": "unavailable",
+          "reason": "No distinct Windows adapter LUID was available from OpenVINO."
+        },
+        "npu_process_busiest_engine_percent": {
+          "unit": "percent",
+          "source": "\\GPU Engine(*)\\Utilization Percentage",
+          "status": "unavailable",
+          "reason": "No distinct Windows adapter LUID was available from OpenVINO."
+        },
+        "package_power_watts": {
+          "unit": "watts",
+          "source": "\\Energy Meter(*)\\Power",
+          "status": "available"
+        },
+        "thermal_zone_max_celsius": {
+          "unit": "celsius",
+          "source": "\\Thermal Zone Information(*)\\High Precision Temperature",
+          "status": "available"
+        }
+      }
+    }
+  }
+}
