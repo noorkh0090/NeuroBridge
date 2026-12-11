@@ -302,6 +302,84 @@ absolute limit. The quality scores describe these two synthetic fixtures
 and their known degradation. Photographic quality, video, and game
 performance remain unmeasured.
 
+## ESPCN color pipeline optimization
+
+The [baseline profile](../results/espcn_color_profile_20261211T150530.777468Z.json)
+and [optimized profile](../results/espcn_color_profile_20261211T151032.420988Z.json)
+record individual CPU color operations. Each replayed fixed smooth luma
+with the same fixture and excluded inference, using 60 samples after
+three warm-ups. At 640 × 360 the baseline interleaved chroma copy averaged
+4.790 ms and chroma resize averaged 2.718 ms. Separate BGR clipping,
+rounding, and casting took 4.529 ms combined. The optimized color path
+removed the resize output allocation, and its contiguous chroma resize
+averaged 0.735 ms. The YCbCr merge and inverse transform remained the two
+largest optimized color operations at 1.806 and 1.566 ms. These profiles
+isolated changes in the existing native OpenCV calls and buffer layout.
+The experiment uses those optimizations through Python.
+
+The [evaluation record](../results/espcn_pipeline_evaluation_20261211T150842.609048Z.json)
+links all four hardware performance runs. Each used 36 samples after
+three warm-ups. The baseline ran first at 320 × 180, and the optimized
+variant ran first at 640 × 360. All BGR outputs matched pixel-for-pixel.
+The table shows **mean / p95** milliseconds, **baseline → optimized**.
+
+| Input | Device | Preprocessing | Inference | Postprocessing | Total |
+|---|---|---:|---:|---:|---:|
+| 320 × 180 | NPU | 0.145 / 0.170 → 0.253 / 0.295 | 3.821 / 5.043 → 2.674 / 3.224 | 2.917 / 3.497 → 1.047 / 1.341 | 6.884 / 8.295 → 3.974 / 4.489 |
+| 320 × 180 | GPU | 0.151 / 0.207 → 0.297 / 0.362 | 1.658 / 1.884 → 1.597 / 1.892 | 3.039 / 3.453 → 1.263 / 1.713 | 4.848 / 5.343 → 3.158 / 3.784 |
+| 640 × 360 | NPU | 0.758 / 0.965 → 1.069 / 1.748 | 13.278 / 15.771 → 11.231 / 12.914 | 13.050 / 15.076 → 5.003 / 6.397 | 27.086 / 30.454 → 17.303 / 20.139 |
+| 640 × 360 | GPU | 0.910 / 1.104 → 1.198 / 1.627 | 7.135 / 8.753 → 6.571 / 7.473 | 18.195 / 22.571 → 5.676 / 7.109 | 26.241 / 32.339 → 13.445 / 15.338 |
+
+Preprocessing includes extracting the contiguous chroma before inference.
+Inference stayed the largest optimized stage. The spread in inference
+latency occurred with identical graph and device settings. These runs
+provide one process per pipeline and size, so the total differences also
+include run-to-run variation.
+
+Retained image workspace including host tensors stayed at 8,755,200 and
+35,020,800 bytes for the two sizes. The explicit resize output temporary
+fell from 1,843,200 and 7,372,800 bytes to zero. This counts the arrays
+owned by the pipeline. OpenCV internals and accelerator allocations are
+outside that count. Windows peak process working sets were 309.9 →
+311.2 MiB at 320 × 180 and 646.8 → 647.8 MiB at 640 × 360. These
+whole-process values include inference plugins, image encoding, and
+quality calculations as well as color processing.
+
+## ESPCN quality on reusable scenes
+
+The [fixture manifest](../artifacts/espcn_x2/quality/sources.json) records
+source URLs, credits, licenses, crop coordinates, and hashes. Four images
+are licensed or public-domain photographs, and the corridor is an
+original game-like still. Each 400 × 224 reference was downsampled
+with Pillow bicubic to 200 × 112. Scoring used the aligned references
+and the same color PSNR and SSIM definitions as the first experiment.
+Each measurement used 24 samples after three warm-ups. The
+[equivalence results](../results/espcn_quality_equivalence_20261211T151033.097130Z.json)
+confirm that both accelerator outputs also matched the original pipeline
+pixel-for-pixel on these five inputs.
+
+Each cell shows **PSNR (dB) / SSIM / mean total processing (ms)**.
+The [evaluation record](../results/espcn_pipeline_evaluation_20261211T150842.609048Z.json)
+links each result directory, which contains the comparison PNGs and the
+full timing distributions.
+
+| Scene | Bicubic | ESPCN NPU | ESPCN GPU |
+|---|---:|---:|---:|
+| Grand Canyon | 20.333 / 0.62464 / 0.198 | 21.200 / 0.71271 / 2.785 | 21.199 / 0.71265 / 2.007 |
+| Chelsea fur and whiskers | 33.310 / 0.89530 / 0.147 | 34.051 / 0.91540 / 3.481 | 34.030 / 0.91479 / 2.226 |
+| Brick and mortar | 36.691 / 0.97007 / 0.262 | 37.335 / 0.97575 / 3.289 | 37.298 / 0.97514 / 2.108 |
+| Astronaut | 29.581 / 0.93034 / 0.195 | 31.915 / 0.94991 / 3.246 | 31.902 / 0.94916 / 2.116 |
+| Neon corridor | 23.721 / 0.85327 / 0.245 | 25.111 / 0.88486 / 3.118 | 25.111 / 0.88418 / 1.608 |
+
+ESPCN scored higher on both metrics for all five references. Visual
+inspection showed clearer canyon ridges and a sharper helmet rim, while
+fine rock grain, whiskers, and mortar detail remained softened. In the
+corridor, the HUD borders sharpened, but small text and saturated
+one-pixel lines remained smeared. The model learns luminance only, and
+chroma still uses bicubic interpolation. The results apply to the five
+aligned references and this degradation. They do not measure gameplay,
+motion, or quality on other forms of image degradation.
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

@@ -250,6 +250,20 @@ luminance with a separately compiled CPU FP32 reference, outside the
 measured loop. The RGB bicubic baseline resizes the original image.
 [Pinned upstream inference example](https://github.com/clibdev/ESPCN-PyTorch/blob/d2df4b3b9a275899538ce1909d5efec9cd808e94/inference.py)
 
+The original color pipeline remains available as `--pipeline baseline`.
+Its postprocessing materializes resized chroma and copies that result
+into an interleaved image. The optimized pipeline extracts low-resolution
+chroma into a contiguous view of its BGR workspace and resizes into a
+second, nonoverlapping view. Once resize finishes, the input chroma view
+can be reused for the normalized output luma. OpenCV merges the planes
+and writes the color transform into the BGR workspace after those views
+expire. The resulting BGR float array is rounded, clipped, and converted
+to 8-bit with one saturating OpenCV operation. Luma uses the same
+saturating conversion and keeps the original 8-bit quantization step.
+The input/output model tensors and color coefficients are shared across
+both implementations. Workspace reuse assumes the synchronous
+preprocess → infer → postprocess sequence for one image.
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct

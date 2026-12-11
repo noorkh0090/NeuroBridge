@@ -1,0 +1,88 @@
+{
+  "started_at_utc": "2026-12-11T15:08:42.609048+00:00",
+  "performance_comparison": [
+    {
+      "shape": "320x180",
+      "order": [
+        "baseline",
+        "optimized"
+      ],
+      "results": {
+        "baseline": "upscaling_20261211T150843.006168Z_c72749b2",
+        "optimized": "upscaling_20261211T150844.596811Z_ddb72631"
+      },
+      "output_differences": {
+        "npu": {
+          "changed_pixels": 0,
+          "max_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        },
+        "gpu": {
+          "changed_pixels": 0,
+          "max_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        },
+        "bicubic": {
+          "changed_pixels": 0,
+          "max_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        }
+      }
+    },
+    {
+      "shape": "640x360",
+      "order": [
+        "optimized",
+        "baseline"
+      ],
+      "results": {
+        "optimized": "upscaling_20261211T150845.967045Z_144e1f9e",
+        "baseline": "upscaling_20261211T150849.309780Z_31533fd3"
+      },
+      "output_differences": {
+        "npu": {
+          "changed_pixels": 0,
+          "max_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        },
+        "gpu": {
+          "changed_pixels": 0,
+          "max_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        },
+        "bicubic": {
+          "changed_pixels": 0,
+          "max_channel_difference": 0,
+          "mean_absolute_channel_difference": 0.0
+        }
+      }
+    }
+  ],
+  "quality_results": [
+    {
+      "image": "canyon",
+      "result": "upscaling_20261211T150853.579328Z_41ae7149",
+      "gpu_status": "passed"
+    },
+    {
+      "image": "chelsea",
+      "result": "upscaling_20261211T150857.460162Z_e16a6a9d",
+      "gpu_status": "passed"
+    },
+    {
+      "image": "brick",
+      "result": "upscaling_20261211T150858.795365Z_29687f82",
+      "gpu_status": "passed"
+    },
+    {
+      "image": "astronaut",
+      "result": "upscaling_20261211T150900.093867Z_41ef719c",
+      "gpu_status": "passed"
+    },
+    {
+      "image": "neon_corridor",
+      "result": "upscaling_20261211T150901.917795Z_acad7ec5",
+      "gpu_status": "passed"
+    }
+  ]
+}

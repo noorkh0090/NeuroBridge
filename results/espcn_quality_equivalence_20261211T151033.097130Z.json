@@ -1,0 +1,96 @@
+{
+  "started_at_utc": "2026-12-11T15:10:33.097130+00:00",
+  "comparison": "baseline versus optimized BGR pixels",
+  "cases": [
+    {
+      "image": "canyon",
+      "optimized_result": "upscaling_20261211T150853.579328Z_41ae7149",
+      "devices": {
+        "bicubic": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "npu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "gpu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        }
+      }
+    },
+    {
+      "image": "chelsea",
+      "optimized_result": "upscaling_20261211T150857.460162Z_e16a6a9d",
+      "devices": {
+        "bicubic": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "npu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "gpu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        }
+      }
+    },
+    {
+      "image": "brick",
+      "optimized_result": "upscaling_20261211T150858.795365Z_29687f82",
+      "devices": {
+        "bicubic": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "npu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "gpu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        }
+      }
+    },
+    {
+      "image": "astronaut",
+      "optimized_result": "upscaling_20261211T150900.093867Z_41ef719c",
+      "devices": {
+        "bicubic": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "npu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "gpu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        }
+      }
+    },
+    {
+      "image": "neon_corridor",
+      "optimized_result": "upscaling_20261211T150901.917795Z_acad7ec5",
+      "devices": {
+        "bicubic": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "npu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        },
+        "gpu": {
+          "different_pixels": 0,
+          "max_absolute_channel_difference": 0
+        }
+      }
+    }
+  ]
+}

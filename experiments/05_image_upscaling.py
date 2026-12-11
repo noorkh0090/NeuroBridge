@@ -85,6 +85,8 @@ def quality(image: np.ndarray, reference: np.ndarray | None) -> dict | None:
 
 
 class Buffers:
+    """Original color pipeline from the first ESPCN experiment."""
+
     def __init__(self, image: np.ndarray) -> None:
         self.image = image
         height, width = image.shape[:2]
@@ -114,6 +116,65 @@ class Buffers:
         np.clip(self.bgr_upscaled, 0, 255, out=self.bgr_upscaled)
         np.rint(self.bgr_upscaled, out=self.bgr_upscaled)
         np.copyto(self.pixels, self.bgr_upscaled, casting="unsafe")
+
+    def memory_bytes(self) -> dict:
+        arrays = (self.bgr_float, self.low_ycc, self.high_ycc, self.bgr_upscaled, self.pixels)
+        return {
+            "input_image": self.image.nbytes,
+            "retained_workspace_including_tensors": (
+                sum(array.nbytes for array in arrays)
+                + self.input_tensor.data.nbytes + self.output_tensor.data.nbytes
+            ),
+            "explicit_resize_output_temporary_per_frame": self.size[0] * self.size[1] * 2 * np.dtype(np.float32).itemsize,
+        }
+
+
+class OptimizedBuffers(Buffers):
+    def __init__(self, image: np.ndarray) -> None:
+        super().__init__(image)
+        height, width = image.shape[:2]
+        out_height, out_width = self.output_shape[:2]
+        area = out_height * out_width
+        # Use the BGR destination before the color transform, with nonoverlapping
+        # resize src/dst. The low-resolution chroma expires before luma normalization.
+        scratch = self.bgr_upscaled.reshape(-1)
+        self.high_chroma = scratch[:2 * area].reshape(out_height, out_width, 2)
+        self.low_chroma = scratch[2 * area:2 * area + 2 * height * width].reshape(height, width, 2)
+        self.high_luma = scratch[2 * area:].reshape(out_height, out_width)
+        self.quantized_luma = self.pixels.reshape(-1)[:area].reshape(out_height, out_width)
+
+    def preprocess(self) -> None:
+        np.copyto(self.bgr_float, self.image)
+        cv2.transform(self.bgr_float, BGR_TO_YCBCR, dst=self.low_ycc)
+        cv2.extractChannel(self.low_ycc, 0, dst=self.input_tensor.data[0, 0])
+        cv2.mixChannels([self.low_ycc], [self.low_chroma], [1, 0, 2, 1])
+
+    def postprocess(self) -> None:
+        cv2.resize(self.low_chroma, self.size, dst=self.high_chroma, interpolation=cv2.INTER_CUBIC)
+        cv2.multiply(self.output_tensor.data[0, 0], PIXEL_MAX, dst=self.quantized_luma, dtype=cv2.CV_8U)
+        np.divide(self.quantized_luma, np.float32(PIXEL_MAX), out=self.high_luma, dtype=np.float32)
+        cv2.mixChannels([self.high_luma, self.high_chroma], [self.high_ycc], [0, 0, 1, 1, 2, 2])
+        cv2.transform(self.high_ycc, YCBCR_TO_BGR, dst=self.bgr_upscaled)
+        cv2.multiply(self.bgr_upscaled, (1.0, 1.0, 1.0, 1.0), dst=self.pixels, dtype=cv2.CV_8U)
+
+    def memory_bytes(self) -> dict:
+        return {**super().memory_bytes(), "explicit_resize_output_temporary_per_frame": 0}
+
+
+def process_memory_bytes() -> dict | None:
+    if sys.platform != "win32":
+        return None
+    import ctypes as ct
+    from ctypes import wintypes as wt
+    from windows_telemetry import ProcessMemory, bind
+
+    kernel = ct.WinDLL("kernel32")
+    process = bind(kernel, "GetCurrentProcess", wt.HANDLE)()
+    read = bind(kernel, "K32GetProcessMemoryInfo", wt.BOOL, wt.HANDLE, ct.POINTER(ProcessMemory), wt.DWORD)
+    counters = ProcessMemory(size=ct.sizeof(ProcessMemory))
+    if not read(process, ct.byref(counters), counters.size):
+        return None
+    return {"working_set": counters.working_set, "peak_working_set": counters.peak_working_set}
 
 
 def setup_request(core: ov.Core, model: ov.Model, device: str, buffers: Buffers):
@@ -221,7 +282,8 @@ def run(args: argparse.Namespace) -> int:
     if (tuple(model.output().shape) != (1, 1, height * 2, width * 2)
             or model.input().element_type != ov.Type.f32 or model.output().element_type != ov.Type.f32):
         raise RuntimeError("ESPCN model does not match the expected FP32 luma contract.")
-    buffers = Buffers(image)
+    memory_before = process_memory_bytes()
+    buffers = Buffers(image) if args.pipeline == "baseline" else OptimizedBuffers(image)
     directory = args.output_dir / f"upscaling_{stamp:%Y%m%dT%H%M%S.%fZ}_{uuid4().hex[:8]}"
     directory.mkdir(parents=True, exist_ok=False)
     methods = {"bicubic": measure_bicubic(buffers, args.samples, reference, directory / "bicubic.png")}
@@ -247,6 +309,7 @@ def run(args: argparse.Namespace) -> int:
         "openvino": ov.__version__,
         "numpy": np.__version__,
         "opencv": cv2.__version__,
+        "pipeline": args.pipeline,
         "model": {key: provenance[key] for key in ("name", "source", "release", "license", "sha256")},
         "input": args.input.name,
         "reference": args.reference.name if args.reference else None,
@@ -256,6 +319,8 @@ def run(args: argparse.Namespace) -> int:
         "timed_iterations_per_method": args.samples,
         "cpu_validation": {"execution_devices": cpu_devices, "compilation_ms": cpu_compile_ms,
                            "precision_hint": "f32", "absolute_tolerance": CPU_ABSOLUTE_TOLERANCE},
+        "memory_bytes": {"buffers": buffers.memory_bytes(), "process_before_workspace": memory_before,
+                         "process_after_methods": process_memory_bytes()},
         "methods": methods,
     }
     with (directory / "metrics.json").open("x", encoding="utf-8") as stream:
@@ -274,6 +339,8 @@ def main() -> int:
     parser.add_argument("output_dir", type=Path, help="Parent directory for timestamped outputs.")
     parser.add_argument("--reference", type=Path, help="Optional aligned 2x high-resolution reference.")
     parser.add_argument("--samples", type=int, default=12, help="Timed iterations per method (default: 12).")
+    parser.add_argument("--pipeline", choices=("baseline", "optimized"), default="optimized",
+                        help="Color processing pipeline (default: optimized).")
     args = parser.parse_args()
     if not 1 <= args.samples <= 100:
         parser.error("--samples must be between 1 and 100.")

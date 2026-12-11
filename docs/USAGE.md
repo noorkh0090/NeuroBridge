@@ -222,6 +222,9 @@ Run from the repository root. The second positional argument is the
 parent output directory. `--reference` is optional and should point to
 an aligned image with twice the input width and height. `--samples`
 sets the timed iterations per method from 1 to 100 (default 12).
+Use `--pipeline baseline` to reproduce the original color pipeline.
+`--pipeline optimized` is the default. Both use the same model, reference
+validation, and stage timing boundaries.
 
 ```powershell
 python experiments/05_image_upscaling.py artifacts/espcn_x2/fixtures/320x180_input.png results --reference artifacts/espcn_x2/fixtures/320x180_reference.png
@@ -236,6 +239,14 @@ failed numerical check. The input must decode as a still image within
 the 1,048,576-pixel experiment bound. Static device compilation can
 impose additional shape limits. Without a reference, the quality
 fields are `null`.
+
+To compare the pipelines, repeat a command above with
+`--pipeline baseline --samples 36` and `--pipeline optimized --samples 36`.
+Keep the same input and reference. The result reports retained buffer
+sizes and the explicit chroma resize temporary. On Windows it also
+records process working-set snapshots outside the timed loop. Reusable
+400 × 224 references and their 200 × 112 inputs are in
+[the quality fixture manifest](../artifacts/espcn_x2/quality/sources.json).
 
 ## Troubleshooting
 

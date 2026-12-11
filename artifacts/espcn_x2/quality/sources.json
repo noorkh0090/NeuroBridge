@@ -1,0 +1,99 @@
+{
+  "reference_resolution_wh": [
+    400,
+    224
+  ],
+  "downsample": "Pillow BICUBIC 2x",
+  "images": [
+    {
+      "id": "canyon",
+      "content": "natural landscape, eroded ridges",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/8/84/Grand_canyon.jpg",
+      "credit": "U.S. National Park Service",
+      "license": "U.S. federal public domain",
+      "license_source": "https://commons.wikimedia.org/wiki/File:Grand_canyon.jpg",
+      "source_sha256": "f40dab0e11748185fd49a3a98eb28aac5c048d7b3d0963fcaf10def40d157776",
+      "center_crop_xywh": [
+        75,
+        77,
+        400,
+        224
+      ],
+      "reference": "canyon_reference.png",
+      "input": "canyon_input.png",
+      "reference_sha256": "cae59994458ddc0a573d547ed9b1c2680bab7bb6bdf161427c327377ecaea449",
+      "input_sha256": "a0eb764e761f2bf8947914c45298c8142381f049209b15c5186d61b55304d8c4"
+    },
+    {
+      "id": "chelsea",
+      "content": "natural fur, whiskers, portrait",
+      "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/chelsea.png",
+      "credit": "Stefan van der Walt",
+      "license": "CC0-1.0",
+      "license_source": "https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea",
+      "source_sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+      "center_crop_xywh": [
+        25,
+        38,
+        400,
+        224
+      ],
+      "reference": "chelsea_reference.png",
+      "input": "chelsea_input.png",
+      "reference_sha256": "21b8befd6f7e571160d352dce463238de31ebd0fb17119c34c5943971ec1fe6b",
+      "input_sha256": "38bb2299d7c7f044f1e66255a2f8144acf34bd8aec4f619dc5cdb651c196a767"
+    },
+    {
+      "id": "brick",
+      "content": "brick and mortar texture",
+      "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/brick.png",
+      "credit": "CC0Textures, via scikit-image",
+      "license": "CC0-1.0",
+      "license_source": "https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.brick",
+      "source_sha256": "7966caf324f6ba843118d98f7a07746d22f6a343430add0233eca5f6eaaa8fcf",
+      "center_crop_xywh": [
+        56,
+        144,
+        400,
+        224
+      ],
+      "reference": "brick_reference.png",
+      "input": "brick_input.png",
+      "reference_sha256": "4efb865eb3c7b8802d977bd888ddceb2aa6200c8a36f1ba9632acef81252b003",
+      "input_sha256": "857aa6a0350196aceb075972a407b5f58146ddc20742ccc83557a38bd56a0a7a"
+    },
+    {
+      "id": "astronaut",
+      "content": "NASA photograph, fabric and manufactured edges",
+      "source": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/astronaut.png",
+      "credit": "NASA, via scikit-image",
+      "license": "public domain",
+      "license_source": "https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut",
+      "source_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "center_crop_xywh": [
+        56,
+        144,
+        400,
+        224
+      ],
+      "reference": "astronaut_reference.png",
+      "input": "astronaut_input.png",
+      "reference_sha256": "a42e989afa175042f856652762d162d615e9228b01ac106b81783a0bc5c3c599",
+      "input_sha256": "0a1d78b903b6146bf013a8d1e9f68dadb89afd15310838d5af287860c83ea194"
+    },
+    {
+      "id": "neon_corridor",
+      "content": "original game-like still, saturated HUD and high-contrast diagonals",
+      "source": null,
+      "credit": "NeuroBridge",
+      "license": "MIT",
+      "license_source": null,
+      "source_sha256": null,
+      "center_crop_xywh": null,
+      "reference": "neon_corridor_reference.png",
+      "input": "neon_corridor_input.png",
+      "reference_sha256": "0844db019b89634ed5263efb35c50420b6b3bd4342bf07b79d509b8b6df4d8df",
+      "input_sha256": "ee4eb0187092bd021451faa8d88c5c1a4383bf4bf127b12a02af75f00e717832"
+    }
+  ]
+}
