@@ -200,6 +200,37 @@ samples for each metric with a count, minimum, mean, and maximum. With the
 flag omitted, the benchmark skips the collector and retains the existing
 result format.
 
+## GPU and NPU interoperability
+
+The [Windows C++17 probe](../experiments/native/cpp/interop_probe.cpp)
+obtains the live GPU OpenCL and NPU Level Zero remote contexts. It
+records context and tensor property names without logging native pointer
+or handle values. It uses the installed public GPU property map to
+perform the same NT-handle import as the typed OpenCL wrapper. This lets
+the probe build with the installed OpenVINO package and Windows SDK.
+[GPU remote tensor API](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/gpu-device/remote-tensor-api-gpu-plugin.html) ·
+[NPU remote tensor API](https://docs.openvino.ai/nightly/openvino-workflow/running-inference/inference-devices-and-modes/npu-device/remote-tensor-api-npu-plugin.html)
+
+The probe matches the OpenVINO GPU's Windows adapter LUID in DXGI, creates
+a shared 64 KiB D3D12 buffer, and passes the same NT handle to both
+plugins. The GPU accepted it, and the NPU rejected it on the tested
+configuration. The GPU-write/NPU-read check requires both imports to
+succeed. A separate test wraps one page-aligned `VirtualAlloc` host buffer
+as `CPU_VA` on both devices and verifies two different patterns after
+synchronous inference. That test establishes shared host-buffer input.
+Physical copy behavior and device-to-device zero-copy remain unverified.
+[D3D12 shared handles](https://learn.microsoft.com/en-us/windows/win32/api/d3d12/nf-d3d12-id3d12device-createsharedhandle)
+
+The host-staging baseline preallocates the GPU output remote tensor,
+an ordinary host staging tensor, and an NPU Level Zero host allocation.
+The GPU writes its output, then the probe waits and calls `copy_to()`.
+The NPU-bound input is populated with `copy_from()` before the NPU
+request is submitted. Each device runs a synthetic FP16 add-one graph.
+The probe checks every element of the staged frame and final output
+against known patterns. Blocking copy-call timing includes any
+synchronization inside the call. The probe measures inference submission
+and wait separately. [OpenVINO remote tensor API](https://docs.openvino.ai/2026/api/c_cpp_api/classov_1_1_remote_tensor.html)
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct

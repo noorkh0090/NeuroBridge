@@ -190,6 +190,26 @@ Get-Counter '\Thermal Zone Information(*)\High Precision Temperature',
             '\Thermal Zone Information(*)\% Passive Limit' -Continuous
 ```
 
+## Run the GPU/NPU interoperability probe
+
+The Windows-only target uses the existing OpenVINO build configuration
+and Windows SDK. From the repository root, reuse the `$nativeBuild` and
+`$openvinoLibs` variables from the [native build commands](#build-and-run-the-native-c-validator).
+
+```powershell
+cmake --build $nativeBuild --config Release --target native_interop_probe
+$interopProbe = Join-Path $nativeBuild "Release\native_interop_probe.exe"
+cmake -E env "PATH=$openvinoLibs;$env:Path" $interopProbe
+```
+
+The probe takes no arguments. It checks the documented D3D12 NT-handle
+and host virtual-address import paths, then runs three warm-up frames
+and 24 measured frames at each resolution. It saves capability statuses
+and staging measurements to `results/native_interop_<UTC timestamp>.json`.
+A rejected optional import is a probe result. A staging failure returns
+exit status 1 and records its error. See the [interoperability results](BENCHMARKS.md#gpu-and-npu-interoperability-and-host-staging)
+for device and driver details.
+
 ## Troubleshooting
 
 | Symptom | Check |

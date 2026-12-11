@@ -1,0 +1,28 @@
+{
+  "started_at_utc": "2026-12-11T14:12:01.763634Z",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "gpu_name": "Intel(R) Arc(TM) Graphics (iGPU)",
+  "npu_name": "Intel(R) AI Boost",
+  "npu_driver_version": 1005600,
+  "workload": "synthetic FP16 NCHW RGB elementwise add-one",
+  "warmup_frames_per_resolution": 3,
+  "timed_frames_per_resolution": 24,
+  "capabilities": [
+    {"name": "gpu_default_remote_context", "status": "supported", "detail": "GPU.0: CONTEXT_TYPE=OCL, OCL_CONTEXT, OCL_QUEUE"},
+    {"name": "npu_default_remote_context", "status": "supported", "detail": "NPU: L0_CONTEXT"},
+    {"name": "dx12_shared_nt_handle", "status": "supported", "detail": "64 KiB default-heap resource and NT handle on the OpenVINO GPU's DXGI adapter. UMA=true. CacheCoherentUMA=false."},
+    {"name": "dx12_nt_handle_gpu_import", "status": "supported", "detail": "MEM_HANDLE, OCL_CONTEXT, SHARED_MEM_TYPE=BUFFER_FROM_HANDLE"},
+    {"name": "dx12_nt_handle_npu_import", "status": "unsupported", "detail": "Exception from src\\inference\\src\\cpp\\remote_context.cpp:73:\u000aException from src\\plugins\\intel_npu\\src\\utils\\src\\zero\\zero_mem.cpp:96:\u000aL0 zeMemAllocHost result: ZE_RESULT_ERROR_INVALID_ARGUMENT, code 0x78000004 - generic error code for invalid arguments\u000a\u000a"},
+    {"name": "dx12_shared_buffer_gpu_write_npu_read", "status": "unverified", "detail": "Requires successful imports on both devices."},
+    {"name": "cpu_va_gpu_import", "status": "supported", "detail": "CPU_VA, MEM_HANDLE, OCL_CONTEXT, SHARED_MEM_TYPE=CPU_VA"},
+    {"name": "cpu_va_npu_import", "status": "supported", "detail": "MEM_HANDLE, MEM_TYPE=CPU_VA, TENSOR_TYPE=INPUT"},
+    {"name": "same_cpu_va_buffer", "status": "supported", "detail": "Both devices consumed two patterns from one host allocation. Host sharing only."},
+    {"name": "d3d11_surfaces_gpu_usm_and_mapped_files", "status": "unverified", "detail": "Declared in the installed headers. Alternate allocations were not exercised."},
+    {"name": "d3d12_cross_adapter_heap", "status": "unverified", "detail": "The probe requested a shared committed buffer on the matching GPU adapter."},
+    {"name": "gpu_npu_zero_copy", "status": "unverified", "detail": "The probe does not trace internal copies."}
+  ],
+  "host_staging": [
+    {"status": "passed", "width": 640, "height": 360, "bytes_per_frame": 1382400, "verified_frames": 27, "gpu_compilation_ms": 385.5776, "npu_compilation_ms": 110.9724, "allocation_ms": 3.8637, "request_setup_ms": 0.5644, "gpu_execution_devices": ["GPU.0"], "npu_execution_devices": ["NPU.0"], "gpu_output_memory": "MEM_HANDLE, OCL_CONTEXT, SHARED_MEM_TYPE=OCL_BUFFER", "npu_input_memory": "MEM_HANDLE, MEM_TYPE=L0_INTERNAL_BUF, TENSOR_TYPE=INPUT", "timings_ms": {"gpu_infer_submit": {"samples": 24, "mean": 0.0316166666667, "p50": 0.0202, "p95": 0.0318, "min": 0.0157, "max": 0.2618}, "gpu_infer_wait": {"samples": 24, "mean": 1.26716666667, "p50": 1.2238, "p95": 1.6873, "min": 0.9782, "max": 1.7436}, "gpu_inference_total": {"samples": 24, "mean": 1.29878333333, "p50": 1.2445, "p95": 1.7058, "min": 1.0011, "max": 1.7737}, "gpu_to_host_copy": {"samples": 24, "mean": 0.263008333333, "p50": 0.2478, "p95": 0.3766, "min": 0.1869, "max": 0.4158}, "host_to_npu_copy": {"samples": 24, "mean": 0.0639958333333, "p50": 0.0585, "p95": 0.0885, "min": 0.0482, "max": 0.1306}, "npu_infer_submit": {"samples": 24, "mean": 0.0180166666667, "p50": 0.0173, "p95": 0.0252, "min": 0.0129, "max": 0.0254}, "npu_infer_wait": {"samples": 24, "mean": 2.96834583333, "p50": 2.6911, "p95": 3.8035, "min": 2.3295, "max": 3.8594}, "npu_inference_total": {"samples": 24, "mean": 2.9863625, "p50": 2.7057, "p95": 3.8289, "min": 2.3485, "max": 3.8727}}},
+    {"status": "passed", "width": 1280, "height": 720, "bytes_per_frame": 5529600, "verified_frames": 27, "gpu_compilation_ms": 404.3867, "npu_compilation_ms": 229.0476, "allocation_ms": 0.8735, "request_setup_ms": 0.2236, "gpu_execution_devices": ["GPU.0"], "npu_execution_devices": ["NPU.0"], "gpu_output_memory": "MEM_HANDLE, OCL_CONTEXT, SHARED_MEM_TYPE=OCL_BUFFER", "npu_input_memory": "MEM_HANDLE, MEM_TYPE=L0_INTERNAL_BUF, TENSOR_TYPE=INPUT", "timings_ms": {"gpu_infer_submit": {"samples": 24, "mean": 0.0385666666667, "p50": 0.0353, "p95": 0.0554, "min": 0.0296, "max": 0.0563}, "gpu_infer_wait": {"samples": 24, "mean": 1.77811666667, "p50": 1.6952, "p95": 2.1858, "min": 1.393, "max": 2.512}, "gpu_inference_total": {"samples": 24, "mean": 1.81668333333, "p50": 1.7396, "p95": 2.2397, "min": 1.4226, "max": 2.5466}, "gpu_to_host_copy": {"samples": 24, "mean": 0.701379166667, "p50": 0.6937, "p95": 0.8012, "min": 0.6082, "max": 0.8072}, "host_to_npu_copy": {"samples": 24, "mean": 0.370470833333, "p50": 0.3732, "p95": 0.4615, "min": 0.2828, "max": 0.4639}, "npu_infer_submit": {"samples": 24, "mean": 0.0229708333333, "p50": 0.022, "p95": 0.0291, "min": 0.0167, "max": 0.033}, "npu_infer_wait": {"samples": 24, "mean": 7.67877083333, "p50": 7.6177, "p95": 7.9414, "min": 7.2026, "max": 8.0036}, "npu_inference_total": {"samples": 24, "mean": 7.70174166667, "p50": 7.645, "p95": 7.9643, "min": 7.2223, "max": 8.0241}}}
+  ]
+}

@@ -229,6 +229,42 @@ reversed between the two pairs at each resolution. NPU throughput means
 were within 1% at both resolutions. These observations describe the two
 implementations on the tested machine.
 
+## GPU and NPU interoperability and host staging
+
+The [initial run](../results/native_interop_20261211T141201.763634Z.json)
+and [repeat run](../results/native_interop_20261211T141230.777173Z.json)
+used OpenVINO 2026.5.1, Intel Arc driver 32.0.101.9175 as reported by
+Windows CIM, and Intel AI Boost driver value `1005600` as reported by
+OpenVINO. GPU inference ran on `GPU.0` and NPU inference on `NPU.0`.
+Both runs reported the same capability outcomes.
+
+| Probe | Observed result |
+|---|---|
+| Default remote contexts | GPU OpenCL context and queue. NPU Level Zero context. |
+| Shared D3D12 buffer | Created a 64 KiB default-heap buffer and NT handle on the matching DXGI adapter. D3D12 reported UMA and reported cache-coherent UMA as false. |
+| Same NT handle on both devices | GPU accepted `BUFFER_FROM_HANDLE`. NPU `SHARED_BUF` returned `ZE_RESULT_ERROR_INVALID_ARGUMENT` (`0x78000004`). The device-to-device proof was skipped. |
+| Same page-aligned host allocation | Both accepted `CPU_VA` and inferred correctly from two changing patterns. This verifies shared host input. |
+| Alternate paths | D3D11 surfaces, GPU USM tensors, mapped files, and D3D12 cross-adapter heaps were unverified. |
+
+The baseline used FP16 NCHW RGB tensors, three warm-up frames, and 24
+timed frames per resolution in each run. All 27 staged frames and all
+27 final outputs matched exactly at each resolution in both runs.
+Values are call durations in milliseconds, shown as initial → repeat.
+
+| Resolution | Bytes per frame | GPU → host mean / p95 | Host → NPU mean / p95 | GPU inference mean | NPU inference mean |
+|---|---:|---:|---:|---:|---:|
+| 640 × 360 | 1,382,400 | 0.263 / 0.377 → 0.278 / 0.458 | 0.064 / 0.088 → 0.081 / 0.132 | 1.299 → 1.351 | 2.986 → 2.709 |
+| 1280 × 720 | 5,529,600 | 0.701 / 0.801 → 0.663 / 0.831 | 0.370 / 0.462 → 0.358 / 0.517 | 1.817 → 1.876 | 7.702 → 7.863 |
+
+The JSON records allocation and request setup outside the measured
+loop, plus compilation, inference submission, and inference wait.
+Allocation time measures the allocation calls. Runtime initialization,
+cache state, and lazy memory setup can affect the timings. Transfers
+are blocking API calls. The host-to-NPU destination is a Level Zero
+host allocation used as NPU input, and the measurements do not
+isolate physical DMA or driver-internal copies. They provide no
+evidence of GPU/NPU zero-copy or graphics-pipeline performance.
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue
