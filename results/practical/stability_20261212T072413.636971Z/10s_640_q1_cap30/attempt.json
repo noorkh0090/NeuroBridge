@@ -1,0 +1,8 @@
+{
+  "utc": "2026-12-12T07:24:13.806986+00:00",
+  "status": "thermal_stop",
+  "error": "Thermal safety unavailable: [WinError 2] The system cannot find the file specified.",
+  "stage": "cooldown",
+  "workload_started": false,
+  "exit_code": 4
+}

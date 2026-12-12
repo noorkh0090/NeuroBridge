@@ -19,6 +19,7 @@ Timestamped JSON files in [results/](results/) are tracked in Git for external r
 
 Rebuild both native targets before using the updated Python launcher.
 See [continuous operation](docs/USAGE.md#continuous-operation) and the
-[manual Elden Ring protocol](docs/GAMING_TESTS.md). **Gaming qualification
-failed.** Thermal monitoring worked again, but the [controlled matrix](docs/BENCHMARKS.md#continuous-validation)
-stopped at 97.05 C during the 30-second 960x540 depth-2 case. Defer gaming trials.
+[manual Elden Ring protocol](docs/GAMING_TESTS.md). Live NPU runs require
+[HWiNFO sensor sharing and valid ACPI readings](docs/USAGE.md#practical-qualification).
+**Defer gaming trials.** The [720p preflight](docs/BENCHMARKS.md#practical-720p-preflight)
+observed 97 C Core Max and throttling before any workload started.

@@ -80,6 +80,8 @@ def run(args):
                 "--output-dir", str(args.output_dir)]
         if args.case in ("normal", "odd", "chooser"):
             argv += ["--sample-image"]
+        if sustained and args.borderless:
+            argv.append("--borderless")
         if args.case in ("minimize", "interrupt"):
             index = argv.index("--seconds")
             del argv[index:index + 2]
@@ -118,11 +120,19 @@ def run(args):
 
         def finish(pipeline, *values):
             original(pipeline, *values)
-            if args.case in ("minimize", "interrupt") and pipeline.finished in (12, 90):
+            if (args.case in ("minimize", "interrupt") or (sustained and args.borderless)) and (
+                    pipeline.finished in (12, 90) or pipeline.finished % 300 == 0):
                 info = GuiThreadInfo(size=live.ct.sizeof(GuiThreadInfo))
                 focused = bool(info.focus == hwnd) if gui_info(0, live.ct.byref(info)) else None
                 actions.append(dict(completed=pipeline.finished, source_foreground=foreground() == hwnd,
                                     source_keyboard_focus=focused))
+                if sustained:
+                    output = find("NeuroBridgeESPCNOutput", None)
+                    owner = wt.DWORD()
+                    assert output and live.window_selection.get_pid(output, live.ct.byref(owner))
+                    assert owner.value == pipeline.presenter.process.pid
+                    style = live.bind(user, "GetWindowLongW", wt.LONG, wt.HWND, wt.INT)(output, -16)
+                    actions[-1]["borderless"] = bool(style & 0x80000000 and not style & 0x00C00000)
             if pipeline.finished != (90 if args.case in ("minimize", "interrupt") else 12):
                 return
             if args.case in ("normal", "odd", "chooser", "output-close"):
@@ -233,6 +243,10 @@ def run(args):
                 assert native["submitted_for_presentation"] == report["presentation"]["submitted"]
                 assert report["python_resource_usage"]["samples"]
                 actions.append("sustained_accounting_checked")
+                if args.borderless:
+                    checks = [a for a in actions if isinstance(a, dict)]
+                    assert checks and all(a["source_foreground"] and a["source_keyboard_focus"]
+                                          and a["borderless"] for a in checks), checks
             if args.case == "chooser":
                 assert native["client_size_changes"] >= 1
             if args.case == "resize":
@@ -278,5 +292,6 @@ if __name__ == "__main__":
     parser.add_argument("--depth", type=int, choices=(1, 2), default=1)
     parser.add_argument("--duration", type=int, choices=(10, 30, 60), default=10)
     parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45), default=0)
+    parser.add_argument("--borderless", action="store_true")
     parser.add_argument("case", choices=("sustained", "minimize", "normal", "odd", "chooser", "resize", "source-close", "output-close", "interrupt", "mismatch"))
     sys.exit(run(parser.parse_args()))

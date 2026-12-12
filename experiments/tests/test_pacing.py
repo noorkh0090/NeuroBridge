@@ -58,12 +58,12 @@ class PacingTests(unittest.TestCase):
                 clock.return_value += 1
                 self.assertEqual(pipeline.delay_ms(cap), 0)
 
-    def test_plateau_reduces_then_stops(self):
+    def test_stable_temperature_alone_does_not_reduce_or_stop(self):
         policy = live.ThermalPolicy()
         self.assertIsNone(policy.observe(65, 0))
         self.assertIsNone(policy.observe(65, 8_000_000_000))
-        self.assertEqual(policy.reduction["cap"], 15)
-        self.assertIn("uncertain", policy.observe(65, 15_000_000_000))
+        self.assertIsNone(policy.observe(65, 60_000_000_000))
+        self.assertIsNone(policy.reduction)
 
     def test_temperature_changes_reset_plateau_but_keep_reduction(self):
         policy = live.ThermalPolicy()

@@ -541,8 +541,34 @@ python experiments/tests/validate_stability.py --pacing --build build/Release --
 This mode targets depth 2, where output loss was measured. It tries 30,
 45 and uncapped at 640x360 before 960x540 for each of 10, 30 and 60 s.
 Without --pacing the existing two-depth benchmark remains available.
-Inspect `thermal_reduction`, `reduced_admissions` and per-sample
-`unchanged_s` to identify mixed-rate cases. The NPU path reduces to
-15/s above 75 C or after 8 s unchanged. A warning at 85 C or a 15 s
-plateau stops qualification even with valid PDH status. An aborted case
-can contain partial counters only. Never count it as a full run.
+Inspect `thermal_reduction` and `reduced_admissions` to identify mixed-rate
+cases. A constant temperature alone no longer changes the rate.
+
+### Practical qualification
+
+For live NPU operation keep HWiNFO Sensors running with Shared Memory
+Support enabled. The reader requires the current Celsius CPU readings,
+Core Max, CPU Package and throttling flags. Fan RPM is optional.
+If Windows returns error 2, check that the feed is published in the
+current session. See the [HWiNFO settings discussion](https://hwinfo.com/forum/threads/shared-memory-cannot-be-turned-back-on-free-version-file-not-found.7617/).
+The native thermal-only probe checks ACPI separately. It cannot establish
+NPU readiness by itself.
+
+After a safe cooldown, with both Release targets built, use the owned
+fixture and leave keyboard focus on the source.
+
+~~~powershell
+python experiments/tests/validate_stability.py --practical 720 --build build/Release --output-dir results/practical
+~~~
+
+Each stage runs 30 then 45 admissions/s, each at depth 1 then 2.
+All cases must pass before progressing from 10 to 30 to 60 s.
+The harness checks foreground and keyboard focus and the borderless
+window style. Compare queue edges, expired frames and working sets in
+the JSON. At least 25 s separate cases. Require three readings at or
+below 72 C with publisher progress, then the independent 75 C start gates.
+During processing the hottest reading above 75 C limits admissions to
+15/s. Stop at 85 C, any throttle, passive limiting or unreliable data.
+The 95 C emergency limit remains active. Exit 4 blocks progression.
+Only after safe 720p validation, use `--practical 1080` for the independent
+960x540 suite if thermal conditions permit.

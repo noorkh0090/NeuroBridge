@@ -175,3 +175,21 @@ Regression coverage includes exact luma and BGR comparisons, capped
 admission before input consumption, no catch-up after a stall, thermal
 reduction and stop, and terminal waiting after unsupported cancellation.
 See [CPU and live results](BENCHMARKS.md#color-and-pacing-revalidation).
+
+## CPU sensor and freshness correction
+
+The historical plateau rule above conflated temperature equality with
+publisher failure. The live NPU path now checks SM2 publication time
+and the independent monotonic polling watchdog. Temperature equality
+alone causes neither reduction nor shutdown. Maximum temperatures and
+throttle flags override lower averages. The observed SM2 layout includes
+two low-power E-cores and two CPU Package channels. Tests cover both,
+incomplete publications, clock stalls, valid repeats, optional fan loss,
+high ACPI or CPU readings, throttle flags and a blocked fixture launch.
+The established terminal-wait logic remains unchanged.
+
+All 30 tests passed with `python -m unittest discover -s experiments/tests`.
+`python -m compileall -q experiments` succeeded. The [practical gate](BENCHMARKS.md#practical-720p-preflight)
+stopped before any new device work. No native capture or presenter
+process remained. Live shutdown, borderless focus, output equivalence,
+stale frames and memory growth still need safe hardware validation.

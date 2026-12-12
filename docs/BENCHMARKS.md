@@ -1037,3 +1037,30 @@ unread input. All 354 accepted frames completed and were submitted,
 including 84 admitted under reduction. No native children remained.
 This was a protective stop below the emergency threshold. No remaining
 30 s or 60 s tests ran. Long-session thermal stability is unverified.
+
+## Practical 720p preflight
+
+The [first gate](../results/practical/stability_20261212T072413.636971Z/10s_640_q1_cap30/attempt.json)
+failed because the HWiNFO SM2 mapping was absent. After the user enabled
+sharing, [discovery](../results/practical/discovery_20261212T072506Z.json)
+found 419 readings in HWiNFO64 8.60-6120. Across 14 cores the average
+was 74.64 C. Core Max reached 81 C and CPU Package reported 78 and
+91 C. Four performance cores and Package/Ring reported throttling.
+No fan RPM channel was present.
+
+In a [passive comparison](../results/practical/idle_20261212T072526.609305Z.json),
+12 wrapper samples contained six different HWiNFO poll timestamps, two
+seconds apart. The core mean ranged from 58.07 to 68.43 C while ACPI
+remained at 75.05 C. Two publications indicated throttling. These
+observations show why an unchanged ACPI value cannot date a sample.
+
+After cooldown the [720p safety sample](../results/practical/stability_20261212T072613.541994Z/10s_640_q1_cap30/cooldown.json)
+reported **74.36 C mean core temperature**, 97 C Core Max, 95 and 96 C
+CPU Package, and active throttling. ACPI reported 79.05 C, throttle
+reasons 0 and passive limit 100%. The valid measurements were unsafe.
+The [attempt](../results/practical/stability_20261212T072613.541994Z/10s_640_q1_cap30/attempt.json)
+exited 4 before the first 640x360, cap 30, depth 1 fixture launch.
+The first power counter value has no benchmark interval. There are no
+new throughput, latency, drop, resource trend, correctness, focus or
+presentation results. Neither 720p nor 1080p was qualified. No cause
+for the pre-existing thermal event was established.

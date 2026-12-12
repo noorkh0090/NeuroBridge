@@ -1,0 +1,38 @@
+{
+  "stage": "initial read-only SM2 inspection",
+  "workload_started": false,
+  "hwinfo_version": "8.60-6120",
+  "hwinfo_poll_unix_s": 1797060306,
+  "reading_count": 419,
+  "core_temperatures_c": [
+    73,
+    73,
+    73,
+    73,
+    79,
+    80,
+    80,
+    81,
+    77,
+    81,
+    73,
+    76,
+    63,
+    63
+  ],
+  "core_average_c": 74.64285714285714,
+  "core_max_c": 81,
+  "package_readings_c": [
+    78,
+    91
+  ],
+  "thermal_throttling": true,
+  "active_throttling": [
+    "P-core 8",
+    "P-core 9",
+    "P-core 10",
+    "P-core 11",
+    "Package/Ring"
+  ],
+  "fan_rpm": null
+}

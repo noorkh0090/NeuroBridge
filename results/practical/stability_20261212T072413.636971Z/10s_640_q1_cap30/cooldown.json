@@ -1,0 +1,18 @@
+[
+  {
+    "qpc_ns": 2603488243200,
+    "system_ram_used_bytes": 10027192320,
+    "process_working_set_bytes": 77250560,
+    "system_cpu_utilization_percent": 20.0,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 0.0,
+    "thermal_zone_max_celsius": 65.05000000000001,
+    "safety_valid": false,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0,
+    "hwinfo_error": "[WinError 2] The system cannot find the file specified.",
+    "fan_rpm": null,
+    "safety_max_c": 65.05000000000001
+  }
+]

@@ -26,6 +26,7 @@ import openvino as ov
 
 from windows_telemetry import GPU, NPU, TEMP, WindowsTelemetry, bind, engine_prefix
 import window_selection
+import hwinfo
 
 offline = import_module("07_async_upscaling")
 image = offline.image
@@ -336,27 +337,23 @@ class ThermalPolicy:
     """Latch a slower rate for the session. A successful poll cannot date the sensor."""
 
     def __init__(self):
-        self.previous = self.changed_ns = self.reduction = None
+        self.reduction = None
 
     def observe(self, temperature, now):
-        if temperature != self.previous:
-            self.changed_ns = now
-            self.previous = temperature
-        unchanged = (now - self.changed_ns) / 1e9
         if temperature >= 85:
             return f"Thermal warning at {temperature:.2f} C (early stop)."
-        if unchanged >= 15:
-            return "Thermal safety uncertain: unchanged ACPI value for 15 seconds under load."
-        if self.reduction is None and (temperature > 75 or unchanged >= 8):
-            self.reduction = dict(qpc_ns=now, celsius=temperature, unchanged_s=unchanged, cap=15)
+        if self.reduction is None and temperature > 75:
+            self.reduction = dict(qpc_ns=now, celsius=temperature, cap=15)
         return None
 
 
 class Guard(WindowsTelemetry):
     """Cross-check the same ACPI fields that the native capture process checks."""
 
-    def __init__(self, luids):
+    def __init__(self, luids, require_cpu=False):
         super().__init__(luids)
+        self.cpu_sensors = hwinfo.Reader() if require_cpu else None
+        self.failure_sample = None
         self.presenter_pid = None
         self.last_read_ns = 0
         self.zones = None
@@ -392,19 +389,32 @@ class Guard(WindowsTelemetry):
             sample["presenter_process_busiest_gpu_engine_percent"] = max(
                 (value for name, value in self.counters.values(GPU)
                  if name.startswith(prefix) and 0 <= value <= 100), default=None)
+        temperature = sample.get(TEMP)
+        if getattr(self, "cpu_sensors", None):
+            try:
+                sample.update(self.cpu_sensors.read(started))
+                if temperature is not None:
+                    temperature = max(temperature, sample["core_max_c"], sample["cpu_package_c"],
+                                      sample["hottest_core_reading_c"], sample["core_average_c"])
+            except (OSError, ValueError) as error:
+                sample.update(safety_valid=False, hwinfo_error=str(error), fan_rpm=None)
+                self.reason = f"Thermal safety unavailable: {error}"
+        sample["safety_max_c"] = temperature
         if perf_counter_ns() - (self.last_read_ns or started) > 3_000_000_000:
             sample["safety_valid"] = False
             self.reason = "Thermal safety sampling stalled."
         elif not valid or sample[TEMP] is None:
             sample["safety_valid"] = False
             self.reason = "Thermal safety counters are missing or inconsistent."
-        elif sample[TEMP] >= 95 or sample["throttle_reasons"] or sample["passive_limit_percent"] < 100:
-            self.reason = f"Thermal warning at {sample[TEMP]:.2f} C."
+        elif (temperature >= 95 or sample["throttle_reasons"] or sample["passive_limit_percent"] < 100
+              or sample.get("thermal_throttling")):
+            self.reason = f"Thermal warning at {temperature:.2f} C."
         elif getattr(self, "policy", None) and not self.reason:
-            self.reason = self.policy.observe(sample[TEMP], started)
-            sample["unchanged_s"] = (started - self.policy.changed_ns) / 1e9
+            self.reason = self.policy.observe(temperature, started)
             sample["reduced"] = self.policy.reduction is not None
         if self.reason:
+            if not self.failed.is_set():
+                self.failure_sample = sample
             self.failed.set()
         else:
             self.last_read_ns = started
@@ -648,10 +658,15 @@ def execute(args, directory, stop, result):
     result.update(resolution_wh=[width, height], output_resolution_wh=[width * 2, height * 2] if depth else None)
     result["clock_verification"] = verify_clock()
     with ExitStack() as stack:
-        guard = stack.enter_context(Guard({}))
+        guard = stack.enter_context(Guard({}, require_cpu=bool(depth)))
+        def save_warning():
+            if guard.failure_sample is not None:
+                result["thermal_failure_sample"] = guard.failure_sample
+
+        stack.callback(save_warning)
         guard.prime()
         gate = []
-        for index in range(2):
+        for index in range(5 if depth else 2):
             if index:
                 sleep(1)
             gate.append(guard.read())
@@ -659,9 +674,13 @@ def execute(args, directory, stop, result):
             guard.check()
             if stop.is_set():
                 raise KeyboardInterrupt
-            if gate[-1][TEMP] > 75:
+            if gate[-1]["safety_max_c"] > 75:
                 result["status"] = "thermal_gate"
-                raise RuntimeError(f"Start gate held at {gate[-1][TEMP]:.2f} C.")
+                raise RuntimeError(f"Start gate held at {gate[-1]['safety_max_c']:.2f} C.")
+            if depth and gate[-1]["hwinfo_poll_unix_s"] > gate[0]["hwinfo_poll_unix_s"]:
+                break
+        if depth and gate[-1]["hwinfo_poll_unix_s"] == gate[0]["hwinfo_poll_unix_s"]:
+            raise RuntimeError("Thermal safety unavailable: HWiNFO did not publish another sample.")
         slots = []
         if depth:
             guard.policy = ThermalPolicy()
@@ -699,7 +718,7 @@ def execute(args, directory, stop, result):
             capture_stop = Mailbox.handle(stack, create_event(None, True, False, stop_name))
             command += ["--stop-event", stop_name]
         presenter = Presenter(stack, args, directory, guard, stop, (width, height), general) if args.presenter_exe else None
-        if args.continuous:
+        if args.continuous or args.borderless:
             if window_selection.identity(target[0]) != target[1]:
                 raise RuntimeError("Source changed before focus request.")
             activate = bind(window_selection.user, "SetForegroundWindow", wt.BOOL, wt.HWND)
@@ -783,6 +802,10 @@ def execute(args, directory, stop, result):
         guard.check()
         resources = window.summarize()
         resources["samples"] = list(window.samples)
+        if depth:
+            polls = {row["values"]["hwinfo_poll_unix_s"]: row["values"] for row in window.samples}
+            resources["hwinfo"] = {key: stats([v[key] for v in polls.values() if v[key] is not None])
+                                   for key in ("core_average_c", "core_max_c", "cpu_package_c", "fan_rpm")}
         working_sets = [row["values"]["process_working_set_bytes"] for row in window.samples
                         if row["values"]["process_working_set_bytes"] is not None]
         resources["working_set_delta_bytes"] = (working_sets[-1] - working_sets[0]

@@ -545,12 +545,30 @@ retirement. Late frames earn no catch-up credit. The check does not reserve
 output space. In-flight requests can still compete with a slow presenter.
 Uncapped operation skips both admission checks until a safety reduction.
 
-The live NPU guard starts tracking the maximum zone value at warm-up.
-Above 75 C or after eight seconds unchanged it latches 15 admissions/s
-through shutdown. It stops at 85 C or after 15 seconds unchanged. These
-are conservative policy choices based on the prior plateaus. Poll validity
-and sensor freshness are distinct. A steady real temperature can cause a
-false stop and a sudden rise between polls can still escape early detection.
+### Live CPU monitoring
+
+Experiment 08 opens the existing HWiNFO SM2 mapping read-only. The reader
+checks the active signature, section sizes and bounds before copying and
+rechecks the header around the copy. It uses the published strides and
+original labels. See the [SM2 layout](https://github.com/AanFadhil/qt-PC-stats-monitor/blob/master/hwisenssm2.h)
+and [publication consistency discussion](https://github.com/Seraksab/Hwinfo.SharedMemory.Net).
+Header checks cannot guarantee an atomic update of every sensor.
+
+The primary metric is the arithmetic mean of current individual core
+temperatures, including LP cores. If only the Core Temperatures aggregate
+exists, use that. The resource summary counts each publisher timestamp
+once. Each sample retains Core Max, both available package readings,
+the hottest individual reading, any thermal throttling, ACPI and the
+highest valid fan RPM when present. Missing fan data is null.
+
+The live NPU guard requires a recent advancing HWiNFO publication and
+valid PDH safety fields. Equal temperatures are allowed. The guard
+rejects future, reversed or over-three-second-old publication timestamps,
+more than three monotonic seconds without progress, missing or invalid
+safety data and changed CPU sensor counts. A current publication dates
+the provider update, not each physical sensor. The highest observed
+temperature controls the gates. Above 75 C the guard latches 15 admissions/s
+through shutdown. It stops at 85 C or on any thermal throttling.
 The 75 C start gate, 95 C emergency check, three-second sampling watchdog,
 zone matching, throttle and passive checks remain in force. Capture and
 the animated source keep their independent native guards. Slowing

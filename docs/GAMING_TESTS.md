@@ -1,6 +1,10 @@
 # Elden Ring manual comparison
 
-**Status — no-go.** The [pacing revalidation](BENCHMARKS.md#color-and-pacing-revalidation)
+**Status — no-go.** The [720p preflight](BENCHMARKS.md#practical-720p-preflight)
+detected throttling and 97 C Core Max before capture. No current cap or
+queue depth is qualified. Assess 720p independently with the
+[practical suite](USAGE.md#practical-qualification). A safe pass at 720p
+does not require a 1080p pass. The earlier [pacing revalidation](BENCHMARKS.md#color-and-pacing-revalidation)
 completed six ten-second trials without output loss. The first 30-second
 trial stopped because ACPI freshness was uncertain even after reducing
 work. Neither cap qualifies for gaming. The earlier [controlled run](BENCHMARKS.md#continuous-validation)
@@ -27,7 +31,8 @@ or capture is disallowed. This protocol launches nothing.
    for 15 and retrace for 15. Discard trials interrupted by combat,
    loading or weather changes. Warm the scene before recording.
 4. Require valid thermal monitoring throughout every arm. Start at or
-   below 75 C, stop at 95 C or any throttle, passive limit below 100%,
+   below 75 C on all safety readings, stop at 85 C (95 C emergency),
+   any throttle, passive limit below 100%,
    missing readings or instability. Cool down between trials. Use only an
    already available, permitted external monitor for baseline arms.
    If none is available, defer those trials.
