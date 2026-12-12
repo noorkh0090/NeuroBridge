@@ -1,0 +1,9 @@
+{
+  "timestamp_utc": "2026-12-11T20:13:32.125296+00:00",
+  "case": "resize",
+  "result": "passed",
+  "actions": [
+    "source_resized"
+  ],
+  "exit_code": 5
+}

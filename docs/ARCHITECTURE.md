@@ -422,6 +422,37 @@ timeout because it owns private host copies and GPU resources
 independent of NPU requests.
 [OpenVINO wait and cancellation](https://docs.openvino.ai/2025/openvino-workflow/running-inference/inference-request.html)
 
+## Selected-window prototype
+
+The interactive launcher lists eligible, visible titled windows. It
+waits for an explicit choice before opening a graphics capture item.
+The launcher probes the selected HWND's WGC content size, and the
+native capture worker checks the HWND and owner PID again before using
+`CreateForWindow`. The presenter class is rejected by both processes,
+and WGC is scoped to the selected HWND. Window titles stay in the
+selection UI and are excluded from results.
+[Win32 window capture interop](https://learn.microsoft.com/windows/win32/api/windows.graphics.capture.interop/nf-windows-graphics-capture-interop-igraphicscaptureiteminterop-createforwindow)
+
+The selected content size fixes the input and 2× output storage
+contracts. Python verifies workspace limits, reshapes the pinned
+model, verifies the output tensor, compiles on NPU, and warms the
+requests before starting capture. WGC content-size changes end the
+session before copying any mismatched frame. Restarting validates
+the new size and allocates a new session.
+
+Each accepted external WGC dequeue receives a capture sequence ID.
+The two bounded mailboxes and the request slots retain their existing
+ownership rules. The fixed-size DXGI back buffer can scale with the
+resizable output window. The title shows NPU use, both resolutions,
+output-ready and submission rates, skipped capture IDs through the
+last submission, and dequeue-to-submission time.
+
+General capture has no source paint marker or known source
+submission rate. Marker-based uniqueness, missed-source counts,
+and paint-based latency are explicitly unavailable. Capture-ID
+ordering, pixel/tensor contracts, and representative sequential
+verification are independent of that fixture instrumentation.
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct

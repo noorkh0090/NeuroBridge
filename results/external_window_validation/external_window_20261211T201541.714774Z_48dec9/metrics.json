@@ -1,0 +1,14 @@
+{
+  "started_at_utc": "2026-12-11T20:15:41.714774+00:00",
+  "status": "failed",
+  "mode": "npu",
+  "source_fps": null,
+  "source_kind": "selected_window",
+  "queue_depth": 1,
+  "seconds": 3,
+  "python": "3.14.7",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "5.1.0",
+  "presentation_enabled": true,
+  "error": "Selected WGC content is 640x360; the requested static size must match."
+}

@@ -1,0 +1,409 @@
+{
+  "indexed_utc": "2026-12-11T20:17:42.962501+00:00",
+  "start_at_most_celsius": 75,
+  "abort_at_celsius": 95,
+  "minimum_cooldown_s": 25,
+  "physical_display_fps": null,
+  "input_to_photon_latency": null,
+  "records": [
+    {
+      "case": "normal",
+      "validation": "results/external_window_validation/external_window_20261211T201133.196949Z_b1ca3a/validation.json",
+      "status": "completed",
+      "metrics": "results/external_window_validation/external_window_20261211T201133.196949Z_b1ca3a/metrics.json",
+      "capture": "results/external_window_validation/external_window_20261211T201133.196949Z_b1ca3a/window_capture_20261211T201139.591Z_16040.json",
+      "presentation": "results/external_window_validation/external_window_20261211T201133.196949Z_b1ca3a/presentation.json",
+      "image": "results/external_window_validation/external_window_20261211T201133.196949Z_b1ca3a/output-sample.bmp",
+      "source_wh": [
+        640,
+        360
+      ],
+      "output_wh": [
+        1280,
+        720
+      ],
+      "source_resized_wh": null,
+      "capture_sequence_count": 89,
+      "captured": 89,
+      "accepted": 89,
+      "processed": 89,
+      "completed": 89,
+      "submitted": 89,
+      "capture_sequence_fps": 29.666666666666668,
+      "output_ready_fps": 29.333333333333332,
+      "submission_fps": 29.333333333333332,
+      "dequeue_to_present_ms": {
+        "samples": 89,
+        "mean": 25.746166,
+        "p50": 25.0533,
+        "p95": 31.6312,
+        "p99": 33.4936
+      },
+      "drops_before_accept": 0,
+      "drops_at_present": 0,
+      "match_count": 2,
+      "peak_acpi_c": 70.05,
+      "terminal_status": null,
+      "note": null
+    },
+    {
+      "case": "odd",
+      "validation": "results/external_window_validation/external_window_20261211T201207.649219Z_b93f2c/validation.json",
+      "status": "completed",
+      "metrics": "results/external_window_validation/external_window_20261211T201207.649219Z_b93f2c/metrics.json",
+      "capture": "results/external_window_validation/external_window_20261211T201207.649219Z_b93f2c/window_capture_20261211T201214.726Z_22356.json",
+      "presentation": "results/external_window_validation/external_window_20261211T201207.649219Z_b93f2c/presentation.json",
+      "image": "results/external_window_validation/external_window_20261211T201207.649219Z_b93f2c/output-sample.bmp",
+      "source_wh": [
+        481,
+        271
+      ],
+      "output_wh": [
+        962,
+        542
+      ],
+      "source_resized_wh": null,
+      "capture_sequence_count": 151,
+      "captured": 151,
+      "accepted": 151,
+      "processed": 151,
+      "completed": 151,
+      "submitted": 150,
+      "capture_sequence_fps": 50.333333333333336,
+      "output_ready_fps": 50.0,
+      "submission_fps": 49.666666666666664,
+      "dequeue_to_present_ms": {
+        "samples": 150,
+        "mean": 15.489393,
+        "p50": 15.542,
+        "p95": 16.4813,
+        "p99": 20.0299
+      },
+      "drops_before_accept": 0,
+      "drops_at_present": 1,
+      "match_count": 2,
+      "peak_acpi_c": 68.05,
+      "terminal_status": null,
+      "note": null
+    },
+    {
+      "case": null,
+      "validation": null,
+      "status": "source_resized",
+      "metrics": "results/external_window_validation/external_window_20261211T201242.784984Z_d07c8b/metrics.json",
+      "capture": "results/external_window_validation/external_window_20261211T201242.784984Z_d07c8b/window_capture_20261211T201246.603Z_7920.json",
+      "presentation": "results/external_window_validation/external_window_20261211T201242.784984Z_d07c8b/presentation.json",
+      "image": null,
+      "source_wh": [
+        640,
+        360
+      ],
+      "output_wh": [
+        1280,
+        720
+      ],
+      "source_resized_wh": [
+        838,
+        475
+      ],
+      "capture_sequence_count": 12,
+      "captured": 12,
+      "accepted": 12,
+      "processed": 12,
+      "completed": 12,
+      "submitted": 12,
+      "capture_sequence_fps": 27.634106013642036,
+      "output_ready_fps": 27.634106013642036,
+      "submission_fps": 27.634106013642036,
+      "dequeue_to_present_ms": {
+        "samples": 12,
+        "mean": 27.841117,
+        "p50": 26.2628,
+        "p95": 33.8993,
+        "p99": 33.8993
+      },
+      "drops_before_accept": 0,
+      "drops_at_present": 0,
+      "match_count": 1,
+      "peak_acpi_c": 63.05,
+      "terminal_status": null,
+      "note": "Capture stopped as designed. The first harness assumed DPI-virtualized sizes were physical WGC sizes."
+    },
+    {
+      "case": "resize",
+      "validation": "results/external_window_validation/external_window_20261211T201328.148551Z_15fa2b/validation.json",
+      "status": "source_resized",
+      "metrics": "results/external_window_validation/external_window_20261211T201328.148551Z_15fa2b/metrics.json",
+      "capture": "results/external_window_validation/external_window_20261211T201328.148551Z_15fa2b/window_capture_20261211T201331.964Z_23212.json",
+      "presentation": "results/external_window_validation/external_window_20261211T201328.148551Z_15fa2b/presentation.json",
+      "image": null,
+      "source_wh": [
+        640,
+        360
+      ],
+      "output_wh": [
+        1280,
+        720
+      ],
+      "source_resized_wh": [
+        838,
+        475
+      ],
+      "capture_sequence_count": 12,
+      "captured": 12,
+      "accepted": 12,
+      "processed": 12,
+      "completed": 12,
+      "submitted": 12,
+      "capture_sequence_fps": 27.781186117741296,
+      "output_ready_fps": 27.781186117741296,
+      "submission_fps": 27.781186117741296,
+      "dequeue_to_present_ms": {
+        "samples": 12,
+        "mean": 28.174308,
+        "p50": 26.24,
+        "p95": 33.2415,
+        "p99": 33.2415
+      },
+      "drops_before_accept": 0,
+      "drops_at_present": 0,
+      "match_count": 1,
+      "peak_acpi_c": 63.05,
+      "terminal_status": null,
+      "note": null
+    },
+    {
+      "case": "source-close",
+      "validation": "results/external_window_validation/external_window_20261211T201400.078237Z_6d2bce/validation.json",
+      "status": "source_closed",
+      "metrics": "results/external_window_validation/external_window_20261211T201400.078237Z_6d2bce/metrics.json",
+      "capture": "results/external_window_validation/external_window_20261211T201400.078237Z_6d2bce/window_capture_20261211T201403.856Z_3280.json",
+      "presentation": "results/external_window_validation/external_window_20261211T201400.078237Z_6d2bce/presentation.json",
+      "image": null,
+      "source_wh": [
+        640,
+        360
+      ],
+      "output_wh": [
+        1280,
+        720
+      ],
+      "source_resized_wh": null,
+      "capture_sequence_count": 13,
+      "captured": 13,
+      "accepted": 13,
+      "processed": 13,
+      "completed": 13,
+      "submitted": 13,
+      "capture_sequence_fps": 31.598955776046047,
+      "output_ready_fps": 31.598955776046047,
+      "submission_fps": 31.598955776046047,
+      "dequeue_to_present_ms": {
+        "samples": 13,
+        "mean": 28.042285,
+        "p50": 27.1449,
+        "p95": 37.1391,
+        "p99": 37.1391
+      },
+      "drops_before_accept": 0,
+      "drops_at_present": 0,
+      "match_count": 1,
+      "peak_acpi_c": 62.05,
+      "terminal_status": null,
+      "note": null
+    },
+    {
+      "case": "output-close",
+      "validation": "results/external_window_validation/external_window_20261211T201431.915916Z_7cced2/validation.json",
+      "status": "interrupted",
+      "metrics": "results/external_window_validation/external_window_20261211T201431.915916Z_7cced2/metrics.json",
+      "capture": "results/external_window_validation/external_window_20261211T201431.915916Z_7cced2/window_capture_20261211T201435.804Z_21380.json",
+      "presentation": "results/external_window_validation/external_window_20261211T201431.915916Z_7cced2/presentation.json",
+      "image": null,
+      "source_wh": [
+        640,
+        360
+      ],
+      "output_wh": [
+        1280,
+        720
+      ],
+      "source_resized_wh": null,
+      "capture_sequence_count": null,
+      "captured": 13,
+      "accepted": null,
+      "processed": null,
+      "completed": null,
+      "submitted": 11,
+      "capture_sequence_fps": null,
+      "output_ready_fps": null,
+      "submission_fps": null,
+      "dequeue_to_present_ms": {
+        "samples": 11,
+        "mean": 28.238236,
+        "p50": 28.7598,
+        "p95": 33.5186,
+        "p99": 33.5186
+      },
+      "drops_before_accept": null,
+      "drops_at_present": null,
+      "match_count": 0,
+      "peak_acpi_c": 59.05,
+      "terminal_status": "output_window_closed",
+      "note": null
+    },
+    {
+      "case": "interrupt",
+      "validation": "results/external_window_validation/external_window_20261211T201503.795682Z_511d0d/validation.json",
+      "status": "interrupted",
+      "metrics": "results/external_window_validation/external_window_20261211T201503.795682Z_511d0d/metrics.json",
+      "capture": "results/external_window_validation/external_window_20261211T201503.795682Z_511d0d/window_capture_20261211T201507.637Z_3116.json",
+      "presentation": "results/external_window_validation/external_window_20261211T201503.795682Z_511d0d/presentation.json",
+      "image": null,
+      "source_wh": [
+        640,
+        360
+      ],
+      "output_wh": [
+        1280,
+        720
+      ],
+      "source_resized_wh": null,
+      "capture_sequence_count": null,
+      "captured": 12,
+      "accepted": null,
+      "processed": null,
+      "completed": null,
+      "submitted": 12,
+      "capture_sequence_fps": null,
+      "output_ready_fps": null,
+      "submission_fps": null,
+      "dequeue_to_present_ms": {
+        "samples": 12,
+        "mean": 28.437017,
+        "p50": 27.3794,
+        "p95": 33.2746,
+        "p99": 33.2746
+      },
+      "drops_before_accept": null,
+      "drops_at_present": null,
+      "match_count": 0,
+      "peak_acpi_c": 68.05,
+      "terminal_status": "user_interrupted",
+      "note": null
+    },
+    {
+      "case": "mismatch",
+      "validation": "results/external_window_validation/external_window_20261211T201541.714774Z_48dec9/validation.json",
+      "status": "failed",
+      "metrics": "results/external_window_validation/external_window_20261211T201541.714774Z_48dec9/metrics.json",
+      "capture": null,
+      "presentation": null,
+      "image": null,
+      "source_wh": null,
+      "output_wh": null,
+      "source_resized_wh": null,
+      "capture_sequence_count": null,
+      "captured": null,
+      "accepted": null,
+      "processed": null,
+      "completed": null,
+      "submitted": null,
+      "capture_sequence_fps": null,
+      "output_ready_fps": null,
+      "submission_fps": null,
+      "dequeue_to_present_ms": null,
+      "drops_before_accept": null,
+      "drops_at_present": null,
+      "match_count": 0,
+      "peak_acpi_c": null,
+      "terminal_status": null,
+      "note": null
+    },
+    {
+      "case": "chooser",
+      "validation": "results/external_window_validation/external_window_20261211T201717.679972Z_9f939a/validation.json",
+      "status": "completed",
+      "metrics": "results/external_window_validation/external_window_20261211T201717.679972Z_9f939a/metrics.json",
+      "capture": "results/external_window_validation/external_window_20261211T201717.679972Z_9f939a/window_capture_20261211T201724.059Z_10520.json",
+      "presentation": "results/external_window_validation/external_window_20261211T201717.679972Z_9f939a/presentation.json",
+      "image": "results/external_window_validation/external_window_20261211T201717.679972Z_9f939a/output-sample.bmp",
+      "source_wh": [
+        640,
+        360
+      ],
+      "output_wh": [
+        1280,
+        720
+      ],
+      "source_resized_wh": null,
+      "capture_sequence_count": 89,
+      "captured": 89,
+      "accepted": 89,
+      "processed": 89,
+      "completed": 89,
+      "submitted": 89,
+      "capture_sequence_fps": 29.666666666666668,
+      "output_ready_fps": 29.666666666666668,
+      "submission_fps": 29.666666666666668,
+      "dequeue_to_present_ms": {
+        "samples": 89,
+        "mean": 26.938856,
+        "p50": 26.1383,
+        "p95": 32.2423,
+        "p99": 33.86
+      },
+      "drops_before_accept": 0,
+      "drops_at_present": 0,
+      "match_count": 2,
+      "peak_acpi_c": 64.05,
+      "terminal_status": null,
+      "note": null
+    },
+    {
+      "case": "fixture_mode_regression",
+      "validation": null,
+      "status": "completed",
+      "metrics": "results/external_window_validation/live_presentation_20261211T201608.293959Z_57f61d/metrics.json",
+      "capture": "results/external_window_validation/live_presentation_20261211T201608.293959Z_57f61d/window_capture_20261211T201613.878Z_15676.json",
+      "presentation": "results/external_window_validation/live_presentation_20261211T201608.293959Z_57f61d/presentation.json",
+      "image": null,
+      "source_wh": [
+        640,
+        360
+      ],
+      "output_wh": [
+        1280,
+        720
+      ],
+      "source_resized_wh": null,
+      "capture_sequence_count": null,
+      "captured": 60,
+      "accepted": 60,
+      "processed": 60,
+      "completed": 60,
+      "submitted": 60,
+      "capture_sequence_fps": null,
+      "output_ready_fps": 29.5,
+      "submission_fps": 29.5,
+      "dequeue_to_present_ms": {
+        "samples": 60,
+        "mean": 27.51537,
+        "p50": 26.5744,
+        "p95": 32.8949,
+        "p99": 33.1336
+      },
+      "drops_before_accept": 0,
+      "drops_at_present": 0,
+      "match_count": 2,
+      "peak_acpi_c": 69.05,
+      "terminal_status": null,
+      "note": null
+    }
+  ],
+  "thermal_and_invalid_window_records": [
+    "results/external_window_validation/fixture_gate_20261211T200549.458Z.json",
+    "results/external_window_validation/window_capture_20261211T201003.744Z_22588.json",
+    "results/external_window_validation/rejected_hwnd_20261211T201202.169521Z.json"
+  ]
+}

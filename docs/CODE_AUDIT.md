@@ -56,3 +56,23 @@ and regression checks below preceded external-window implementation.
   session, and driver-provided telemetry. Earlier experiments expose
   different thermal coverage. The live path requires valid temperature,
   passive-limit and throttle readings before it starts.
+
+## Prototype follow-up
+
+After the audit checkpoint, external capture added explicit selection,
+static shape validation, and a stop on WGC content-size changes.
+The final unit suite passed ten tests. The new tests cover the
+selector's explicit choice, rejection of the output and desktop
+shell, external timestamp rules, workspace limits, and odd-size
+ESPCN reshaping before device compilation.
+
+The hardware harness used a separately launched fixture for the
+selected-window tests. It validated sequence ownership, sequential
+pixel equivalence, and native readback at two sizes. It also verified
+source and output resizing, closure, interruption, and reject paths.
+The first resize assertion exposed DPI virtualization in the test
+harness. It now compares the stop report with WGC's physical content
+size. Thermal holds and the original resize attempt are retained with
+the test results. Frame uniqueness and source-to-display latency
+remain unavailable on uninstrumented windows.
+[Validation index](../results/external_window_validation/validation_20261211T201742.962501Z.json)

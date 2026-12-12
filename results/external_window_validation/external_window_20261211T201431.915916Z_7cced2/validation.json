@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-12-11T20:14:35.824516+00:00",
+  "case": "output-close",
+  "result": "passed",
+  "actions": [
+    "recursive_target_rejected",
+    "output_closed"
+  ],
+  "exit_code": 130
+}

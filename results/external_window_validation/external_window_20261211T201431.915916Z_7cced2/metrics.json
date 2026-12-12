@@ -1,0 +1,61 @@
+{
+  "started_at_utc": "2026-12-11T20:14:31.915916+00:00",
+  "status": "interrupted",
+  "mode": "npu",
+  "source_fps": null,
+  "source_kind": "selected_window",
+  "queue_depth": 1,
+  "seconds": 3,
+  "python": "3.14.7",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "5.1.0",
+  "presentation_enabled": true,
+  "resolution_wh": [
+    640,
+    360
+  ],
+  "output_resolution_wh": [
+    1280,
+    720
+  ],
+  "clock_verification": {
+    "qpc_frequency_hz": 10000000,
+    "shortest_bracket_ns": 1000,
+    "longest_bracket_ns": 3500,
+    "bracketed_observations": 8
+  },
+  "initial_safety_samples": [
+    {
+      "system_ram_used_bytes": 10302480384,
+      "process_working_set_bytes": 77733888,
+      "system_cpu_utilization_percent": 3.0303030303030303,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 0.0,
+      "thermal_zone_max_celsius": 59.05000000000001,
+      "safety_valid": true,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0
+    },
+    {
+      "system_ram_used_bytes": 10298142720,
+      "process_working_set_bytes": 77832192,
+      "system_cpu_utilization_percent": 5.512489233419466,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 14.098622710570133,
+      "thermal_zone_max_celsius": 59.05000000000001,
+      "safety_valid": true,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0
+    }
+  ],
+  "execution_devices": [
+    "NPU.0"
+  ],
+  "model_sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044",
+  "compilation_ms": 24.1401,
+  "performance_hint": "LATENCY",
+  "warmup_ms": 102.7951,
+  "stop_reason": "output_window_closed"
+}

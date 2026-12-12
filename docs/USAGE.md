@@ -380,6 +380,43 @@ The mock request and presenter-timeout tests require no device
 work. Run them with
 `python -m unittest discover -s experiments/tests -p test_live_request_shutdown.py`.
 
+## Upscale a selected window
+
+Build both Release targets as described above. Open the source
+application, then run the launcher from an interactive PowerShell
+session. The list is local. Choose a visible source window by
+number, or press Enter to cancel. The native presenter is a
+separate resizable window.
+
+```powershell
+$build = Join-Path $env:TEMP 'neurobridge-window-capture'
+$capture = Join-Path $build 'Release/native_window_capture.exe'
+$present = Join-Path $build 'Release/native_window_present.exe'
+python experiments/08_live_upscaling.py --capture-exe $capture --presenter-exe $present --select-window --queue-depth 2
+```
+
+`--window-handle` accepts an explicit HWND for a known test source.
+`--size WIDTHxHEIGHT` can require an exact WGC content size.
+Omitting it uses the size reported by WGC. This prototype preserves
+the static shape throughout the run and supports visible content
+from 16 × 16 through 1920 × 1080 within a 1,048,576-input-pixel
+budget. Device compilation and warm-up determine whether a shape
+is supported. External sessions run for 2–8 seconds. Queue depths
+1 and 2 remain available. External windows supply their own pacing.
+
+If the source changes size, the program reports the new size and
+ends the session with code 5. Launch again to validate the new
+shape. Closing the source ends the session. Closing the output or
+pressing Ctrl+C interrupts capture and settles active requests.
+Exit 4 indicates unavailable thermal safety readings or a thermal
+stop. The output title reports software submission rate and
+dequeue-to-submission time. Physical display timing is unavailable.
+
+To validate with a separate controlled application, run
+`python experiments/tests/validate_external_window.py --capture $capture --presenter $present normal`.
+The harness only launches and selects its own fixture and reports
+actual results in `results/external_window_validation/`.
+
 ## Troubleshooting
 
 | Symptom | Check |

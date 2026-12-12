@@ -1,0 +1,13 @@
+{
+  "timestamp_utc": "2026-12-11T20:17:24.215470+00:00",
+  "case": "chooser",
+  "result": "passed",
+  "actions": [
+    "interactive_chooser_selected_owned_fixture",
+    "recursive_target_rejected",
+    "output_status_visible",
+    "output_resized",
+    "independent_fixture_marker_102"
+  ],
+  "exit_code": 0
+}

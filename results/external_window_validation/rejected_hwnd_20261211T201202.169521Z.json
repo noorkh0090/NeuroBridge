@@ -1,0 +1,8 @@
+{
+    "started_utc":  "2026-12-11T20:12:02.1695212Z",
+    "test":  "native_nonexistent_window_preflight",
+    "exit_code":  1,
+    "accepted":  false,
+    "capture_started":  false,
+    "outcome":  "Selected window closed, changed owner, or is unavailable."
+}

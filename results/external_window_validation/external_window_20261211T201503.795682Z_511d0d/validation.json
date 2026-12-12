@@ -1,0 +1,9 @@
+{
+  "timestamp_utc": "2026-12-11T20:15:07.692824+00:00",
+  "case": "interrupt",
+  "result": "passed",
+  "actions": [
+    "sigint"
+  ],
+  "exit_code": 130
+}

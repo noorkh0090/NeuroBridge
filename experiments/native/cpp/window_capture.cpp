@@ -274,6 +274,27 @@ struct Signals {
     winrt::handle closed{CreateEventW(nullptr, TRUE, FALSE, nullptr)};
 };
 
+wgc::GraphicsCaptureItem window_item(HWND window) {
+    wgc::GraphicsCaptureItem item{nullptr};
+    auto interop = winrt::get_activation_factory<wgc::GraphicsCaptureItem, IGraphicsCaptureItemInterop>();
+    winrt::check_hresult(interop->CreateForWindow(window, winrt::guid_of<wgc::IGraphicsCaptureItem>(),
+        winrt::put_abi(item)));
+    return item;
+}
+
+void validate_target(HWND window, DWORD expected_pid) {
+    DWORD pid{};
+    wchar_t name[256]{};
+    require(expected_pid && IsWindow(window) && GetAncestor(window, GA_ROOT) == window &&
+            IsWindowVisible(window) && !IsIconic(window) &&
+            GetWindowThreadProcessId(window, &pid) && pid == expected_pid &&
+            GetClassNameW(window, name, 256), "Selected window closed, changed owner, or is unavailable.");
+    const std::wstring_view class_name(name);
+    require(class_name != L"NeuroBridgeESPCNOutput" && class_name != L"Progman" && class_name != L"WorkerW" &&
+            class_name != L"Shell_TrayWnd" && class_name != L"Shell_SecondaryTrayWnd",
+            "Select a source application window separate from the desktop shell and NeuroBridge output.");
+}
+
 class Capture {
 public:
     winrt::com_ptr<ID3D11Device> device;
@@ -294,7 +315,7 @@ public:
     wgc::GraphicsCaptureItem::Closed_revoker on_closed;
     wgc::Direct3D11CaptureFramePool::FrameArrived_revoker on_frame;
 
-    explicit Capture(HWND window) {
+    explicit Capture(wgc::GraphicsCaptureItem target, SizeInt32 expected = {}) : item(std::move(target)) {
         require(bool(signals->frame) && bool(signals->closed), "Could not allocate capture events.");
         require(wgc::GraphicsCaptureSession::IsSupported(), "Windows Graphics Capture is unsupported.");
         winrt::check_hresult(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
@@ -316,10 +337,10 @@ public:
         winrt::com_ptr<::IInspectable> inspectable;
         winrt::check_hresult(CreateDirect3D11DeviceFromDXGIDevice(dxgi_device.get(), inspectable.put()));
         projected = inspectable.as<dx::Direct3D11::IDirect3DDevice>();
-        auto interop = winrt::get_activation_factory<wgc::GraphicsCaptureItem, IGraphicsCaptureItemInterop>();
-        winrt::check_hresult(interop->CreateForWindow(window, winrt::guid_of<wgc::IGraphicsCaptureItem>(),
-            winrt::put_abi(item)));
-        allocate(item.Size());
+        const auto initial = item.Size();
+        require(!expected.Width || (initial.Width == expected.Width && initial.Height == expected.Height),
+                "Selected source size changed before capture could start.");
+        allocate(initial);
         pool = wgc::Direct3D11CaptureFramePool::CreateFreeThreaded(projected, pool_format, pool_depth, size);
         session = pool.CreateCaptureSession(item);
         session.IsCursorCaptureEnabled(false);
@@ -336,7 +357,7 @@ public:
     }
 
     void allocate(SizeInt32 new_size) {
-        require(new_size.Width >= 400 && new_size.Height >= 160 &&
+        require(new_size.Width > 0 && new_size.Height > 0 &&
                 new_size.Width <= 1920 && new_size.Height <= 1080, "Unexpected or unsupported capture size.");
         size = new_size;
         D3D11_TEXTURE2D_DESC desc{};
@@ -419,7 +440,9 @@ struct Settings {
     fs::path root{L"results"};
     std::wstring mailbox, stop_event;
     int width{640}, height{360}, fps{30}, seconds{3};
-    bool enabled{}, thermal_only{}, lifecycle{};
+    HWND target{};
+    DWORD target_pid{};
+    bool enabled{}, thermal_only{}, lifecycle{}, info{}, fixture_source{};
 };
 
 Settings arguments(int argc, wchar_t** argv) {
@@ -438,7 +461,20 @@ Settings arguments(int argc, wchar_t** argv) {
             return n;
         };
         if (option == L"--test-window") s.enabled = true;
+        else if (option == L"--fixture-source") s.fixture_source = true;
         else if (option == L"--thermal-only") s.thermal_only = true;
+        else if (option == L"--window-info") s.info = true;
+        else if (option == L"--window-handle" || option == L"--window-pid") {
+            const auto value = next();
+            size_t used{};
+            const auto number = std::stoull(value, &used, 0);
+            require(used == value.size() && number > 0, "Expected a nonzero HWND or process ID.");
+            if (option == L"--window-handle") s.target = reinterpret_cast<HWND>(static_cast<uintptr_t>(number));
+            else {
+                require(number <= MAXDWORD, "Invalid process ID.");
+                s.target_pid = static_cast<DWORD>(number);
+            }
+        }
         else if (option == L"--lifecycle") s.lifecycle = true;
         else if (option == L"--width") s.width = integer();
         else if (option == L"--height") s.height = integer();
@@ -449,12 +485,21 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--stop-event") s.stop_event = next();
         else throw std::runtime_error("Unknown argument.");
     }
-    require(s.enabled != s.thermal_only, "Select exactly one of --test-window or --thermal-only.");
-    require((s.width == 640 && s.height == 360) || (s.width == 1280 && s.height == 720),
-            "Select 640x360 or 1280x720.");
+    require(int(s.enabled) + int(s.thermal_only) + int(s.fixture_source) + int(!!s.target) == 1,
+            "Select exactly one capture, fixture, or thermal mode.");
+    require(!s.info || s.target, "Window info requires an explicitly selected HWND.");
+    require(!s.target || (s.target_pid && !s.lifecycle && (s.info || !s.mailbox.empty())),
+            "External capture requires the selected process ID and a fixed-size live mailbox.");
+    if (s.enabled || s.thermal_only)
+        require((s.width == 640 && s.height == 360) || (s.width == 1280 && s.height == 720),
+                "Select 640x360 or 1280x720.");
+    else
+        require(s.width >= 16 && s.height >= 16 && s.width <= 1920 && s.height <= 1080 &&
+                s.width * s.height <= 1024 * 1024 && (!s.fixture_source || (s.width >= 400 && s.height >= 160)),
+                "Unsupported static resolution.");
     require(s.fps == 30 || s.fps == 60, "Select 30 or 60 FPS.");
-    require(s.seconds >= 2 && s.seconds <= 6, "Select a duration in [2, 6] seconds.");
-    require(s.mailbox.empty() || (s.enabled && !s.lifecycle && s.width == 640 && s.height == 360),
+    require(s.seconds >= 2 && s.seconds <= (s.fixture_source ? 30 : s.target ? 8 : 6), "Duration is outside this mode's bounds.");
+    require(s.mailbox.empty() || s.target || (s.enabled && !s.lifecycle && s.width == 640 && s.height == 360),
             "The live mailbox requires the fixed 640x360 test window.");
     return s;
 }
@@ -510,18 +555,19 @@ class LiveMailbox {
     static_assert(sizeof(Header) == 56);
     winrt::handle mapping_, mutex_, ready_, stop_;
     void* view_{};
+    size_t payload_bytes_{};
 
 public:
     unsigned published{}, replaced{}, busy{};
     Timing copy;
 
-    explicit LiveMailbox(const std::wstring& name)
+    LiveMailbox(const std::wstring& name, size_t payload_bytes)
         : mapping_(OpenFileMappingW(FILE_MAP_WRITE, FALSE, (name + L".pixels").c_str())),
           mutex_(OpenMutexW(SYNCHRONIZE | MUTEX_MODIFY_STATE, FALSE, (name + L".mutex").c_str())),
           ready_(OpenEventW(EVENT_MODIFY_STATE, FALSE, (name + L".ready").c_str())),
-          stop_(OpenEventW(SYNCHRONIZE, FALSE, (name + L".stop").c_str())) {
+          stop_(OpenEventW(SYNCHRONIZE, FALSE, (name + L".stop").c_str())), payload_bytes_(payload_bytes) {
         require(mapping_ && mutex_ && ready_ && stop_, "Could not open live mailbox objects.");
-        view_ = MapViewOfFile(mapping_.get(), FILE_MAP_WRITE, 0, 0, sizeof(Header) + 640 * 360 * 3);
+        view_ = MapViewOfFile(mapping_.get(), FILE_MAP_WRITE, 0, 0, sizeof(Header) + payload_bytes_);
         require(view_ != nullptr, "Could not map the live mailbox.");
     }
     ~LiveMailbox() { if (view_) UnmapViewOfFile(view_); }
@@ -530,7 +576,7 @@ public:
 
     void publish(const std::vector<unsigned char>& pixels, unsigned marker,
                  double paint, double dequeue, double deadline) {
-        require(pixels.size() == 640 * 360 * 3, "Unexpected size for a live frame.");
+        require(pixels.size() == payload_bytes_, "Unexpected size for a live frame.");
         const auto lock = WaitForSingleObject(mutex_.get(), 0);
         if (lock == WAIT_TIMEOUT) { ++busy; return; }
         if (lock == WAIT_ABANDONED) ReleaseMutex(mutex_.get());
@@ -557,6 +603,7 @@ struct Run {
     unsigned submitted{}, distinct{}, skipped{}, frames{}, duplicate{}, mismatched{}, regression{}, unknown{};
     unsigned last_id{}, future_surface_timestamps{}, missing_surface_timestamps{};
     int last_width{}, last_height{};
+    SizeInt32 changed_size{};
     unsigned future_after_readback{};
     bool window_closed{};
     double elapsed{}, begin{}, previous_arrival{}, previous_draw{};
@@ -565,11 +612,11 @@ struct Run {
     Timing surface_lead;
 };
 
-void run_capture(const Settings& config, Fixture& fixture, Capture& capture, CounterQuery& pdh,
+void run_capture(const Settings& config, Fixture* fixture, Capture& capture, CounterQuery& pdh,
                  Run& run, std::vector<Reading>& readings, const char*& status, LiveMailbox* mailbox,
                  HANDLE stop_event) {
     unsigned id = 0;
-    fixture.draw(id);
+    if (fixture) fixture->draw(id);
     const double setup = qpc_seconds();
     const double begin = setup + 0.50;
     run.begin = begin;
@@ -590,29 +637,30 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
         MSG msg{};
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&msg);
         const auto now = qpc_seconds();
-        if (WaitForSingleObject(handles[0], 0) == WAIT_OBJECT_0) {
+        if (WaitForSingleObject(handles[0], 0) == WAIT_OBJECT_0 || (config.target && !IsWindow(config.target))) {
             run.window_closed = true;
-            status = config.lifecycle && close_deadline ? "completed" : "window_closed";
+            status = config.target ? "source_closed" : config.lifecycle && close_deadline ? "completed" : "window_closed";
             break;
         }
-        if (!IsWindow(fixture.hwnd()) && !close_deadline) close_deadline = now + 0.5;
+        if (fixture && !IsWindow(fixture->hwnd()) && !close_deadline) close_deadline = now + 0.5;
         if (now >= next_sample) {
             readings.push_back(sample(pdh));
             if (!readings.back().safe(abort_limit_c)) { status = "thermal_stop"; break; }
             next_sample = now + 1;
         }
         if (config.lifecycle && !resized && now >= begin + config.seconds / 2.0) {
-            fixture.resize(config.width == 640 ? 1280 : 640, config.height == 360 ? 720 : 360);
+            fixture->resize(config.width == 640 ? 1280 : 640, config.height == 360 ? 720 : 360);
             resized = true;
         }
+        if (config.target && now >= deadline) { status = "completed"; break; }
         if (now >= deadline + 0.15 && !close_deadline) {
             if (!config.lifecycle) { status = "completed"; break; }
-            fixture.close();
+            fixture->close();
             close_deadline = now + 0.5;
         }
         if (close_deadline && now >= close_deadline) { status = "closure_event_timeout"; break; }
 
-        if (now >= next_draw && now < deadline && !close_deadline) {
+        if (fixture && now >= next_draw && now < deadline && !close_deadline) {
             const auto behind = static_cast<unsigned>((now - next_draw) * config.fps);
             next_draw += (behind + 1.0) / config.fps;
             const auto submission = qpc_seconds();
@@ -625,7 +673,7 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
                 if (run.previous_draw) run.source_interval.add((submission - run.previous_draw) * 1000);
                 run.previous_draw = submission;
             }
-            fixture.draw(id);
+            fixture->draw(id);
         }
 
         for (int i = 0; i < pool_depth; ++i) {
@@ -635,13 +683,19 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
             const auto size = frame.ContentSize();
             if (size.Width != capture.size.Width || size.Height != capture.size.Height) {
                 frame.Close();
+                if (config.target) {
+                    run.changed_size = size;
+                    status = "source_resized";
+                    run.elapsed = std::clamp(dequeued - begin, 0.0, double(config.seconds));
+                    return;
+                }
                 capture.resize(size);
                 break;
             }
             const auto stamp = frame.SystemRelativeTime().count() * 1e-7;
             double submit{}, map{}, convert{};
             capture.readback(frame, submit, map, convert);
-            const auto marker = capture.marker();
+            const auto marker = fixture ? capture.marker() : std::optional<unsigned>{};
             frame.Close();
             const auto readback_done = qpc_seconds();
             if (dequeued < begin) continue;
@@ -662,8 +716,12 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
                 run.submit.add(submit);
                 run.map.add(map);
                 run.conversion.add(convert);
-                if (!marker) ++run.mismatched;
+                if (fixture && !marker) ++run.mismatched;
                 else run.verified_sizes.emplace(size.Width, size.Height);
+            }
+            if (!fixture) {
+                if (in_window) mailbox->publish(capture.rgb, ++run.distinct, 0, dequeued, deadline);
+                continue;
             }
             if (!marker) continue;
             if (*marker > id) { if (in_window) ++run.unknown; continue; }
@@ -677,8 +735,9 @@ void run_capture(const Settings& config, Fixture& fixture, Capture& capture, Cou
             if (dequeued >= run.drawn[*marker])
                 run.repaint_latency.add((dequeued - run.drawn[*marker]) * 1000);
         }
-        const auto wake = std::min({next_sample, close_deadline ? close_deadline : deadline + 0.15,
-                                    now < deadline ? next_draw : deadline + 0.15});
+        const auto wake = fixture ? std::min({next_sample, close_deadline ? close_deadline : deadline + 0.15,
+                                             now < deadline ? next_draw : deadline + 0.15})
+                                  : std::min(next_sample, deadline);
         LARGE_INTEGER delay{};
         delay.QuadPart = -std::max(1LL, static_cast<long long>((wake - qpc_seconds()) * 1e7));
         require(SetWaitableTimer(timer.get(), &delay, 0, nullptr, nullptr, FALSE) != 0,
@@ -704,7 +763,41 @@ fs::path write_result(const Settings& config, const std::string& contents) {
     return path;
 }
 
+int animate_fixture(const Settings& config, CounterQuery& pdh) {
+    SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    Fixture fixture(config.width, config.height);
+    fixture.draw(0);
+    std::cout << "Fixture HWND: " << reinterpret_cast<uintptr_t>(fixture.hwnd()) << std::endl;
+    const auto deadline = qpc_seconds() + config.seconds;
+    auto next = qpc_seconds();
+    auto thermal = next + 1;
+    unsigned frame = 0;
+    while (!interrupted && IsWindow(fixture.hwnd()) && qpc_seconds() < deadline) {
+        MSG message{};
+        while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&message);
+        const auto now = qpc_seconds();
+        if (!IsWindow(fixture.hwnd())) break;
+        if (now >= thermal) {
+            if (!sample(pdh).safe(abort_limit_c)) return 4;
+            thermal = now + 1;
+        }
+        if (now >= next) {
+            fixture.draw(++frame);
+            next += (std::floor((now - next) * config.fps) + 1) / config.fps;
+        }
+        MsgWaitForMultipleObjectsEx(0, nullptr, 2, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+    }
+    return interrupted ? 130 : 0;
+}
+
 int execute(const Settings& config) {
+    if (config.info) {
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        validate_target(config.target, config.target_pid);
+        const auto size = window_item(config.target).Size();
+        std::cout << "{\"resolution_wh\":[" << size.Width << ',' << size.Height << "]}\n";
+        return 0;
+    }
     winrt::handle stop_event{config.stop_event.empty() ? nullptr :
         OpenEventW(SYNCHRONIZE, FALSE, config.stop_event.c_str())};
     require(config.stop_event.empty() || bool(stop_event), "Could not open capture stop event.");
@@ -733,18 +826,31 @@ int execute(const Settings& config) {
             break;
         }
     }
-    if (config.enabled && std::string_view(status) == "completed") {
+    if (config.fixture_source && std::string_view(status) == "completed") return animate_fixture(config, pdh);
+    if ((config.enabled || config.target) && std::string_view(status) == "completed") {
         try {
-            if (!config.mailbox.empty()) mailbox = std::make_unique<LiveMailbox>(config.mailbox);
+            if (!config.mailbox.empty())
+                mailbox = std::make_unique<LiveMailbox>(config.mailbox, size_t(config.width) * config.height * 3);
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-            fixture = std::make_unique<Fixture>(config.width, config.height);
-            capture = std::make_unique<Capture>(fixture->hwnd());
-            run_capture(config, *fixture, *capture, pdh, run, readings, status, mailbox.get(), stop_event.get());
+            if (config.target) {
+                validate_target(config.target, config.target_pid);
+                auto item = window_item(config.target);
+                const auto size = item.Size();
+                if (size.Width != config.width || size.Height != config.height) {
+                    run.changed_size = size;
+                    status = "source_resized";
+                } else capture = std::make_unique<Capture>(std::move(item), SizeInt32{config.width, config.height});
+            } else {
+                fixture = std::make_unique<Fixture>(config.width, config.height);
+                capture = std::make_unique<Capture>(window_item(fixture->hwnd()));
+            }
+            if (capture)
+                run_capture(config, fixture.get(), *capture, pdh, run, readings, status, mailbox.get(), stop_event.get());
             readings.push_back(sample(pdh));
             if (!readings.back().safe(abort_limit_c)) status = "thermal_stop";
-            const bool dimensions = config.lifecycle
+            const bool dimensions = capture && (config.lifecycle
                 ? run.verified_sizes.count({640, 360}) && run.verified_sizes.count({1280, 720}) && run.window_closed
-                : capture->recreations == 0 && run.last_width == config.width && run.last_height == config.height;
+                : capture->recreations == 0 && run.last_width == config.width && run.last_height == config.height);
             if (std::string_view(status) == "completed" &&
                 (!run.frames || !run.distinct || run.unknown || run.mismatched || run.regression || !dimensions))
                 status = "verification_failed";
@@ -763,19 +869,35 @@ int execute(const Settings& config) {
     out << std::boolalpha << std::fixed;
     out.precision(6);
     out << "{\n\"status\":\"" << status << "\",\"test\":\""
-        << (config.thermal_only ? "thermal_only" : config.lifecycle ? "window_lifecycle" : "window_capture")
-        << "\",\"target\":\"owned_explicit_test_window\",\"readback_path\":\"WGC_D3D11_BGRA_to_staging_Map_to_CPU_RGB\","
-        << "\n\"source_resolution_wh\":[" << config.width << ',' << config.height << "],\"source_target_fps\":"
-        << config.fps << ",\"duration_requested_s\":" << config.seconds << ",\"measurement_elapsed_s\":" << run.elapsed
-        << ",\"warmup_seconds\":0.5,\"marker_drain_seconds\":0.15,\"measurement_start_qpc_seconds\":" << run.begin
+        << (config.thermal_only ? "thermal_only" : config.target ? "external_window_capture" :
+            config.lifecycle ? "window_lifecycle" : "window_capture")
+        << "\",\"target\":\"" << (config.target ? "selected_external_window" : "owned_explicit_test_window")
+        << "\",\"readback_path\":\"WGC_D3D11_BGRA_to_staging_Map_to_CPU_RGB\","
+        << "\n\"source_resolution_wh\":[" << config.width << ',' << config.height << "],\"changed_source_wh\":";
+    if (run.changed_size.Width || run.changed_size.Height)
+        out << '[' << run.changed_size.Width << ',' << run.changed_size.Height << ']';
+    else out << "null";
+    out << ",\"source_target_fps\":";
+    if (config.target) out << "null"; else out << config.fps;
+    out << ",\"duration_requested_s\":" << config.seconds << ",\"measurement_elapsed_s\":" << run.elapsed
+        << ",\"warmup_seconds\":0.5,\"marker_drain_seconds\":" << (config.target ? 0 : 0.15)
+        << ",\"measurement_start_qpc_seconds\":" << run.begin
         << ",\"captured_frames\":" << run.frames << ",\"captured_fps\":";
     number(out, run.elapsed ? std::optional<double>{run.frames / run.elapsed} : std::nullopt);
-    out << ",\"source_submissions\":" << run.submitted << ",\"source_submitted_fps\":";
-    number(out, run.elapsed ? std::optional<double>{run.submitted / run.elapsed} : std::nullopt);
-    out << ",\"distinct_measured_markers\":" << run.distinct << ",\"source_timer_ticks_skipped\":" << run.skipped
-        << ",\"submitted_markers_not_observed\":" << run.submitted - run.distinct
-        << ",\"duplicate_measured_markers\":" << run.duplicate << ",\"integrity_failures\":" << run.mismatched
-        << ",\"unknown_markers\":" << run.unknown << ",\"out_of_order_markers\":" << run.regression
+    if (config.target)
+        out << ",\"capture_sequence_count\":" << run.distinct
+            << ",\"source_submissions\":null,\"source_submitted_fps\":null,\"distinct_measured_markers\":null"
+            << ",\"source_timer_ticks_skipped\":null,\"submitted_markers_not_observed\":null"
+            << ",\"duplicate_measured_markers\":null,\"integrity_failures\":null,\"unknown_markers\":null,\"out_of_order_markers\":null";
+    else {
+        out << ",\"source_submissions\":" << run.submitted << ",\"source_submitted_fps\":";
+        number(out, run.elapsed ? std::optional<double>{run.submitted / run.elapsed} : std::nullopt);
+        out << ",\"distinct_measured_markers\":" << run.distinct << ",\"source_timer_ticks_skipped\":" << run.skipped
+            << ",\"submitted_markers_not_observed\":" << run.submitted - run.distinct
+            << ",\"duplicate_measured_markers\":" << run.duplicate << ",\"integrity_failures\":" << run.mismatched
+            << ",\"unknown_markers\":" << run.unknown << ",\"out_of_order_markers\":" << run.regression;
+    }
+    out
         << ",\"future_surface_timestamps\":" << run.future_surface_timestamps
         << ",\"future_surface_timestamps_after_readback\":" << run.future_after_readback
         << ",\"missing_surface_timestamps\":" << run.missing_surface_timestamps
@@ -840,6 +962,8 @@ int execute(const Settings& config) {
     std::wcout << L"Result: " << file.wstring() << L"\n";
     std::cout << "Status: " << status << ", frames: " << run.frames << '\n';
     if (std::string_view(status) == "interrupted") return 130;
+    if (std::string_view(status) == "source_resized") return 5;
+    if (std::string_view(status) == "source_closed") return 6;
     if (std::string_view(status) == "thermal_gate") return 3;
     if (std::string_view(status) == "thermal_unavailable" || std::string_view(status) == "thermal_stop") return 4;
     return std::string_view(status) == "completed" ? 0 : 1;

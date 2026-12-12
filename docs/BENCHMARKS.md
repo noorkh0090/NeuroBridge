@@ -787,6 +787,56 @@ disabled in the steady measurements.
 [Validation index and raw results](../results/desktop_presentation/validation_20261211T194607.466701Z.json) ·
 [Verified GPU output sample](../results/desktop_presentation/live_presentation_20261211T194525.598940Z_745c0e/output-sample.bmp)
 
+## Selected external-window prototype
+
+The validation harness launched the animated fixture as a separate
+process and selected its HWND. The capture worker treated it as an
+ordinary external window. The fixture's marker checks ran separately
+on the saved test images. Native presentation preserved the capture
+sequence IDs and verified the sampled back buffer before comparing
+it with the sequential ESPCN result.
+
+| WGC input | NPU depth | DXGI output | Captured / accepted / processed / completed | Total submissions | In-window output-ready / submissions per second | Dequeue-to-submission p95 |
+|---|---:|---|---:|---:|---:|---:|
+| 640 × 360 | 1 | 1280 × 720 | 89 / 89 / 89 / 89 | 89 | 29.33 / 29.33 | 31.63 ms |
+| 481 × 271 | 2 | 962 × 542 | 151 / 151 / 151 / 151 | 150 | 50.00 / 49.67 | 16.48 ms |
+| 640 × 360, chooser and output resize | 1 | 1280 × 720 | 89 / 89 / 89 / 89 | 89 | 29.67 / 29.67 | 32.24 ms |
+
+These are short functional runs at different source sizes and
+fixture pacing rates. They establish support for the two shapes,
+including odd input dimensions and padded BMP rows. Shape and
+pacing vary along with request depth. The odd-size run lost
+one output before submission. Capture sequence IDs count frames
+received by the application. Source submissions, content uniqueness,
+physical display rate, and input-to-photon latency are unavailable.
+
+Resizing the external fixture caused the native worker to stop
+before reading a changed-size frame. It reported the new WGC
+size of 838 × 475 after delivering 12 frames at the original
+size. The first harness check incorrectly assumed Win32 resize
+coordinates were physical pixels. The repeat checked the
+reported size against a new WGC probe and passed. Source close,
+presenter close, SIGINT, mismatched resolution, and an invalid
+HWND each exercised a separate stop or rejection path. The
+original fixture presentation command completed after the
+integration changes.
+
+The interactive-path test ran the window enumeration and number
+selection against the separately launched fixture. It verified the
+owner PID, rejected the presenter as a source, observed its status
+caption, and resized its client area. The back buffer stayed
+1280 × 720. Interrupted runs retain independent capture and
+presentation records, while live completion statistics are
+unavailable once that measurement is aborted.
+
+The initial fixture start was blocked at 86.05 °C. A thermal-only
+reading later reported 88.05 °C. Capture validation resumed only
+after the zone returned below the 75 °C gate. The 95 °C abort
+threshold and fail-closed temperature, passive limit, and
+throttle checks were preserved.
+[Raw runs and validation index](../results/external_window_validation/validation_20261211T201742.962501Z.json) ·
+[Verified odd-size output sample](../results/external_window_validation/external_window_20261211T201207.649219Z_b93f2c/output-sample.bmp)
+
 ## Limits of interpretation
 
 Treat the figures as specific to the recorded device, plugin, shape, queue

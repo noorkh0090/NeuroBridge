@@ -1,0 +1,9 @@
+{
+  "timestamp_utc": "2026-12-11T20:14:03.961050+00:00",
+  "case": "source-close",
+  "result": "passed",
+  "actions": [
+    "source_closed"
+  ],
+  "exit_code": 0
+}

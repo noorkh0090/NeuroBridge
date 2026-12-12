@@ -15,14 +15,17 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 namespace {
 using Microsoft::WRL::ComPtr;
-constexpr int width = 1280, height = 720;
-constexpr size_t bytes = width * height * 3;
+struct Size {
+    int width{1280}, height{720};
+    size_t bytes() const { return size_t(width) * height * 3; }
+};
 struct Header {
     uint64_t sequence, acknowledged, marker;
     double paint, dequeue, output_ready, published, deadline;
@@ -64,7 +67,7 @@ struct Mailbox {
     Handle mapping, lock, available, stop, started;
     unsigned char* view{};
 
-    explicit Mailbox(const std::wstring& name)
+    explicit Mailbox(const std::wstring& name, size_t bytes)
         : mapping(OpenFileMappingW(FILE_MAP_WRITE, FALSE, (name + L".out-pixels").c_str())),
           lock(OpenMutexW(SYNCHRONIZE | MUTEX_MODIFY_STATE, FALSE, (name + L".out-lock").c_str())),
           available(OpenEventW(SYNCHRONIZE, FALSE, (name + L".out-ready").c_str())),
@@ -88,7 +91,7 @@ struct Mailbox {
         const bool fresh = header.sequence != header.acknowledged;
         if (fresh) {
             const auto start = qpc();
-            std::memcpy(bgr.data(), view + sizeof(Header), bytes);
+            std::memcpy(bgr.data(), view + sizeof(Header), bgr.size());
             copied_ms = (qpc() - start) * 1000;
             header.acknowledged = header.sequence;
             std::memcpy(view, &header, sizeof(header));
@@ -108,7 +111,7 @@ LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp) {
 
 struct Window {
     HWND hwnd{};
-    Window() {
+    Window(Size surface, bool general) {
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         HINSTANCE instance = GetModuleHandleW(nullptr);
         WNDCLASSW cls{};
@@ -117,11 +120,21 @@ struct Window {
         cls.lpszClassName = L"NeuroBridgeESPCNOutput";
         check(RegisterClassW(&cls), "Could not register output window.");
         constexpr DWORD style = WS_OVERLAPPEDWINDOW;
-        RECT rect{0, 0, width, height};
+        RECT rect{0, 0, surface.width, surface.height};
+        if (general) {
+            RECT work{};
+            if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0)) {
+                const auto scale = std::min({1.0, std::max(320L, work.right - work.left - 32) / double(surface.width),
+                                             std::max(240L, work.bottom - work.top - 70) / double(surface.height)});
+                rect.right = std::max(1L, LONG(rect.right * scale));
+                rect.bottom = std::max(1L, LONG(rect.bottom * scale));
+            }
+        }
         AdjustWindowRect(&rect, style, FALSE);
         // Place the output next to the capture fixture. Capture remains bound to the source HWND.
         hwnd = CreateWindowExW(WS_EX_NOACTIVATE, cls.lpszClassName, L"NeuroBridge ESPCN Output", style,
-            647, 16, rect.right - rect.left, rect.bottom - rect.top, nullptr, nullptr, instance, nullptr);
+            general ? CW_USEDEFAULT : 647, general ? CW_USEDEFAULT : 16,
+            rect.right - rect.left, rect.bottom - rect.top, nullptr, nullptr, instance, nullptr);
         check(hwnd, "Could not create output window.");
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
     }
@@ -134,7 +147,7 @@ struct Graphics {
     ComPtr<IDXGISwapChain2> swap;
     ComPtr<ID3D11Texture2D> target;
     Handle latency;
-    Graphics(HWND hwnd) {
+    Graphics(HWND hwnd, Size surface) {
         hr(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
             nullptr, 0, D3D11_SDK_VERSION, &device, nullptr, &context), "Create D3D11 device");
         ComPtr<IDXGIDevice> dxgi;
@@ -145,8 +158,8 @@ struct Graphics {
         hr(adapter->GetParent(IID_PPV_ARGS(&factory)), "Get DXGI factory");
         hr(factory->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER), "Disable exclusive mode switch");
         DXGI_SWAP_CHAIN_DESC1 desc{};
-        desc.Width = width;
-        desc.Height = height;
+        desc.Width = surface.width;
+        desc.Height = surface.height;
         desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
         desc.SampleDesc.Count = 1;
         desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
@@ -163,7 +176,7 @@ struct Graphics {
         hr(swap->GetBuffer(0, IID_PPV_ARGS(&target)), "Get swap chain back buffer");
         D3D11_TEXTURE2D_DESC actual{};
         target->GetDesc(&actual);
-        check(actual.Width == width && actual.Height == height && actual.Format == desc.Format,
+        check(actual.Width == UINT(surface.width) && actual.Height == UINT(surface.height) && actual.Format == desc.Format,
               "Unexpected swap chain back buffer dimensions or format.");
     }
 };
@@ -172,7 +185,7 @@ bool marker_valid(const std::vector<uint8_t>& pixels, uint64_t marker) {
     uint32_t bits = 0;
     for (unsigned i = 0; i < 32; ++i) {
         // Interior of each upscaled black or white source patch.
-        const size_t offset = (size_t(110) * width + 2 * (12 + 12 * i)) * 3;
+        const size_t offset = (size_t(110) * 1280 + 2 * (12 + 12 * i)) * 3;
         const unsigned value = unsigned(pixels[offset]) + pixels[offset + 1] + pixels[offset + 2];
         if (value > 3 * 192) bits |= uint32_t(1) << i;
         else if (value > 3 * 63) return false;
@@ -191,41 +204,50 @@ void stats(std::ostream& out, const std::vector<Sample>& samples, double Sample:
     std::vector<double> values;
     double total = 0;
     for (const auto& sample : samples) {
+        if (!std::isfinite(sample.*member)) continue;
         values.push_back(sample.*member);
         total += sample.*member;
     }
+    if (values.empty()) { out << "null"; return; }
     std::sort(values.begin(), values.end());
     const auto p = [&](int percent) { return values[(values.size() * percent + 99) / 100 - 1]; };
     out << "{\"samples\":" << values.size() << ",\"mean\":" << total / values.size()
         << ",\"p50\":" << p(50) << ",\"p95\":" << p(95) << ",\"p99\":" << p(99) << '}';
 }
 
-void save_bmp(const std::filesystem::path& path, const std::vector<uint8_t>& pixels) {
+void save_bmp(const std::filesystem::path& path, const std::vector<uint8_t>& pixels, Size surface) {
     check(!std::filesystem::exists(path), "Controlled output sample already exists.");
     BITMAPFILEHEADER file{};
     BITMAPINFOHEADER info{};
     file.bfType = 0x4d42;
     file.bfOffBits = sizeof(file) + sizeof(info);
-    file.bfSize = DWORD(file.bfOffBits + bytes);
+    const auto row = size_t(surface.width) * 3;
+    const auto stride = (row + 3) & ~size_t(3);
+    file.bfSize = DWORD(file.bfOffBits + stride * surface.height);
     info.biSize = sizeof(info);
-    info.biWidth = width;
-    info.biHeight = -height;
+    info.biWidth = surface.width;
+    info.biHeight = -surface.height;
     info.biPlanes = 1;
     info.biBitCount = 24;
     info.biCompression = BI_RGB;
-    info.biSizeImage = DWORD(bytes);
+    info.biSizeImage = DWORD(stride * surface.height);
     std::ofstream out(path, std::ios::binary);
     out.write(reinterpret_cast<const char*>(&file), sizeof(file));
     out.write(reinterpret_cast<const char*>(&info), sizeof(info));
-    out.write(reinterpret_cast<const char*>(pixels.data()), pixels.size());
+    constexpr char padding[3]{};
+    for (int y = 0; y < surface.height; ++y) {
+        out.write(reinterpret_cast<const char*>(pixels.data() + y * row), row);
+        out.write(padding, stride - row);
+    }
     check(bool(out), "Could not write controlled output sample.");
 }
 
-int run(const std::wstring& name, const std::filesystem::path& output, bool image, bool simulate) {
+int run(const std::wstring& name, const std::filesystem::path& output, bool image, bool simulate,
+        Size surface, bool general) {
     check(!std::filesystem::exists(output), "Presentation result already exists.");
-    Mailbox mailbox(name);
-    Window window;
-    Graphics gpu(window.hwnd);
+    Mailbox mailbox(name, surface.bytes());
+    Window window(surface, general);
+    Graphics gpu(window.hwnd, surface);
     ComPtr<ID3D11Texture2D> sample_staging;
     if (image) {
         D3D11_TEXTURE2D_DESC desc{};
@@ -236,12 +258,19 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
         desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
         hr(gpu.device->CreateTexture2D(&desc, nullptr, &sample_staging), "Allocate validation readback");
     }
-    std::vector<uint8_t> bgr(bytes);
-    std::vector<uint32_t> bgra(width * height);
-    std::vector<uint8_t> snapshot(image ? bytes : 0);
+    std::vector<uint8_t> bgr(surface.bytes());
+    std::vector<uint32_t> bgra(size_t(surface.width) * surface.height);
+    std::vector<uint8_t> snapshot(image ? surface.bytes() : 0);
     std::vector<Sample> samples;
-    samples.reserve(512);
+    constexpr size_t max_samples = 2048;
+    samples.reserve(general ? max_samples : 512);
     uint64_t snapshot_marker = 0, last_marker = 0;
+    uint64_t first_sequence = 0;
+    double first_ready = 0, last_status = 0;
+    const auto title = L"NeuroBridge | NPU | " + std::to_wstring(surface.width / 2) + L"x" +
+        std::to_wstring(surface.height / 2) + L" -> " + std::to_wstring(surface.width) + L"x" +
+        std::to_wstring(surface.height);
+    if (general) SetWindowTextW(window.hwnd, (title + L" | Ready -- | Submit -- | Skipped -- | Latency --").c_str());
     unsigned acquired = 0, expired = 0, busy = 0, occluded = 0;
     RECT initial{};
     GetClientRect(window.hwnd, &initial);
@@ -290,18 +319,18 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                 pending = false;
                 ++acquired;
                 const auto copied_at = qpc();
-                check(h.paint > 0 && h.paint <= h.dequeue && h.dequeue <= h.output_ready &&
+                check((general ? h.paint == 0 : h.paint > 0 && h.paint <= h.dequeue) && h.dequeue <= h.output_ready &&
                       h.output_ready <= h.published && h.published <= copied_at && h.dequeue < h.deadline,
                       "Output mailbox timestamps are out of order.");
                 if (copied_at - h.output_ready > .100) { ++expired; continue; }
-                check(last_marker < h.marker && marker_valid(bgr, h.marker),
+                check(last_marker < h.marker && (general || marker_valid(bgr, h.marker)),
                       "Output marker failed integrity or order validation.");
                 last_marker = h.marker;
                 for (size_t i = 0; i < bgra.size(); ++i)
                     bgra[i] = uint32_t(bgr[3*i]) | (uint32_t(bgr[3*i+1]) << 8) |
                         (uint32_t(bgr[3*i+2]) << 16) | 0xff000000u;
                 const auto converted = qpc();
-                gpu.context->UpdateSubresource(gpu.target.Get(), 0, nullptr, bgra.data(), width * 4, 0);
+                gpu.context->UpdateSubresource(gpu.target.Get(), 0, nullptr, bgra.data(), surface.width * 4, 0);
                 const auto submit_start = qpc();
                 const bool readback = image && !snapshot_marker;
                 if (readback)
@@ -313,12 +342,27 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                 if (code == DXGI_ERROR_WAS_STILL_DRAWING) { ++busy; continue; }
                 if (code == DXGI_STATUS_OCCLUDED) { ++occluded; continue; }
                 hr(code, "DXGI Present");
-                check(code == S_OK && samples.size() < 512, "Unexpected Present result or sample capacity.");
+                check(code == S_OK && samples.size() < max_samples, "Unexpected Present result or sample capacity.");
                 samples.push_back({h.marker, present_start, submit_end, h.deadline, copied,
                     (copied_at - h.published) * 1000, capacity_ms, (converted - copied_at) * 1000,
                     (submit_start - converted) * 1000, (submit_end - present_start) * 1000,
                     (submit_end - h.output_ready) * 1000, (submit_end - h.dequeue) * 1000,
-                    (submit_end - h.paint) * 1000});
+                    general ? std::numeric_limits<double>::quiet_NaN() : (submit_end - h.paint) * 1000});
+                if (general && !first_sequence) {
+                    first_sequence = h.sequence;
+                    first_ready = h.output_ready;
+                }
+                if (general && samples.size() > 1 && h.output_ready > first_ready &&
+                    submit_end > samples.front().end && submit_end - last_status >= .25) {
+                    wchar_t suffix[200]{};
+                    swprintf_s(suffix, L" | Ready %.1f FPS | Submit %.1f/s | Skipped %llu | Dequeue to submit %.1f ms",
+                               (h.sequence - first_sequence) / (h.output_ready - first_ready),
+                               (samples.size() - 1) / (submit_end - samples.front().end),
+                               static_cast<unsigned long long>(h.marker - samples.size()),
+                               (submit_end - h.dequeue) * 1000);
+                    SetWindowTextW(window.hwnd, (title + suffix).c_str());
+                    last_status = submit_end;
+                }
                 if (image && !snapshot_marker) {
                     snapshot_marker = h.marker;
                     std::copy(bgr.begin(), bgr.end(), snapshot.begin());
@@ -348,11 +392,11 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
     if (snapshot_marker) {
         D3D11_MAPPED_SUBRESOURCE mapped{};
         hr(gpu.context->Map(sample_staging.Get(), 0, D3D11_MAP_READ, 0, &mapped), "Map validation readback");
-        bool equal = mapped.pData && mapped.RowPitch >= width * 4;
-        for (int y = 0; y < height && equal; ++y) {
+        bool equal = mapped.pData && mapped.RowPitch >= UINT(surface.width) * 4;
+        for (int y = 0; y < surface.height && equal; ++y) {
             const auto* row = static_cast<const uint8_t*>(mapped.pData) + size_t(y) * mapped.RowPitch;
-            for (int x = 0; x < width; ++x) {
-                const size_t pixel = (size_t(y) * width + x) * 3;
+            for (int x = 0; x < surface.width; ++x) {
+                const size_t pixel = (size_t(y) * surface.width + x) * 3;
                 if (std::memcmp(row + 4*x, snapshot.data() + pixel, 3) != 0 || row[4*x+3] != 255) {
                     equal = false;
                     break;
@@ -361,7 +405,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
         }
         gpu.context->Unmap(sample_staging.Get(), 0);
         check(equal, "GPU back buffer did not match the controlled BGR sample.");
-        save_bmp(output.parent_path() / L"output-sample.bmp", snapshot);
+        save_bmp(output.parent_path() / L"output-sample.bmp", snapshot, surface);
     }
     PROCESS_MEMORY_COUNTERS memory{};
     const bool have_memory = GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof(memory)) != FALSE;
@@ -369,7 +413,9 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
     check(bool(out), "Could not write native presentation result.");
     out << std::fixed << std::setprecision(6)
         << "{\"status\":\"" << (closed ? "window_closed" : "completed")
-        << "\",\"backbuffer_wh\":[1280,720],\"initial_client_wh\":[" << initial.right << ',' << initial.bottom
+        << "\",\"backbuffer_wh\":[" << surface.width << ',' << surface.height
+        << "],\"fixture_marker_validation\":" << (general ? "null" : "true")
+        << ",\"initial_client_wh\":[" << initial.right << ',' << initial.bottom
         << "],\"client_size_changes\":" << client_size_changes << ",\"acquired\":" << acquired
         << ",\"expired\":" << expired << ",\"dxgi_busy\":" << busy << ",\"occluded\":" << occluded
         << ",\"submitted_for_presentation\":" << samples.size() << ",\"snapshot_marker\":";
@@ -417,8 +463,15 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
 
 int wmain(int argc, wchar_t** argv) {
     try {
-        check(argc == 5, "Usage: native_window_present mailbox result-json sample(0/1) stall(0/1)");
-        return run(argv[1], argv[2], std::wstring(argv[3]) == L"1", std::wstring(argv[4]) == L"1");
+        check(argc == 5 || argc == 7, "Usage: native_window_present mailbox result-json sample(0/1) stall(0/1) [width height]");
+        Size surface{};
+        if (argc == 7) {
+            surface = {std::stoi(argv[5]), std::stoi(argv[6])};
+            check(surface.width >= 32 && surface.width <= 3840 && surface.height >= 32 && surface.height <= 2160 &&
+                  surface.width % 2 == 0 && surface.height % 2 == 0 &&
+                  size_t(surface.width) * surface.height <= 4 * 1024 * 1024, "Output dimensions exceed the workspace.");
+        }
+        return run(argv[1], argv[2], std::wstring(argv[3]) == L"1", std::wstring(argv[4]) == L"1", surface, argc == 7);
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
