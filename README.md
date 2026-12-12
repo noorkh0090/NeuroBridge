@@ -21,5 +21,5 @@ Rebuild both native targets before using the updated Python launcher.
 See [continuous operation](docs/USAGE.md#continuous-operation) and the
 [manual Elden Ring protocol](docs/GAMING_TESTS.md). Live NPU runs require
 [HWiNFO sensor sharing and valid ACPI readings](docs/USAGE.md#practical-qualification).
-**Defer gaming trials.** The [720p preflight](docs/BENCHMARKS.md#practical-720p-preflight)
-observed 97 C Core Max and throttling before any workload started.
+**Defer gaming trials.** The [720p check at 30 FPS and depth 1](docs/BENCHMARKS.md#720p-at-30-fps-and-depth-1)
+stopped before capture with 101 C Core Max and active throttling.

@@ -1,7 +1,8 @@
 # Elden Ring manual comparison
 
-**Status — no-go.** The [720p preflight](BENCHMARKS.md#practical-720p-preflight)
-detected throttling and 97 C Core Max before capture. No current cap or
+**Status — no-go.** The [passive check for 640x360 to 1280x720 at 30 FPS,
+depth 1](BENCHMARKS.md#720p-at-30-fps-and-depth-1) detected throttling and
+101 C Core Max before capture. Defer even a short monitored trial. No current cap or
 queue depth is qualified. Assess 720p independently with the
 [practical suite](USAGE.md#practical-qualification). A safe pass at 720p
 does not require a 1080p pass. The earlier [pacing revalidation](BENCHMARKS.md#color-and-pacing-revalidation)

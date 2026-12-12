@@ -1064,3 +1064,22 @@ The first power counter value has no benchmark interval. There are no
 new throughput, latency, drop, resource trend, correctness, focus or
 presentation results. Neither 720p nor 1080p was qualified. No cause
 for the pre-existing thermal event was established.
+
+### 720p at 30 FPS and depth 1
+
+On December 12 at 10:35:22 UTC the existing `validate_stability.cooled`
+gate checked only the [requested configuration](../results/practical/720p_q1_cap30_20261212T103522.459965Z/idle.json).
+The [first passive sample](../results/practical/720p_q1_cap30_20261212T103522.459965Z/cooldown.json)
+reported a 14-core mean of 89.93 C, Core Max of 101 C, CPU Package
+readings of 101 and 92 C, and active HWiNFO thermal throttling. ACPI
+reported 96.05 C with no throttle reason and a 100% passive limit.
+Fan RPM was unavailable. HWiNFO was readable, but the safety stop
+prevented confirmation of a second publication. The system was under
+no NeuroBridge workload. A single poll cannot establish system idleness
+or sustained power and utilization.
+
+The guard stopped immediately. No fixture, inference, 10/30/60-second
+trials or retries ran. Performance, output equivalence, focus, borderless
+presentation, memory stability and live shutdown remain unverified for
+this attempt. No capture or presenter process remained. All 30 software
+tests passed with `python -m unittest discover -s experiments/tests`.

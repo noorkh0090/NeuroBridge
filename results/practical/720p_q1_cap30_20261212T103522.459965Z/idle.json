@@ -1,0 +1,18 @@
+{
+  "started_utc": "2026-12-12T10:35:22.459965+00:00",
+  "stage": "passive_idle",
+  "input_wh": [
+    640,
+    360
+  ],
+  "output_wh": [
+    1280,
+    720
+  ],
+  "queue_depth": 1,
+  "processing_cap": 30,
+  "workload_started": false,
+  "status": "thermal_stop",
+  "error": "Thermal warning at 101.00 C.",
+  "ended_utc": "2026-12-12T10:35:23.212647+00:00"
+}
