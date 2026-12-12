@@ -325,6 +325,7 @@ class Guard(WindowsTelemetry):
         super().__init__(luids)
         self.presenter_pid = None
         self.last_read_ns = 0
+        self.zones = None
         self.failed = Event()
         self.reason = None
         add = bind(ct.WinDLL("pdh"), "PdhAddEnglishCounterW", wt.DWORD, wt.HANDLE,
@@ -337,13 +338,15 @@ class Guard(WindowsTelemetry):
                 self.counters.handles[metric] = handle
 
     def read(self):
+        started = perf_counter_ns()
         sample = super().read()
-        self.last_read_ns = perf_counter_ns()
-        high = dict(self.counters.values(TEMP))
-        coarse = dict(self.counters.values("coarse_kelvin"))
-        throttle = dict(self.counters.values("throttle_reasons"))
-        passive = dict(self.counters.values("passive_limit_percent"))
-        valid = (bool(high) and high.keys() == coarse.keys() == throttle.keys() == passive.keys()
+        high = dict(self.counters.values(TEMP, require_all=True))
+        coarse = dict(self.counters.values("coarse_kelvin", require_all=True))
+        throttle = dict(self.counters.values("throttle_reasons", require_all=True))
+        passive = dict(self.counters.values("passive_limit_percent", require_all=True))
+        if self.zones is None:
+            self.zones = set(high)
+        valid = (bool(high) and self.zones == high.keys() == coarse.keys() == throttle.keys() == passive.keys()
                  and self.counters.temperature_scale == 10
                  and all(abs(high[k] / 10 - coarse[k]) <= 1 and 0 <= high[k] / 10 - 273.15 <= 130
                          and 0 <= throttle[k] and 0 <= passive[k] <= 100 for k in high))
@@ -354,15 +357,24 @@ class Guard(WindowsTelemetry):
             sample["presenter_process_busiest_gpu_engine_percent"] = max(
                 (value for name, value in self.counters.values(GPU)
                  if name.startswith(prefix) and 0 <= value <= 100), default=None)
-        if not valid or sample[TEMP] is None:
+        if perf_counter_ns() - (self.last_read_ns or started) > 3_000_000_000:
+            sample["safety_valid"] = False
+            self.reason = "Thermal safety sampling stalled."
+        elif not valid or sample[TEMP] is None:
+            sample["safety_valid"] = False
             self.reason = "Thermal safety counters are missing or inconsistent."
         elif sample[TEMP] >= 95 or sample["throttle_reasons"] or sample["passive_limit_percent"] < 100:
             self.reason = f"Thermal warning at {sample[TEMP]:.2f} C."
         if self.reason:
             self.failed.set()
+        else:
+            self.last_read_ns = started
         return sample
 
     def check(self):
+        if not self.failed.is_set() and (not self.last_read_ns or perf_counter_ns() - self.last_read_ns > 3_000_000_000):
+            self.reason = "Thermal safety sampling stalled."
+            self.failed.set()
         if self.failed.is_set():
             raise RuntimeError(self.reason)
 
@@ -643,8 +655,6 @@ def execute(args, directory, stop, result):
                 process = subprocess.Popen(command)
                 while process.poll() is None:
                     guard.check()
-                    if perf_counter_ns() - guard.last_read_ns > 3_000_000_000:
-                        raise RuntimeError("Thermal safety sampling stalled.")
                     if window.error is not None:
                         raise RuntimeError("Thermal safety sampling failed.") from window.error
                     if stop.is_set():
@@ -810,6 +820,9 @@ def main():
               "source_kind": "selected_window" if general else "controlled_fixture",
               "queue_depth": args.queue_depth if args.mode == "npu" else None,
               "continuous": args.continuous, "borderless": args.borderless,
+              "statistics_scope": {"counts_and_rates": "session", "latest_per_stage": HISTORY,
+                                   "latest_python_resource_samples": 1024, "latest_native_resource_samples": 128,
+                                   "queue_edge_samples": 120},
               "seconds": args.seconds, "python": platform.python_version(), "openvino": ov.__version__,
               "opencv": cv2.__version__, "presentation_enabled": bool(args.presenter_exe)}
     code = 0

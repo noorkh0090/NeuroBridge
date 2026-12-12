@@ -499,3 +499,23 @@ can discard a queued frame when a newer one arrives. More submissions
 would not establish a latency benefit. No tearing flag or global change
 was applied. See Microsoft [Present](https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgiswapchain-present)
 and [SetMaximumFrameLatency](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_3/nf-dxgi1_3-idxgiswapchain2-setmaximumframelatency).
+
+### Reading the live statistics
+
+The JSON session totals count ownership transitions including drain.
+Processing and submission rates use the in-window numerators and native
+elapsed time. Stage means and percentiles are rolling after 8192 samples.
+Presentation intervals span the retained submissions. Resource summaries
+and Python working-set deltas cover retained samples only. The two 120-frame
+queue windows can overlap. Title capture and ready estimates start with the
+first successful presentation and end at the latest submitted ID. The title
+latency is for that frame alone. Interrupted snapshots can be partial.
+
+The native PDH query records open, registration, priming and latest collection
+codes and the latest thermal array calls. The first successful high-precision
+array identifies the zone set. Each reader requires all four arrays for
+those zones and rejects invalid entries and sampling gaps over three seconds.
+Equal successive temperatures alone do not imply a stalled poll. PDH cannot
+prove the firmware's refresh time or provide an independent die reading.
+The [PDH formatted array contract](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhgetformattedcounterarrayw)
+uses a size query before the data call.

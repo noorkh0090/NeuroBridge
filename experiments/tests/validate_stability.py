@@ -7,8 +7,28 @@ import subprocess
 import sys
 from time import sleep
 
+from validate_external_window import live
 
-def run(build: Path, root: Path) -> int:
+
+def cooled(directory: Path) -> bool:
+    """Wait at idle for headroom before the independent native start gates."""
+    samples = []
+    with live.Guard({}) as guard:
+        guard.prime()
+        try:
+            for _ in range(180):
+                row = guard.read()
+                samples.append(dict(qpc_ns=live.perf_counter_ns(), **row))
+                guard.check()
+                if len(samples) >= 3 and all(s[live.TEMP] <= 72 for s in samples[-3:]):
+                    return True
+                sleep(1)
+            return False
+        finally:
+            (directory / "cooldown.json").write_text(json.dumps(samples, indent=2) + "\n")
+
+
+def run(build: Path, root: Path, completed=()) -> int:
     directory = root / datetime.now(UTC).strftime("stability_%Y%m%dT%H%M%S.%fZ")
     directory.mkdir(parents=True)
     command = [sys.executable, str(Path(__file__).with_name("validate_external_window.py")),
@@ -19,8 +39,13 @@ def run(build: Path, root: Path) -> int:
     for seconds in (10, 30, 60):
         for width in (640, 960):
             for depth in (1, 2):
+                if (seconds, width, depth) in completed:
+                    continue
                 case = directory / f"{seconds}s_{width}_q{depth}"
                 case.mkdir()
+                if not cooled(case):
+                    print(f"Still above cooldown target at {case}.")
+                    return 3
                 started = datetime.now(UTC).isoformat()
                 code = subprocess.call(command + ["sustained", "--output-dir", str(case),
                                                   "--duration", str(seconds), "--width", str(width),
@@ -39,7 +64,7 @@ def run(build: Path, root: Path) -> int:
                 if code:
                     print(f"Stopped at {case} with exit code {code}.")
                     return code
-                sleep(15)
+                sleep(25)
     return 0
 
 

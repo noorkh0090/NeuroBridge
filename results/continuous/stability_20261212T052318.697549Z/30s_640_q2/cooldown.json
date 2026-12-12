@@ -1,0 +1,41 @@
+[
+  {
+    "qpc_ns": 172077272058200,
+    "system_ram_used_bytes": 12912812032,
+    "process_working_set_bytes": 78422016,
+    "system_cpu_utilization_percent": 11.11111111111111,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 0.0,
+    "thermal_zone_max_celsius": 69.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0
+  },
+  {
+    "qpc_ns": 172078277563500,
+    "system_ram_used_bytes": 12911808512,
+    "process_working_set_bytes": 78618624,
+    "system_cpu_utilization_percent": 2.167766258246937,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 9.659358596745442,
+    "thermal_zone_max_celsius": 69.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0
+  },
+  {
+    "qpc_ns": 172079282865300,
+    "system_ram_used_bytes": 12905496576,
+    "process_working_set_bytes": 78712832,
+    "system_cpu_utilization_percent": 4.821150855365475,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 15.781848947991687,
+    "thermal_zone_max_celsius": 69.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0
+  }
+]

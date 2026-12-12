@@ -486,3 +486,31 @@ python experiments/tests/validate_external_window.py --capture build/Release/nat
 Exit 3 means a start hold. Exit 4 includes missing safety counters. Require
 valid Thermal Zone Information high-precision and coarse readings, throttle
 reasons and passive limit in the current session. Never override the guard.
+
+### Diagnosing a thermal stop
+
+Check the current session before any workload. Use the same Python that
+imports OpenVINO and OpenCV. The capture-only CMake configuration above
+does not require the OpenVINO C++ package.
+
+~~~powershell
+Get-Counter -ListSet 'Thermal Zone Information' | Select-Object -ExpandProperty PathsWithInstances
+Get-Counter '\Thermal Zone Information(*)\*' -MaxSamples 5
+build/Release/native_window_capture.exe --thermal-only --output-dir results/continuous/local
+~~~
+
+Inspect `thermal_instances`, `pdh_last_status_hex` and every telemetry row.
+A successful thermal-only diagnostic can still be above the 75 C start
+limit. Expect 0x800007d2 for array sizing and success on the subsequent
+read. Missing, inconsistent or stalled readings, throttle or a passive
+limit below 100% require stopping. At 95 C stop immediately. A start
+hold (3) allows cooling at idle before a new attempt. Preserve the failed
+directory. Do not retry an unavailable sensor as a workload.
+
+The matrix sleeps at least 25 seconds after each success. It additionally
+waits at idle for three samples at or below 72 C before invoking each
+case, up to 180 polls. Each child still applies its own gates. Use at
+least the same cooldown between separate lifecycle commands. The
+interrupt and minimize cases exercise windowed and borderless continuous
+operation respectively. Use only the owned fixture and leave the keyboard
+and mouse idle during focus checks.

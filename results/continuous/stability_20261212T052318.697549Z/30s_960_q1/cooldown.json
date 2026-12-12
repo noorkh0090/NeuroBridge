@@ -1,0 +1,67 @@
+[
+  {
+    "qpc_ns": 172140005867100,
+    "system_ram_used_bytes": 12215287808,
+    "process_working_set_bytes": 77709312,
+    "system_cpu_utilization_percent": 33.333333333333336,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 0.0,
+    "thermal_zone_max_celsius": 85.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0
+  },
+  {
+    "qpc_ns": 172141010914900,
+    "system_ram_used_bytes": 12221763584,
+    "process_working_set_bytes": 77910016,
+    "system_cpu_utilization_percent": 2.8440366972477062,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 10.262313978540881,
+    "thermal_zone_max_celsius": 85.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0
+  },
+  {
+    "qpc_ns": 172142015263400,
+    "system_ram_used_bytes": 12248002560,
+    "process_working_set_bytes": 78004224,
+    "system_cpu_utilization_percent": 7.956318252730109,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 17.88173599828068,
+    "thermal_zone_max_celsius": 68.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0
+  },
+  {
+    "qpc_ns": 172143019253000,
+    "system_ram_used_bytes": 12258189312,
+    "process_working_set_bytes": 78094336,
+    "system_cpu_utilization_percent": 10.96938775510204,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 25.024458627798992,
+    "thermal_zone_max_celsius": 68.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0
+  },
+  {
+    "qpc_ns": 172144023817600,
+    "system_ram_used_bytes": 12245790720,
+    "process_working_set_bytes": 78188544,
+    "system_cpu_utilization_percent": 2.0372010628875112,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 8.456831811162427,
+    "thermal_zone_max_celsius": 68.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0
+  }
+]

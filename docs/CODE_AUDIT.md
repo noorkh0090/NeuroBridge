@@ -97,3 +97,48 @@ minimization, leak behavior, repeated resize and close, and sustained
 GPU/NPU correctness still require an interactive machine with valid PDH
 readings. Borderless mode does not provide exclusive fullscreen or input
 forwarding. The unresolved driver cancellation limitation still applies.
+
+## PDH and stability follow-up
+
+Compared 9dad573 with a6bd16d and the original 15dd038 capture query.
+The native query construction, counter names, initial collection, formatted
+array retrieval and preflight checks were unchanged. All four failed
+records in 9dad573 have memory readings but no CPU, power or thermal data.
+The code discarded PDH error codes. A null array, failed registration and
+failed collection were indistinguishable. The failure occurred in the
+fixture before the live Python worker started. Rebuilt original code
+succeeded in both execution contexts. Current counter registration,
+permissions and immediate post-prime sampling work. The specific historical
+Windows failure cannot be recovered from those JSON files.
+
+- Persist PDH statuses and thermal instances in native results. Reject
+  partial thermal arrays, disappearing zones and late polling even when
+  the next poll succeeds. Previously filtering could hide the same invalid
+  zone across all arrays. The live guard now checks freshness during waits
+  too. Other experiments retain their existing optional-counter filtering.
+- Restore 25 seconds between cases. A start hold during qualification
+  prompted an additional idle check for headroom. No threshold was raised.
+- The Release build emitted C4530 for both native tools. Enable MSVC
+  /EHsc on these two targets for C++ stack unwinding during exceptions.
+  NPU buffers still remain owned until request retirement or confirmed
+  cancellation. The child wait and terminate paths remain bounded.
+- Confirmed capped stage histories, fixed slot and mailbox ownership and
+  separate cumulative counters. Explicit JSON scope distinguishes rolling
+  latency and resource windows from session totals. The fixture harness
+  checks child exit and repeats retained frames with fresh buffers and a
+  separate blocking request on the same compiled NPU model. This shares
+  the validated color implementation and cannot detect common model errors.
+
+See [qualification evidence](BENCHMARKS.md#continuous-validation) for
+counter diagnostics, thermal holds and measured limits.
+
+The Release rebuild completed without C4530. Python 3.14.7 passed
+`python -m compileall -q experiments` and all 17 tests under
+`python -m unittest discover -s experiments/tests`. Added regressions
+cover partial arrays, zone loss, stale polls and cooldown followed by
+a stop. During the real thermal abort the Intel NPU plugin rejected
+cancellation. The in-flight request reached a confirmed terminal state
+before release. No capture or presenter process remained on either
+post-stop check. Recovery from an indefinitely blocked driver remains
+unverified. The continuous lifecycle and focus probes were not run after
+the abort.

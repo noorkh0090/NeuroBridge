@@ -19,6 +19,6 @@ Timestamped JSON files in [results/](results/) are tracked in Git for external r
 
 Rebuild both native targets before using the updated Python launcher.
 See [continuous operation](docs/USAGE.md#continuous-operation) and the
-[manual Elden Ring protocol](docs/GAMING_TESTS.md). Sustained gaming
-readiness remains unverified. The latest [preflight](docs/BENCHMARKS.md#continuous-validation)
-stopped before capture because required thermal readings were missing.
+[manual Elden Ring protocol](docs/GAMING_TESTS.md). **Gaming qualification
+failed.** Thermal monitoring worked again, but the [controlled matrix](docs/BENCHMARKS.md#continuous-validation)
+stopped at 97.05 C during the 30-second 960x540 depth-2 case. Defer gaming trials.

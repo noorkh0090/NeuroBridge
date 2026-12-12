@@ -12,9 +12,55 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 live = import_module("08_live_upscaling")
+import windows_telemetry as telemetry
 
 
 class ContinuousTest(unittest.TestCase):
+    def test_invalid_pdh_instance_cannot_disappear_from_safety_array(self):
+        ct = live.ct
+        items = (telemetry.CounterItem * 2)()
+        items[0].name, items[1].name = "ok", "invalid"
+        items[0].reading.value = 3402
+        items[1].reading.status = 0xC0000BC6
+
+        def read(_handle, _format, size, count, output):
+            size._obj.value = ct.sizeof(items)
+            count._obj.value = len(items)
+            if output is None:
+                return 0x800007D2
+            ct.memmove(output, items, ct.sizeof(items))
+            return 0
+
+        counters = telemetry.PerformanceCounters.__new__(telemetry.PerformanceCounters)
+        counters.handles = {live.TEMP: 1}
+        counters.read_array = read
+        self.assertEqual(list(counters.values(live.TEMP)), [("ok", 3402)])
+        self.assertEqual(list(counters.values(live.TEMP, require_all=True)), [])
+
+    def test_matrix_cools_and_stops_on_first_error(self):
+        stability = import_module("validate_stability")
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+
+            def attempt(command):
+                case = Path(command[command.index("--output-dir") + 1])
+                if case.name != "10s_640_q1":
+                    return 4
+                metrics = case / "external_window_test" / "metrics.json"
+                metrics.parent.mkdir()
+                metrics.write_text(json.dumps(dict(
+                    python_resource_usage=dict(working_set_delta_bytes=None),
+                    queue_first_ms=None, queue_last_ms=None, drop_breakdown=dict(expired=0),
+                    presentation=dict(drop_breakdown=dict(expired=0)))))
+                return 0
+
+            with (patch.object(stability, "cooled", return_value=True),
+                  patch.object(stability, "sleep") as wait,
+                  patch.object(stability.subprocess, "call", side_effect=attempt) as launch):
+                self.assertEqual(stability.run(root, root), 4)
+                wait.assert_called_once_with(25)
+                self.assertEqual(launch.call_count, 2)
+
     def test_rollover_and_stale_drop(self):
         class Source:
             marker = 0
@@ -76,8 +122,30 @@ class ContinuousTest(unittest.TestCase):
         guard.failed = live.Event()
         guard.reason = None
         guard.presenter_pid = None
-        guard.counters = SimpleNamespace(values=lambda _: [], temperature_scale=10)
+        guard.zones = None
+        guard.last_read_ns = 0
+        guard.counters = SimpleNamespace(values=lambda _, **kw: [], temperature_scale=10)
         with patch.object(live.WindowsTelemetry, "read", return_value={}):
             guard.read()
             with self.assertRaises(RuntimeError):
                 guard.check()
+
+    def test_late_sample_or_lost_zone_latches_failure(self):
+        for late in (True, False):
+            guard = live.Guard.__new__(live.Guard)
+            guard.failed = live.Event()
+            guard.reason = guard.presenter_pid = guard.zones = None
+            guard.last_read_ns = 0
+            zones = ["a", "b"]
+            values = {live.TEMP: 3302, "coarse_kelvin": 330, "throttle_reasons": 0, "passive_limit_percent": 100}
+            guard.counters = SimpleNamespace(temperature_scale=10, values=lambda k, **kw: [(z, values[k]) for z in zones])
+            with patch.object(live.WindowsTelemetry, "read", side_effect=lambda: {live.TEMP: 57.05}):
+                guard.read()
+                guard.check()
+                if late:
+                    guard.last_read_ns -= 4_000_000_000
+                else:
+                    zones.pop()
+                self.assertFalse(guard.read()["safety_valid"])
+                with self.assertRaises(RuntimeError):
+                    guard.check()

@@ -22,6 +22,15 @@ from window_selection import identity, user
 post = live.bind(user, "PostMessageW", wt.BOOL, wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM)
 find = live.bind(user, "FindWindowW", wt.HWND, wt.LPCWSTR, wt.LPCWSTR)
 position = live.bind(user, "SetWindowPos", wt.BOOL, wt.HWND, wt.HWND, wt.INT, wt.INT, wt.INT, wt.INT, wt.UINT)
+foreground = live.bind(user, "GetForegroundWindow", wt.HWND)
+
+
+class GuiThreadInfo(live.ct.Structure):
+    _fields_ = [("size", wt.DWORD), ("flags", wt.DWORD), ("active", wt.HWND), ("focus", wt.HWND),
+                ("other_windows", wt.HWND * 4), ("caret", wt.RECT)]
+
+
+gui_info = live.bind(user, "GetGUIThreadInfo", wt.BOOL, wt.DWORD, live.ct.POINTER(GuiThreadInfo))
 
 
 def verify_fixture_pixels(path, shape):
@@ -70,20 +79,50 @@ def run(args):
                 "--output-dir", str(args.output_dir)]
         if args.case in ("normal", "odd", "chooser"):
             argv += ["--sample-image"]
-        if args.case == "minimize":
+        if args.case in ("minimize", "interrupt"):
             index = argv.index("--seconds")
             del argv[index:index + 2]
-            argv.extend(["--continuous", "--borderless"])
+            argv.append("--continuous")
+            if args.case == "minimize":
+                argv.append("--borderless")
         if args.case == "chooser":
             position_of_handle = argv.index("--window-handle")
             argv[position_of_handle:position_of_handle + 2] = ["--select-window"]
         if args.case == "mismatch":
             argv += ["--size", "512x288"]
         original = live.Pipeline.finish
+        validate = live.Pipeline.validate_references
+
+        def independent(pipeline, guard, stop):
+            checks = validate(pipeline, guard, stop)
+            # Repeat experiment 06's blocking path with separate storage and request.
+            if sustained:
+                request = pipeline.slots[0].request.get_compiled_model().create_infer_request()
+                for check, (source, expected) in zip(checks, pipeline.references, strict=True):
+                    guard.read()
+                    guard.check()
+                    if stop.is_set():
+                        raise KeyboardInterrupt
+                    buffers = live.image.OptimizedBuffers(source.copy())
+                    request.set_input_tensor(buffers.input_tensor)
+                    request.set_output_tensor(buffers.output_tensor)
+                    buffers.preprocess()
+                    request.infer()
+                    buffers.postprocess()
+                    guard.read()
+                    guard.check()
+                    assert live.np.array_equal(buffers.pixels, expected)
+                    check["independent_synchronous_match"] = True
+            return checks
 
         def finish(pipeline, *values):
             original(pipeline, *values)
-            if len(pipeline.completed) != 12:
+            if args.case in ("minimize", "interrupt") and pipeline.finished in (12, 90):
+                info = GuiThreadInfo(size=live.ct.sizeof(GuiThreadInfo))
+                focused = bool(info.focus == hwnd) if gui_info(0, live.ct.byref(info)) else None
+                actions.append(dict(completed=pipeline.finished, source_foreground=foreground() == hwnd,
+                                    source_keyboard_focus=focused))
+            if pipeline.finished != (90 if args.case in ("minimize", "interrupt") else 12):
                 return
             if args.case in ("normal", "odd", "chooser", "output-close"):
                 output = find("NeuroBridgeESPCNOutput", None)
@@ -139,9 +178,21 @@ def run(args):
             actions.append("interactive_chooser_selected_owned_fixture")
             return chosen
 
+        children = []
+        spawn = subprocess.Popen
+
+        def track(*values, **options):
+            child = spawn(*values, **options)
+            children.append(child)
+            return child
+
         with (patch.object(sys, "argv", argv), patch.object(live.Pipeline, "finish", finish),
+              patch.object(live.Pipeline, "validate_references", independent),
+              patch.object(subprocess, "Popen", track),
               patch.object(live.window_selection, "choose_window", choose_only_fixture)):
             status = live.main()
+        assert all(child.poll() is not None for child in children)
+        actions.append("live_children_exited")
         if status in (3, 4):
             return status
         directory, = set(args.output_dir.glob("external_window_*")) - before
@@ -168,6 +219,8 @@ def run(args):
             assert native["latency_ms"]["paint_to_present_return"] is None
             if sustained:
                 assert report["seconds"] == seconds and report["processing_fps"] > 0
+                assert report["completed_in_window"] > 0 and len(report["verification"]) == 2
+                assert all(v["independent_synchronous_match"] for v in report["verification"])
                 assert report["dxgi_submissions_per_second"] > 0
                 assert report["physical_display_fps"] is None
                 assert report["completed"] == report["accepted"]

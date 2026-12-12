@@ -123,7 +123,7 @@ class PerformanceCounters:
     def collect(self) -> bool:
         return bool(self.handles) and self.collect_query(self.query) == 0
 
-    def values(self, metric: str):
+    def values(self, metric: str, *, require_all=False):
         handle = self.handles.get(metric)
         if handle is None:
             return
@@ -136,6 +136,9 @@ class PerformanceCounters:
         if self.read_array(handle, double_format, ct.byref(size), ct.byref(count), buffer):
             return
         items = ct.cast(buffer, ct.POINTER(CounterItem))
+        if require_all and any(not items[i].name or items[i].reading.status not in (0, 1)
+                               or not math.isfinite(items[i].reading.value) for i in range(count.value)):
+            return
         for index in range(count.value):
             item = items[index]
             if item.name and item.reading.status in (0, 1) and math.isfinite(item.reading.value):

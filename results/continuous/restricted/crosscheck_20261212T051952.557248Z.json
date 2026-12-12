@@ -1,0 +1,148 @@
+{
+    "utc":  "20261212T051952.557248Z",
+    "session":  1,
+    "native_exit":  0,
+    "wmi":  "HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand",
+    "get_counter":  [
+                        {
+                            "utc":  "2026-12-12T05:19:53.8641222Z",
+                            "name":  "high precision temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  3442,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:53.8641222Z",
+                            "name":  "throttle reasons",
+                            "zone":  "\\_tz.tz01",
+                            "value":  0,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:53.8641222Z",
+                            "name":  "% passive limit",
+                            "zone":  "\\_tz.tz01",
+                            "value":  100,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:53.8641222Z",
+                            "name":  "temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  344,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:54.9053654Z",
+                            "name":  "high precision temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  3422,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:54.9053654Z",
+                            "name":  "throttle reasons",
+                            "zone":  "\\_tz.tz01",
+                            "value":  0,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:54.9053654Z",
+                            "name":  "% passive limit",
+                            "zone":  "\\_tz.tz01",
+                            "value":  100,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:54.9053654Z",
+                            "name":  "temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  342,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:55.9221921Z",
+                            "name":  "high precision temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  3422,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:55.9221921Z",
+                            "name":  "throttle reasons",
+                            "zone":  "\\_tz.tz01",
+                            "value":  0,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:55.9221921Z",
+                            "name":  "% passive limit",
+                            "zone":  "\\_tz.tz01",
+                            "value":  100,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:55.9221921Z",
+                            "name":  "temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  342,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:56.9231495Z",
+                            "name":  "high precision temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  3422,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:56.9231495Z",
+                            "name":  "throttle reasons",
+                            "zone":  "\\_tz.tz01",
+                            "value":  0,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:56.9231495Z",
+                            "name":  "% passive limit",
+                            "zone":  "\\_tz.tz01",
+                            "value":  100,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:56.9231495Z",
+                            "name":  "temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  342,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:57.9375444Z",
+                            "name":  "high precision temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  3422,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:57.9375444Z",
+                            "name":  "throttle reasons",
+                            "zone":  "\\_tz.tz01",
+                            "value":  0,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:57.9375444Z",
+                            "name":  "% passive limit",
+                            "zone":  "\\_tz.tz01",
+                            "value":  100,
+                            "status":  0
+                        },
+                        {
+                            "utc":  "2026-12-12T05:19:57.9375444Z",
+                            "name":  "temperature",
+                            "zone":  "\\_tz.tz01",
+                            "value":  342,
+                            "status":  0
+                        }
+                    ]
+}

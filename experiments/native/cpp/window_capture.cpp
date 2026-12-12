@@ -20,6 +20,7 @@
 #include <cstring>
 #include <filesystem>
 #include <iostream>
+#include <iomanip>
 #include <map>
 #include <memory>
 #include <numeric>
@@ -70,14 +71,19 @@ struct CounterQuery {
     PDH_HQUERY query{};
     PDH_HCOUNTER high{}, coarse{}, throttle{}, passive{}, cpu{}, power{}, engines{};
     std::vector<PDH_FMT_COUNTERVALUE_ITEM_W> buffer;
+    std::map<std::string, unsigned long> codes;
+    std::set<std::wstring> zones;
+    double last_sample{};
 
     PDH_HCOUNTER add(const wchar_t* path) {
         PDH_HCOUNTER result{};
-        return query && PdhAddEnglishCounterW(query, path, 0, &result) == ERROR_SUCCESS ? result : nullptr;
+        auto& code = codes["add " + winrt::to_string(path)];
+        code = PdhAddEnglishCounterW(query, path, 0, &result);
+        return code == ERROR_SUCCESS ? result : nullptr;
     }
 
     CounterQuery() {
-        if (PdhOpenQueryW(nullptr, 0, &query) != ERROR_SUCCESS) return;
+        if ((codes["open"] = PdhOpenQueryW(nullptr, 0, &query)) != ERROR_SUCCESS) return;
         high = add(L"\\Thermal Zone Information(*)\\High Precision Temperature");
         coarse = add(L"\\Thermal Zone Information(*)\\Temperature");
         throttle = add(L"\\Thermal Zone Information(*)\\Throttle Reasons");
@@ -85,27 +91,32 @@ struct CounterQuery {
         cpu = add(L"\\Processor(_Total)\\% Processor Time");
         power = add(L"\\Energy Meter(*)\\Power");
         engines = add(L"\\GPU Engine(*)\\Utilization Percentage");
-        PdhCollectQueryData(query);
+        codes["prime"] = PdhCollectQueryData(query);
     }
 
     ~CounterQuery() { if (query) PdhCloseQuery(query); }
 
-    std::map<std::wstring, double> values(PDH_HCOUNTER counter) {
+    std::map<std::wstring, double> values(PDH_HCOUNTER counter, std::string safety = {}) {
         DWORD bytes = 0, count = 0;
         constexpr DWORD style = PDH_FMT_DOUBLE | PDH_FMT_NOCAP100;
-        if (!counter || PdhGetFormattedCounterArrayW(counter, style, &bytes, &count, nullptr) != PDH_MORE_DATA)
-            return {};
+        if (!counter) return {};
+        auto code = PdhGetFormattedCounterArrayW(counter, style, &bytes, &count, nullptr);
+        if (!safety.empty()) codes[safety + " size"] = code;
+        if (code != PDH_MORE_DATA || !bytes) return {};
         buffer.resize((bytes + sizeof(buffer[0]) - 1) / sizeof(buffer[0]));
-        if (PdhGetFormattedCounterArrayW(counter, style, &bytes, &count, buffer.data()) != ERROR_SUCCESS)
-            return {};
+        code = PdhGetFormattedCounterArrayW(counter, style, &bytes, &count, buffer.data());
+        if (!safety.empty()) codes[safety + " read"] = code;
+        if (code != ERROR_SUCCESS) return {};
         std::map<std::wstring, double> result;
         for (DWORD i = 0; i < count; ++i) {
             const auto& item = buffer[i];
             auto status = item.FmtValue.CStatus;
+            if (!safety.empty()) codes[safety + " item"] = status;
             if (item.szName && (status == PDH_CSTATUS_VALID_DATA || status == PDH_CSTATUS_NEW_DATA) &&
                 std::isfinite(item.FmtValue.doubleValue))
                 result.emplace(item.szName, item.FmtValue.doubleValue);
         }
+        if (!safety.empty() && result.size() != count) return {};
         return result;
     }
 };
@@ -131,7 +142,7 @@ Reading sample(CounterQuery& pdh) {
         r.working_set = double(process.WorkingSetSize);
         r.peak_working_set = double(process.PeakWorkingSetSize);
     }
-    if (!pdh.query || PdhCollectQueryData(pdh.query) != ERROR_SUCCESS) return r;
+    if (!pdh.query || (pdh.codes["collect"] = PdhCollectQueryData(pdh.query)) != ERROR_SUCCESS) return r;
     PDH_FMT_COUNTERVALUE cpu{};
     if (pdh.cpu && PdhGetFormattedCounterValue(pdh.cpu, PDH_FMT_DOUBLE, nullptr, &cpu) == ERROR_SUCCESS &&
         (cpu.CStatus == PDH_CSTATUS_VALID_DATA || cpu.CStatus == PDH_CSTATUS_NEW_DATA) &&
@@ -144,13 +155,20 @@ Reading sample(CounterQuery& pdh) {
     for (const auto& [name, value] : pdh.values(pdh.engines))
         if (name.compare(0, prefix.size(), prefix) == 0 && 0 <= value && value <= 100)
             r.gpu_engine = std::max(r.gpu_engine.value_or(value), value);
-    const auto high = pdh.values(pdh.high);
-    const auto coarse = pdh.values(pdh.coarse);
-    const auto throttle = pdh.values(pdh.throttle);
-    const auto passive = pdh.values(pdh.passive);
-    r.safety_valid = !high.empty() && high.size() == coarse.size() &&
+    const auto high = pdh.values(pdh.high, "high");
+    const auto coarse = pdh.values(pdh.coarse, "coarse");
+    const auto throttle = pdh.values(pdh.throttle, "throttle");
+    const auto passive = pdh.values(pdh.passive, "passive");
+    if (pdh.zones.empty())
+        for (const auto& entry : high) pdh.zones.insert(entry.first);
+    const auto now = qpc_seconds();
+    r.safety_valid = pdh.codes["prime"] == ERROR_SUCCESS && now - r.qpc <= 3 &&
+        (!pdh.last_sample || now - pdh.last_sample <= 3) &&
+        !high.empty() && high.size() == pdh.zones.size() && high.size() == coarse.size() &&
         high.size() == throttle.size() && high.size() == passive.size();
+    pdh.last_sample = r.qpc;
     for (const auto& [zone, raw] : high) {
+        if (!pdh.zones.count(zone)) r.safety_valid = false;
         r.high_raw = std::max(r.high_raw.value_or(raw), raw);
         if (auto it = coarse.find(zone); it != coarse.end()) {
             r.coarse_kelvin = std::max(r.coarse_kelvin.value_or(it->second), it->second);
@@ -947,7 +965,21 @@ int execute(const Settings& config) {
         mailbox->copy.write(out);
         out << '}';
     } else out << "null";
-    out << ",\"thermal_limits_c\":{\"start_at_most\":" << start_limit_c << ",\"abort_at_or_above\":" << abort_limit_c
+    out << ",\"pdh_last_status_hex\":{";
+    comma = false;
+    for (const auto& [key, code] : pdh.codes) {
+        if (comma) out << ',';
+        out << std::quoted(key) << ":\"0x" << std::hex << std::setw(8) << std::setfill('0') << code << std::dec << '"';
+        comma = true;
+    }
+    out << "},\"thermal_instances\":[";
+    comma = false;
+    for (const auto& zone : pdh.zones) {
+        if (comma) out << ',';
+        out << std::quoted(winrt::to_string(zone));
+        comma = true;
+    }
+    out << "],\"thermal_limits_c\":{\"start_at_most\":" << start_limit_c << ",\"abort_at_or_above\":" << abort_limit_c
         << "},\"telemetry\":[";
     for (size_t i = 0; i < readings.size(); ++i) {
         if (i) out << ',';

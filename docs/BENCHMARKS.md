@@ -871,3 +871,76 @@ zones. Process engine counters exclude other processes and may be absent.
 Repeat from a comparable cooled state before treating growth as a leak.
 Check for remaining native_window_capture and native_window_present
 processes after each run. Missing or unsafe telemetry invalidates the trial.
+
+### December 12 PDH diagnosis and qualification
+
+The unchanged Release capture code returned five valid readings in each
+of the [restricted](../results/continuous/restricted/window_capture_20261212T051711.496Z_23536.json)
+and [normal](../results/continuous/local/window_capture_20261212T051727.223Z_18156.json)
+contexts. The [instrumented query](../results/continuous/local/window_capture_20261212T051918.898Z_8396.json)
+reported one zone `\_TZ.TZ01`. Open, all seven adds, prime, collect,
+thermal array reads and item status returned 0. Array sizing returned
+0x800007d2 (PDH_MORE_DATA). The [concurrent native check](../results/continuous/restricted/window_capture_20261212T051956.966Z_12104.json)
+and [Get-Counter](../results/continuous/restricted/crosscheck_20261212T051952.557248Z.json)
+both saw 3442 then 3422 tenths K (71.05 then 69.05 C) with slightly
+different poll times. The [Python guard](../results/continuous/restricted/guard_20261212T051952.557248Z.json)
+then saw five valid 69.05 C samples. WMI returned access denied
+(0x80041003). Get-Counter uses the same provider. No independent
+temperature measurement was available. The old PDH outage did not recur.
+
+The [first run](../results/continuous/stability_20261212T052043.325574Z)
+completed three cases and held the next start at 77.05 C. After cooling,
+the [remaining cases](../results/continuous/stability_20261212T052318.697549Z)
+started with the held configuration. The interval between cases was at
+least 25 seconds. The fixture targeted 60 Hz in a separate process.
+Each completed case used windowed DXGI, NPU.0 and the pinned ESPCN.
+Each row represents one run. Case names encode seconds, input width
+(640x360 or 960x540) and queue depth.
+
+| Case | WGC IDs/s | Ready/s | DXGI/s | Input drops | Output drops | Mean ms | Latency p50/95/99 ms | Return interval p50/95/99 ms | First queue ms | Last queue ms |
+|---|---:|---:|---:|---:|---:|---:|---|---|---:|---:|
+| 10s_640_q1 | 46.3 | 46.2 | 46.1 | 0 | 0 | 27.39 | 25.9/38.5/40.6 | 17.9/34.2/49.7 | 1.71 | 0.94 |
+| 10s_640_q2 | 51.5 | 51.3 | 51.3 | 1 | 0 | 26.79 | 25.8/37.8/40.0 | 17.1/32.0/38.8 | 0.65 | 0.77 |
+| 10s_960_q1 | 45.3 | 25.7 | 25.7 | 195 | 0 | 69.93 | 67.8/88.6/97.7 | 37.9/46.5/52.3 | 11.4 | 13.42 |
+| 10s_960_q2 | 42.0 | 39.6 | 29.5 | 22 | 101 | 83.39 | 83.1/102.0/108.2 | 33.3/40.0/49.1 | 5.21 | 4.87 |
+| 30s_640_q1 | 47.63 | 47.57 | 47.53 | 1 | 0 | 26.72 | 25.6/38.1/40.4 | 17.7/33.5/48.1 | 1.36 | 1.98 |
+| 30s_640_q2 | 48.33 | 48.3 | 48.27 | 0 | 0 | 26.19 | 25.6/29.8/39.3 | 17.5/33.5/37.5 | 0.77 | 0.66 |
+| 30s_960_q1 | 43.43 | 25.87 | 25.83 | 526 | 0 | 70.63 | 69.8/88.7/94.1 | 38.5/42.4/47.2 | 11.85 | 12.35 |
+
+Latency spans dequeue through successful Present return. Rates exclude
+drain while drop totals include shutdown. The first and last 120 accepted
+frames show no sustained queue buildup in these short runs. Each completed
+960-wide case expired one input. No submitted-path acquisition expired.
+At 960 depth 2, 83 output overwrites and 18 busy-writer drops explain
+the lost submissions. A faster ready rate did not ensure lower latency.
+All seven runs balanced ownership and ordering. Frames 1 and 30 by
+completion order matched separate synchronous requests exactly in all
+seven runs. Neither distinct visual content nor physical scanout was measured.
+
+| Case | Python delta MiB | CPU % | Capture GPU % | Presenter GPU % | NPU % | Package W | Peak C |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 10s_640_q1 | 11.6 | 14.39 | 2.11 | 3.73 | 35.03 | 28.32 | 65.05 |
+| 10s_640_q2 | 11.7 | 16.82 | 2.29 | 4.16 | 38.84 | 29.29 | 72.05 |
+| 10s_960_q1 | 24.2 | 14.93 | 2.42 | 2.58 | 48.6 | 31.12 | 67.05 |
+| 10s_960_q2 | 24.3 | 22.53 | 2.38 | 2.92 | 76.14 | 36.28 | 67.05 |
+| 30s_640_q1 | 16.9 | 15.12 | 2.21 | 4.26 | 39.77 | 29.94 | 87.05 |
+| 30s_640_q2 | 15.6 | 15.79 | 2.21 | 4.26 | 40.2 | 30.18 | 90.05 |
+| 30s_960_q1 | 28.5 | 15.9 | 2.21 | 2.92 | 51.79 | 30.11 | 92.05 |
+
+Means use available samples. CPU is system-wide. GPU and NPU report
+busiest matched process engines. Python GPU was unavailable. Power and
+Python working-set change cover the wrapper sampling period including
+capture startup. Peak is the maximum of native capture and wrapper
+telemetry. The capture working set rose 43.4–46.0 MiB including graphics
+initialization. Presenter peak was 72.1–88.4 MiB. Python retained timing
+histories were still filling. These durations cannot establish a memory
+plateau or exclude leaks.
+
+**Thermal stop.** The [30-second 960x540 depth-2 attempt](../results/continuous/stability_20261212T052318.697549Z/30s_960_q2/external_window_20261212T052736.496762Z_9d82c0/metrics.json)
+started with two Python readings of 64.05 C. Native capture recorded
+1020 frames in 24.186 s and the presenter recorded 718 submissions
+before shutdown. Both readers observed 97.05 C. The final native sample
+was 3702 tenths K, 370 K coarse, passive limit 100%, throttle reasons 0.
+The 95 C stop applies independently. This partial run is excluded above.
+No 60-second cases, unbounded preview, borderless, focus, minimize,
+resize or user-interruption trials followed. Gaming qualification failed.

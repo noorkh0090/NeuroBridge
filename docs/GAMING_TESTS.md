@@ -1,6 +1,9 @@
 # Elden Ring manual comparison
 
-**Status — pending hardware qualification.** Complete the controlled
+**Status — no-go after a thermal stop.** The [controlled run](BENCHMARKS.md#continuous-validation)
+reached 97.05 C with no game running. Seven cases completed. The remaining
+matrix and interactive lifecycle checks are unqualified. Do not proceed
+with the manual comparison under these conditions. Complete the controlled
 [stability matrix and lifecycle checks](USAGE.md#continuous-operation)
 first. Stop if any stage fails, required thermal counters are unavailable,
 or capture is disallowed. This protocol launches nothing.
