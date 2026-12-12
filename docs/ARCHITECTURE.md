@@ -464,3 +464,38 @@ verification are independent of that fixture instrumentation.
 
 Physical display timing, game integration, and GPU–NPU zero-copy
 interoperability remain future work or research questions.
+
+## Continuous selected-window operation
+
+Only explicit interactive capture uses native duration zero. The wire
+deadline is a finite QPC sentinel (9 billion seconds) to preserve conversion
+to signed nanoseconds. The independent animated fixture has a 90 s ceiling
+for setup and testing. The built-in marker fixture retains its 6 s ceiling
+and 512 entries. Its 60 Hz maximum fits that bound.
+
+Each measured frame stage retains the newest 8192 values. Native capture
+overwrites timing slots in place and sorts only after capture ends. Native
+presentation evicts the oldest submission before inserting a new one.
+Python uses capped deques and retains the first 120 queue samples for
+comparison with the last 120. Native thermal history holds 128 readings,
+Python holds 1024. Safety checks run at acquisition regardless of retention.
+The live loop also rejects a thermal sampling gap over three seconds.
+Totals count the whole session. Marker comparisons cover overlapping
+retained history, with monotonicity enforced as frames arrive. References
+remain limited to the first and thirtieth completed frames.
+
+WGC capture sequence counts can include repeated content. Processing counts
+outputs ready before the deadline. DXGI counts successful Present returns
+before that deadline. The title estimates these rates from observed IDs,
+completion sequences and submission times. The submission rate uses the
+retained window. No scanout timing or source uniqueness is implied.
+The output consumer expires frames over 100 ms after readiness and also
+rejects external frames over 250 ms old at acquisition.
+
+The existing flip-discard swap chain uses a waitable object, maximum
+frame latency one and Present(1, DO_NOT_WAIT). Retain these settings until
+a controlled comparison is possible. With flip presentation, interval zero
+can discard a queued frame when a newer one arrives. More submissions
+would not establish a latency benefit. No tearing flag or global change
+was applied. See Microsoft [Present](https://learn.microsoft.com/en-us/windows/win32/api/dxgi/nf-dxgi-idxgiswapchain-present)
+and [SetMaximumFrameLatency](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_3/nf-dxgi1_3-idxgiswapchain2-setmaximumframelatency).

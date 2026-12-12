@@ -39,9 +39,14 @@ def verify_fixture_pixels(path, shape):
 def run(args):
     odd = args.case == "odd"
     width, height, depth = (481, 271, 2) if odd else (640, 360, 1)
+    sustained = args.case == "sustained"
+    if sustained:
+        width, height, depth = args.width, args.width * 9 // 16, args.depth
+    seconds = args.duration if sustained else 3
     before = set(args.output_dir.glob("external_window_*"))
     fixture = subprocess.Popen([str(args.capture.resolve()), "--fixture-source", "--width", str(width),
-                                "--height", str(height), "--fps", "60" if odd else "30", "--seconds", "18",
+                                "--height", str(height), "--fps", "60" if odd or sustained else "30",
+                                "--seconds", str(seconds + 18),
                                 "--output-dir", str(args.output_dir)],
                                text=True, stdout=subprocess.PIPE)
     ready = Queue()
@@ -61,10 +66,14 @@ def run(args):
         hwnd = int(announcement.split(": ")[1])
         assert fixture.pid == identity(hwnd)
         argv = ["08_live_upscaling.py", "--capture-exe", str(args.capture), "--presenter-exe", str(args.presenter),
-                "--window-handle", str(hwnd), "--queue-depth", str(depth), "--seconds", "3",
+                "--window-handle", str(hwnd), "--queue-depth", str(depth), "--seconds", str(seconds),
                 "--output-dir", str(args.output_dir)]
         if args.case in ("normal", "odd", "chooser"):
             argv += ["--sample-image"]
+        if args.case == "minimize":
+            index = argv.index("--seconds")
+            del argv[index:index + 2]
+            argv.extend(["--continuous", "--borderless"])
         if args.case == "chooser":
             position_of_handle = argv.index("--window-handle")
             argv[position_of_handle:position_of_handle + 2] = ["--select-window"]
@@ -105,6 +114,10 @@ def run(args):
                 else:
                     assert post(hwnd, 0x0010, 0, 0)
                     actions.append("source_closed")
+            elif args.case == "minimize":
+                assert identity(hwnd) == fixture.pid
+                assert post(hwnd, 0x0112, 0xF020, 0)
+                actions.append("source_minimized")
             elif args.case == "interrupt":
                 signal.raise_signal(signal.SIGINT)
                 actions.append("sigint")
@@ -142,8 +155,8 @@ def run(args):
             capture, = directory.glob("window_capture_*.json")
             assert json.loads(capture.read_text())["status"] == "interrupted"
         else:
-            assert status == (5 if args.case == "resize" else 0)
-            assert report["status"] == {"resize": "source_resized", "source-close": "source_closed"}.get(args.case, "completed")
+            assert status == {"resize": 5, "minimize": 7}.get(args.case, 0)
+            assert report["status"] == {"resize": "source_resized", "source-close": "source_closed", "minimize": "source_unavailable"}.get(args.case, "completed")
             assert report["execution_devices"] == ["NPU.0"]
             assert report["accepted_markers"] == report["completed_markers"] == sorted(set(report["completed_markers"]))
             assert report["unique_captured"] is None and report["capture_sequence_count"] > 0
@@ -153,6 +166,14 @@ def run(args):
             assert native["backbuffer_wh"] == [width * 2, height * 2]
             assert native["fixture_marker_validation"] is None
             assert native["latency_ms"]["paint_to_present_return"] is None
+            if sustained:
+                assert report["seconds"] == seconds and report["processing_fps"] > 0
+                assert report["dxgi_submissions_per_second"] > 0
+                assert report["physical_display_fps"] is None
+                assert report["completed"] == report["accepted"]
+                assert native["submitted_for_presentation"] == report["presentation"]["submitted"]
+                assert report["python_resource_usage"]["samples"]
+                actions.append("sustained_accounting_checked")
             if args.case == "chooser":
                 assert native["client_size_changes"] >= 1
             if args.case == "resize":
@@ -185,7 +206,7 @@ def run(args):
             except subprocess.TimeoutExpired:
                 fixture.terminate()
                 fixture.wait(timeout=2)
-        if fixture.returncode == 4:
+        if fixture.returncode == 4 and hwnd:
             raise RuntimeError("Controlled fixture stopped on an unsafe or unavailable thermal reading.")
 
 
@@ -194,5 +215,8 @@ if __name__ == "__main__":
     parser.add_argument("--capture", required=True, type=Path)
     parser.add_argument("--presenter", required=True, type=Path)
     parser.add_argument("--output-dir", type=Path, default=Path("results/external_window_validation"))
-    parser.add_argument("case", choices=("normal", "odd", "chooser", "resize", "source-close", "output-close", "interrupt", "mismatch"))
+    parser.add_argument("--width", type=int, choices=(640, 960), default=640)
+    parser.add_argument("--depth", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--duration", type=int, choices=(10, 30, 60), default=10)
+    parser.add_argument("case", choices=("sustained", "minimize", "normal", "odd", "chooser", "resize", "source-close", "output-close", "interrupt", "mismatch"))
     sys.exit(run(parser.parse_args()))

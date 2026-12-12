@@ -850,3 +850,24 @@ It does not identify per-device power or die temperatures. The one-second
 sampler can miss short spikes, and driver counter coverage varies by machine.
 Copy behavior within the device plugins, gaming frame times, and visual
 quality remain unmeasured.
+
+## Continuous validation
+
+The [first matrix case](../results/continuous/stability_20261212T045951.326508Z/10s_640_q1/attempt.json)
+requested 640x360 at depth 1 for ten seconds. The [native preflight](../results/continuous/stability_20261212T045951.326508Z/10s_640_q1/window_capture_20261212T045952.573Z_2700.json)
+returned thermal_unavailable (4). No WGC session started. Zero elapsed
+measurement time means throughput, pacing, latency, drops, utilization,
+memory growth, power and temperature are unavailable. No longer test
+or alternate depth or resolution passed qualification. Earlier short
+measurements remain historical.
+
+For a completed matrix compare capture_sequence_fps, processing_fps and
+dxgi_submissions_per_second separately. Check both drop breakdowns,
+dequeue_to_present_return and present_return_interval p50/p95/p99 in
+presentation.json. Compare mailbox delay in the first and last 120
+accepted frames, working set deltas and native working set samples.
+Inspect system CPU and package power, process engine readings and ACPI
+zones. Process engine counters exclude other processes and may be absent.
+Repeat from a comparable cooled state before treating growth as a leak.
+Check for remaining native_window_capture and native_window_present
+processes after each run. Missing or unsafe telemetry invalidates the trial.

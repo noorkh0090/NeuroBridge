@@ -19,6 +19,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <deque>
 
 namespace {
 using Microsoft::WRL::ComPtr;
@@ -106,12 +107,13 @@ LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp) {
         PostQuitMessage(0);
         return 0;
     }
+    if (msg == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
     return DefWindowProcW(window, msg, wp, lp);
 }
 
 struct Window {
     HWND hwnd{};
-    Window(Size surface, bool general) {
+    Window(Size surface, bool general, bool borderless) {
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         HINSTANCE instance = GetModuleHandleW(nullptr);
         WNDCLASSW cls{};
@@ -119,7 +121,7 @@ struct Window {
         cls.hInstance = instance;
         cls.lpszClassName = L"NeuroBridgeESPCNOutput";
         check(RegisterClassW(&cls), "Could not register output window.");
-        constexpr DWORD style = WS_OVERLAPPEDWINDOW;
+        const DWORD style = borderless ? WS_POPUP : WS_OVERLAPPEDWINDOW;
         RECT rect{0, 0, surface.width, surface.height};
         if (general) {
             RECT work{};
@@ -133,7 +135,7 @@ struct Window {
         AdjustWindowRect(&rect, style, FALSE);
         // Place the output next to the capture fixture. Capture remains bound to the source HWND.
         hwnd = CreateWindowExW(WS_EX_NOACTIVATE, cls.lpszClassName, L"NeuroBridge ESPCN Output", style,
-            general ? CW_USEDEFAULT : 647, general ? CW_USEDEFAULT : 16,
+            borderless ? 0 : general ? CW_USEDEFAULT : 647, borderless ? 0 : general ? CW_USEDEFAULT : 16,
             rect.right - rect.left, rect.bottom - rect.top, nullptr, nullptr, instance, nullptr);
         check(hwnd, "Could not create output window.");
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
@@ -199,7 +201,7 @@ struct Sample {
     double copy, queue, wait, convert, upload, call, output_to_submit, capture_to_submit, age;
 };
 
-void stats(std::ostream& out, const std::vector<Sample>& samples, double Sample::*member) {
+void stats(std::ostream& out, const std::deque<Sample>& samples, double Sample::*member) {
     if (samples.empty()) { out << "null"; return; }
     std::vector<double> values;
     double total = 0;
@@ -243,10 +245,10 @@ void save_bmp(const std::filesystem::path& path, const std::vector<uint8_t>& pix
 }
 
 int run(const std::wstring& name, const std::filesystem::path& output, bool image, bool simulate,
-        Size surface, bool general) {
+        Size surface, bool general, bool borderless) {
     check(!std::filesystem::exists(output), "Presentation result already exists.");
     Mailbox mailbox(name, surface.bytes());
-    Window window(surface, general);
+    Window window(surface, general, borderless);
     Graphics gpu(window.hwnd, surface);
     ComPtr<ID3D11Texture2D> sample_staging;
     if (image) {
@@ -261,17 +263,16 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
     std::vector<uint8_t> bgr(surface.bytes());
     std::vector<uint32_t> bgra(size_t(surface.width) * surface.height);
     std::vector<uint8_t> snapshot(image ? surface.bytes() : 0);
-    std::vector<Sample> samples;
-    constexpr size_t max_samples = 2048;
-    samples.reserve(general ? max_samples : 512);
+    std::deque<Sample> samples;
+    uint64_t submitted = 0, in_window = 0;
     uint64_t snapshot_marker = 0, last_marker = 0;
-    uint64_t first_sequence = 0;
-    double first_ready = 0, last_status = 0;
+    uint64_t first_sequence = 0, first_marker = 0;
+    double first_ready = 0, first_dequeue = 0, last_status = 0;
     const auto title = L"NeuroBridge | NPU | " + std::to_wstring(surface.width / 2) + L"x" +
         std::to_wstring(surface.height / 2) + L" -> " + std::to_wstring(surface.width) + L"x" +
         std::to_wstring(surface.height);
     if (general) SetWindowTextW(window.hwnd, (title + L" | Ready -- | Submit -- | Skipped -- | Latency --").c_str());
-    unsigned acquired = 0, expired = 0, busy = 0, occluded = 0;
+    uint64_t acquired = 0, expired = 0, busy = 0, occluded = 0;
     RECT initial{};
     GetClientRect(window.hwnd, &initial);
     unsigned client_size_changes = 0;
@@ -322,7 +323,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                 check((general ? h.paint == 0 : h.paint > 0 && h.paint <= h.dequeue) && h.dequeue <= h.output_ready &&
                       h.output_ready <= h.published && h.published <= copied_at && h.dequeue < h.deadline,
                       "Output mailbox timestamps are out of order.");
-                if (copied_at - h.output_ready > .100) { ++expired; continue; }
+                if (copied_at - h.output_ready > .100 || (general && copied_at - h.dequeue > .250)) { ++expired; continue; }
                 check(last_marker < h.marker && (general || marker_valid(bgr, h.marker)),
                       "Output marker failed integrity or order validation.");
                 last_marker = h.marker;
@@ -342,7 +343,10 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                 if (code == DXGI_ERROR_WAS_STILL_DRAWING) { ++busy; continue; }
                 if (code == DXGI_STATUS_OCCLUDED) { ++occluded; continue; }
                 hr(code, "DXGI Present");
-                check(code == S_OK && samples.size() < max_samples, "Unexpected Present result or sample capacity.");
+                check(code == S_OK, "Unexpected Present result.");
+                ++submitted;
+                if (submit_end < h.deadline) ++in_window;
+                if (samples.size() == 8192) samples.pop_front();
                 samples.push_back({h.marker, present_start, submit_end, h.deadline, copied,
                     (copied_at - h.published) * 1000, capacity_ms, (converted - copied_at) * 1000,
                     (submit_start - converted) * 1000, (submit_end - present_start) * 1000,
@@ -350,15 +354,18 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                     general ? std::numeric_limits<double>::quiet_NaN() : (submit_end - h.paint) * 1000});
                 if (general && !first_sequence) {
                     first_sequence = h.sequence;
+                    first_marker = h.marker;
+                    first_dequeue = h.dequeue;
                     first_ready = h.output_ready;
                 }
-                if (general && samples.size() > 1 && h.output_ready > first_ready &&
+                if (general && samples.size() > 1 && h.output_ready > first_ready && h.dequeue > first_dequeue &&
                     submit_end > samples.front().end && submit_end - last_status >= .25) {
                     wchar_t suffix[200]{};
-                    swprintf_s(suffix, L" | Ready %.1f FPS | Submit %.1f/s | Skipped %llu | Dequeue to submit %.1f ms",
+                    swprintf_s(suffix, L" | Capture IDs %.1f/s | Ready %.1f FPS | Submit %.1f/s | Skipped %llu | Dequeue to submit %.1f ms",
+                               (h.marker - first_marker) / (h.dequeue - first_dequeue),
                                (h.sequence - first_sequence) / (h.output_ready - first_ready),
                                (samples.size() - 1) / (submit_end - samples.front().end),
-                               static_cast<unsigned long long>(h.marker - samples.size()),
+                               static_cast<unsigned long long>(h.marker - submitted),
                                (submit_end - h.dequeue) * 1000);
                     SetWindowTextW(window.hwnd, (title + suffix).c_str());
                     last_status = submit_end;
@@ -418,7 +425,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
         << ",\"initial_client_wh\":[" << initial.right << ',' << initial.bottom
         << "],\"client_size_changes\":" << client_size_changes << ",\"acquired\":" << acquired
         << ",\"expired\":" << expired << ",\"dxgi_busy\":" << busy << ",\"occluded\":" << occluded
-        << ",\"submitted_for_presentation\":" << samples.size() << ",\"snapshot_marker\":";
+        << ",\"submitted_for_presentation\":" << submitted << ",\"submitted_in_window\":" << in_window << ",\"snapshot_marker\":";
     if (snapshot_marker) out << snapshot_marker; else out << "null";
     out << ",\"snapshot_gpu_readback_equal\":" << (snapshot_marker ? "true" : "null")
         << ",\"physical_displayed_frames\":null,\"gpu_upload_completion_ms\":null"
@@ -439,7 +446,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
         stats(out, samples, member);
         comma = true;
     }
-    std::vector<Sample> intervals;
+    std::deque<Sample> intervals;
     for (size_t i = 1; i < samples.size(); ++i) {
         auto record = samples[i];
         record.call = (record.end - samples[i-1].end) * 1000;
@@ -463,15 +470,17 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
 
 int wmain(int argc, wchar_t** argv) {
     try {
-        check(argc == 5 || argc == 7, "Usage: native_window_present mailbox result-json sample(0/1) stall(0/1) [width height]");
+        check(argc == 5 || argc == 7 || (argc == 8 && std::wstring(argv[7]) == L"borderless"),
+              "Usage: native_window_present mailbox result-json sample(0/1) stall(0/1) [width height [borderless]]");
         Size surface{};
-        if (argc == 7) {
+        if (argc >= 7) {
             surface = {std::stoi(argv[5]), std::stoi(argv[6])};
             check(surface.width >= 32 && surface.width <= 3840 && surface.height >= 32 && surface.height <= 2160 &&
                   surface.width % 2 == 0 && surface.height % 2 == 0 &&
                   size_t(surface.width) * surface.height <= 4 * 1024 * 1024, "Output dimensions exceed the workspace.");
         }
-        return run(argv[1], argv[2], std::wstring(argv[3]) == L"1", std::wstring(argv[4]) == L"1", surface, argc == 7);
+        return run(argv[1], argv[2], std::wstring(argv[3]) == L"1", std::wstring(argv[4]) == L"1",
+                   surface, argc >= 7, argc == 8);
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

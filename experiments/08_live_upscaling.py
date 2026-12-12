@@ -125,6 +125,13 @@ class OutputClosed(KeyboardInterrupt):
     pass
 
 
+HISTORY = 8192
+
+
+def rolling():
+    return deque(maxlen=HISTORY)
+
+
 class Presenter:
     """One output mailbox and a separately stoppable native DXGI process."""
 
@@ -143,12 +150,14 @@ class Presenter:
         self.frame = np.ndarray((height * 2, width * 2, 3), np.uint8, buffer=self.mapping, offset=self.HEADER.size)
         stack.callback(delattr, self, "frame")
         self.published = self.replaced = self.busy = 0
-        self.copies = []
-        self.attempts = []
+        self.copies = rolling()
+        self.attempts = rolling()
         command = [str(args.presenter_exe.resolve()), self.name, str(self.path.resolve()),
                    str(int(args.sample_image)), str(int(args.simulate_present_stall))]
         if general:
             command += [str(width * 2), str(height * 2)]
+            if args.borderless:
+                command.append("borderless")
         self.process = subprocess.Popen(command,
                                         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
         stack.callback(self.close)
@@ -211,7 +220,7 @@ class Presenter:
                 self.process.terminate()
                 self.process.wait(timeout=2)
 
-    def summarize(self, completed, interval, allow_empty=False):
+    def summarize(self, completed, total, interval, allow_empty=False):
         self.close()
         if self.process.returncode == 130:
             raise OutputClosed
@@ -219,16 +228,17 @@ class Presenter:
             raise RuntimeError(f"Native presenter exited with status {self.process.returncode}.")
         native = json.loads(self.path.read_text(encoding="utf-8"))
         markers = [entry["marker"] for entry in native["submissions"]]
-        if markers != sorted(set(markers)) or not set(markers).issubset(completed):
+        retained = {m for m in markers if not completed or m >= completed[0]}
+        if markers != sorted(set(markers)) or not retained.issubset(completed):
             raise RuntimeError("Presented source markers did not match ordered NPU outputs.")
         pending = self.published - self.replaced - native["acquired"]
-        submitted = len(markers)
+        submitted = native["submitted_for_presentation"]
         dropped = native["expired"] + native["dxgi_busy"] + native["occluded"]
-        if (pending not in (0, 1) or self.published + self.busy != len(completed)
+        if (pending not in (0, 1) or self.published + self.busy != total
                 or native["acquired"] != submitted + dropped
-                or submitted != native["submitted_for_presentation"] or (not submitted and not allow_empty)):
+                or len(markers) != min(HISTORY, submitted) or (not submitted and not allow_empty)):
             raise RuntimeError("Presentation ownership accounting did not balance.")
-        in_window = sum(item["in_window"] for item in native["submissions"])
+        in_window = native["submitted_in_window"]
         return {"native_result": self.path.name, "published": self.published, "submitted": submitted,
                 "submitted_in_window": in_window, "unique_submission_fps": in_window / interval if interval else None,
                 "drop_breakdown": {"overwritten": self.replaced, "writer_busy": self.busy,
@@ -314,6 +324,7 @@ class Guard(WindowsTelemetry):
     def __init__(self, luids):
         super().__init__(luids)
         self.presenter_pid = None
+        self.last_read_ns = 0
         self.failed = Event()
         self.reason = None
         add = bind(ct.WinDLL("pdh"), "PdhAddEnglishCounterW", wt.DWORD, wt.HANDLE,
@@ -327,6 +338,7 @@ class Guard(WindowsTelemetry):
 
     def read(self):
         sample = super().read()
+        self.last_read_ns = perf_counter_ns()
         high = dict(self.counters.values(TEMP))
         coarse = dict(self.counters.values("coarse_kelvin"))
         throttle = dict(self.counters.values("throttle_reasons"))
@@ -405,13 +417,14 @@ class Pipeline:
         self.depth = depth
         self.presenter = presenter
         self.sink = None if slots else np.empty((height, width, 3), dtype=np.uint8)
-        self.accepted = []
+        self.accepted = rolling()
+        self.admitted = self.finished = self.in_window = 0
         self.processed = 0
-        self.completed = []
-        self.completions_in_window = []
-        self.callback_order = []
+        self.completed = rolling()
+        self.first_queue = deque(maxlen=120)
+        self.callback_order = rolling()
         self.stale = 0
-        self.samples = {key: [] for key in ("capture_paint_to_dequeue", "mailbox_queue_delay",
+        self.samples = {key: rolling() for key in ("capture_paint_to_dequeue", "mailbox_queue_delay",
                                             "host_reformat_copy", "dequeue_to_admission", "preprocessing",
                                             "inference", "ordered_retirement_wait", "postprocessing",
                                             "capture_to_output_ready", "frame_age_at_output_ready")}
@@ -455,6 +468,9 @@ class Pipeline:
         if self.accepted and marker <= self.accepted[-1]:
             raise RuntimeError("Mailbox accepted a duplicate or reversed source marker.")
         self.accepted.append(marker)
+        self.admitted += 1
+        if self.admitted <= 120:
+            self.first_queue.append((acquired - copied) / 1e6)
         if paint:
             self.record("capture_paint_to_dequeue", dequeue - paint)
         self.record("mailbox_queue_delay", acquired - copied)
@@ -471,9 +487,12 @@ class Pipeline:
         return True
 
     def finish(self, marker, paint, dequeue, deadline, ready):
+        if self.completed and marker <= self.completed[-1]:
+            raise RuntimeError("Non-monotonic output.")
         self.completed.append(marker)
+        self.finished += 1
         if ready < deadline:
-            self.completions_in_window.append(marker)
+            self.in_window += 1
         self.record("capture_to_output_ready", ready - dequeue)
         if paint:
             self.record("frame_age_at_output_ready", ready - paint)
@@ -496,7 +515,7 @@ class Pipeline:
             self.finish(marker, paint, dequeue, deadline, ready)
             if self.presenter:
                 self.presenter.publish(slot.buffers.pixels, marker, paint, dequeue, ready, deadline)
-            if len(self.completed) in (1, 30):
+            if self.finished in (1, 30):
                 source, output = self.references[len(self.reference_ids)]
                 np.copyto(source, slot.buffers.image)
                 np.copyto(output, slot.buffers.pixels)
@@ -545,7 +564,7 @@ def execute(args, directory, stop, result):
         else:
             target = args.window_handle, window_selection.identity(args.window_handle)
         width, height = checked_size(window_selection.source_size(args.capture_exe, *target), args.size)
-        print(f"Selected {width}x{height} WGC content. Validating static ESPCN on NPU.", flush=True)
+        print(f"Selected {width}x{height} WGC content -> {2*width}x{2*height}. Validating static ESPCN on NPU.", flush=True)
     else:
         width, height = WIDTH, HEIGHT
     result.update(resolution_wh=[width, height], output_resolution_wh=[width * 2, height * 2] if depth else None)
@@ -601,6 +620,12 @@ def execute(args, directory, stop, result):
             capture_stop = Mailbox.handle(stack, create_event(None, True, False, stop_name))
             command += ["--stop-event", stop_name]
         presenter = Presenter(stack, args, directory, guard, stop, (width, height), general) if args.presenter_exe else None
+        if args.continuous:
+            if window_selection.identity(target[0]) != target[1]:
+                raise RuntimeError("Source changed before focus request.")
+            activate = bind(window_selection.user, "SetForegroundWindow", wt.BOOL, wt.HWND)
+            if not activate(target[0]):
+                print("Select the source manually to restore keyboard focus.", flush=True)
         if presenter:
             guard.presenter_pid = presenter.process.pid
         pipeline = Pipeline(slots, mailbox, depth, presenter, (width, height)) if mailbox else None
@@ -612,11 +637,14 @@ def execute(args, directory, stop, result):
         end = start
         process = None
         with guard.capture() as window:
+            window.samples = deque(maxlen=1024)
             window.begin(start, 2**63 - 1)
             try:
                 process = subprocess.Popen(command)
                 while process.poll() is None:
                     guard.check()
+                    if perf_counter_ns() - guard.last_read_ns > 3_000_000_000:
+                        raise RuntimeError("Thermal safety sampling stalled.")
                     if window.error is not None:
                         raise RuntimeError("Thermal safety sampling failed.") from window.error
                     if stop.is_set():
@@ -630,7 +658,7 @@ def execute(args, directory, stop, result):
                                 raise ct.WinError(ct.get_last_error())
                     else:
                         sleep(0.05)
-                if process.returncode != 0 and not (general and process.returncode in (5, 6)):
+                if process.returncode != 0 and not (general and process.returncode in (5, 6, 7)):
                     result["status"] = {3: "thermal_gate", 4: "thermal_stop", 130: "interrupted"}.get(
                         process.returncode, "capture_failed")
                     raise RuntimeError(f"Capture tool exited with status {process.returncode}.")
@@ -651,16 +679,27 @@ def execute(args, directory, stop, result):
                         finally:
                             settle_cancelled(slots, result)
                 window.deadline_ns = end if end > start else perf_counter_ns()
+                if args.continuous and pipeline:
+                    result["interactive_snapshot"] = {
+                        "accepted": pipeline.admitted, "completed": pipeline.finished,
+                        "expired": pipeline.stale, "physical_display_fps": None,
+                        "latency_ms": {key: stats(v) for key, v in pipeline.samples.items()},
+                    }
         native_results = list(directory.glob("window_capture_*.json"))
         if len(native_results) != 1:
             raise RuntimeError("Expected exactly one native capture result.")
         native_path = native_results[0]
         native = json.loads(native_path.read_text(encoding="utf-8"))
-        stopped = general and native["status"] in ("source_resized", "source_closed")
+        stopped = general and native["status"] in ("source_resized", "source_closed", "source_unavailable")
         guard.check()
         after = guard.read()
         guard.check()
         resources = window.summarize()
+        resources["samples"] = list(window.samples)
+        working_sets = [row["values"]["process_working_set_bytes"] for row in window.samples
+                        if row["values"]["process_working_set_bytes"] is not None]
+        resources["working_set_delta_bytes"] = (working_sets[-1] - working_sets[0]
+                                                if len(working_sets) >= 2 else None)
         resources.update(before_processing=before, after_processing=after,
                          metadata=guard.describe({"capture": {"telemetry": resources}}))
         result.update(native_result=native_path.name, native_telemetry=native["telemetry"],
@@ -675,18 +714,21 @@ def execute(args, directory, stop, result):
         result["capture_sequence_fps"] = native["capture_sequence_count"] / interval if interval and general else None
         if pipeline:
             pub = native["live_mailbox"]
-            pending = pub["published"] - len(pipeline.accepted) - pipeline.stale - pub["replaced"]
-            if pending not in (0, 1) or pipeline.accepted != pipeline.completed:
+            pending = pub["published"] - pipeline.admitted - pipeline.stale - pub["replaced"]
+            if pending not in (0, 1) or pipeline.admitted != pipeline.finished or pipeline.accepted != pipeline.completed:
                 raise RuntimeError("Frame ownership accounting did not balance.")
             result.update(
-                accepted=len(pipeline.accepted), processed=pipeline.processed,
-                completed=len(pipeline.completed), completed_in_window=len(pipeline.completions_in_window),
-                unique_output_ready_fps=len(pipeline.completions_in_window) / interval if interval else None,
+                accepted=pipeline.admitted, processed=pipeline.processed,
+                completed=pipeline.finished, completed_in_window=pipeline.in_window,
+                unique_output_ready_fps=pipeline.in_window / interval if interval else None,
                 dropped_before_accept=pub["replaced"] + pub["writer_busy_drops"] + pending + pipeline.stale,
                 drop_breakdown={"overwritten": pub["replaced"], "writer_busy": pub["writer_busy_drops"],
                                 "expired": pipeline.stale, "pending_at_shutdown": pending},
-                accepted_markers=pipeline.accepted, completed_markers=pipeline.completed,
-                npu_callback_in_order=[marker for _, marker in sorted(pipeline.callback_order)] == pipeline.completed
+                accepted_markers=list(pipeline.accepted), completed_markers=list(pipeline.completed),
+                history_limit=HISTORY, physical_display_fps=None,
+                queue_first_ms=stats(pipeline.first_queue),
+                queue_last_ms=stats(list(pipeline.samples["mailbox_queue_delay"])[-120:]),
+                npu_callback_in_order=[marker for _, marker in sorted(pipeline.callback_order)] == list(pipeline.completed)
                 if depth else None, native_mailbox_copy_ms=pub["native_copy_ms"],
                 latency_ms={stage: stats(values) for stage, values in pipeline.samples.items()},
                 python_request_slot_bytes=sum(slot.buffers.memory_bytes()["retained_workspace_including_tensors"]
@@ -695,7 +737,7 @@ def execute(args, directory, stop, result):
             )
             result["verification"] = pipeline.validate_references(guard, stop) if pipeline.completed else []
             if presenter:
-                result["presentation"] = presenter.summarize(pipeline.completed, interval, allow_empty=stopped)
+                result["presentation"] = presenter.summarize(pipeline.completed, pipeline.finished, interval, allow_empty=stopped)
                 if args.sample_image and result["presentation"]["submitted"]:
                     native_present = json.loads(presenter.path.read_text(encoding="utf-8"))
                     marker = native_present["snapshot_marker"]
@@ -704,6 +746,9 @@ def execute(args, directory, stop, result):
                     result["sample_image"] = verify_output_sample(directory, marker, result["verification"], width, height)
         else:
             result["latency_ms"] = native["latency_ms"]
+        if general:
+            result["processing_fps"] = result["unique_output_ready_fps"]
+            result["dxgi_submissions_per_second"] = result["presentation"]["unique_submission_fps"]
         result["status"] = native["status"] if stopped else "completed"
 
 
@@ -723,6 +768,8 @@ def main():
     selected.add_argument("--select-window", action="store_true", help="Choose a visible window from a local list.")
     selected.add_argument("--window-handle", type=lambda value: int(value, 0), help="Explicit HWND for a known source.")
     parser.add_argument("--size", metavar="WIDTHxHEIGHT", help="Require this exact WGC content size.")
+    parser.add_argument("--continuous", action="store_true")
+    parser.add_argument("--borderless", action="store_true")
     args = parser.parse_args()
     general = args.select_window or args.window_handle is not None
     if general and (not args.presenter_exe or args.mode != "npu" or args.fps is not None):
@@ -737,10 +784,16 @@ def main():
             args.size = checked_size((width, height))
         except ValueError as error:
             parser.error(f"Invalid --size: {error}")
+    if (args.continuous or args.borderless) and not general:
+        parser.error("Continuous and borderless options require a selected window.")
+    if args.continuous and (args.seconds is not None or args.sample_image or args.simulate_present_stall):
+        parser.error("Continuous mode excludes benchmark options.")
     if args.seconds is None:
         args.seconds = 8 if general else 3
-    if not 2 <= args.seconds <= (8 if general else 6):
-        parser.error("Use 2–8 seconds for external capture or 2–6 for the fixture.")
+    if not 2 <= args.seconds <= (60 if general else 6):
+        parser.error("Use 2-60 seconds for external capture or 2–6 for the fixture.")
+    if args.continuous:
+        args.seconds = 0
     if not args.capture_exe.is_file():
         parser.error("Capture executable does not exist.")
     if args.presenter_exe and (args.mode != "npu" or not args.presenter_exe.is_file()):
@@ -756,6 +809,7 @@ def main():
     result = {"started_at_utc": now.isoformat(), "status": "failed", "mode": args.mode, "source_fps": args.fps,
               "source_kind": "selected_window" if general else "controlled_fixture",
               "queue_depth": args.queue_depth if args.mode == "npu" else None,
+              "continuous": args.continuous, "borderless": args.borderless,
               "seconds": args.seconds, "python": platform.python_version(), "openvino": ov.__version__,
               "opencv": cv2.__version__, "presentation_enabled": bool(args.presenter_exe)}
     code = 0
@@ -764,6 +818,9 @@ def main():
         if result["status"] == "source_resized":
             code = 5
             print(f"Source resized to {result['changed_source_wh']}. Select the window again to recompile.", file=sys.stderr)
+        elif result["status"] == "source_unavailable":
+            print("Source unavailable. Restore it and reselect to resume.")
+            code = 7
         elif result["status"] == "source_closed":
             print("Selected source window closed.")
     except OutputClosed:

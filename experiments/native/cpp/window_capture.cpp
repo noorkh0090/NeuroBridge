@@ -498,7 +498,7 @@ Settings arguments(int argc, wchar_t** argv) {
                 s.width * s.height <= 1024 * 1024 && (!s.fixture_source || (s.width >= 400 && s.height >= 160)),
                 "Unsupported static resolution.");
     require(s.fps == 30 || s.fps == 60, "Select 30 or 60 FPS.");
-    require(s.seconds >= 2 && s.seconds <= (s.fixture_source ? 30 : s.target ? 8 : 6), "Duration is outside this mode's bounds.");
+    require((s.target && s.seconds == 0) || (s.seconds >= 2 && s.seconds <= (s.fixture_source ? 90 : s.target ? 60 : 6)), "Duration is outside this mode's bounds.");
     require(s.mailbox.empty() || s.target || (s.enabled && !s.lifecycle && s.width == 640 && s.height == 360),
             "The live mailbox requires the fixed 640x360 test window.");
     return s;
@@ -531,10 +531,11 @@ void reading_json(std::ostream& out, const Reading& r) {
 
 struct Timing {
     std::vector<double> ms;
-    Timing() { ms.reserve(2048); }
+    size_t cursor{};
     void add(double value) {
-        require(ms.size() < 2048 && std::isfinite(value) && value >= 0, "Invalid or excessive timing samples.");
-        ms.push_back(value);
+        require(std::isfinite(value) && value >= 0, "Invalid timing samples.");
+        if (ms.size() < 8192) ms.push_back(value);
+        else ms[cursor++ % 8192] = value;
     }
     void write(std::ostream& out) {
         if (ms.empty()) { out << "null"; return; }
@@ -558,7 +559,7 @@ class LiveMailbox {
     size_t payload_bytes_{};
 
 public:
-    unsigned published{}, replaced{}, busy{};
+    uint64_t published{}, replaced{}, busy{};
     Timing copy;
 
     LiveMailbox(const std::wstring& name, size_t payload_bytes)
@@ -574,7 +575,7 @@ public:
 
     bool stopped() const { return WaitForSingleObject(stop_.get(), 0) == WAIT_OBJECT_0; }
 
-    void publish(const std::vector<unsigned char>& pixels, unsigned marker,
+    void publish(const std::vector<unsigned char>& pixels, uint64_t marker,
                  double paint, double dequeue, double deadline) {
         require(pixels.size() == payload_bytes_, "Unexpected size for a live frame.");
         const auto lock = WaitForSingleObject(mutex_.get(), 0);
@@ -600,11 +601,12 @@ public:
 struct Run {
     std::array<double, 512> drawn{};
     std::array<bool, 512> seen{};
-    unsigned submitted{}, distinct{}, skipped{}, frames{}, duplicate{}, mismatched{}, regression{}, unknown{};
-    unsigned last_id{}, future_surface_timestamps{}, missing_surface_timestamps{};
+    uint64_t submitted{}, distinct{}, skipped{}, frames{}, duplicate{}, mismatched{}, regression{}, unknown{};
+    unsigned last_id{};
+    uint64_t future_surface_timestamps{}, missing_surface_timestamps{};
     int last_width{}, last_height{};
     SizeInt32 changed_size{};
-    unsigned future_after_readback{};
+    uint64_t future_after_readback{};
     bool window_closed{};
     double elapsed{}, begin{}, previous_arrival{}, previous_draw{};
     std::set<std::pair<int, int>> verified_sizes;
@@ -620,7 +622,8 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
     const double setup = qpc_seconds();
     const double begin = setup + 0.50;
     run.begin = begin;
-    const double deadline = begin + config.seconds;
+    // A finite sentinel keeps the IPC nanosecond conversion valid.
+    const double deadline = config.seconds ? begin + config.seconds : 9e9;
     double next_draw = setup + 1.0 / config.fps;
     double next_sample = setup + 1;
     bool resized = false;
@@ -642,8 +645,16 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             status = config.target ? "source_closed" : config.lifecycle && close_deadline ? "completed" : "window_closed";
             break;
         }
+        DWORD owner{};
+        if (config.target && (!GetWindowThreadProcessId(config.target, &owner) || owner != config.target_pid ||
+            IsIconic(config.target) || !IsWindowVisible(config.target) ||
+            now - (run.previous_arrival ? run.previous_arrival : begin) > 3.0)) {
+            status = "source_unavailable";
+            break;
+        }
         if (fixture && !IsWindow(fixture->hwnd()) && !close_deadline) close_deadline = now + 0.5;
         if (now >= next_sample) {
+            if (readings.size() >= 128) readings.erase(readings.begin());
             readings.push_back(sample(pdh));
             if (!readings.back().safe(abort_limit_c)) { status = "thermal_stop"; break; }
             next_sample = now + 1;
@@ -686,7 +697,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 if (config.target) {
                     run.changed_size = size;
                     status = "source_resized";
-                    run.elapsed = std::clamp(dequeued - begin, 0.0, double(config.seconds));
+                    run.elapsed = std::clamp(dequeued - begin, 0.0, deadline - begin);
                     return;
                 }
                 capture.resize(size);
@@ -744,7 +755,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 "Could not arm the source pacing timer.");
         MsgWaitForMultipleObjectsEx(3, handles, 100, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
     }
-    run.elapsed = std::clamp(qpc_seconds() - begin, 0.0, double(config.seconds));
+    run.elapsed = std::clamp(qpc_seconds() - begin, 0.0, deadline - begin);
 }
 
 fs::path write_result(const Settings& config, const std::string& contents) {
@@ -846,6 +857,7 @@ int execute(const Settings& config) {
             }
             if (capture)
                 run_capture(config, fixture.get(), *capture, pdh, run, readings, status, mailbox.get(), stop_event.get());
+            if (readings.size() >= 128) readings.erase(readings.begin());
             readings.push_back(sample(pdh));
             if (!readings.back().safe(abort_limit_c)) status = "thermal_stop";
             const bool dimensions = capture && (config.lifecycle
@@ -963,6 +975,7 @@ int execute(const Settings& config) {
     std::cout << "Status: " << status << ", frames: " << run.frames << '\n';
     if (std::string_view(status) == "interrupted") return 130;
     if (std::string_view(status) == "source_resized") return 5;
+    if (std::string_view(status) == "source_unavailable") return 7;
     if (std::string_view(status) == "source_closed") return 6;
     if (std::string_view(status) == "thermal_gate") return 3;
     if (std::string_view(status) == "thermal_unavailable" || std::string_view(status) == "thermal_stop") return 4;

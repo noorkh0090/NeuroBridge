@@ -1,0 +1,78 @@
+# Elden Ring manual comparison
+
+**Status — pending hardware qualification.** Complete the controlled
+[stability matrix and lifecycle checks](USAGE.md#continuous-operation)
+first. Stop if any stage fails, required thermal counters are unavailable,
+or capture is disallowed. This protocol launches nothing.
+
+## Prepare one reproducible scene
+
+1. Use the same laptop, AC supply, display, refresh rate and existing
+   power configuration throughout. Record game build, driver, OpenVINO,
+   commit, graphics preset, ray tracing, synchronization and frame cap.
+   Keep background work constant. Do not change drivers or global settings.
+2. Manually start the game offline using its supported menu options.
+   Keep protections intact. Use a windowed mode compatible with WGC.
+   Never inject code, hook rendering, force unsupported sizes or bypass a
+   blank or blocked capture. Keep unrelated windows out of the test.
+3. Pick a cleared route from the Church of Elleh grace. Set the same
+   in-game time, wait for comparable weather, and face the same landmark.
+   Use a controller. Stand still for 10 seconds, pan for 20, walk out
+   for 15 and retrace for 15. Discard trials interrupted by combat,
+   loading or weather changes. Warm the scene before recording.
+4. Require valid thermal monitoring throughout every arm. Start at or
+   below 75 C, stop at 95 C or any throttle, passive limit below 100%,
+   missing readings or instability. Cool down between trials. Use only an
+   already available, permitted external monitor for baseline arms.
+   If none is available, defer those trials.
+
+## Compare the same view
+
+| Arm | Render and display setup | Question |
+|---|---|---|
+| A | Native panel resolution with NeuroBridge closed | Native quality and performance |
+| B | Reduced resolution in an unscaled window with NeuroBridge closed | Rendering headroom |
+| C | Same reduced render size with an existing conventional non-AI scaler at the target size | Cost and quality of ordinary scaling |
+| D1 | Same reduced source, ESPCN x2, depth 1 | Cost of one in-flight request |
+| D2 | Repeat D1 at depth 2 | Throughput versus queue delay |
+
+For a 1920x1080 target, prefer 960x540 input if available. A 640x360
+input produces 1280x720 and belongs in a separate comparison. Use only
+sizes actually exposed by the game. Record WGC content and client sizes,
+including any borders. If C is available only through another display
+mode, record that confound. If unavailable, mark C missing. Never call
+an unmatched client size a native-resolution comparison.
+
+Use the same visible target area for C and D. If the game obscures the
+preview or loses focus, stop and record the failure. Do not judge quality
+from a partially occluded preview. Disable no protections. For D select
+only the game from the numbered list and confirm the displayed size.
+For timed D runs use the command below, changing depth to 2 for D2.
+
+~~~powershell
+python experiments/08_live_upscaling.py --capture-exe build/Release/native_window_capture.exe --presenter-exe build/Release/native_window_present.exe --select-window --queue-depth 1 --seconds 60
+~~~
+
+Start the route when output begins. The software measurement starts
+before the first visible preview, so record start uncertainty. Return
+focus to the source manually if needed. Run three rounds, reversing the
+order in round two and rotating the starting arm in round three.
+Keep the timestamped JSON files separate. Do not enable image samples.
+
+## Record and decide
+
+Record run ID, arm, actual sizes, source FPS and frame-time p95/p99
+from the same permitted monitor, system CPU, GPU/NPU engine scope,
+memory trend, package watts, temperature peak and throttling. For D
+also record WGC sequences/s, output-ready FPS, DXGI submissions/s,
+both drop counts, present interval p95/p99 and dequeue-to-submit p95.
+Mark missing measurements unavailable. Physical FPS and input-to-photon
+delay require independent instrumentation. Check HUD text, fine foliage,
+shimmer in motion, camera response, focus and stale frames.
+
+Compare B against A for rendering headroom and D against B for overhead.
+Compare D against C at matched size for image benefit and pacing.
+Report medians and ranges across rounds. Reject gaming readiness on
+thermal stops, persistent stalls, lost input, accumulating delay, orphaned
+workers or failed correctness checks. Higher submission rates alone do
+not establish smoother gameplay.

@@ -401,7 +401,7 @@ Omitting it uses the size reported by WGC. This prototype preserves
 the static shape throughout the run and supports visible content
 from 16 × 16 through 1920 × 1080 within a 1,048,576-input-pixel
 budget. Device compilation and warm-up determine whether a shape
-is supported. External sessions run for 2–8 seconds. Queue depths
+is supported. External benchmark sessions run for 2-60 seconds. Queue depths
 1 and 2 remain available. External windows supply their own pacing.
 
 If the source changes size, the program reports the new size and
@@ -433,3 +433,56 @@ actual results in `results/external_window_validation/`.
 For device-specific property and configuration details, see the official
 [GPU device guide](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/gpu-device.html)
 and [NPU device guide](https://docs.openvino.ai/2026/openvino-workflow/running-inference/inference-devices-and-modes/npu-device.html).
+
+## Continuous operation
+
+Run from the repository root in a local Windows graphics session with the
+pinned model cached. Rebuild both programs together. No game starts here.
+
+~~~powershell
+cmake -S experiments/native/cpp -B build -G "Visual Studio 18 2026" -A x64 -DNEUROBRIDGE_CAPTURE_ONLY=ON
+cmake --build build --config Release --target native_window_capture native_window_present
+python experiments/launch.py --depth 1 --presentation windowed
+~~~
+
+Select the numbered source. The console prints physical WGC input and
+2x model output dimensions. The visible client may be smaller. Use depth
+2 for two in-flight requests or add the option pair --presentation borderless
+in place of --presentation windowed for a frameless preview at the primary
+screen origin. It is neither topmost nor a mouse passthrough overlay.
+Keep the source accessible. The launcher requests source focus once.
+If Windows declines, activate the source yourself. The output does not
+request activation. Use the console for Ctrl+C, especially in borderless mode.
+
+The launcher supplies --select-window --continuous to experiment 08.
+Explicit --seconds, snapshots and stall simulation are excluded in this
+mode. Omitting --continuous keeps the bounded defaults. A change in size
+ends capture (5). Minimization, hiding, loss of owner or a frame gap over
+three seconds ends the session (7). Static windows can also hit this timeout.
+Restore and select again. Closing output or Ctrl+C returns 130 and may leave
+only partial counters. Closing the source finishes normally. No automatic
+retargeting or desktop fallback occurs. Stop if protected content is blank.
+
+Run the controlled matrix before any manual gaming trial.
+
+~~~powershell
+python -m compileall -q experiments
+python -m unittest discover -s experiments/tests
+python experiments/tests/validate_stability.py --build build/Release
+~~~
+
+The harness uses a separate animated source at 60 target FPS. For each
+duration (10, 30, 60 s) it tries 640x360 and 960x540 at depths 1 and 2.
+Each case has its own start gate and the first failure stops progression.
+Inspect the timestamped results under results/continuous. Do not run with
+Python assertions disabled. With valid thermal counters, repeat lifecycle
+checks individually, substituting normal, odd, chooser, resize, source-close,
+output-close, interrupt, or mismatch for minimize. Stop on a safety hold.
+
+~~~powershell
+python experiments/tests/validate_external_window.py --capture build/Release/native_window_capture.exe --presenter build/Release/native_window_present.exe minimize
+~~~
+
+Exit 3 means a start hold. Exit 4 includes missing safety counters. Require
+valid Thermal Zone Information high-precision and coarse readings, throttle
+reasons and passive limit in the current session. Never override the guard.

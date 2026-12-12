@@ -76,3 +76,24 @@ size. Thermal holds and the original resize attempt are retained with
 the test results. Frame uniqueness and source-to-display latency
 remain unavailable on uninstrumented windows.
 [Validation index](../results/external_window_validation/validation_20261211T201742.962501Z.json)
+
+## Continuous operation review
+
+The previous native timing and presentation paths failed after 2048
+samples. At 60 samples/s this capacity lasts about 34 seconds. Live Python
+histories and native sensor records grew with duration. Capped storage and
+separate totals now avoid both failure modes. Source identity and visibility
+are rechecked during capture. A stalled stream stops instead of retaining
+a frozen preview indefinitely. The controlled harness now preserves a
+preflight exit code 4 instead of masking it with a cleanup exception.
+
+Both Release targets built. Ten baseline tests passed before edits.
+Four additional tests cover 24,576 simulated admissions including one
+stale frame, submission history rollover, argument limits and fail-closed
+sensor handling. Experiment 06 and the pinned model remain unchanged.
+The controlled external preflight failed before capture. No native fixture
+or presenter remained after the failed attempt. Runtime focus, cancellation,
+minimization, leak behavior, repeated resize and close, and sustained
+GPU/NPU correctness still require an interactive machine with valid PDH
+readings. Borderless mode does not provide exclusive fullscreen or input
+forwarding. The unresolved driver cancellation limitation still applies.
