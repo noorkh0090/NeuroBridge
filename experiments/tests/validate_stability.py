@@ -20,6 +20,8 @@ def cooled(directory: Path) -> bool:
                 row = guard.read()
                 samples.append(dict(qpc_ns=live.perf_counter_ns(), **row))
                 guard.check()
+                if row[live.TEMP] >= 85:
+                    raise RuntimeError("Thermal warning during cooldown. Stop qualification.")
                 if len(samples) >= 3 and all(s[live.TEMP] <= 72 for s in samples[-3:]):
                     return True
                 sleep(1)
@@ -28,7 +30,7 @@ def cooled(directory: Path) -> bool:
             (directory / "cooldown.json").write_text(json.dumps(samples, indent=2) + "\n")
 
 
-def run(build: Path, root: Path, completed=()) -> int:
+def run(build: Path, root: Path, completed=(), pacing=False) -> int:
     directory = root / datetime.now(UTC).strftime("stability_%Y%m%dT%H%M%S.%fZ")
     directory.mkdir(parents=True)
     command = [sys.executable, str(Path(__file__).with_name("validate_external_window.py")),
@@ -38,10 +40,11 @@ def run(build: Path, root: Path, completed=()) -> int:
         raise RuntimeError("Validation requires enabled assertions.")
     for seconds in (10, 30, 60):
         for width in (640, 960):
-            for depth in (1, 2):
+            cases = ((2, 30), (2, 45), (2, 0)) if pacing else ((1, 0), (2, 0))
+            for depth, cap in cases:
                 if (seconds, width, depth) in completed:
                     continue
-                case = directory / f"{seconds}s_{width}_q{depth}"
+                case = directory / (f"{seconds}s_{width}_q{depth}" + (f"_cap{cap}" if pacing else ""))
                 case.mkdir()
                 if not cooled(case):
                     print(f"Still above cooldown target at {case}.")
@@ -49,10 +52,10 @@ def run(build: Path, root: Path, completed=()) -> int:
                 started = datetime.now(UTC).isoformat()
                 code = subprocess.call(command + ["sustained", "--output-dir", str(case),
                                                   "--duration", str(seconds), "--width", str(width),
-                                                  "--depth", str(depth)])
+                                                  "--depth", str(depth), "--processing-cap", str(cap)])
                 record = dict(started_utc=started, requested_seconds=seconds, queue_depth=depth,
                               input_wh=[width, width * 9 // 16], exit_code=code,
-                              source="controlled external fixture", target_fps=60)
+                              source="controlled external fixture", target_fps=60, processing_cap=cap)
                 if not code:
                     metrics, = case.glob("external_window_*/metrics.json")
                     data = json.loads(metrics.read_text())
@@ -72,5 +75,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, default=Path("build/Release"))
     parser.add_argument("--output-dir", type=Path, default=Path("results/continuous"))
+    parser.add_argument("--pacing", action="store_true", help="Compare caps at depth two.")
     args = parser.parse_args()
-    sys.exit(run(args.build, args.output_dir))
+    sys.exit(run(args.build, args.output_dir, pacing=args.pacing))

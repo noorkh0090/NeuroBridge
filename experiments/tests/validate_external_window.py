@@ -76,6 +76,7 @@ def run(args):
         assert fixture.pid == identity(hwnd)
         argv = ["08_live_upscaling.py", "--capture-exe", str(args.capture), "--presenter-exe", str(args.presenter),
                 "--window-handle", str(hwnd), "--queue-depth", str(depth), "--seconds", str(seconds),
+                "--processing-cap", str(args.processing_cap),
                 "--output-dir", str(args.output_dir)]
         if args.case in ("normal", "odd", "chooser"):
             argv += ["--sample-image"]
@@ -219,6 +220,11 @@ def run(args):
             assert native["latency_ms"]["paint_to_present_return"] is None
             if sustained:
                 assert report["seconds"] == seconds and report["processing_fps"] > 0
+                assert report["processing_cap"] == args.processing_cap
+                if args.processing_cap:
+                    assert report["accepted"] <= seconds * args.processing_cap + 1
+                assert report["capture_sequence_count"] == report["accepted"] + report["dropped_before_accept"]
+                assert report["completed"] == report["presentation"]["submitted"] + report["presentation"]["dropped"]
                 assert report["completed_in_window"] > 0 and len(report["verification"]) == 2
                 assert all(v["independent_synchronous_match"] for v in report["verification"])
                 assert report["dxgi_submissions_per_second"] > 0
@@ -271,5 +277,6 @@ if __name__ == "__main__":
     parser.add_argument("--width", type=int, choices=(640, 960), default=640)
     parser.add_argument("--depth", type=int, choices=(1, 2), default=1)
     parser.add_argument("--duration", type=int, choices=(10, 30, 60), default=10)
+    parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45), default=0)
     parser.add_argument("case", choices=("sustained", "minimize", "normal", "odd", "chooser", "resize", "source-close", "output-close", "interrupt", "mismatch"))
     sys.exit(run(parser.parse_args()))

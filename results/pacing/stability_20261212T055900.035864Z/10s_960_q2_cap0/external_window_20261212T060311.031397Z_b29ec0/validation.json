@@ -1,0 +1,10 @@
+{
+  "timestamp_utc": "2026-12-12T06:03:26.137816+00:00",
+  "case": "sustained",
+  "result": "passed",
+  "actions": [
+    "live_children_exited",
+    "sustained_accounting_checked"
+  ],
+  "exit_code": 0
+}

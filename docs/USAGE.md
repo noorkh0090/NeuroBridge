@@ -514,3 +514,35 @@ least the same cooldown between separate lifecycle commands. The
 interrupt and minimize cases exercise windowed and borderless continuous
 operation respectively. Use only the owned fixture and leave the keyboard
 and mouse idle during focus checks.
+
+### CPU comparison and thermal-aware pacing
+
+Use the x64 MSVC configuration above. The comparison DLLs are test-only
+targets. The native presenter needs neither DLL at runtime. With two valid
+start readings at or below 75 C the CPU test runs a short fixed synthetic
+comparison without device inference. It writes results/color_cpu_*.json.
+
+~~~powershell
+cmake --build build --config Release --target conversion_Od conversion_O2 native_window_present native_window_capture
+python experiments/tests/benchmark_color.py
+python -m unittest discover -s experiments/tests
+~~~
+
+Experiment 08 accepts `--processing-cap 30` or `--processing-cap 45`
+in NPU mode. The default 0 leaves processing uncapped. Safety reductions
+apply to all three modes. Use the following qualification command only
+with reliable readings and after cooling. It uses only the separate
+animated fixture. Do not proceed after a warning or uncertain readings.
+
+~~~powershell
+python experiments/tests/validate_stability.py --pacing --build build/Release --output-dir results/pacing
+~~~
+
+This mode targets depth 2, where output loss was measured. It tries 30,
+45 and uncapped at 640x360 before 960x540 for each of 10, 30 and 60 s.
+Without --pacing the existing two-depth benchmark remains available.
+Inspect `thermal_reduction`, `reduced_admissions` and per-sample
+`unchanged_s` to identify mixed-rate cases. The NPU path reduces to
+15/s above 75 C or after 8 s unchanged. A warning at 85 C or a 15 s
+plateau stops qualification even with valid PDH status. An aborted case
+can contain partial counters only. Never count it as a full run.

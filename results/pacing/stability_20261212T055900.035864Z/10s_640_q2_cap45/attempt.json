@@ -1,0 +1,30 @@
+{
+  "started_utc": "2026-12-12T06:00:07.775595+00:00",
+  "requested_seconds": 10,
+  "queue_depth": 2,
+  "input_wh": [
+    640,
+    360
+  ],
+  "exit_code": 0,
+  "source": "controlled external fixture",
+  "target_fps": 60,
+  "processing_cap": 45,
+  "working_set_delta_bytes": 12529664,
+  "queue_first_ms": {
+    "samples": 120,
+    "mean": 12.093161666666667,
+    "p50": 11.6906,
+    "p95": 28.8595,
+    "p99": 29.901
+  },
+  "queue_last_ms": {
+    "samples": 120,
+    "mean": 10.301605,
+    "p50": 11.7641,
+    "p95": 28.9598,
+    "p99": 30.5465
+  },
+  "stale": 1,
+  "present_expired": 0
+}

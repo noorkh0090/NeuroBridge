@@ -519,3 +519,39 @@ Equal successive temperatures alone do not imply a stalled poll. PDH cannot
 prove the firmware's refresh time or provide an independent die reading.
 The [PDH formatted array contract](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhgetformattedcounterarrayw)
 uses a size query before the data call.
+
+### Live color processing and pacing
+
+The MSVC Release presenter explicitly requests /O2. It tests CPUID once
+and uses SSSE3 when available. Each unaligned 16-byte load contributes
+12 BGR bytes to four pixels. A byte shuffle inserts zero lanes and an OR
+sets opaque alpha. The scalar tail starts while fewer than six pixels
+remain so the final load cannot cross the buffer. The scalar path also
+handles processors without SSSE3. The existing private copy, BGR mailbox,
+BGRA texture upload and DXGI ownership boundaries stay the same.
+
+Experiment 08 retains cubic chroma interpolation and the BT.601 matrix.
+The 256 rounded luma values index a 1 KiB float32 table computed with the
+original division. OpenCV merges luma and chroma, applies the transform
+and saturates to bytes via addition of zero. All destinations reuse the
+existing slot storage. Reference replay still calls the original full-frame
+postprocessor. The fixture harness also creates a separate blocking request.
+
+A nonzero processing cap checks the time since the last accepted mailbox
+acquisition and the output acknowledgement under its mutex **before**
+copying another input. The producer can overwrite unread input while the
+consumer waits. Event waits are bounded at 10 ms and callbacks still wake
+retirement. Late frames earn no catch-up credit. The check does not reserve
+output space. In-flight requests can still compete with a slow presenter.
+Uncapped operation skips both admission checks until a safety reduction.
+
+The live NPU guard starts tracking the maximum zone value at warm-up.
+Above 75 C or after eight seconds unchanged it latches 15 admissions/s
+through shutdown. It stops at 85 C or after 15 seconds unchanged. These
+are conservative policy choices based on the prior plateaus. Poll validity
+and sensor freshness are distinct. A steady real temperature can cause a
+false stop and a sudden rise between polls can still escape early detection.
+The 75 C start gate, 95 C emergency check, three-second sampling watchdog,
+zone matching, throttle and passive checks remain in force. Capture and
+the animated source keep their independent native guards. Slowing
+admissions does not slow WGC or the source.

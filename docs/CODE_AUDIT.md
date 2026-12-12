@@ -142,3 +142,36 @@ before release. No capture or presenter process remained on either
 post-stop check. Recovery from an indefinitely blocked driver remains
 unverified. The continuous lifecycle and focus probes were not run after
 the abort.
+
+## Presenter and thermal review after 993547c
+
+The local CMake cache had an empty CMAKE_CXX_FLAGS_RELEASE. The prior
+Release CL.command.1.tlog contained /EHsc but no optimization switch.
+The old object retained out-of-line byte-vector indexing symbols.
+The new presenter compile log includes /O2 and dumpbin /disasm shows
+PSHUFB. The measured comparison uses explicit /Od as a proxy for the
+previous default. The CMake change is scoped to the presenter and
+separate test targets. Shared headers keep the timed loops and presenter
+in sync. The build used MSVC x64, with a run-time SSSE3 capability check.
+
+In the previous ten-second 960x540 depth-2 case, 101 of 398 completed
+outputs never reached Present. The mailbox replaced 83 and 18 publish
+attempts found it busy. The converter alone averaged 18.01 ms.
+A capped admission now requires an acknowledged output and an elapsed
+minimum interval. This limits work upstream without waiting on the mutex
+or queuing extra frames. It cannot guarantee presentation of a frame.
+
+The old thermal abort followed native runs of 9, 17 and 1 readings at
+64.05, 82.05 and 97.05 C. The 30 s 640-wide runs also showed long
+plateaus followed by jumps. Poll times progressed while power varied.
+This is consistent with cached or coarsely refreshed telemetry. Neither
+the refresh cadence nor the underlying die-temperature history is known.
+The guard therefore reduces work on a prolonged plateau even below the
+start gate. It checks again before submission and during retirement.
+A stop never recycles unresolved buffers. Cancellation remains best
+effort and a permanently blocked plugin can still delay shutdown.
+
+Regression coverage includes exact luma and BGR comparisons, capped
+admission before input consumption, no catch-up after a stall, thermal
+reduction and stop, and terminal waiting after unsupported cancellation.
+See [CPU and live results](BENCHMARKS.md#color-and-pacing-revalidation).

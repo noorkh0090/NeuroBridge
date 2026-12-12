@@ -210,6 +210,20 @@ class Presenter:
             raise RuntimeError("Could not notify the native presenter.")
         self.attempts.append((perf_counter_ns() - start) / 1e6)
 
+    def available(self):
+        status = wait_one(self.lock, 0)
+        if status == 258:
+            return False
+        if status == 128:
+            release_mutex(self.lock)
+        if status != 0:
+            raise RuntimeError("Output mailbox mutex was lost.")
+        try:
+            sequence, acknowledged = struct.unpack_from("<QQ", self.mapping)
+            return sequence == acknowledged
+        finally:
+            release_mutex(self.lock)
+
     def close(self):
         if self.process.poll() is None:
             set_event(self.stop)
@@ -318,6 +332,26 @@ def settle_cancelled(slots, result):
             sleep(0.05)
 
 
+class ThermalPolicy:
+    """Latch a slower rate for the session. A successful poll cannot date the sensor."""
+
+    def __init__(self):
+        self.previous = self.changed_ns = self.reduction = None
+
+    def observe(self, temperature, now):
+        if temperature != self.previous:
+            self.changed_ns = now
+            self.previous = temperature
+        unchanged = (now - self.changed_ns) / 1e9
+        if temperature >= 85:
+            return f"Thermal warning at {temperature:.2f} C (early stop)."
+        if unchanged >= 15:
+            return "Thermal safety uncertain: unchanged ACPI value for 15 seconds under load."
+        if self.reduction is None and (temperature > 75 or unchanged >= 8):
+            self.reduction = dict(qpc_ns=now, celsius=temperature, unchanged_s=unchanged, cap=15)
+        return None
+
+
 class Guard(WindowsTelemetry):
     """Cross-check the same ACPI fields that the native capture process checks."""
 
@@ -328,6 +362,7 @@ class Guard(WindowsTelemetry):
         self.zones = None
         self.failed = Event()
         self.reason = None
+        self.policy = None
         add = bind(ct.WinDLL("pdh"), "PdhAddEnglishCounterW", wt.DWORD, wt.HANDLE,
                    wt.LPCWSTR, ct.c_size_t, ct.POINTER(wt.HANDLE))
         for metric, counter in (("coarse_kelvin", "Temperature"), ("throttle_reasons", "Throttle Reasons"),
@@ -365,6 +400,10 @@ class Guard(WindowsTelemetry):
             self.reason = "Thermal safety counters are missing or inconsistent."
         elif sample[TEMP] >= 95 or sample["throttle_reasons"] or sample["passive_limit_percent"] < 100:
             self.reason = f"Thermal warning at {sample[TEMP]:.2f} C."
+        elif getattr(self, "policy", None) and not self.reason:
+            self.reason = self.policy.observe(sample[TEMP], started)
+            sample["unchanged_s"] = (started - self.policy.changed_ns) / 1e9
+            sample["reduced"] = self.policy.reduction is not None
         if self.reason:
             self.failed.set()
         else:
@@ -419,6 +458,19 @@ def checked_size(size, requested=None):
     return width, height
 
 
+NORMALIZED_LUMA = np.arange(256, dtype=np.float32) / np.float32(255)
+
+
+def live_postprocess(b):
+    """Reuse the exact float32 normalization for all 256 rounded luma codes."""
+    cv2.resize(b.low_chroma, b.size, dst=b.high_chroma, interpolation=cv2.INTER_CUBIC)
+    cv2.multiply(b.output_tensor.data[0, 0], 255., dst=b.quantized_luma, dtype=cv2.CV_8U)
+    cv2.LUT(b.quantized_luma, NORMALIZED_LUMA, dst=b.high_luma)
+    cv2.merge([b.high_luma, b.high_chroma], dst=b.high_ycc)
+    cv2.transform(b.high_ycc, image.YCBCR_TO_BGR, dst=b.bgr_upscaled)
+    cv2.add(b.bgr_upscaled, (0., 0., 0., 0.), dst=b.pixels, dtype=cv2.CV_8U)
+
+
 class Pipeline:
     def __init__(self, slots, mailbox, depth, presenter=None, size=(WIDTH, HEIGHT)):
         width, height = size
@@ -427,6 +479,8 @@ class Pipeline:
         self.active = deque()
         self.mailbox = mailbox
         self.depth = depth
+        self.last_admission = None
+        self.reduced_admissions = 0
         self.presenter = presenter
         self.sink = None if slots else np.empty((height, width, 3), dtype=np.uint8)
         self.accepted = rolling()
@@ -466,8 +520,16 @@ class Pipeline:
             raise RuntimeError(f"Invalid {stage} timing.")
         self.samples[stage].append(nanoseconds / 1e6)
 
-    def accept(self):
+    def delay_ms(self, cap):
+        if not cap or self.last_admission is None:
+            return 0
+        remaining = self.last_admission + (10**9 + cap - 1) // cap - perf_counter_ns()
+        return max(0, min(10, (remaining + 999_999) // 1_000_000))
+
+    def accept(self, cap=0, check=lambda: None):
         if self.depth and not self.free:
+            return False
+        if cap and (self.delay_ms(cap) or (self.presenter and not self.presenter.available())):
             return False
         slot = self.free[0] if self.depth else None
         frame = self.mailbox.read(slot.buffers.image if slot else self.sink)
@@ -480,6 +542,9 @@ class Pipeline:
         if self.accepted and marker <= self.accepted[-1]:
             raise RuntimeError("Mailbox accepted a duplicate or reversed source marker.")
         self.accepted.append(marker)
+        self.last_admission = acquired
+        if cap == 15:
+            self.reduced_admissions += 1
         self.admitted += 1
         if self.admitted <= 120:
             self.first_queue.append((acquired - copied) / 1e6)
@@ -494,6 +559,7 @@ class Pipeline:
         start = perf_counter_ns()
         slot.buffers.preprocess()
         self.record("preprocessing", perf_counter_ns() - start)
+        check()
         offline.submit(slot)
         self.active.append((self.free.popleft(), marker, paint, dequeue, deadline))
         return True
@@ -509,17 +575,17 @@ class Pipeline:
         if paint:
             self.record("frame_age_at_output_ready", ready - paint)
 
-    def retire(self, drain=False):
+    def retire(self, drain=False, check=lambda: None):
         if (self.active and not self.active[0][0].completion.ready.is_set()
                 and perf_counter_ns() - self.active[0][0].submitted_ns >= INFERENCE_TIMEOUT_NS):
             raise RuntimeError("NPU inference exceeded the per-frame deadline.")
         while self.active and (drain or self.active[0][0].completion.ready.is_set()):
             slot, marker, paint, dequeue, deadline = self.active.popleft()
-            inference_done = wait_request(slot, INFERENCE_TIMEOUT_NS)
+            inference_done = wait_request(slot, INFERENCE_TIMEOUT_NS, check)
             self.processed += 1
             self.callback_order.append((inference_done, marker))
             start = perf_counter_ns()
-            slot.buffers.postprocess()
+            live_postprocess(slot.buffers)
             ready = perf_counter_ns()
             self.record("inference", inference_done - slot.submitted_ns)
             self.record("ordered_retirement_wait", start - inference_done)
@@ -598,6 +664,7 @@ def execute(args, directory, stop, result):
                 raise RuntimeError(f"Start gate held at {gate[-1][TEMP]:.2f} C.")
         slots = []
         if depth:
+            guard.policy = ThermalPolicy()
             slots, meta, luids = offline.allocate(width, height, depth, True)
             stack.callback(settle_cancelled, slots, result)
             result.update(meta)
@@ -613,7 +680,7 @@ def execute(args, directory, stop, result):
                     slot.buffers.preprocess()
                     offline.submit(slot)
                     wait_request(slot, STARTUP_TIMEOUT_NS, guard.check)
-                    slot.buffers.postprocess()
+                    live_postprocess(slot.buffers)
                 image.validate_luma(slot.buffers.output_tensor.data)
             result["warmup_ms"] = (perf_counter_ns() - started) / 1e6
         command = [str(args.capture_exe.resolve()), "--seconds", str(args.seconds),
@@ -662,9 +729,11 @@ def execute(args, directory, stop, result):
                     if presenter:
                         presenter.check()
                     if pipeline:
-                        pipeline.retire()
-                        if not pipeline.accept():
-                            if wait_one(mailbox.ready, 10) == 0xFFFFFFFF:
+                        pipeline.retire(check=guard.check)
+                        guard.check()
+                        cap = 15 if guard.policy and guard.policy.reduction else args.processing_cap
+                        if not pipeline.accept(cap, guard.check):
+                            if wait_one(mailbox.ready, pipeline.delay_ms(cap) or 10) == 0xFFFFFFFF:
                                 raise ct.WinError(ct.get_last_error())
                     else:
                         sleep(0.05)
@@ -676,7 +745,7 @@ def execute(args, directory, stop, result):
                     guard.check()
                     if stop.is_set():
                         raise KeyboardInterrupt
-                    pipeline.retire(drain=True)
+                    pipeline.retire(drain=True, check=guard.check)
                 end = perf_counter_ns()
             finally:
                 try:
@@ -689,6 +758,14 @@ def execute(args, directory, stop, result):
                         finally:
                             settle_cancelled(slots, result)
                 window.deadline_ns = end if end > start else perf_counter_ns()
+                if guard.policy:
+                    result["thermal_reduction"] = guard.policy.reduction
+                    result["reduced_admissions"] = pipeline.reduced_admissions
+                if end == start:
+                    result["partial_resource_samples"] = list(window.samples.copy())
+                    if pipeline:
+                        result["partial_pipeline"] = dict(accepted=pipeline.admitted, completed=pipeline.finished,
+                            expired=pipeline.stale, latency_ms={k: stats(v) for k, v in pipeline.samples.items()})
                 if args.continuous and pipeline:
                     result["interactive_snapshot"] = {
                         "accepted": pipeline.admitted, "completed": pipeline.finished,
@@ -769,6 +846,8 @@ def main():
     parser.add_argument("--queue-depth", choices=(1, 2), default=1, type=int)
     parser.add_argument("--fps", choices=(30, 60), type=int)
     parser.add_argument("--seconds", type=int)
+    parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45), default=0,
+                        help="Maximum NPU admissions/s (0 for uncapped). Thermal limits always apply.")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     parser.add_argument("--presenter-exe", type=Path, help="Enable the native DXGI output window.")
     parser.add_argument("--sample-image", action="store_true", help="Save one submitted controlled output image.")
@@ -781,6 +860,8 @@ def main():
     parser.add_argument("--continuous", action="store_true")
     parser.add_argument("--borderless", action="store_true")
     args = parser.parse_args()
+    if args.processing_cap and args.mode != "npu":
+        parser.error("Processing caps require NPU mode.")
     general = args.select_window or args.window_handle is not None
     if general and (not args.presenter_exe or args.mode != "npu" or args.fps is not None):
         parser.error("External windows require the NPU presenter and use their own source pacing.")
@@ -820,6 +901,7 @@ def main():
               "source_kind": "selected_window" if general else "controlled_fixture",
               "queue_depth": args.queue_depth if args.mode == "npu" else None,
               "continuous": args.continuous, "borderless": args.borderless,
+              "processing_cap": args.processing_cap, "postprocessing": "lut_merge_add" if args.mode == "npu" else None,
               "statistics_scope": {"counts_and_rates": "session", "latest_per_stage": HISTORY,
                                    "latest_python_resource_samples": 1024, "latest_native_resource_samples": 128,
                                    "queue_edge_samples": 120},

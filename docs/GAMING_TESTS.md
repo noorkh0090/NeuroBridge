@@ -1,6 +1,9 @@
 # Elden Ring manual comparison
 
-**Status — no-go after a thermal stop.** The [controlled run](BENCHMARKS.md#continuous-validation)
+**Status — no-go.** The [pacing revalidation](BENCHMARKS.md#color-and-pacing-revalidation)
+completed six ten-second trials without output loss. The first 30-second
+trial stopped because ACPI freshness was uncertain even after reducing
+work. Neither cap qualifies for gaming. The earlier [controlled run](BENCHMARKS.md#continuous-validation)
 reached 97.05 C with no game running. Seven cases completed. The remaining
 matrix and interactive lifecycle checks are unqualified. Do not proceed
 with the manual comparison under these conditions. Complete the controlled

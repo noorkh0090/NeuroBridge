@@ -1,0 +1,13 @@
+{
+  "started_utc": "2026-12-12T06:03:53.398240+00:00",
+  "requested_seconds": 30,
+  "queue_depth": 2,
+  "input_wh": [
+    640,
+    360
+  ],
+  "exit_code": 4,
+  "source": "controlled external fixture",
+  "target_fps": 60,
+  "processing_cap": 30
+}

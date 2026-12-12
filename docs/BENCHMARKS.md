@@ -944,3 +944,96 @@ was 3702 tenths K, 370 K coarse, passive limit 100%, throttle reasons 0.
 The 95 C stop applies independently. This partial run is excluded above.
 No 60-second cases, unbounded preview, borderless, focus, minimize,
 resize or user-interruption trials followed. Gaming qualification failed.
+
+## Color and pacing revalidation
+
+### Synthetic CPU tests
+
+The [first comparison](../results/color_cpu_20261212T055557.573072Z.json)
+rejected 32-row color strips. Their mean was 21.75 ms versus 16.21 ms
+for the original. The [selected comparison](../results/color_cpu_20261212T055623.881226Z.json)
+used a seeded 960x540 BGR image, synthetic float32 luma and 1920x1080
+output. Each row has 12 measured samples. The native test warmed each
+call before timing and excluded allocation, Python transfer and checking.
+The Python test alternated execution order after one warm-up round,
+excluding preprocessing. With 12 samples the nearest-rank p95 is the maximum.
+
+| Operation | Mean ms | p50 ms | p95 ms |
+|---|---:|---:|---:|
+| Original vector loop /Od | 15.96 | 15.69 | 18.00 |
+| Same loop /O2 | 2.03 | 1.47 | 3.57 |
+| SSSE3 /O2 | 0.69 | 0.57 | 1.24 |
+| Original optimized postprocess | 15.26 | 15.25 | 16.09 |
+| LUT, merge and saturating add | 12.71 | 12.70 | 13.47 |
+
+Original stage means were 1.24 ms for cubic resize, 0.44 for quantization,
+2.76 for division, 4.30 for channel mixing, 3.55 for the transform and
+3.16 for saturation. These independent timings need not sum to the
+end-to-end mean. BGR and BGRA buffers total 14,515,200 bytes in each
+native variant. The existing color workspace uses 78,796,800 bytes per
+slot excluding the source, plus one shared 1024-byte table in the new
+path. These are buffer sizes, not process memory measurements. All
+conversion variants matched OpenCV including lengths 1 through 20 pixels.
+The selected color output matched every reference byte. Keeping BGR IPC
+avoids a third more transfer bytes for BGRA and a new GPU path.
+No GPU conversion speed comparison was performed.
+
+### Controlled live trials
+
+The [depth-2 campaign](../results/pacing/stability_20261212T055900.035864Z)
+used the external 60 Hz fixture, pinned ESPCN, NPU.0, x64 Release
+presenter and a minimum 25 s cooldown. All six ten-second cases passed.
+Cases identify duration, input width (640x360 or 960x540), depth and
+requested cap. Cap 0 means initially uncapped. The reduced column counts
+admissions under the latched 15/s policy. Five runs changed rate after
+8.18–8.73 s of unchanged readings including warm-up. Each case ran once.
+
+| Case | WGC/s | Ready/s | DXGI/s | Input drops | Output drops | Reduced | Dequeue to Present return ms | Return interval ms |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| 10s_640_q2_cap0 | 49.9 | 49.7 | 49.7 | 1 | 0 | 0 | 20.77/18.46/41.52/42.15 | 20.06/16.77/33.38/49.70 |
+| 10s_640_q2_cap30 | 48.8 | 21.4 | 21.4 | 274 | 0 | 56 | 38.47/39.59/57.76/58.99 | 46.61/38.50/78.51/81.50 |
+| 10s_640_q2_cap45 | 45.1 | 25.4 | 25.4 | 197 | 0 | 54 | 34.67/34.50/53.33/56.19 | 39.24/33.22/79.37/81.95 |
+| 10s_960_q2_cap0 | 42.4 | 28.9 | 28.9 | 134 | 0 | 54 | 57.92/56.28/78.66/87.50 | 34.43/24.45/77.67/84.27 |
+| 10s_960_q2_cap30 | 45.6 | 19.2 | 19.2 | 263 | 0 | 55 | 54.40/51.42/78.49/87.66 | 51.90/46.96/76.46/84.08 |
+| 10s_960_q2_cap45 | 43.2 | 19.8 | 19.8 | 233 | 0 | 55 | 56.69/54.31/80.85/85.82 | 50.26/47.77/80.61/86.64 |
+
+Latency cells here and below give mean/p50/p95/p99. In-window rates
+exclude drain. Input drops include replacement while waiting for the next
+admission. Output drops count completed inference that never reached a
+successful Present return. All 1,648 completed outputs including drain
+were submitted. Two retained frames per run matched the original
+postprocessor and the separate blocking NPU reference byte for byte.
+The presenter reported SSSE3. No physical refresh or display latency
+was measured.
+
+| Case | Conversion ms | Postprocess ms | Python delta MiB | CPU % | Capture GPU % | Presenter GPU % | NPU % | Package W | Peak C |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 10s_640_q2_cap0 | 0.43/0.39/0.64/0.78 | 4.48/4.46/5.02/5.29 | 11.69 | 10.75 | 2.1 | 2.21 | 34.92 | 24.85 | 72.05 |
+| 10s_640_q2_cap30 | 0.48/0.46/0.64/0.74 | 5.21/5.06/6.77/7.56 | 11.6 | 13.95 | 2.04 | 1.71 | 27.57 | 23.49 | 76.05 |
+| 10s_640_q2_cap45 | 0.43/0.38/0.65/0.71 | 4.92/4.89/5.80/6.57 | 11.95 | 8.01 | 1.92 | 1.44 | 29.55 | 19.86 | 70.05 |
+| 10s_960_q2_cap0 | 1.18/1.16/1.64/1.93 | 10.94/10.97/12.99/14.30 | 24.58 | 17.33 | 2.11 | 3.33 | 60.69 | 28.52 | 64.05 |
+| 10s_960_q2_cap30 | 0.85/0.79/1.13/1.52 | 9.67/9.58/10.67/11.46 | 24.12 | 12.26 | 2.2 | 1.65 | 39.34 | 24.37 | 72.05 |
+| 10s_960_q2_cap45 | 0.87/0.85/1.07/1.27 | 10.23/10.12/11.80/12.80 | 23.8 | 9.47 | 2.14 | 1.87 | 41.7 | 23.28 | 72.05 |
+
+Resource columns use the same scopes as the December 12 matrix.
+Temperatures are observed ACPI values only. The old 960-wide uncapped
+depth-2 ten-second run averaged 18.01 ms conversion, 13.17 ms postprocess,
+39.6 ready/s and 29.5 submissions/s. This run averaged 1.18 and 10.94 ms
+and 28.9/s for both rates. Output losses fell from 101 to zero while
+input drops increased from 22 to 134. Processing fewer frames contributed
+to that change. There is no demonstrated submission-rate improvement.
+At 640 uncapped, mean dequeue-to-return improved from 26.79 to 20.77 ms
+but p95 rose from 37.8 to 41.5 ms. Different WGC rates, background load
+and thermal reductions preclude attributing all changes to code or cap.
+
+The [first 30 s case](../results/pacing/stability_20261212T055900.035864Z/30s_640_q2_cap30/external_window_20261212T060355.219817Z_a791de/metrics.json)
+at 640x360 with cap 30 stopped after 16.171 s of native measurement.
+Temperature changed from 63.05 to 70.05 C and then stayed there across
+16 consecutive wrapper samples as package power varied from 14.17 to
+26.19 W. The first poll beyond eight seconds unchanged reduced admissions.
+At 15 seconds unchanged the guard returned exit 4 for uncertain freshness.
+The fixture recorded 766 captured sequences, 411 replacements and one
+unread input. All 354 accepted frames completed and were submitted,
+including 84 admitted under reduction. No native children remained.
+This was a protective stop below the emergency threshold. No remaining
+30 s or 60 s tests ran. Long-session thermal stability is unverified.

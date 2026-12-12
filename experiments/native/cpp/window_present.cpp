@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 #include <deque>
+#include "bgr_conversion.hpp"
 
 namespace {
 using Microsoft::WRL::ComPtr;
@@ -262,6 +263,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
     }
     std::vector<uint8_t> bgr(surface.bytes());
     std::vector<uint32_t> bgra(size_t(surface.width) * surface.height);
+    const auto convert = has_shuffle() ? shuffle_bgra : original_bgra;
     std::vector<uint8_t> snapshot(image ? surface.bytes() : 0);
     std::deque<Sample> samples;
     uint64_t submitted = 0, in_window = 0;
@@ -327,9 +329,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                 check(last_marker < h.marker && (general || marker_valid(bgr, h.marker)),
                       "Output marker failed integrity or order validation.");
                 last_marker = h.marker;
-                for (size_t i = 0; i < bgra.size(); ++i)
-                    bgra[i] = uint32_t(bgr[3*i]) | (uint32_t(bgr[3*i+1]) << 8) |
-                        (uint32_t(bgr[3*i+2]) << 16) | 0xff000000u;
+                convert(bgr, bgra);
                 const auto converted = qpc();
                 gpu.context->UpdateSubresource(gpu.target.Get(), 0, nullptr, bgra.data(), surface.width * 4, 0);
                 const auto submit_start = qpc();
@@ -420,6 +420,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
     check(bool(out), "Could not write native presentation result.");
     out << std::fixed << std::setprecision(6)
         << "{\"status\":\"" << (closed ? "window_closed" : "completed")
+        << "\",\"conversion\":\"" << (convert == shuffle_bgra ? "ssse3" : "scalar")
         << "\",\"backbuffer_wh\":[" << surface.width << ',' << surface.height
         << "],\"fixture_marker_validation\":" << (general ? "null" : "true")
         << ",\"initial_client_wh\":[" << initial.right << ',' << initial.bottom
