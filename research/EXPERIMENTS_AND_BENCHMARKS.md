@@ -7,7 +7,9 @@ shadow copies described in [request allocation](INTEL_ARCHITECTURE.md).
 The [2026-12-17 record](../results/native_runtime/ownership_20261217T185053.082403Z.json)
 stopped on the first passive sample. HWiNFO SM2 returned WinError 2. ACPI alone
 could not satisfy the gate. No inference, device correctness or speed comparison
-was possible. A0 remains the baseline. The first experiment in the roadmap is still pending device validation.
+was possible. A [second passive check](../results/native_runtime/ownership_20261217T185413.198524Z.json)
+after HWiNFO startup detected throttling before any workload. One sample cannot
+establish the cause or duration. A0 remains the baseline pending device validation.
 
 When safe and authorized, run `python -B research/experiments/tensor_ownership.py`.
 Each depth uses A0/A1 then A1/A0 with 25 seconds between cases, a fresh passive

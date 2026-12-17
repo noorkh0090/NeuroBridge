@@ -1086,9 +1086,12 @@ tests passed with `python -m unittest discover -s experiments/tests`.
 
 ## ESPCN tensor ownership preflight, 2026-12-17
 
-The [only attempt](../results/native_runtime/ownership_20261217T185053.082403Z.json)
+The [first attempt](../results/native_runtime/ownership_20261217T185053.082403Z.json)
 stopped before Q1 A0 compilation. HWiNFO SM2 was unavailable (WinError 2).
-ACPI reported 72.05 °C with invalid combined safety status. No retry occurred.
+ACPI reported 72.05 °C with invalid combined safety status.
+On the [requested repeat](../results/native_runtime/ownership_20261217T185413.198524Z.json)
+HWiNFO responded and reported thermal throttling. This stopped admission despite
+62.29 °C core average, 71 °C core max, 67 °C package and 73.05 °C ACPI.
 Neither arm produced device timings, reference comparisons or resource deltas.
 Idle CPU and power fields cannot be interpreted as workload measurements.
 Retain A0. See the [experiment design](../research/EXPERIMENTS_AND_BENCHMARKS.md#tensor-ownership-experiment).
