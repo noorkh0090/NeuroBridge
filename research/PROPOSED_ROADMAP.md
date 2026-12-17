@@ -20,6 +20,10 @@ This report grants no execution approval. The [recorded safety stop](EXPERIMENTS
 
 ## Priority after the first decision
 
+Rank outcomes by useful frame age, fidelity, energy, reliability and maintenance cost.
+Use the [engineering workflow](../docs/ENGINEERING_WORKFLOW.md) to reassess the order
+after each result. The feasibility IDs identify options. No migration is required.
+
 IDs refer to the [feasibility matrix](FEASIBILITY.md). Value ranks the information or likely application benefit. Difficulty ranks the scope of a controlled experiment. No gains are assumed.
 
 | Order | Direction | Expected value / difficulty | Evidence and decision rule |
@@ -31,8 +35,8 @@ IDs refer to the [feasibility matrix](FEASIBILITY.md). Value ranks the informati
 | 5 | E. Cross-adapter D3D12 heap | High information / high | Intel's two tests differ from B2. Start with an isolated changing-pattern test. Stop at the first unsupported import or unprovable synchronization contract. |
 | 6 | F. GPU color conversion | Conditional / high | B1 shows contention. Advance only with an identified residency advantage, and compare against C with waits and upload included. |
 | 7 | I. OpenVINO compiled cache | Startup only / low to medium | Prioritize sooner only if cold launch is a measured user problem. Verify cache invalidation and output. |
-| 8 | G then H. C++ control, optional Rust host | Conditional / medium to high | B1 does not justify a rewrite. Require evidence that an avoidable host boundary dominates, or a separate maintainability case. Verify ABI and shutdown before expanding. |
-| 9 | J. Direct Level Zero graph | Low current value / very high | Missing matching graph headers, no validated Windows graph artifact and no measured avoidable plugin cost. Defer until all three are resolved. |
+| 8 | G/H. Reduce measured callback or IPC overhead | Conditional / medium to high | B1 gives little support for a rewrite. Compare one boundary in the existing host first. Consider another language only for an identified cost or ownership problem. Verify ABI and shutdown. |
+| 9 | J. Reduce graph dispatch overhead | Low current value / very high | Establish avoidable plugin cost first. Direct execution also needs matching extension headers and a validated Windows graph artifact. |
 | 10 | K. Temporal interpolation | Separate objective / very high | Evaluate only after a safe spatial baseline and separate approval. Establish temporal quality and latency tests before choosing a model. |
 
 Keep raw samples and versions with any future conclusions. State which frames entered each denominator, preserve failed trials, and distinguish API return, GPU completion and physical display. No change to architecture or gaming readiness is authorized by this ranking.

@@ -4,7 +4,7 @@
 NeuroBridge is an experimental heterogeneous computing project for practical
 AI acceleration across CPU, GPU, and NPU, initially targeting real-time frame
 interpolation and super-resolution without requiring native game integration.
-Success means measurable user benefit, not merely high NPU utilization.
+Judge success by useful output, image quality, latency, efficiency, reliability and maintenance cost.
 All performance and interoperability claims must be validated experimentally.
 
 ## 2. Target Environment
@@ -12,9 +12,9 @@ All performance and interoperability claims must be validated experimentally.
 - Integrated Intel Arc GPU (7 Xe cores); Intel AI Boost NPU (11 TOPS).
 - 16 GB DDR5 dual-channel shared system memory.
 - Initial environment: Python 3.14.7 and OpenVINO 2026.5.1.
-- CPU, GPU, and NPU discovery has succeeded; inference is not yet validated.
-- Verify the active interpreter, installed packages, and device properties locally.
-- Python is for experiments; introduce C++ only when the assigned task needs it.
+- Historical inference results are in docs/BENCHMARKS.md. Verify current capabilities
+  for the specific workload when authorized and safe.
+- Choose languages, frameworks and runtimes by demonstrated value. No migration is required.
 - Do not assume specific power limits, driver capabilities, or API support.
 
 ## 3. Task Scope and Context Discipline
@@ -42,6 +42,13 @@ All performance and interoperability claims must be validated experimentally.
 - Do not add dependencies or download large models unless required by the task.
 
 ## 5. Hardware and Performance Rules
+- Follow [the engineering workflow](docs/ENGINEERING_WORKFLOW.md) for experiments.
+  Inspect existing code and measurements, search relevant Intel sources, isolate
+  a measurable bottleneck and select the simplest justified approach.
+- Preserve an independent control. Change one variable, verify correctness and
+  ownership, then compare matched runs when safe. Reject regressions and record limits.
+- Select only relevant repository skills under `.agents/skills/`. Treat downloaded
+  sources under `NPU&&GPU/` as read-only evidence. Never run their automation or publish them.
 - Explicitly select the requested inference device for device-specific tests.
 - Never silently substitute CPU, GPU, AUTO, or HETERO for an NPU-only test.
 - Verify compilation and real inference; device discovery alone is insufficient.
@@ -71,6 +78,8 @@ All performance and interoperability claims must be validated experimentally.
 - If hardware or telemetry is unavailable, report it as unavailable, not zero.
 
 ## 7. Safety and System Boundaries
+- Preserve the existing thermal policy and cooldowns. Stop on warnings, throttling
+  or unreliable required telemetry. Retain in-flight buffers until terminal confirmation.
 - Do not modify BIOS, registry, drivers, power limits, firmware, or system settings.
 - Do not bypass hardware protections, thermal limits, or anti-cheat mechanisms.
 - Prefer external capture and offline games for initial graphics experiments.
@@ -82,7 +91,7 @@ All performance and interoperability claims must be validated experimentally.
 
 ## 8. Verification and Documentation
 - Run focused syntax checks and lightweight tests for changed code.
-- When hardware is available, run a small real-device smoke test if safe.
+- Run a small hardware smoke test only when relevant, in scope and safe.
 - Validate outputs, shapes, and numerical sanity where relevant.
 - Do not run prolonged stress tests or launch games automatically without permission.
 - Record exact commands, actual outcomes, and tests that could not be executed.
