@@ -1,0 +1,90 @@
+# Experiments and benchmark evidence
+
+See [references](references.md) for versions and path prefixes. The Intel examples and tests below were inspected as source. No test was run during this study. Numerical results come from bundled Intel material or pre-existing NeuroBridge records.
+
+## Intel results that are actually present
+
+**Published data bundled in O.** `docs/sphinx_setup/_static/benchmarks_files/data/graph-data-ov.json` contains 469 rows. The table reads zero-based records directly, with the original throughput unit FPS and latency in ms. Empty cells remain unavailable. None of the platform labels contains 125H. These rows lack a per-row runtime build, driver, thermal history and raw repetitions. The active documentation in `docs/articles_en/about-openvino/performance-benchmarks.rst` 25–30 points readers to Model Hub. Treat the static payload as historical.
+
+| Row | Core Ultra 7 155H device | Model | FP16 throughput | INT8 throughput | INT8 latency |
+|---|---|---|---:|---:|---:|
+| 104 | NPU only | MobileNet V2 | 1354.14 | — | — |
+| 116 | iGPU only | MobileNet V2 | 1380.22 | 1308.56 | 1.35 |
+| 106 | NPU only | ResNet-50 | 394.18 | 771.77 | 1.61 |
+| 120 | iGPU only | ResNet-50 | 408.42 | 558.48 | 2.37 |
+
+Throughput and latency are separate modes. No row establishes ESPCN performance, simultaneous execution or power efficiency on the target. The adjacent OVMS and GenAI files cover different workloads.
+
+**Published engineering cases.** O `G/docs/ocl_perf_guide/README.md` 11–18 defines evidence labels. Chapter `09-general-lessons-for-new-kernels.md` 26 onward labels a causal FP16 DG2 attention prefill case measured, with head size 128 and 4096 tokens. It reports 126.7 to 4.25 ms and a 4.52 ms reference. Reducing unrolling relieved register pressure. Chapter `02-memory-io-prefetch-barriers.md` 133 reports a B70 case where 256 GRF eliminated spilling but timing worsened from 9.57 to 14.12 ms. These are author-reported examples with different hardware and arithmetic. They motivate testing occupancy and memory access together. Neither ratio predicts a pixel pipeline gain.
+
+## Reusable Intel experiments
+
+All paths in this section refer to O. Test names identify checks supplied by Intel. **No corresponding pass log was established.** `N/tests/functional/README.md` 11–16 explicitly documents driver-flavor skips. Runtime support, build headers and disabled-test configuration can change coverage.
+
+| Source and entry point | Experiment supplied | What it can establish if run correctly |
+|---|---|---|
+| `samples/cpp/benchmark_app/main.cpp` 952–967, 1241–1254, 1303–1318 and `tools/benchmark_tool/openvino/tools/benchmark/benchmark.py` 72–102 | Static inference-only eligibility, first inference, timer reset, asynchronous dispatch and drain. Python also has `inference_rate_delay`. | A device-only baseline. Match the completion window, hint and request count before comparing numbers with B. |
+| `samples/cpp/benchmark_app/remote_tensors_filling.cpp` 228–235, `samples/cpp/hello_remote_tensor/main.cpp` 65–110 | NPU Level Zero host tensor input in one tool. GPU device memory and explicit copy completion in another. | Two device-specific examples. The GPU sample's context bridge relies on an Intel extension. Neither runs the entire GPU → NPU chain. |
+| `N/tools/compile_tool/main.cpp` 525–539, `N/tools/single-image-test/README.md`, `N/tools/protopipe/README.md` 2–4, 237–260 | Compile/export, single-image accuracy, multi-stream scenario simulation using OpenCV G-API. | Separate startup and inference, then compare competing streams. Example configuration and illustrative output are insufficient as measured local results. |
+| `N/tests/unit/npu/ze_graph_ext_wrappers_test.cpp` 54–88 and `N/tests/functional/behavior/compiled_model/blob_compatibility.cpp` | Reject inconsistent ranks and ABI overflows, exercise blob compatibility. | Validate metadata and errors before trusting an imported executable. |
+| `N/tests/functional/internal/utils/zero/zero_mem_pool_tests.cpp` 97–256 and `behavior/remote_tensor_tests/remote_run.cpp` under the functional suite | Parallel allocation reuse, destruction and context isolation, host tensor continuity. | Adapt the lifetime cases to repeated frame-slot reuse and shutdown. |
+| `N/tests/functional/behavior/remote_tensor_tests/dx12_remote_run.cpp` 49–85, 211–275 and `G/tests/functional/remote_tensor_tests/dx12_remote_run.cpp` 43–48, 69–105, 182–230 | Each plugin separately imports a handle from a shared cross-adapter heap, with placed resources and changing tensors. GPU test requires OpenCL 3.0 headers. | A different candidate from B's default resource. An inference that throws no error provides weaker evidence than checking changing output patterns from a verified producer. |
+| GPU suite above, `dx11_nthandle.cpp` 169–200, `dx12_nthandle.cpp` 169–238, `l0_remote_tensor_tests.cpp` 29–59, `ze_remote_tensor_tests.cpp` 14–28 | NT-handle copies, aligned host memory and runtime/context matching. | Distinguish resource handles from heap handles. Runtime checks can skip. |
+| `G/tests/unit/dynamic_execution/zero_copy_output_test.cpp` 37–51 and NPU `dma_buf_remote_run.cpp` in the suite above | USM-dependent output substitution and Linux buffer sharing. | Neither establishes Windows cross-device texture sharing. |
+| `tests/memory_tests/README.md`, `tests/stress_tests/README.md`, `N/tests/functional/shared_tests_instances/behavior/ov_infer_request/perf_counters.cpp` | Memory, repeated execution and profiling coverage. | Separate allocation growth, process working set and profiling overhead. A performance-counter test supplies no frame rate by itself. |
+
+The NPU `CheckRemoteTensorSharedBuf` case at lines 225–232 explicitly expects ordinary `data()` access on its imported remote tensor to throw, while binding and inference should succeed. Do not assume the CPU color pipeline can write that object directly. In `N/tools/protopipe/src/simulation/dummy_source.cpp` 44–64, the source counts missed ticks and can advance to the next scheduled tick. B's latest-frame mailbox instead admits the freshest eligible completed frame. Compare age and skipped work separately when studying either policy.
+
+## Local measurements on the project machine
+
+**B1, matched synthetic CNN.** [Run order and eight raw file names](../results/native_python_comparison_20261211T134043.774347Z.json). Two runs per language and shape, reversed order, identical published FP16 IR and inputs, four requests per device, throughput hint, five seconds per scenario. Means below use completed callbacks inside the shared window, with drain excluded. Latency spans submission to callback. Compilation and warm-up were separate.
+
+| Shape and device | Python alone / concurrent req/s | Release C++ alone / concurrent req/s | Python mean ms alone / concurrent | C++ mean ms alone / concurrent |
+|---|---:|---:|---:|---:|
+| 224×224 GPU | 2124.6 / 1916.2 | 2182.7 / 1965.4 | 1.856 / 2.045 | 1.815 / 2.026 |
+| 224×224 NPU | 5807.2 / 3896.8 | 5813.8 / 3928.9 | 0.675 / 0.990 | 0.682 / 1.008 |
+| 1024×576 GPU | 216.0 / 185.9 | 206.8 / 180.2 | 18.469 / 21.447 | 19.293 / 22.113 |
+| 1024×576 NPU | 450.7 / 312.7 | 451.3 / 314.2 | 8.836 / 12.739 | 8.841 / 12.706 |
+
+The concurrent NPU loss at 1024×576 is about 30% in both languages, derived from the paired means. The data cannot allocate that loss among memory traffic, power budgeting, scheduling or driver work. There is no Rust comparison.
+
+**B2, interop.** [Initial](../results/native_interop_20261211T141201.763634Z.json) and [repeat](../results/native_interop_20261211T141230.777173Z.json). GPU.0 OpenCL accepted the 64 KiB D3D12 default-heap resource NT handle. NPU.0 returned `ZE_RESULT_ERROR_INVALID_ARGUMENT` (0x78000004). The same-handle producer → consumer test therefore did not run. Both devices accepted shared page-aligned CPU VA input with two patterns. The UMA adapter reported cache-coherent UMA false.
+
+| FP16 RGB shape | Bytes | GPU → host mean / p95 ms, first → repeat | Host → NPU mean / p95 ms, first → repeat |
+|---|---:|---|---|
+| 640×360 | 1,382,400 | 0.263 / 0.377 → 0.278 / 0.458 | 0.064 / 0.088 → 0.081 / 0.132 |
+| 1280×720 | 5,529,600 | 0.701 / 0.801 → 0.663 / 0.831 | 0.370 / 0.462 → 0.358 / 0.517 |
+
+Each shape/run verified 27 frames including three warm-ups. The 24 timed samples measure blocking tensor copy calls into staging and Level Zero host memory. These times exclude inference and do not isolate bus activity. This is a different format and path from WGC readback and FP32 luma.
+
+**B3, quality and bounded concurrency.** [Five-image evaluation](../results/espcn_pipeline_evaluation_20261211T150842.609048Z.json) and [benchmark tables](../docs/BENCHMARKS.md) report higher ESPCN NPU PSNR and SSIM on all five controlled references. For the neon corridor, bicubic scored 23.721 dB / 0.85327 and ESPCN 25.111 dB / 0.88486. Reconstructed detail, HUD legibility and temporal consistency on unknown content remain open.
+
+[Offline validation](../results/async_upscaling_validation_20261211T184136.798624Z.json) used a 90-frame 640×360 source without encoding. Means across two repetitions are shown. End-to-end spans decode entry through postprocess. The p95 column averages two reported bucket percentiles.
+
+| Mode | Processing frames/s | Mean / p95 ms | Slot MiB |
+|---|---:|---:|---:|
+| Sequential | 44.51 | 21.00 / 24.75 | 34.06 |
+| Q1 | 46.93 | 19.70 / 23.70 | 34.06 |
+| Q2 | 91.66 | 20.07 / 24.10 | 68.12 |
+| Q4 | 111.41 | 33.15 / 39.60 | 136.23 |
+
+**B4, CPU control.** [Selected synthetic comparison](../results/color_cpu_20261212T055623.881226Z.json) at 1920×1080, 12 samples. Mean BGR packing took 15.96 ms with /Od, 2.03 with /O2 and 0.69 with /O2 plus SSSE3. The LUT/merge color path took 12.71 versus 15.26 ms, with byte agreement. [Earlier strips](../results/color_cpu_20261212T055557.573072Z.json) regressed to 21.75 versus 16.21 ms. Release flags explain a substantial part of the packing improvement.
+
+**B5, live controlled window.** [Pacing campaign](../results/pacing/stability_20261212T055900.035864Z), per-case `external_window_*/metrics.json`. One 10-second Q2 trial each. The requested cap could be reduced to 15 by thermal policy. All six report equal output-ready and submission rates and zero presentation drops. Drops before acceptance include deliberately skipped work.
+
+| Input / requested cap | Ready and DXGI calls accepted per second | Pre-accept drops | Reduced admissions | Mean pre / inference / post ms | Mean dequeue → ready ms |
+|---|---:|---:|---:|---:|---:|
+| 640×360 / uncapped | 49.7 | 1 | 0 | 0.89 / 9.55 / 4.48 | 16.57 |
+| 640×360 / 30 | 21.4 | 274 | 56 | 1.41 / 16.77 / 5.21 | 36.31 |
+| 640×360 / 45 | 25.4 | 197 | 54 | 1.13 / 14.04 / 4.92 | 32.88 |
+| 960×540 / uncapped | 28.9 | 134 | 54 | 3.05 / 30.76 / 10.94 | 54.15 |
+| 960×540 / 30 | 19.2 | 263 | 55 | 2.41 / 26.42 / 9.67 | 50.80 |
+| 960×540 / 45 | 19.8 | 233 | 55 | 2.48 / 26.96 / 10.23 | 53.22 |
+
+For [960 uncapped](../results/pacing/stability_20261212T055900.035864Z/10s_960_q2_cap0/external_window_20261212T060311.031397Z_b29ec0/metrics.json), two verification samples matched the independent synchronous path exactly. The resource summary spans 12 samples around the run. Mean system CPU was 17.33%, Python's busiest NPU engine 60.69%, package power 28.52 W, peak Python working set 622,596,096 bytes. Python GPU engine data was unavailable. The historical guard reduced admissions after 8.57 seconds of unchanged ACPI readings at 64.05 °C. Equal values alone cannot establish firmware freshness.
+
+The [presentation record](../results/pacing/stability_20261212T055900.035864Z/10s_960_q2_cap0/external_window_20261212T060311.031397Z_b29ec0/presentation.json) has 290 samples including drain, 289 submissions in-window. Mean native mailbox copy, conversion, upload call and Present were 0.561, 1.181, 0.961 and 0.333 ms. Dequeue → Present return mean / p50 / p95 / p99 was 57.92 / 56.28 / 78.66 / 87.50 ms. GPU completion, physical display and input-to-photon delay remain unknown.
+
+[Earlier 960 Q2](../results/continuous/stability_20261212T052318.697549Z/10s_960_q2/external_window_20261212T052322.698013Z_1638a4/metrics.json) reported 39.6 ready and 29.5 submissions/s, 83 overwrites plus 18 busy writes, 13.17 ms postprocessing and 18.01 ms native conversion in its sibling presentation record. Compiler, color path, admission and thermal conditions changed. These two traces cannot isolate one optimization.
+
+**B6, safety exclusions.** The [30-second attempt](../results/continuous/stability_20261212T052318.697549Z/30s_960_q2/external_window_20261212T052736.496762Z_9d82c0/metrics.json) stopped at 97.05 °C, with cancellation rejected and terminal confirmation recorded. The later [720p Q1 cap-30 preflight](../results/practical/720p_q1_cap30_20261212T103522.459965Z/idle.json) started no workload. Its [sample](../results/practical/720p_q1_cap30_20261212T103522.459965Z/cooldown.json) recorded 89.93 °C average core, 101 °C core max and package, active throttling, ACPI 96.05 °C and unavailable RPM. Current temperatures remain unknown. No qualification or game readiness follows from these results.

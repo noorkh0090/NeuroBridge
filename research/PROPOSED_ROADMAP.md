@@ -1,0 +1,38 @@
+# Proposed experiments, pending approval
+
+**First experiment — change who owns the two luma tensors.** Keep Python, OpenVINO and the current model. Compare the existing prebound FP32 buffers against new requests whose input and output tensors are obtained before any external binding. This changes one boundary in the largest measured interval, reuses the existing correctness harness and avoids a toolchain or driver change. A negative result closes a plausible staging hypothesis cheaply. It cannot establish the absence of all internal copies.
+
+## Conditions for any future run
+
+This report grants no execution approval. The [recorded safety stop](EXPERIMENTS_AND_BENCHMARKS.md) remains a blocker to automatic testing. Follow the existing [qualification procedure](../docs/USAGE.md#practical-qualification), [manual test status](../docs/GAMING_TESTS.md), `experiments/08_live_upscaling.py` 342–427 and `experiments/tests/validate_stability.py` 13–31, 83.
+
+- Require reliable current passive readings, no throttling, start at or below 75 °C and retain at least 25 seconds between cases. Preserve reduction to 15 admissions/s above 75 °C, early warning at 85 °C and emergency stop at 95 °C. End the campaign on warnings, invalid or stalled safety data, or throttling. Record the stop even when no work starts. Never retry to obtain a favorable sample.
+- Keep CPU core average for analysis and preserve hottest-core, package, ACPI and throttle checks. Missing optional RPM stays unavailable. Stop admission on errors and keep allocations alive through terminal confirmation. No change to cooling, system power or device settings is part of this plan.
+- Start with a small controlled 640×360 source and 1280×720 result. No games. Longer qualification would require safe completion of the existing 10, 30 and 60 second progression. 1080p is a separate decision.
+
+## A discriminating first comparison
+
+1. Freeze the ESPCN SHA-256, input sequence, static layout, NPU-only execution, latency hint, Q1, warm-up, cap and timing boundaries. Record W build, driver and resolved compiler if queryable. Hold the same compiled model for both ownership variants where practical and report per-variant request setup separately.
+2. Control A0 uses `07_async_upscaling.allocate` semantics. In A1 get both tensors from a **fresh** request and retain the owning request, tensor objects and views for the slot lifetime. Confirm input writability, output readability, type, shape, byte strides, contiguity and non-aliasing across slots. If inaccessible, record the limitation and retain A0. No raw pointer workaround.
+3. Compare known changing frames against the separate blocking reference in `validate_external_window.py` 99–118. Check finite luma, exact reconstructed BGR, dimensions, ID ordering, tail pixels, empty and stalled consumer cases and no premature buffer reuse. Verify that a deliberately mismatched frame is detected. Reject changed outputs.
+4. Subject to safety, alternate matched short A0/A1 trials. Separate setup, first inference and drain. Include input filling, submission overhead, submission → callback, callback → retirement, postprocessing and ready latency. Report counts, mean, p50/p95/p99, working set, CPU and available device and power samples. Compare unpaced processing separately from live cap-30 submission and skips.
+5. Advance only for a repeatable benefit beyond run variation in useful latency, CPU, memory or energy without correctness, thermal or pacing regressions. If results are ambiguous, retain the simpler control. If a change matters, isolate input-only and output-only effects. A rate capped at 30 can hide reduced work.
+
+## Priority after the first decision
+
+IDs refer to the [feasibility matrix](FEASIBILITY.md). Value ranks the information or likely application benefit. Difficulty ranks the scope of a controlled experiment. No gains are assumed.
+
+| Order | Direction | Expected value / difficulty | Evidence and decision rule |
+|---|---|---|---|
+| 1 | A. Request-owned tensors | High / low | O allocation and shadow paths, W accessors, B5 longest interval. Follow the protocol above. |
+| 2 | B. Skip obsolete capture work, then test BGR mapping separately | High / medium | B5 dropped frames and measured Map and packing time. Keep only if useful submissions and freshness hold while host work falls. Intel Protopipe's target-latency policy is a comparison point, distinct from latest-frame replacement. |
+| 3 | C. CPU color traffic | High / medium | B4 and B5 measured full-resolution cost. Compare Release builds against the current LUT path. Reject any quality drift or single-stage gain lost end to end. |
+| 4 | D. Context-owned host tensors or CPU VA | Conditional / medium | B2 shared input and O alignment restrictions. Advance if A suggests copy cost or cannot expose a usable view. Include output extraction. |
+| 5 | E. Cross-adapter D3D12 heap | High information / high | Intel's two tests differ from B2. Start with an isolated changing-pattern test. Stop at the first unsupported import or unprovable synchronization contract. |
+| 6 | F. GPU color conversion | Conditional / high | B1 shows contention. Advance only with an identified residency advantage, and compare against C with waits and upload included. |
+| 7 | I. OpenVINO compiled cache | Startup only / low to medium | Prioritize sooner only if cold launch is a measured user problem. Verify cache invalidation and output. |
+| 8 | G then H. C++ control, optional Rust host | Conditional / medium to high | B1 does not justify a rewrite. Require evidence that an avoidable host boundary dominates, or a separate maintainability case. Verify ABI and shutdown before expanding. |
+| 9 | J. Direct Level Zero graph | Low current value / very high | Missing matching graph headers, no validated Windows graph artifact and no measured avoidable plugin cost. Defer until all three are resolved. |
+| 10 | K. Temporal interpolation | Separate objective / very high | Evaluate only after a safe spatial baseline and separate approval. Establish temporal quality and latency tests before choosing a model. |
+
+Keep raw samples and versions with any future conclusions. State which frames entered each denominator, preserve failed trials, and distinguish API return, GPU completion and physical display. No change to architecture or gaming readiness is authorized by this ranking.
