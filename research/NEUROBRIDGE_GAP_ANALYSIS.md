@@ -1,5 +1,17 @@
 # Where NeuroBridge spends work
 
+## Early admission follow-up
+
+O `N/tools/protopipe/src/simulation/dummy_source.cpp` lines 54–65 counts
+missed ticks and can advance to the next tick. The [optional capture path](../docs/ARCHITECTURE.md#optional-early-admission)
+uses consumer demand and drops obsolete work without sleeping on a held
+surface. The [simulation](../docs/BENCHMARKS.md#early-admission-simulation)
+found 272 fewer admissions alongside reduced modeled readback counts.
+The latest available mailbox image can already be useful when capacity
+returns. Waiting for a subsequent surface trades that opportunity for less
+speculative work. Keep the original control and A0. The thermal stop leaves
+the practical tradeoff unresolved.
+
 Baseline [B](references.md) and [B1–B6 measurements](EXPERIMENTS_AND_BENCHMARKS.md) describe Windows on this machine. Intel source references use [O and W](references.md). Findings here are an architecture comparison. No runtime changes were made.
 
 ## Trace a frame before choosing a replacement

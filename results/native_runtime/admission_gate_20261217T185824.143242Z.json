@@ -1,0 +1,71 @@
+{
+  "utc": "2026-12-17T18:58:24.143242+00:00",
+  "experiment": "early_admission",
+  "workload_started": false,
+  "samples": [
+    {
+      "system_ram_used_bytes": 11201810432,
+      "process_working_set_bytes": 72564736,
+      "system_cpu_utilization_percent": 0,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 0,
+      "thermal_zone_max_celsius": 72.05000000000001,
+      "safety_valid": true,
+      "throttle_reasons": 0,
+      "passive_limit_percent": 100,
+      "hwinfo_poll_unix_s": 1797533902,
+      "core_average_c": 65.78571428571429,
+      "cpu_sensor_counts": [
+        14,
+        0,
+        1,
+        2,
+        15
+      ],
+      "core_max_c": 72,
+      "cpu_package_c": 73,
+      "package_readings_c": [
+        73,
+        72
+      ],
+      "hottest_core_reading_c": 72,
+      "thermal_throttling": false,
+      "fan_rpm": null,
+      "safety_max_c": 73
+    },
+    {
+      "system_ram_used_bytes": 11189809152,
+      "process_working_set_bytes": 72925184,
+      "system_cpu_utilization_percent": 4.203152364273205,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 13.337376683783715,
+      "thermal_zone_max_celsius": 72.05000000000001,
+      "safety_valid": true,
+      "throttle_reasons": 0,
+      "passive_limit_percent": 100,
+      "hwinfo_poll_unix_s": 1797533904,
+      "core_average_c": 65.78571428571429,
+      "cpu_sensor_counts": [
+        14,
+        0,
+        1,
+        2,
+        15
+      ],
+      "core_max_c": 84,
+      "cpu_package_c": 82,
+      "package_readings_c": [
+        82,
+        60
+      ],
+      "hottest_core_reading_c": 84,
+      "thermal_throttling": true,
+      "fan_rpm": null,
+      "safety_max_c": 84
+    }
+  ],
+  "status": "passive_stop",
+  "error": "Thermal warning at 84.00 C."
+}

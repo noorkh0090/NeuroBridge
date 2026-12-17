@@ -1,5 +1,32 @@
 # Benchmarks
 
+## Early admission simulation
+
+[One passive check](../results/native_runtime/admission_gate_20261217T185824.143242Z.json)
+stopped on HWiNFO throttling at 84 °C Core Max and 82 °C package. No matched
+device run started. There are no measured FPS, latency or power deltas.
+
+`python -B research/experiments/admission_simulation.py` writes a new
+[simulation record](../results/native_runtime/admission_sim_20261217T190103.986004Z.json).
+Each policy sees the same 54 two-second schedules, crossing 30/60/120 Hz
+sources with 30/45/60 caps, depths 1/2 and three service profiles.
+Each profile receives 2,520 frames across its 18 cases.
+
+| Simulated service | Control accepted | Early accepted | Readbacks skipped |
+|---|---:|---:|---:|
+| 14 ms | 1440 | 1360 | 1160 |
+| 52 ms | 963 | 843 | 1677 |
+| 14 ms with consumer stalled from 500 to 900 ms | 1156 | 1084 | 1428 |
+| Total | 3559 | 3287 | 4265 |
+
+The control models 7,560 readbacks, conversions and publications each,
+versus 3,295 each with early admission. At 18,000 virtual ticks per second
+the model checks capacity before coincident arrivals. Slots have independent
+service times and drain in order. Every completion assumes a successful
+submission. No driver, presentation contention, OS wakeup jitter, mutex
+failures or GPU cost is modeled. Waiting for a fresh surface can miss a
+processing opportunity. Keep the control default pending safe device evidence.
+
 The recorded runs used an Intel Core Ultra 5 125H system with Intel Arc
 integrated graphics and Intel AI Boost, Python 3.14.7, and OpenVINO 2026.5.1.
 Each result below links to its timestamped JSON. The reported rates and

@@ -1,5 +1,28 @@
 # Architecture
 
+## Optional early admission
+
+The default live path copies WGC BGRA to staging, maps it, packs RGB and
+attempts publication before Python checks free slots, processing cap and
+presenter availability. Only admitted, unexpired data gets converted to BGR.
+Use `--early-admission` on experiment 08 in NPU mode to move a demand check
+ahead of staging. Rebuild with `cmake --build build --config Release --target native_window_capture`.
+The ESPCN model, request bindings and color path stay unchanged.
+
+When an eligible consumer finds no unread pixels it signals a manual-reset
+event named from the mailbox plus `.demand`. The event holds one grant even
+at depth two. Capture polls without waiting, closes rejected surfaces and
+selects the newer of two queued frames. Successful publication consumes
+the grant under the existing mutex. Busy writes and invalid markers leave
+the grant available. The consumer clears its local request state when
+acknowledging or discarding pixels. Rechecking eligibility after a stale
+frame allows a new grant. A stalled reader can leave one pending image.
+The existing 50 ms age check still applies. No WGC frame waits for a slot.
+
+The original 56-byte header and RGB offset are unchanged. Both processes
+must support the flag for the optional event. The control needs no new
+object. See [evaluation](BENCHMARKS.md#early-admission-simulation).
+
 NeuroBridge implements Python and C++ inference experiments and an OpenVINO
 IR exporter. The CPU orchestrates benchmark work and the GPU and NPU execute
 the selected models. The Python benchmarks can build models from OpenVINO

@@ -397,7 +397,8 @@ public:
         ++recreations;
     }
 
-    void readback(const wgc::Direct3D11CaptureFrame& frame, double& submit_ms, double& map_ms, double& convert_ms) {
+    void readback(const wgc::Direct3D11CaptureFrame& frame, double& submit_ms, double& map_ms, double& convert_ms,
+                  uint64_t* mapped_count) {
         auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
         winrt::com_ptr<ID3D11Texture2D> surface;
         winrt::check_hresult(access->GetInterface(__uuidof(ID3D11Texture2D), surface.put_void()));
@@ -417,6 +418,7 @@ public:
             context->Unmap(staging.get(), 0);
             throw std::runtime_error("Invalid staging buffer row pitch or data.");
         }
+        if (mapped_count) ++*mapped_count;
         staging_bytes = row_pitch * size.Height;
         max_staging_bytes = std::max(max_staging_bytes, staging_bytes);
         auto* out = rgb.data();
@@ -457,6 +459,7 @@ public:
 struct Settings {
     fs::path root{L"results"};
     std::wstring mailbox, stop_event;
+    bool early{};
     int width{640}, height{360}, fps{30}, seconds{3};
     HWND target{};
     DWORD target_pid{};
@@ -500,9 +503,11 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--seconds") s.seconds = integer();
         else if (option == L"--output-dir") s.root = next();
         else if (option == L"--live-mailbox") s.mailbox = next();
+        else if (option == L"--early-admission") s.early = true;
         else if (option == L"--stop-event") s.stop_event = next();
         else throw std::runtime_error("Unknown argument.");
     }
+    require(!s.early || !s.mailbox.empty(), "Early admission requires a live mailbox.");
     require(int(s.enabled) + int(s.thermal_only) + int(s.fixture_source) + int(!!s.target) == 1,
             "Select exactly one capture, fixture, or thermal mode.");
     require(!s.info || s.target, "Window info requires an explicitly selected HWND.");
@@ -572,7 +577,7 @@ class LiveMailbox {
         double paint_qpc, dequeue_qpc, copied_qpc, deadline_qpc;
     };
     static_assert(sizeof(Header) == 56);
-    winrt::handle mapping_, mutex_, ready_, stop_;
+    winrt::handle mapping_, mutex_, ready_, stop_, demand_;
     void* view_{};
     size_t payload_bytes_{};
 
@@ -580,18 +585,28 @@ public:
     uint64_t published{}, replaced{}, busy{};
     Timing copy;
 
-    LiveMailbox(const std::wstring& name, size_t payload_bytes)
+    LiveMailbox(const std::wstring& name, size_t payload_bytes, bool early)
         : mapping_(OpenFileMappingW(FILE_MAP_WRITE, FALSE, (name + L".pixels").c_str())),
           mutex_(OpenMutexW(SYNCHRONIZE | MUTEX_MODIFY_STATE, FALSE, (name + L".mutex").c_str())),
           ready_(OpenEventW(EVENT_MODIFY_STATE, FALSE, (name + L".ready").c_str())),
           stop_(OpenEventW(SYNCHRONIZE, FALSE, (name + L".stop").c_str())), payload_bytes_(payload_bytes) {
         require(mapping_ && mutex_ && ready_ && stop_, "Could not open live mailbox objects.");
+        if (early) {
+            demand_.attach(OpenEventW(SYNCHRONIZE | EVENT_MODIFY_STATE, FALSE, (name + L".demand").c_str()));
+            require(bool(demand_), "Missing early admission event.");
+        }
         view_ = MapViewOfFile(mapping_.get(), FILE_MAP_WRITE, 0, 0, sizeof(Header) + payload_bytes_);
         require(view_ != nullptr, "Could not map the live mailbox.");
     }
     ~LiveMailbox() { if (view_) UnmapViewOfFile(view_); }
 
     bool stopped() const { return WaitForSingleObject(stop_.get(), 0) == WAIT_OBJECT_0; }
+
+    bool wanted() const {
+        const auto code = WaitForSingleObject(demand_.get(), 0);
+        require(code == WAIT_OBJECT_0 || code == WAIT_TIMEOUT, "Admission event failed.");
+        return code == WAIT_OBJECT_0;
+    }
 
     void publish(const std::vector<unsigned char>& pixels, uint64_t marker,
                  double paint, double dequeue, double deadline) {
@@ -600,6 +615,12 @@ public:
         if (lock == WAIT_TIMEOUT) { ++busy; return; }
         if (lock == WAIT_ABANDONED) ReleaseMutex(mutex_.get());
         require(lock == WAIT_OBJECT_0, "Live mailbox mutex was lost.");
+        // Consume one grant only on publication. Busy writers and invalid markers
+        // leave it open for the next surface, even if the consumer is asleep.
+        if (demand_ && !ResetEvent(demand_.get())) {
+            ReleaseMutex(mutex_.get());
+            throw std::runtime_error("Could not acknowledge admission.");
+        }
         auto* bytes = static_cast<unsigned char*>(view_);
         Header header{};
         std::memcpy(&header, bytes, sizeof(header));
@@ -617,6 +638,7 @@ public:
 };
 
 struct Run {
+    uint64_t received{}, rejected{}, read_back{}, converted{};
     std::array<double, 512> drawn{};
     std::array<bool, 512> seen{};
     uint64_t submitted{}, distinct{}, skipped{}, frames{}, duplicate{}, mismatched{}, regression{}, unknown{};
@@ -626,7 +648,7 @@ struct Run {
     SizeInt32 changed_size{};
     uint64_t future_after_readback{};
     bool window_closed{};
-    double elapsed{}, begin{}, previous_arrival{}, previous_draw{};
+    double elapsed{}, begin{}, previous_arrival{}, previous_draw{}, last_surface{};
     std::set<std::pair<int, int>> verified_sizes;
     Timing age, interval, source_interval, repaint_latency, submit, map, conversion;
     Timing surface_lead;
@@ -666,7 +688,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
         DWORD owner{};
         if (config.target && (!GetWindowThreadProcessId(config.target, &owner) || owner != config.target_pid ||
             IsIconic(config.target) || !IsWindowVisible(config.target) ||
-            now - (run.previous_arrival ? run.previous_arrival : begin) > 3.0)) {
+            now - (run.last_surface ? run.last_surface : begin) > 3.0)) {
             status = "source_unavailable";
             break;
         }
@@ -708,9 +730,35 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
         for (int i = 0; i < pool_depth; ++i) {
             auto frame = capture.pool.TryGetNextFrame();
             if (!frame) break;
-            const auto dequeued = qpc_seconds();
+            auto dequeued = qpc_seconds();
+            // Coalesce only the current pool batch. Never retain a surface across waits.
+            if (config.early && i == 0 && frame.ContentSize().Width == capture.size.Width &&
+                frame.ContentSize().Height == capture.size.Height) {
+                if (auto newer = capture.pool.TryGetNextFrame()) {
+                    if (dequeued >= begin && dequeued < deadline) {
+                        ++run.received;
+                        ++run.rejected;
+                        if (run.previous_arrival) run.interval.add((dequeued - run.previous_arrival) * 1000);
+                        run.previous_arrival = dequeued;
+                    }
+                    frame.Close();
+                    frame = std::move(newer);
+                    dequeued = qpc_seconds();
+                    ++i;
+                }
+            }
+            const bool measured = dequeued >= begin && dequeued < deadline;
+            if (measured) {
+                ++run.received;
+                run.last_surface = dequeued;
+                if (config.early) {
+                    if (run.previous_arrival) run.interval.add((dequeued - run.previous_arrival) * 1000);
+                    run.previous_arrival = dequeued;
+                }
+            }
             const auto size = frame.ContentSize();
             if (size.Width != capture.size.Width || size.Height != capture.size.Height) {
+                if (measured) ++run.rejected;
                 frame.Close();
                 if (config.target) {
                     run.changed_size = size;
@@ -721,9 +769,15 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 capture.resize(size);
                 break;
             }
+            if (config.early && measured && !mailbox->wanted()) {
+                frame.Close();
+                ++run.rejected;
+                continue;
+            }
             const auto stamp = frame.SystemRelativeTime().count() * 1e-7;
             double submit{}, map{}, convert{};
-            capture.readback(frame, submit, map, convert);
+            capture.readback(frame, submit, map, convert, measured ? &run.read_back : nullptr);
+            if (measured) ++run.converted;
             const auto marker = fixture ? capture.marker() : std::optional<unsigned>{};
             frame.Close();
             const auto readback_done = qpc_seconds();
@@ -740,8 +794,10 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                     if (readback_done < stamp) ++run.future_after_readback;
                 }
                 else run.age.add((dequeued - stamp) * 1000);
-                if (run.previous_arrival) run.interval.add((dequeued - run.previous_arrival) * 1000);
-                run.previous_arrival = dequeued;
+                if (!config.early) {
+                    if (run.previous_arrival) run.interval.add((dequeued - run.previous_arrival) * 1000);
+                    run.previous_arrival = dequeued;
+                }
                 run.submit.add(submit);
                 run.map.add(map);
                 run.conversion.add(convert);
@@ -749,7 +805,10 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 else run.verified_sizes.emplace(size.Width, size.Height);
             }
             if (!fixture) {
-                if (in_window) mailbox->publish(capture.rgb, ++run.distinct, 0, dequeued, deadline);
+                if (in_window) {
+                    ++run.distinct;
+                    mailbox->publish(capture.rgb, config.early ? run.received : run.distinct, 0, dequeued, deadline);
+                }
                 continue;
             }
             if (!marker) continue;
@@ -859,7 +918,7 @@ int execute(const Settings& config) {
     if ((config.enabled || config.target) && std::string_view(status) == "completed") {
         try {
             if (!config.mailbox.empty())
-                mailbox = std::make_unique<LiveMailbox>(config.mailbox, size_t(config.width) * config.height * 3);
+                mailbox = std::make_unique<LiveMailbox>(config.mailbox, size_t(config.width) * config.height * 3, config.early);
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             if (config.target) {
                 validate_target(config.target, config.target_pid);
@@ -912,10 +971,10 @@ int execute(const Settings& config) {
     out << ",\"duration_requested_s\":" << config.seconds << ",\"measurement_elapsed_s\":" << run.elapsed
         << ",\"warmup_seconds\":0.5,\"marker_drain_seconds\":" << (config.target ? 0 : 0.15)
         << ",\"measurement_start_qpc_seconds\":" << run.begin
-        << ",\"captured_frames\":" << run.frames << ",\"captured_fps\":";
-    number(out, run.elapsed ? std::optional<double>{run.frames / run.elapsed} : std::nullopt);
+        << ",\"captured_frames\":" << (config.early ? run.received : run.frames) << ",\"captured_fps\":";
+    number(out, run.elapsed ? std::optional<double>{(config.early ? run.received : run.frames) / run.elapsed} : std::nullopt);
     if (config.target)
-        out << ",\"capture_sequence_count\":" << run.distinct
+        out << ",\"capture_sequence_count\":" << (config.early ? run.received : run.distinct)
             << ",\"source_submissions\":null,\"source_submitted_fps\":null,\"distinct_measured_markers\":null"
             << ",\"source_timer_ticks_skipped\":null,\"submitted_markers_not_observed\":null"
             << ",\"duplicate_measured_markers\":null,\"integrity_failures\":null,\"unknown_markers\":null,\"out_of_order_markers\":null";
@@ -960,7 +1019,9 @@ int execute(const Settings& config) {
         << ",\"npu_utilization\":null,\"npu_utilization_reason\":\"No NPU workload or device monitoring\"},"
         << "\n\"live_mailbox\":";
     if (mailbox) {
-        out << "{\"published\":" << mailbox->published << ",\"replaced\":" << mailbox->replaced
+        out << "{\"received\":" << run.received << ",\"rejected_before_readback\":" << run.rejected
+            << ",\"read_back\":" << run.read_back << ",\"converted\":" << run.converted
+            << ",\"published\":" << mailbox->published << ",\"replaced\":" << mailbox->replaced
             << ",\"writer_busy_drops\":" << mailbox->busy << ",\"native_copy_ms\":";
         mailbox->copy.write(out);
         out << '}';

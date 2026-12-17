@@ -1,5 +1,23 @@
 # Engineering audit
 
+## Early admission review
+
+Readback used to precede all capacity checks. The opt-in path separates
+surface arrival from readback so the external source watchdog still observes
+activity during backpressure. Resize and closure checks remain independent
+of demand. Received counts cover dequeued surfaces in the measurement window.
+Rejected plus mapped must equal received on successful runs. Fixture duplicates
+and invalid markers can separate conversions from publications. Accepted,
+processed and submitted counts include drain. Unavailable presentation is null.
+
+Release capture built successfully. Five [focused tests](../research/experiments/test_admission.py)
+passed with `python -B research/experiments/test_admission.py`, including actual
+Win32 event and mapping operations with simulated publication. All 30 tests
+from `python -B -m unittest discover -s experiments/tests` and six from
+`python -B research/experiments/test_tensor_ownership.py` passed. Closure,
+interruption and slot draining were modeled. Actual WGC surface lifetime,
+cross-process timing and display behavior still require a safe live run.
+
 ## Scope and sequence
 
 The first pass reviewed the Python experiments from hardware detection

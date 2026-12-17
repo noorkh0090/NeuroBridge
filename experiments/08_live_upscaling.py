@@ -42,6 +42,7 @@ create_mutex = bind(kernel, "CreateMutexW", wt.HANDLE, ct.c_void_p, wt.BOOL, wt.
 create_event = bind(kernel, "CreateEventW", wt.HANDLE, ct.c_void_p, wt.BOOL, wt.BOOL, wt.LPCWSTR)
 wait_one = bind(kernel, "WaitForSingleObject", wt.DWORD, wt.HANDLE, wt.DWORD)
 set_event = bind(kernel, "SetEvent", wt.BOOL, wt.HANDLE)
+reset_event = bind(kernel, "ResetEvent", wt.BOOL, wt.HANDLE)
 release_mutex = bind(kernel, "ReleaseMutex", wt.BOOL, wt.HANDLE)
 close_handle = bind(kernel, "CloseHandle", wt.BOOL, wt.HANDLE)
 query_frequency = bind(kernel, "QueryPerformanceFrequency", wt.BOOL, ct.POINTER(ct.c_int64))
@@ -70,7 +71,7 @@ def verify_clock():
 class Mailbox:
     """One published frame, protected until the reader copies or discards it."""
 
-    def __init__(self, stack, size=(WIDTH, HEIGHT), general=False):
+    def __init__(self, stack, size=(WIDTH, HEIGHT), general=False, early=False):
         width, height = size
         self.general = general
         self.bytes = width * height * 3
@@ -80,6 +81,8 @@ class Mailbox:
         self.ready = self.handle(stack, create_event(None, False, False, self.name + ".ready"))
         self.stop = self.handle(stack, create_event(None, True, False, self.name + ".stop"))
         self.mutex = self.handle(stack, create_mutex(None, False, self.name + ".mutex"))
+        self.demand = self.handle(stack, create_event(None, True, False, self.name + ".demand")) if early else None
+        self.requested = False
         # Release the exported ndarray before closing its backing map.
         self.rgb = np.ndarray((height, width, 3), dtype=np.uint8, buffer=self.mapping, offset=HEADER.size)
         stack.callback(delattr, self, "rgb")
@@ -93,6 +96,12 @@ class Mailbox:
             raise ct.WinError(error)
         return handle
 
+    def request_frame(self, wanted):
+        if self.demand and wanted != self.requested:
+            if not (set_event if wanted else reset_event)(self.demand):
+                raise ct.WinError(ct.get_last_error())
+            self.requested = wanted
+
     def read(self, destination):
         result = wait_one(self.mutex, 0)
         if result == 258:
@@ -104,7 +113,9 @@ class Mailbox:
         try:
             sequence, acknowledged, marker, paint, dequeue, copied, deadline = HEADER.unpack_from(self.mapping)
             if sequence == acknowledged:
+                self.request_frame(True)
                 return None
+            self.request_frame(False)
             now = perf_counter_ns()
             dequeue_ns = round(dequeue * 1e9)
             valid_paint = paint == 0 if self.general else 0 < paint <= dequeue
@@ -709,9 +720,13 @@ def execute(args, directory, stop, result):
                         "--width", str(width), "--height", str(height)]
         else:
             command += ["--test-window", "--fps", str(args.fps)]
-        mailbox = None if args.mode == "capture" else Mailbox(stack, (width, height), general)
+        early = getattr(args, "early_admission", False)
+        result["early_admission"] = early
+        mailbox = None if args.mode == "capture" else Mailbox(stack, (width, height), general, early)
         if mailbox:
             command += ["--live-mailbox", mailbox.name]
+            if early:
+                command.append("--early-admission")
             capture_stop = mailbox.stop
         else:
             stop_name = f"Local\\NeuroBridgeCaptureStop-{uuid4().hex}"
@@ -752,6 +767,8 @@ def execute(args, directory, stop, result):
                         guard.check()
                         cap = 15 if guard.policy and guard.policy.reduction else args.processing_cap
                         if not pipeline.accept(cap, guard.check):
+                            if early and (not pipeline.free or pipeline.delay_ms(cap)):
+                                mailbox.request_frame(False)
                             if wait_one(mailbox.ready, pipeline.delay_ms(cap) or 10) == 0xFFFFFFFF:
                                 raise ct.WinError(ct.get_last_error())
                     else:
@@ -824,6 +841,13 @@ def execute(args, directory, stop, result):
         result["capture_sequence_fps"] = native["capture_sequence_count"] / interval if interval and general else None
         if pipeline:
             pub = native["live_mailbox"]
+            rejected = pub.get("rejected_before_readback", 0)
+            if early and "received" not in pub:
+                raise RuntimeError("Capture binary lacks early admission counters.")
+            if "received" in pub and (pub["received"] != rejected + pub["read_back"]
+                                      or pub["read_back"] != pub["converted"]
+                                      or pub["published"] > pub["converted"]):
+                raise RuntimeError("Native capture accounting did not balance.")
             pending = pub["published"] - pipeline.admitted - pipeline.stale - pub["replaced"]
             if pending not in (0, 1) or pipeline.admitted != pipeline.finished or pipeline.accepted != pipeline.completed:
                 raise RuntimeError("Frame ownership accounting did not balance.")
@@ -831,8 +855,8 @@ def execute(args, directory, stop, result):
                 accepted=pipeline.admitted, processed=pipeline.processed,
                 completed=pipeline.finished, completed_in_window=pipeline.in_window,
                 unique_output_ready_fps=pipeline.in_window / interval if interval else None,
-                dropped_before_accept=pub["replaced"] + pub["writer_busy_drops"] + pending + pipeline.stale,
-                drop_breakdown={"overwritten": pub["replaced"], "writer_busy": pub["writer_busy_drops"],
+                dropped_before_accept=rejected + pub["replaced"] + pub["writer_busy_drops"] + pending + pipeline.stale,
+                drop_breakdown={"before_readback": rejected, "overwritten": pub["replaced"], "writer_busy": pub["writer_busy_drops"],
                                 "expired": pipeline.stale, "pending_at_shutdown": pending},
                 accepted_markers=list(pipeline.accepted), completed_markers=list(pipeline.completed),
                 history_limit=HISTORY, physical_display_fps=None,
@@ -854,6 +878,12 @@ def execute(args, directory, stop, result):
                     if native_present.get("snapshot_gpu_readback_equal") is not True:
                         raise RuntimeError("Presenter did not verify the controlled GPU back buffer sample.")
                     result["sample_image"] = verify_output_sample(directory, marker, result["verification"], width, height)
+            result["frame_counts"] = {
+                **{key: pub.get(key) for key in ("received", "rejected_before_readback", "read_back", "converted", "published")},
+                "accepted_for_inference": pipeline.admitted if depth else None,
+                "processed": pipeline.processed if depth else None,
+                "submitted_for_presentation": result["presentation"]["submitted"] if presenter else None,
+            }
         else:
             result["latency_ms"] = native["latency_ms"]
         if general:
@@ -867,6 +897,7 @@ def main():
     parser.add_argument("--capture-exe", required=True, type=Path)
     parser.add_argument("--mode", choices=("capture", "bridge", "npu"), default="npu")
     parser.add_argument("--queue-depth", choices=(1, 2), default=1, type=int)
+    parser.add_argument("--early-admission", action="store_true", help="Request readback only when ready for input.")
     parser.add_argument("--fps", choices=(30, 60), type=int)
     parser.add_argument("--seconds", type=int)
     parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45), default=0,
@@ -883,6 +914,8 @@ def main():
     parser.add_argument("--continuous", action="store_true")
     parser.add_argument("--borderless", action="store_true")
     args = parser.parse_args()
+    if args.early_admission and args.mode != "npu":
+        parser.error("Early admission requires NPU mode.")
     if args.processing_cap and args.mode != "npu":
         parser.error("Processing caps require NPU mode.")
     general = args.select_window or args.window_handle is not None
