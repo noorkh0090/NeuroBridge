@@ -71,13 +71,15 @@ def verify_clock():
 class Mailbox:
     """One published frame, protected until the reader copies or discards it."""
 
-    def __init__(self, stack, size=(WIDTH, HEIGHT), general=False, early=False):
+    def __init__(self, stack, size=(WIDTH, HEIGHT), general=False, early=False, direct_bgr=False):
         width, height = size
         self.general = general
         self.bytes = width * height * 3
         self.name = f"Local\\NeuroBridgeLive-{uuid4().hex}"
+        self.direct_bgr = direct_bgr
+        suffix = ".bgr24-v1.pixels" if direct_bgr else ".pixels"
         self.mapping = stack.enter_context(mmap.mmap(-1, HEADER.size + self.bytes,
-                                                    tagname=self.name + ".pixels"))
+                                                    tagname=self.name + suffix))
         self.ready = self.handle(stack, create_event(None, False, False, self.name + ".ready"))
         self.stop = self.handle(stack, create_event(None, True, False, self.name + ".stop"))
         self.mutex = self.handle(stack, create_mutex(None, False, self.name + ".mutex"))
@@ -125,7 +127,7 @@ class Mailbox:
             transfer = 0
             if not stale:
                 started = perf_counter_ns()
-                cv2.cvtColor(self.rgb, cv2.COLOR_RGB2BGR, dst=destination)
+                copy_pixels(self.rgb, destination, self.direct_bgr)
                 transfer = perf_counter_ns() - started
             struct.pack_into("<Q", self.mapping, 8, sequence)
             return marker, round(paint * 1e9), dequeue_ns, round(copied * 1e9), round(deadline * 1e9), now, transfer, stale
@@ -142,6 +144,13 @@ HISTORY = 8192
 
 def rolling():
     return deque(maxlen=HISTORY)
+
+
+def copy_pixels(source, destination, direct_bgr):
+    if direct_bgr:
+        np.copyto(destination, source)
+    else:
+        cv2.cvtColor(source, cv2.COLOR_RGB2BGR, dst=destination)
 
 
 class Presenter:
@@ -722,9 +731,12 @@ def execute(args, directory, stop, result):
             command += ["--test-window", "--fps", str(args.fps)]
         early = getattr(args, "early_admission", False)
         result["early_admission"] = early
-        mailbox = None if args.mode == "capture" else Mailbox(stack, (width, height), general, early)
+        direct = getattr(args, "direct_bgr", False)
+        mailbox = None if args.mode == "capture" else Mailbox(stack, (width, height), general, early, direct)
         if mailbox:
             command += ["--live-mailbox", mailbox.name]
+            if direct:
+                command.append("--direct-bgr")
             if early:
                 command.append("--early-admission")
             capture_stop = mailbox.stop
@@ -841,6 +853,9 @@ def execute(args, directory, stop, result):
         result["capture_sequence_fps"] = native["capture_sequence_count"] / interval if interval and general else None
         if pipeline:
             pub = native["live_mailbox"]
+            result["mailbox_format"] = pub.get("format", "RGB24")
+            if result["mailbox_format"] != ("BGR24-v1" if direct else "RGB24"):
+                raise RuntimeError("Capture mailbox format mismatch.")
             rejected = pub.get("rejected_before_readback", 0)
             if early and "received" not in pub:
                 raise RuntimeError("Capture binary lacks early admission counters.")
@@ -898,6 +913,7 @@ def main():
     parser.add_argument("--mode", choices=("capture", "bridge", "npu"), default="npu")
     parser.add_argument("--queue-depth", choices=(1, 2), default=1, type=int)
     parser.add_argument("--early-admission", action="store_true", help="Request readback only when ready for input.")
+    parser.add_argument("--direct-bgr", action="store_true", help="Use the BGR24-v1 mailbox with a matching capture build.")
     parser.add_argument("--fps", choices=(30, 60), type=int)
     parser.add_argument("--seconds", type=int)
     parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45), default=0,
@@ -914,6 +930,8 @@ def main():
     parser.add_argument("--continuous", action="store_true")
     parser.add_argument("--borderless", action="store_true")
     args = parser.parse_args()
+    if args.direct_bgr and args.mode == "capture":
+        parser.error("Direct BGR requires a live mailbox.")
     if args.early_admission and args.mode != "npu":
         parser.error("Early admission requires NPU mode.")
     if args.processing_cap and args.mode != "npu":

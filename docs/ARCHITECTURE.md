@@ -1,5 +1,36 @@
 # Architecture
 
+## Optional BGR publication and isolated color workspace
+
+Experiment 08 accepts `--direct-bgr` in bridge and NPU modes. Omit it for
+the existing RGB control. It is independent of `--early-admission`, which
+remains off by default. Build both native targets with the command in
+[the CPU comparison](BENCHMARKS.md#cpu-color-memory-comparison).
+
+The producer and consumer select different Windows mapping names for
+RGB24 (`.pixels`) and BGR24-v1 (`.bgr24-v1.pixels`). Capture opens only
+the requested mapping. A mismatched pair cannot share payloads under
+the generated mailbox name. The consumer also checks the reported format
+and treats absent metadata as legacy RGB. The 56-byte header, frame IDs,
+mutex, single payload and acknowledgement boundary stay unchanged.
+
+The native packer walks mapped BGRA rows using RowPitch, dropping alpha
+and choosing red and blue offsets once. Marker checks use the same layout.
+The consumer copies BGR into private slot storage before acknowledgement.
+This eliminates channel swapping at consumption, while retaining the copy
+that prevents concurrent modification. Native conversion timings are named
+`bgra_to_bgr` or `bgra_to_rgb` according to the selected layout.
+
+The reconstruction candidate stays in [the research harness](../research/experiments/color_memory.py).
+After extracting Y and copying low chroma, the input float BGR and YCbCr
+arrays are free until the next frame. After a full cubic resize, low chroma
+can be overwritten by normalized luma. The LUT finishes before output writes
+reuse the quantized bytes. Each full-width block merges and transforms into
+the two expired input arrays, then saturates into final BGR. A block uses
+at most half the input height at double width. Odd heights need a tail.
+The control uses a separate full-resolution YCbCr array. Neither variant
+changes ESPCN, the BT.601 coefficients or the A0 tensor contract.
+
 ## Optional early admission
 
 The default live path copies WGC BGRA to staging, maps it, packs RGB and

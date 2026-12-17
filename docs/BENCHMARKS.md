@@ -1,5 +1,50 @@
 # Benchmarks
 
+## CPU color memory comparison
+
+[Untimed software verification](../results/native_runtime/color_verify_20261217T191009.393390Z.json)
+used two changing seeded frames per shape, gradients, high-contrast stripes,
+clipping extremes and half-code luma inputs. Native packing used 28 bytes of
+padding per row. Both mailbox formats reproduced the original BGR bytes.
+Live and scratch-reuse reconstruction each matched the separate sequential
+postprocess on synthetic luma. Each deliberately altered pixel was detected.
+
+| Input → output | Control bytes per slot | Reuse bytes per slot | Saved bytes | Changed pixels |
+|---|---:|---:|---:|---:|
+| 640×360 → 1280×720 | 35,020,800 | 23,961,600 | 11,059,200 | 0 |
+| 960×540 → 1920×1080 | 78,796,800 | 53,913,600 | 24,883,200 | 0 |
+| 641×361 → 1282×722 | 35,172,952 | 24,065,704 | 11,107,248 | 0 |
+
+Explicit retained array and tensor storage fell **31.58%** excluding source,
+the shared LUT and validation buffers. Both paths allocate zero additional
+explicit per-frame image scratch bytes. Library temporaries, allocator overhead,
+process memory and physical memory traffic were not measured. Capture needs
+three packed buffers totaling nine bytes per input pixel in either format.
+
+The [single timing preflight](../results/native_runtime/color_timing_20261217T191030.392227Z.json)
+recorded **53 °C core average**, core max 57 °C, package 58 °C and ACPI
+67.05 °C. HWiNFO reported throttling, so the guard stopped before warm-up.
+No latency mean, p50, p95, p99, speed change or relationship between throttling
+and performance can be estimated. No live throughput or energy claim follows.
+
+Reproduction from the repository root on Windows
+
+```powershell
+cmake --build build --config Release --target native_window_capture capture_color_test
+python -B research/experiments/color_memory.py --verify
+python -B -m unittest discover -s experiments/tests
+python -B -m unittest discover -s research/experiments
+```
+
+The Release build and 30 existing plus 14 research tests passed, including
+marker corruption, format mismatch, mapping lifetime, ordinary and early demand.
+Actual WGC and inference were excluded. The separate guarded timing command
+`python -B research/experiments/color_memory.py` plans one warm-up and 12
+alternating paired iterations per shape. It isolates native packing including
+the ctypes call, a NumPy copy modeling publication, actual consumer conversion
+or copy, and reconstruction excluding preprocessing. At 12 samples nearest-rank
+p95 and p99 both select the maximum. No combined candidate was timed.
+
 ## Early admission simulation
 
 [One passive check](../results/native_runtime/admission_gate_20261217T185824.143242Z.json)

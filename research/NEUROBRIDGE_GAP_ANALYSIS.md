@@ -1,5 +1,27 @@
 # Where NeuroBridge spends work
 
+## Color memory decision
+
+In [snapshot O](references.md), GPU guide `G/docs/graph_optimization_passes.md`
+13–16 separates necessary layout changes from redundant reorders. The
+`G/docs/ocl_perf_guide/` chapters 02 (padded IO and tails) and 05 (negative
+controls, lines 55 and 93) informed the CPU test design. GPU-specific SIMD
+widths and speedups cannot be transferred to this host. Retain OpenCV dispatch
+and the original arithmetic order. Fusing the color matrix with integer packing
+would require independent rounding evidence. The smaller experiment instead
+groups merge, transform and saturation by block while keeping resize full-frame.
+
+Logical traffic estimates count one source read and one destination write per
+stage. Per input pixel both capture paths touch 7 bytes for packing, 6 for
+publication and 6 for consumption, counting all four BGRA source bytes.
+Direct BGR removes a permutation. It saves no packed buffer. After chroma
+resize both reconstruction paths touch an estimated 73 bytes per output pixel
+across quantization (5), LUT (5), merge (24), transform (24) and saturation
+(15), excluding table reads and hidden scratch. Reuse may improve locality
+without reducing this sum. The [measured allocation reduction](../docs/BENCHMARKS.md#cpu-color-memory-comparison)
+justifies keeping the candidate for testing. Retain RGB and full-frame live
+reconstruction as defaults until matched timing and live validation are safe.
+
 ## Early admission follow-up
 
 O `N/tools/protopipe/src/simulation/dummy_source.cpp` lines 54–65 counts

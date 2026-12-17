@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "capture_color.hpp"
 #include <pdh.h>
 #include <pdhmsg.h>
 #include <psapi.h>
@@ -398,7 +399,7 @@ public:
     }
 
     void readback(const wgc::Direct3D11CaptureFrame& frame, double& submit_ms, double& map_ms, double& convert_ms,
-                  uint64_t* mapped_count) {
+                  uint64_t* mapped_count, bool bgr) {
         auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
         winrt::com_ptr<ID3D11Texture2D> surface;
         winrt::check_hresult(access->GetInterface(__uuidof(ID3D11Texture2D), surface.put_void()));
@@ -421,16 +422,8 @@ public:
         if (mapped_count) ++*mapped_count;
         staging_bytes = row_pitch * size.Height;
         max_staging_bytes = std::max(max_staging_bytes, staging_bytes);
-        auto* out = rgb.data();
-        const auto* base = static_cast<const unsigned char*>(mapped.pData);
-        for (int y = 0; y < size.Height; ++y) {
-            auto* in = base + size_t(y) * row_pitch;
-            for (int x = 0; x < size.Width; ++x, in += 4, out += 3) {
-                out[0] = in[2];
-                out[1] = in[1];
-                out[2] = in[0];
-            }
-        }
+        capture_color::pack(static_cast<const unsigned char*>(mapped.pData), row_pitch,
+                            rgb.data(), size.Width, size.Height, bgr);
         const auto conversion_end = qpc_seconds();
         context->Unmap(staging.get(), 0);
         submit_ms = (copy_end - copy_start) * 1000;
@@ -438,28 +431,13 @@ public:
         convert_ms = (conversion_end - map_end) * 1000;
     }
 
-    std::optional<unsigned> marker() const {
-        const auto pixel = [&](int x, int y, COLORREF color) {
-            const auto i = (size_t(y) * size.Width + x) * 3;
-            return rgb[i] == GetRValue(color) && rgb[i + 1] == GetGValue(color) && rgb[i + 2] == GetBValue(color);
-        };
-        if (!pixel(24, 24, swatch) || !pixel(4, 4, background)) return {};
-        unsigned marker = 0;
-        for (int bit = 0; bit < 32; ++bit) {
-            const int x = 12 + 12 * bit;
-            if (pixel(x, 55, RGB(255, 255, 255))) marker |= 1u << bit;
-            else if (!pixel(x, 55, RGB(0, 0, 0))) return {};
-        }
-        const unsigned id = marker & 0xffff;
-        if ((marker >> 16) != ((~id) & 0xffffu)) return {};
-        return id;
-    }
 };
 
 struct Settings {
     fs::path root{L"results"};
     std::wstring mailbox, stop_event;
     bool early{};
+    bool bgr{};
     int width{640}, height{360}, fps{30}, seconds{3};
     HWND target{};
     DWORD target_pid{};
@@ -504,10 +482,12 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--output-dir") s.root = next();
         else if (option == L"--live-mailbox") s.mailbox = next();
         else if (option == L"--early-admission") s.early = true;
+        else if (option == L"--direct-bgr") s.bgr = true;
         else if (option == L"--stop-event") s.stop_event = next();
         else throw std::runtime_error("Unknown argument.");
     }
     require(!s.early || !s.mailbox.empty(), "Early admission requires a live mailbox.");
+    require(!s.bgr || !s.mailbox.empty(), "BGR24 v1 requires a live mailbox.");
     require(int(s.enabled) + int(s.thermal_only) + int(s.fixture_source) + int(!!s.target) == 1,
             "Select exactly one capture, fixture, or thermal mode.");
     require(!s.info || s.target, "Window info requires an explicitly selected HWND.");
@@ -585,12 +565,13 @@ public:
     uint64_t published{}, replaced{}, busy{};
     Timing copy;
 
-    LiveMailbox(const std::wstring& name, size_t payload_bytes, bool early)
-        : mapping_(OpenFileMappingW(FILE_MAP_WRITE, FALSE, (name + L".pixels").c_str())),
+    LiveMailbox(const std::wstring& name, size_t payload_bytes, bool early, bool bgr)
+        : mapping_(OpenFileMappingW(FILE_MAP_WRITE, FALSE, (name + (bgr ? L".bgr24-v1.pixels" : L".pixels")).c_str())),
           mutex_(OpenMutexW(SYNCHRONIZE | MUTEX_MODIFY_STATE, FALSE, (name + L".mutex").c_str())),
           ready_(OpenEventW(EVENT_MODIFY_STATE, FALSE, (name + L".ready").c_str())),
           stop_(OpenEventW(SYNCHRONIZE, FALSE, (name + L".stop").c_str())), payload_bytes_(payload_bytes) {
-        require(mapping_ && mutex_ && ready_ && stop_, "Could not open live mailbox objects.");
+        require(bool(mapping_), "Missing pixel mapping or incompatible mailbox format.");
+        require(mutex_ && ready_ && stop_, "Could not open live mailbox objects.");
         if (early) {
             demand_.attach(OpenEventW(SYNCHRONIZE | EVENT_MODIFY_STATE, FALSE, (name + L".demand").c_str()));
             require(bool(demand_), "Missing early admission event.");
@@ -776,9 +757,10 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             }
             const auto stamp = frame.SystemRelativeTime().count() * 1e-7;
             double submit{}, map{}, convert{};
-            capture.readback(frame, submit, map, convert, measured ? &run.read_back : nullptr);
+            capture.readback(frame, submit, map, convert, measured ? &run.read_back : nullptr, config.bgr);
             if (measured) ++run.converted;
-            const auto marker = fixture ? capture.marker() : std::optional<unsigned>{};
+            const auto marker = fixture ? capture_color::marker(capture.rgb.data(), size.Width, config.bgr,
+                                                                 swatch, background) : std::optional<unsigned>{};
             frame.Close();
             const auto readback_done = qpc_seconds();
             if (dequeued < begin) continue;
@@ -918,7 +900,8 @@ int execute(const Settings& config) {
     if ((config.enabled || config.target) && std::string_view(status) == "completed") {
         try {
             if (!config.mailbox.empty())
-                mailbox = std::make_unique<LiveMailbox>(config.mailbox, size_t(config.width) * config.height * 3, config.early);
+                mailbox = std::make_unique<LiveMailbox>(config.mailbox, size_t(config.width) * config.height * 3,
+                                                        config.early, config.bgr);
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             if (config.target) {
                 validate_target(config.target, config.target_pid);
@@ -1019,7 +1002,8 @@ int execute(const Settings& config) {
         << ",\"npu_utilization\":null,\"npu_utilization_reason\":\"No NPU workload or device monitoring\"},"
         << "\n\"live_mailbox\":";
     if (mailbox) {
-        out << "{\"received\":" << run.received << ",\"rejected_before_readback\":" << run.rejected
+        out << "{\"format\":\"" << (config.bgr ? "BGR24-v1" : "RGB24") << "\",\"received\":" << run.received
+            << ",\"rejected_before_readback\":" << run.rejected
             << ",\"read_back\":" << run.read_back << ",\"converted\":" << run.converted
             << ",\"published\":" << mailbox->published << ",\"replaced\":" << mailbox->replaced
             << ",\"writer_busy_drops\":" << mailbox->busy << ",\"native_copy_ms\":";
@@ -1059,7 +1043,7 @@ int execute(const Settings& config) {
     print("first_observation_from_paint", run.repaint_latency);
     print("d3d_copy_submit", run.submit);
     print("staging_map_wait", run.map);
-    print("bgra_to_rgb", run.conversion);
+    print(config.bgr ? "bgra_to_bgr" : "bgra_to_rgb", run.conversion);
     out << "}}\n";
     capture.reset();
     fixture.reset();
