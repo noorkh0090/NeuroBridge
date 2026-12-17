@@ -1,0 +1,34 @@
+[
+  {
+    "qpc_ns": 11302656044400,
+    "system_ram_used_bytes": 10537017344,
+    "process_working_set_bytes": 77377536,
+    "system_cpu_utilization_percent": 0.0,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 177.89912629399586,
+    "thermal_zone_max_celsius": 70.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0,
+    "hwinfo_poll_unix_s": 1797526090,
+    "core_average_c": 60.57142857142857,
+    "cpu_sensor_counts": [
+      14,
+      0,
+      1,
+      2,
+      15
+    ],
+    "core_max_c": 68.0,
+    "cpu_package_c": 73.0,
+    "package_readings_c": [
+      73.0,
+      62.0
+    ],
+    "hottest_core_reading_c": 68.0,
+    "thermal_throttling": true,
+    "fan_rpm": null,
+    "safety_max_c": 73.0
+  }
+]
