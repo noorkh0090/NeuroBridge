@@ -1,5 +1,38 @@
 # Experiments and benchmark evidence
 
+## Tensor ownership experiment
+
+The [standalone comparison](experiments/tensor_ownership.py) targets the possible
+shadow copies described in [request allocation](INTEL_ARCHITECTURE.md).
+The [2026-12-17 record](../results/native_runtime/ownership_20261217T185053.082403Z.json)
+stopped on the first passive sample. HWiNFO SM2 returned WinError 2. ACPI alone
+could not satisfy the gate. No inference, device correctness or speed comparison
+was possible. A0 remains the baseline. The first experiment in the roadmap is still pending device validation.
+
+When safe and authorized, run `python -B research/experiments/tensor_ownership.py`.
+Each depth uses A0/A1 then A1/A0 with 25 seconds between cases, a fresh passive
+check and separate NPU LATENCY compilation per case. Q2 requires all Q1 cases
+to succeed. A thermal reduction ends the comparison to avoid mixing pacing regimes.
+Both arms use the pinned ESPCN and the same five seeded 640×360 BGR inputs.
+A0 binds application FP32 tensors. A1 obtains both tensors from a new request.
+The shared scratch layout mirrors OptimizedBuffers without its tensor allocations.
+Recheck that layout if the production workspace changes.
+
+Request setup covers creation and tensor acquisition or binding. Eight warm-up
+frames compare input Y, output Y and 1280×720 BGR exactly with a separate blocking
+request using the sequential color path. A corrupted pixel must fail comparison.
+The 96-frame measured batch includes final retirement. Ready latency starts before
+preprocessing and ends after live postprocessing. Submission overlaps the callback
+interval. Output access times obtaining a view, with pixel consumption in postprocessing.
+Process CPU uses one logical core as 100%. Only in-window telemetry samples count.
+Short windows may have none. Pointer stability cannot establish zero-copy.
+
+Software checks passed with `python -B research/experiments/test_tensor_ownership.py`
+(six tests) and `python -B -m unittest discover -s experiments/tests -p "test_*.py"`
+(30 tests). Simulated requests use host tensors and repeated pixels in place of
+model computation. They check changing frames, both depths, storage isolation,
+fresh binding behavior, mismatch detection and fail-closed gates.
+
 See [references](references.md) for versions and path prefixes. The Intel examples and tests below were inspected as source. No test was run during this study. Numerical results come from bundled Intel material or pre-existing NeuroBridge records.
 
 ## Intel results that are actually present

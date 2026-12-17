@@ -1083,3 +1083,12 @@ trials or retries ran. Performance, output equivalence, focus, borderless
 presentation, memory stability and live shutdown remain unverified for
 this attempt. No capture or presenter process remained. All 30 software
 tests passed with `python -m unittest discover -s experiments/tests`.
+
+## ESPCN tensor ownership preflight, 2026-12-17
+
+The [only attempt](../results/native_runtime/ownership_20261217T185053.082403Z.json)
+stopped before Q1 A0 compilation. HWiNFO SM2 was unavailable (WinError 2).
+ACPI reported 72.05 °C with invalid combined safety status. No retry occurred.
+Neither arm produced device timings, reference comparisons or resource deltas.
+Idle CPU and power fields cannot be interpreted as workload measurements.
+Retain A0. See the [experiment design](../research/EXPERIMENTS_AND_BENCHMARKS.md#tensor-ownership-experiment).

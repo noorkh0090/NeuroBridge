@@ -1,0 +1,49 @@
+{
+  "started": "2026-12-17T18:50:53.082403+00:00",
+  "python": "3.14.7",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "5.1.0",
+  "shapes": [
+    [
+      1,
+      1,
+      360,
+      640
+    ],
+    [
+      1,
+      1,
+      720,
+      1280
+    ]
+  ],
+  "hint": "LATENCY",
+  "seed": 42,
+  "decision": "retain A0 pending evidence",
+  "trials": [
+    {
+      "depth": 1,
+      "variant": "A0",
+      "passive": [
+        {
+          "system_ram_used_bytes": 11554484224,
+          "process_working_set_bytes": 73129984,
+          "system_cpu_utilization_percent": 0.0,
+          "gpu_process_busiest_engine_percent": null,
+          "npu_process_busiest_engine_percent": null,
+          "package_power_watts": 0.0,
+          "thermal_zone_max_celsius": 72.05000000000001,
+          "safety_valid": false,
+          "throttle_reasons": 0.0,
+          "passive_limit_percent": 100.0,
+          "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+          "fan_rpm": null,
+          "safety_max_c": 72.05000000000001
+        }
+      ],
+      "workload_started": false
+    }
+  ],
+  "status": "passive_stop",
+  "error": "RuntimeError: Thermal safety unavailable: HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support."
+}
