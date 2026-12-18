@@ -73,7 +73,7 @@ def run(args):
             raise RuntimeError("Controlled fixture did not announce its HWND.") from None
         if not announcement.startswith("Fixture HWND: "):
             status = fixture.wait(timeout=2)
-            if status in (3, 4):
+            if status == 4:
                 return status
             raise RuntimeError("Controlled fixture did not start.")
         hwnd = int(announcement.split(": ")[1])
@@ -210,7 +210,7 @@ def run(args):
             status = live.main()
         assert all(child.poll() is not None for child in children)
         actions.append("live_children_exited")
-        if status in (3, 4):
+        if status == 4:
             return status
         directory, = set(args.output_dir.glob("external_window_*")) - before
         report = json.loads((directory / "metrics.json").read_text())

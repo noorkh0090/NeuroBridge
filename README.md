@@ -20,7 +20,7 @@ Timestamped JSON files in [results/](results/) are tracked in Git for external r
 Rebuild both native targets before using the updated Python launcher.
 See [continuous operation](docs/USAGE.md#continuous-operation) and the
 [manual Elden Ring protocol](docs/GAMING_TESTS.md). Live NPU runs require
-[valid ACPI and HWiNFO CPU readings](docs/USAGE.md#practical-qualification).
+[valid ACPI watchdog readings](docs/USAGE.md#practical-qualification). HWiNFO is optional.
 The [optimization audit and regression procedure](research/OPTIMIZATION_SUMMARY.md)
 keeps RGB24, application-owned tensors and fixed scheduling as controls.
 **Defer gaming trials.** The [720p check at 30 FPS and depth 1](docs/BENCHMARKS.md#720p-at-30-fps-and-depth-1)

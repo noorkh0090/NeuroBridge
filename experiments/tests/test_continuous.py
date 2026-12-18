@@ -51,7 +51,7 @@ class ContinuousTest(unittest.TestCase):
             metrics, = Path(folder).glob("*/metrics.json")
             self.assertEqual(json.loads(metrics.read_text())["thermal_screen"], "excluded")
 
-    def test_single_arm_and_affected_stop(self):
+    def test_affected_arm_keeps_correctness(self):
         stability = import_module("validate_stability")
         for arm in ("control", "direct-bgr", "early-admission", "fused-color", "direct-bgr+fused-color"):
             with (TemporaryDirectory() as folder, patch.object(stability, "cooled"),
@@ -70,9 +70,11 @@ class ContinuousTest(unittest.TestCase):
                         presentation=dict(drop_breakdown=dict(expired=0)))))
                     return 0
                 launch.side_effect = attempt
-                self.assertEqual(stability.run(Path(folder), Path(folder), screen=arm), 4)
+                self.assertEqual(stability.run(Path(folder), Path(folder), screen=arm), 0)
                 launch.assert_called_once()
-                wait.assert_not_called()
+                wait.assert_called_once_with(25)
+                attempt, = Path(folder).rglob("attempt.json")
+                self.assertFalse(json.loads(attempt.read_text())["comparison_eligible"])
 
     def test_matrix_cools_and_stops_on_first_error(self):
         stability = import_module("validate_stability")

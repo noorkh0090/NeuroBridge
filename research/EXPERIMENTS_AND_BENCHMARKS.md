@@ -334,6 +334,5 @@ No timing retry, hardware qualification or game was launched.
 
 One passive readiness check using the live Guard and passive_gate stopped
 on missing CPU telemetry. [Recorded findings](../docs/BENCHMARKS.md#phase-40-controlled-ab-qualification).
-No retry or simulation. Restore readable HWiNFO Sensors shared memory in
-the test session before a newly authorized [A/B sequence](../docs/USAGE.md#phase-39-qualification-commands).
-Begin with A and require clear coverage and correctness before B or BA.
+No retry or simulation. For a newly authorized [A/B sequence](../docs/USAGE.md#phase-39-qualification-commands)
+begin with A. Apply the current [comparison policy](../docs/ENGINEERING_WORKFLOW.md#experiment-gates).

@@ -19,13 +19,17 @@ No skill authorizes implementation, device work, publication or a change to safe
 ## Experiment gates
 
 For controlled live qualification follow [the existing procedure](USAGE.md#practical-qualification)
-and [current readiness decision](GAMING_TESTS.md). Require ACPI and current
-HWiNFO CPU data, three passive readings at or below 75 C and at least 25 seconds
-between cases. Above 75 C exclude the comparison and limit live NPU admissions
-to 15/s. Stop at 85 C, with emergency shutdown at 95 C, on throttling, passive
-limiting or invalid required telemetry. Apply the [comparison rules](../research/OPTIMIZATION_SUMMARY.md).
-Check publication freshness independently of equal readings. Record the stop without retrying
-the failed case. Optional fan data can remain unavailable. Preserve any stricter applicable gate.
+and [current readiness decision](GAMING_TESTS.md). Keep at least 25 seconds between cases.
+Guarded paths validate the ACPI watchdog once before work and throughout execution.
+Stop on missing, inconsistent or stalled required zone data, any monitored temperature
+at or above 95 C, a current critical temperature alert, cancellation or execution failure.
+Keep the evidence and do not retry failed cases automatically. Preserve OS and hardware protections.
+
+HWiNFO is optional. ACPI cannot establish core temperatures. Record unavailable diagnostics
+explicitly. Current throttling or passive limiting marks affected measurements. Historical
+maxima alone do not. Neither changes pacing or correctness. Keep affected and incomplete
+runs separate from clear runs under the [comparison rules](../research/OPTIMIZATION_SUMMARY.md).
+Archived restrictions are historical.
 
 ## Choose one starting skill
 

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 live = import_module("08_live_upscaling")
 
 
-def conversions(build, rng, guard):
+def conversions(build, rng, guard, samples):
     bgr = rng.integers(256, size=(1080, 1920, 3), dtype=np.uint8)
     expected = cv2.cvtColor(bgr, cv2.COLOR_BGR2BGRA)
     result = np.empty_like(expected)
@@ -34,7 +34,7 @@ def conversions(build, rng, guard):
             if count > 20:
                 samples.append(elapsed)
         stats[mode + ("_ssse3" if simd else "")] = live.stats(samples)
-        guard.read()
+        samples.append({"values": guard.read()})
         guard.check()
     return stats
 
@@ -61,7 +61,8 @@ def run():
         live.passive_gate(guard, report["passive"])
         row = report["passive"][-1]
         report["initial_c"] = row[live.TEMP]
-        report["conversion_ms"] = conversions(Path("build/Release"), rng, guard)
+        report["samples"] = []
+        report["conversion_ms"] = conversions(Path("build/Release"), rng, guard, report["samples"])
         b = live.image.OptimizedBuffers(rng.integers(256, size=(540, 960, 3), dtype=np.uint8))
         b.output_tensor.data[:] = rng.random(b.output_tensor.shape, dtype=np.float32)
         b.preprocess()
@@ -81,11 +82,12 @@ def run():
                         timings.setdefault(label, []).append(elapsed)
                 if not np.array_equal(expected, b.pixels):
                     raise RuntimeError(f"{name} output mismatch")
-            guard.read()
+            report["samples"].append({"values": guard.read()})
             guard.check()
         report.update(postprocess_ms={k: live.stats(v) for k, v in timings.items()},
                       memory=b.memory_bytes(), final_c=guard.read()[live.TEMP], pixel_differences=0)
         guard.check()
+        report["thermal_screen"] = guard.screen(report["samples"])
     path = Path(f"results/color_cpu_{now:%Y%m%dT%H%M%S.%fZ}.json")
     with path.open("x") as stream:
         json.dump(report, stream, indent=2)

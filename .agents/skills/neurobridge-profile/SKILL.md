@@ -15,4 +15,6 @@ Follow the same frame ID from dequeue to submission. Separate queue delay, API c
 
 Require unchanged pixels and ownership plus a repeatable improvement in the chosen user metric. Reject a microbenchmark win that worsens frame age or useful submissions. Stop attribution if intervals or thermal policies differ.
 
+Keep HWiNFO optional and preserve emergency stops and requested pacing. Separate affected or incomplete coverage from clear comparisons. Throttling alone does not invalidate correctness. Archived thresholds are historical.
+
 Apply the [experiment gates](../../../docs/ENGINEERING_WORKFLOW.md) before any workload.

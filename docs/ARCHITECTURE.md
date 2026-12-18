@@ -601,7 +601,7 @@ Uncapped operation skips both admission checks.
 
 ### Live CPU monitoring
 
-Experiments 07 (Windows) and 08 (NPU) open the existing HWiNFO SM2 mapping read-only. The reader
+Experiments 07 (Windows) and 08 (NPU) try the optional read-only HWiNFO SM2 mapping. The reader
 checks the active signature, section sizes and bounds before copying and
 rechecks the header around the copy. It uses the published strides and
 original labels. See the [SM2 layout](https://github.com/AanFadhil/qt-PC-stats-monitor/blob/master/hwisenssm2.h)
@@ -610,40 +610,32 @@ Header checks cannot guarantee an atomic update of every sensor.
 
 The primary metric is the arithmetic mean of current individual core
 temperatures, including LP cores. Aggregate-only data cannot establish
-per-core continuity and fails closed. The live summary counts each publisher timestamp
+per-core continuity. Missing channels reduce comparison coverage. The live summary counts each publisher timestamp
 once. Each sample retains Core Max, both available package readings,
 the hottest individual reading, any thermal throttling, ACPI and the
 highest valid fan RPM when present. Missing fan data is null.
 
 The guard derives ACPI maximum and zone checks from one strict PDH array
 per poll. The separate CPU maximum covers the individual readings, any
-reported aggregate, Core Max and package channels. A missing source still
-invalidates the sample even if another source reports an emergency. History,
-per-core durations, fan, power and utilization are diagnostics. Only safety
-signals can invalidate a fixed-rate measurement or trigger thermal pacing.
-
-The shared [guard](../experiments/thermal_guard.py) requires matching ACPI
-zones and fresh SM2 CPU readings for Windows 07, live NPU and supervised
-research workloads. Standalone capture, capture-only and bridge modes have
-ACPI coverage only. Native capture independently checks those zones. A zone
-cannot describe the hottest CPU core. The guard uses the highest monitored
-temperature for protection and keeps CPU and zone metrics separate.
-Three passive observations at or below 75 C must include CPU publisher
-progress when required. Repeated values are valid with healthy publications.
-Invalid readings, changed coverage, reversed or old CPU timestamps and gaps
-over three seconds stop work.
+reported aggregate, Core Max and package channels. Partial CPU coverage can still
+reveal an emergency. Missing or stale SM2 data leaves the independent ACPI
+watchdog active. ACPI zones cannot establish CPU core temperature. Native capture
+checks the same required zone data independently. Guarded runs validate the
+watchdog once before work and reject inconsistent zones or sampling gaps over
+three seconds. Equal values alone do not establish staleness.
 
 SM2 type 8, original core or package/ring thermal throttling label and
 Yes/No unit identify a current indicator in Value. The separate ValueMax
 column is historical ([field order](https://github.com/david-morgenstern/hwinfo-mcp/blob/main/src/hwinfo_mcp/shared_memory.py)).
 No firmware latch reset time or instantaneous hardware state can be inferred.
-Only historical maxima are diagnostic. Active or unresolved throttling,
-ACPI throttle reasons or passive limiting stop work. Both guards stop at
-85 C and retain the 95 C emergency boundary. The per-core 90 C duration
-tracker remains diagnostic because the earlier warning already stops work.
-Above 75 C the live NPU supervisor limits admissions to 15/s for the rest
-of the session, including adaptive and uncapped runs. Either process can
-disqualify the comparison. The live screen counts distinct CPU publications
+Historical maxima and per-core durations are diagnostics. Available core clocks
+are recorded in MHz. SM2 package power readings in watts remain separate from
+the PDH energy meter. Missing channels are unavailable. A reported zero from
+a meter cannot establish a reliable energy measurement. Current throttling,
+asserted ambiguous flags and passive
+limiting mark affected runs without altering admissions or correctness.
+Either watchdog stops at 95 C. The Python guard also stops on a current SM2
+critical temperature flag. The live screen counts distinct CPU publications
 inside the native QPC measurement window, excluding setup and drain. See
 [comparison criteria](../research/OPTIMIZATION_SUMMARY.md). Optional telemetry
 in earlier benchmarks provides no equivalent safety supervision.
@@ -737,8 +729,7 @@ spacing clock untouched. Zero skips pacing and presenter checks.
 - Adaptive checks run after the initial free-slot, depth and cap checks.
   They can change cap or depth and recheck both before consumption.
   Already-owned slots survive depth reduction. The outer wait can still
-  use the previous effective cap for that iteration. Safety reduction to
-  15/s takes precedence. Neither experimental mode was stacked here.
+  use the previous effective cap for that iteration. Neither experimental mode was stacked here.
 
 **Attribution limits.** Phase 35 archives lack paired admission deadlines,
 wait reasons and per-frame occupancy. Rounding, blocked acknowledgements,

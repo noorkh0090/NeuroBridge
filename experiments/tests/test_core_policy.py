@@ -22,13 +22,13 @@ class CorePolicy(unittest.TestCase):
 
     def test_boundaries(self):
         self.assertNotIn("cpu_indicator", self.sample(0, 84, 84.99))
-        self.assertEqual(self.sample(0, 84, 85)["cpu_indicator"], "high temperature")
-        self.assertEqual(self.sample(1, 85, 85)["cpu_indicator"], "core average")
+        self.assertNotIn("cpu_indicator", self.sample(0, 84, 85))
+        self.assertNotIn("cpu_indicator", self.sample(1, 85, 85))
         self.assertEqual(self.sample(2, 95)["cpu_indicator"], "emergency")
 
     def test_sustained_and_duplicate(self):
         for t in range(10):
-            self.assertEqual(self.sample(t, 90)["cpu_indicator"], "high temperature")
+            self.assertNotIn("cpu_indicator", self.sample(t, 90))
         repeat = self.sample(10, 90, poll=9)
         self.assertEqual(list(repeat["core_90_seconds"].values()), [9])
         self.assertEqual(self.sample(10, 90)["cpu_indicator"], "sustained core")
@@ -36,14 +36,15 @@ class CorePolicy(unittest.TestCase):
     def test_switch_and_recovery(self):
         for t in range(15):
             row = self.sample(t, 90 if t < 7 else 60, 90 if t >= 7 else 60)
-            self.assertEqual(row["cpu_indicator"], "high temperature")
+            self.assertNotIn("cpu_indicator", row)
         self.assertEqual(list(row["core_90_seconds"].values()), [7])
         self.assertFalse(self.sample(15)["core_90_seconds"])
 
     def test_invalid_or_gap_breaks_continuity(self):
         self.sample(0, 90)
-        with self.assertRaises(ValueError):
-            self.sample(1, 90, flag=2)
+        partial = self.sample(1, 90, flag=2)
+        self.assertFalse(partial["cpu_coverage"])
+        self.assertIsNone(partial["thermal_throttling"])
         self.assertEqual(list(self.sample(2, 90)["core_90_seconds"].values()), [0])
         with self.assertRaises(ValueError):
             self.sample(6, 90)

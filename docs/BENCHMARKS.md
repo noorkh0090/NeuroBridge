@@ -1,5 +1,11 @@
 # Benchmarks
 
+## Phase 41 measurement policy
+
+Earlier stops and rate reductions describe the policy in effect at collection.
+For new runs use the [current watchdog and classification rules](ENGINEERING_WORKFLOW.md#experiment-gates).
+The cleanup used software tests and a Release build only. No live timing or readiness change follows.
+
 ## 720p RGB24 qualification
 
 On 2026-12-18 the [control attempt](../results/native_runtime/stability_20261218T092933.045981Z/10s_640_q1_cap30/attempt.json)

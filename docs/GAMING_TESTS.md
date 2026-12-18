@@ -32,10 +32,9 @@ or capture is disallowed. This protocol launches nothing.
    for 15 and retrace for 15. Discard trials interrupted by combat,
    loading or weather changes. Warm the scene before recording.
 4. Apply the [thermal gates](USAGE.md#practical-qualification) to every arm.
-   End the comparison on reduced headroom, throttling, passive limiting,
-   missing required readings or instability. Cool down at least 25 seconds between trials. Use only an
-   already available, permitted external monitor for baseline arms.
-   If none is available, defer those trials.
+   Stop on emergencies, failed required readings or instability.
+   Keep 25 seconds between trials. Record optional telemetry where permitted
+   and group affected or incomplete measurements separately.
 
 ## Compare the same view
 

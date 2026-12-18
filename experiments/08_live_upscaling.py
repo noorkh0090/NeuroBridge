@@ -745,7 +745,7 @@ def execute(args, directory, stop, result):
     with ExitStack() as stack:
         guard = stack.enter_context(Guard({}, sample_cpu=bool(depth)))
         def save_warning():
-            if guard.failed.is_set() or result.get("status") in ("thermal_stop", "thermal_gate"):
+            if guard.failed.is_set() or result.get("status") == "thermal_stop":
                 result["thermal_screen"] = "excluded"
             elif guard.affected:
                 result["thermal_screen"] = "affected"
@@ -836,13 +836,11 @@ def execute(args, directory, stop, result):
                         pipeline.retire(check=guard.check)
                         guard.check()
                         cap = pipeline.scheduler.cap if pipeline.scheduler else args.processing_cap
-                        if depth:
-                            cap = guard.admission_cap(cap)
                         pipeline.admission_step(cap, guard.check, early, args.recheck_expired_deadline)
                     else:
                         sleep(0.05)
                 if process.returncode != 0 and not (general and process.returncode in (5, 6, 7)):
-                    result["status"] = {3: "thermal_gate", 4: "thermal_stop", 130: "interrupted"}.get(
+                    result["status"] = {4: "thermal_stop", 130: "interrupted"}.get(
                         process.returncode, "capture_failed")
                     raise RuntimeError(f"Capture tool exited with status {process.returncode}.")
                 if pipeline:
@@ -891,7 +889,6 @@ def execute(args, directory, stop, result):
         end_s = begin_s + native["measurement_elapsed_s"]
         result["thermal_screen"] = guard.screen(
             s for s in window.samples if begin_s <= s["monotonic_ns"] / 1e9 < end_s)
-        result["thermal_cap_15"] = bool(depth and guard.affected)
         if native.get("thermal_affected") is True:
             result["thermal_screen"] = "affected"
         elif "thermal_affected" not in native:
@@ -1084,7 +1081,7 @@ def main():
         if str(error).startswith("Thermal "):
             result["status"] = "thermal_stop"
             result["thermal_screen"] = "excluded"
-        code = {"thermal_gate": 3, "thermal_stop": 4, "interrupted": 130}.get(result["status"], 1)
+        code = {"thermal_stop": 4, "interrupted": 130}.get(result["status"], 1)
         print(f"Live capture failed: {error}", file=sys.stderr)
     finally:
         if code and "thermal_screen" in result:

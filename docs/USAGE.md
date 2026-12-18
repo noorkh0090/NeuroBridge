@@ -292,7 +292,7 @@ source playback rate. The output directory for each run includes
 memory, source and output hashes, and Windows resource samples.
 Compare hashes across runs to check pixel and frame-order equivalence.
 Ctrl+C stops submissions and drains outstanding requests before exit.
-An interrupted run or a thermal warning can leave an incomplete
+An interrupted run or an emergency stop can leave an incomplete
 output directory without a completed measurement record. A reported
 NPU compilation or execution failure stops the run.
 
@@ -318,7 +318,7 @@ only a timestamped JSON record is written. Ctrl+C requests cleanup.
 Keep the test window visible during measurement.
 
 Leave at least 25 seconds between repetitions. Exit 4 indicates invalid safety counters
-or a thermal stop. Exit 3 indicates a start hold above 75 C. Stop on either code. The safety check requires
+or an emergency stop. Stop on this code. The safety check requires
 matching ACPI zone coverage for high-precision and coarse temperature,
 throttle reason, and passive limit. It records missing readings as
 `null`. `--thermal-only` samples the counters without opening a window.
@@ -342,8 +342,7 @@ host transfer without OpenVINO inference. `npu` measures the full
 pipeline through 1280 × 720 output-ready pixels in memory. Each run
 writes a timestamped result directory containing the live metrics and
 the native capture JSON. Keep the window visible and allow at least
-25 seconds of cooldown between runs. Both guards stop at 85 C, on throttling, passive limiting or
-unreliable required readings. Emergency shutdown applies at 95 C.
+25 seconds of cooldown between runs. Both guards enforce the [emergency policy](#practical-qualification).
 Exit 4 means to stop the campaign and inspect the recorded safety
 samples. Ctrl+C stops admissions and lets submitted requests finish
 before releasing their buffers.
@@ -498,20 +497,19 @@ build/Release/native_window_capture.exe --thermal-only --output-dir results/cont
 
 Inspect `thermal_instances`, `pdh_last_status_hex` and every telemetry row.
 Expect 0x800007d2 for array sizing and success on the subsequent read.
-Missing, inconsistent or stalled required readings end the run. A warning at
-85 C or emergency at 95 C stops admissions. Keep the failed result for review.
+Missing, inconsistent or stalled required readings and emergencies stop admissions. Retain the result.
 
-The matrix sleeps at least 25 seconds after each success and checks three
-valid passive samples before launching each case. Use at least the same
+The matrix sleeps at least 25 seconds after each success and checks the
+watchdog once before launching each case. Use at least the same
 cooldown between separate lifecycle commands. The
 interrupt and minimize cases exercise windowed and borderless continuous
 operation respectively. Use only the owned fixture and leave the keyboard
 and mouse idle during focus checks.
 
-### CPU comparison and thermal-aware pacing
+### CPU comparison and frame pacing
 
-Use the x64 MSVC configuration above. The comparison DLLs are test-only
-targets. The native presenter needs neither DLL at runtime. After three
+targets. The native presenter needs neither DLL at runtime. After checking
+the watchdog the CPU test runs a short fixed synthetic
 valid samples the CPU test runs a short fixed synthetic
 comparison without device inference. It writes results/color_cpu_*.json.
 
@@ -524,7 +522,7 @@ python -m unittest discover -s experiments/tests
 Experiment 08 accepts `--processing-cap 30` or `--processing-cap 45`
 in NPU mode. The default 0 leaves processing uncapped. Use the following command only
 with reliable readings and after cooling. It uses only the separate
-animated fixture. Do not proceed after a warning or uncertain readings.
+animated fixture. Stop on an emergency or failed watchdog.
 
 ~~~powershell
 python experiments/tests/validate_stability.py --pacing --build build/Release --output-dir results/pacing
@@ -537,17 +535,14 @@ Review throttle reasons and passive limits for potential timing bias.
 
 ### Practical qualification
 
-For Windows 07, 08 NPU and supervised research workloads, require valid
-ACPI counters and HWiNFO Sensors with Shared Memory Support enabled.
-A running HWiNFO process alone does not confirm SM2 access. WinError 2
-means the mapping was unavailable in the test session. Preserve the
-failed attempt and stop. Fan RPM is optional. Start only after three passive readings at or below
-75 C and a new CPU publication. Active or unresolved throttling, ACPI
-limiting, missing or stale data and any reading at or above 85 C end the
-run. The 95 C emergency stop remains independent. Above 75 C the live
-NPU path caps admissions at 15/s until exit. Stop the comparison and
-retain the record. Use the [single-arm procedure](../research/OPTIMIZATION_SUMMARY.md)
-before considering a matrix. Do not retry failed gates.
+Windows 07, live NPU and supervised research workloads require the ACPI
+watchdog. HWiNFO Sensors with Shared Memory Support adds optional CPU
+diagnostics. Missing or stale SM2 readings leave CPU coverage unavailable.
+Keep ACPI zones separate from CPU temperatures. Stop at 95 C on any monitored
+temperature, on a current critical temperature alert or if the required
+watchdog fails. Ctrl+C still interrupts work. There is no separate cool-start
+threshold or thermal pacing override. Keep the original requested cap.
+Use the [single-arm procedure](../research/OPTIMIZATION_SUMMARY.md) first.
 If Windows returns error 2, check that the feed is published in the
 current session. See the [HWiNFO settings discussion](https://hwinfo.com/forum/threads/shared-memory-cannot-be-turned-back-on-free-version-file-not-found.7617/).
 The native thermal-only probe checks ACPI separately. It cannot establish
@@ -565,8 +560,8 @@ All cases must pass before progressing from 10 to 30 to 60 s.
 The harness checks foreground and keyboard focus and the borderless
 window style. Compare queue edges, expired frames and working sets in
 the JSON. At least 25 s separate cases. Any nonzero exit blocks progression.
-The matrix returns 4 for an affected or insufficient thermal screen even
-when the underlying run completed.
+An affected or insufficient screen preserves the correctness exit code and
+sets `comparison_eligible` to false. Analyze these groups separately.
 Only after safe 720p validation, use `--practical 1080` for the independent
 960x540 suite if thermal conditions permit.
 
@@ -635,8 +630,8 @@ Future supervised qualification requires fresh authorization and the
 [existing gates](#practical-qualification). Use one command at a time.
 Each screen uses the owned 60 Hz external source, 640x360 to 1280x720,
 borderless presentation, pinned ESPCN NPU LATENCY, fixed Q1, cap 30,
-10 seconds and no scheduler candidates. Stop on any failure, affected or
-insufficient screen. Respect at least 25 s cooldown between cases.
+10 seconds and no scheduler candidates. Stop on failure. Separate affected
+and insufficient screens from clear comparisons. Allow at least 25 s between cases.
 
 ~~~powershell
 # A

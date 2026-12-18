@@ -58,8 +58,8 @@ The [first controlled 720p screen](../docs/BENCHMARKS.md#720p-rgb24-qualificatio
 stopped before launch. RGB24 remains the control and Direct BGR remains opt-in.
 For future supervised work apply [safety gates](../docs/USAGE.md#practical-qualification)
 before any case, including the first. Keep at least 25 s between cases.
-Stop the campaign at the first failed gate, affected screen, error, invalid
-output or unreliable telemetry. Save partial evidence and do not retry.
+Stop on a failed watchdog, emergency, error or invalid output. Retain partial evidence.
+Classify throttling separately from correctness. Keep affected and incomplete runs in separate groups.
 A missing screen or fewer than two distinct CPU publications during measurement
 cannot support a performance comparison. A clear screen alone cannot certify
 fresh firmware, causality or thermal equivalence. Check the actual sample

@@ -65,8 +65,7 @@ def run(build: Path, root: Path, completed=(), pacing=False, practical=None, scr
                     metrics, = case.glob("external_window_*/metrics.json")
                     data = json.loads(metrics.read_text())
                     record["thermal_screen"] = data.get("thermal_screen", "insufficient_coverage")
-                    if record["thermal_screen"] != "clear":
-                        code = record["exit_code"] = 4
+                    record["comparison_eligible"] = record["thermal_screen"] == "clear"
                     record.update(working_set_delta_bytes=data["python_resource_usage"]["working_set_delta_bytes"],
                                   queue_first_ms=data["queue_first_ms"], queue_last_ms=data["queue_last_ms"],
                                   stale=data["drop_breakdown"]["expired"],

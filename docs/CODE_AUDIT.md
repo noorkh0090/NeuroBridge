@@ -1,5 +1,40 @@
 # Engineering audit
 
+## Phase 41 thermal policy
+
+Earlier audit entries describe historical rules. The shared guard and native capture
+now validate the ACPI emergency monitor once before work. No temperature-based
+admission cap remains. The stability validator preserves correctness status for
+affected and incomplete screens. Research launchers retain measured samples
+without raising solely on those labels. Rebuild native capture to remove the old
+binary policy. See [current rules](ENGINEERING_WORKFLOW.md#experiment-gates).
+Optional SM2 loss leaves a blind spot for CPU emergencies that ACPI does not reflect.
+Software fixtures cover missing and stale SM2, partial coverage, emergency flags,
+historical maxima, cancellation, fixed pacing and result classification.
+
+Software-only verification from the repository root passed with 57 experiment
+tests and 41 research tests. No hardware trial was run.
+
+~~~powershell
+cmake --build build --config Release --target native_window_capture
+python -B -m unittest discover -s experiments/tests
+python -B -m unittest discover -s research/experiments
+~~~
+
+### Phase 41 changed files
+
+| Directory | Files |
+| --- | --- |
+| `.agents/skills/neurobridge-benchmark` | `SKILL.md` |
+| `.agents/skills/neurobridge-profile` | `SKILL.md` |
+| `.` | `AGENTS.md`, `README.md` |
+| `docs` | `ARCHITECTURE.md`, `BENCHMARKS.md`, `CODE_AUDIT.md`, `ENGINEERING_WORKFLOW.md`, `GAMING_TESTS.md`, `USAGE.md` |
+| `experiments` | `08_live_upscaling.py`, `hwinfo.py`, `thermal_guard.py` |
+| `experiments/native/cpp` | `window_capture.cpp` |
+| `experiments/tests` | `benchmark_color.py`, `test_continuous.py`, `test_core_policy.py`, `test_hwinfo.py`, `test_pacing.py`, `validate_external_window.py`, `validate_stability.py` |
+| `research` | `EXPERIMENTS_AND_BENCHMARKS.md`, `OPTIMIZATION_SUMMARY.md`, `PROPOSED_ROADMAP.md` |
+| `research/experiments` | `color_memory.py`, `cross_adapter.py`, `espcn_clamp.py`, `fused_color.py`, `tensor_ownership.py`, `test_tensor_ownership.py` |
+
 ## Early admission review
 
 Readback used to precede all capacity checks. The opt-in path separates

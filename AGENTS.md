@@ -78,8 +78,10 @@ All performance and interoperability claims must be validated experimentally.
 - If hardware or telemetry is unavailable, report it as unavailable, not zero.
 
 ## 7. Safety and System Boundaries
-- Preserve the existing thermal policy and cooldowns. Stop on warnings, throttling
-  or unreliable required telemetry. Retain in-flight buffers until terminal confirmation.
+- Follow the [emergency and measurement policy](docs/ENGINEERING_WORKFLOW.md#experiment-gates).
+  Keep cooldowns, ACPI watchdogs, critical stops and cancellation. Retain buffers through terminal confirmation.
+  Keep HWiNFO optional. Do not restore historical startup or warning thresholds, thermal FPS limits
+  or throttle-based correctness failures. Classify thermal effects separately.
 - Do not modify BIOS, registry, drivers, power limits, firmware, or system settings.
 - Do not bypass hardware protections, thermal limits, or anti-cheat mechanisms.
 - Prefer external capture and offline games for initial graphics experiments.

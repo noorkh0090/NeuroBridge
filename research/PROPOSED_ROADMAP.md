@@ -8,7 +8,7 @@ evidence. Start live qualification with the unchanged control.
 
 This report grants no execution approval. The [recorded safety stop](EXPERIMENTS_AND_BENCHMARKS.md) remains a blocker to automatic testing. Follow the existing [qualification procedure](../docs/USAGE.md#practical-qualification), [manual test status](../docs/GAMING_TESTS.md) and [shared safety policy](../docs/ARCHITECTURE.md#live-cpu-monitoring).
 
-- Require reliable current passive readings, no throttling, start at or below 75 °C and retain at least 25 seconds between cases. Preserve reduction to 15 admissions/s above 75 °C, early warning at 85 °C and emergency stop at 95 °C. End the campaign on warnings, invalid or stalled safety data, or throttling. Record the stop even when no work starts. Never retry to obtain a favorable sample.
+- Follow the [current emergency policy](../docs/ENGINEERING_WORKFLOW.md#experiment-gates). Keep 25 seconds between cases and separate affected measurements from clear comparisons.
 - Keep CPU core average for analysis and preserve hottest-core, package, ACPI and throttle checks. Missing optional RPM stays unavailable. Stop admission on errors and keep allocations alive through terminal confirmation. No change to cooling, system power or device settings is part of this plan.
 - Start with a small controlled 640×360 source and 1280×720 result. No games. Longer qualification would require safe completion of the existing 10, 30 and 60 second progression. 1080p is a separate decision.
 

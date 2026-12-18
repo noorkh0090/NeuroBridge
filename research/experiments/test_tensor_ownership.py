@@ -84,7 +84,8 @@ class Ownership(unittest.TestCase):
     def test_gate_stops_immediately(self):
         guard = Mock()
         guard.read.return_value = {"safety_max_c": 95}
-        with self.assertRaisesRegex(RuntimeError, "start requires"):
+        guard.check.side_effect = RuntimeError("emergency")
+        with self.assertRaisesRegex(RuntimeError, "emergency"):
             exp.gate(guard, [])
         guard.read.assert_called_once()
 

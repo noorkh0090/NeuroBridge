@@ -2,34 +2,21 @@
 import ctypes as ct
 from ctypes import wintypes as wt
 from threading import Event
-from time import perf_counter_ns, sleep
+from time import perf_counter_ns
 
 import hwinfo
 from windows_telemetry import GPU, TEMP, WindowsTelemetry, bind
 
-START_C = 75
-WARNING_C = 85
 EMERGENCY_C = 95
 
 
 def passive_gate(guard, samples, stop=None):
-    """Require three cool samples and publisher progress for CPU-monitored runs."""
+    """Validate the emergency monitor once, independently of optional CPU diagnostics."""
     guard.prime()
-    for i in range(5):
-        if i:
-            sleep(1)
-        row = guard.read()
-        samples.append(row)
-        guard.check()
-        if stop is not None and stop.is_set():
-            raise KeyboardInterrupt
-        if row["safety_max_c"] > START_C:
-            raise RuntimeError(f"Thermal warning: start requires at most {START_C} C")
-        if i >= 2:
-            polls = [s["hwinfo_poll_unix_s"] for s in samples if "hwinfo_poll_unix_s" in s]
-            if not polls or polls[-1] > polls[0]:
-                return
-    raise RuntimeError("Thermal safety unavailable: HWiNFO publication stalled.")
+    samples.append(guard.read())
+    guard.check()
+    if stop is not None and stop.is_set():
+        raise KeyboardInterrupt
 
 
 class Guard(WindowsTelemetry):
@@ -89,30 +76,28 @@ class Guard(WindowsTelemetry):
             try:
                 sample.update(self.cpu_sensors.read(started))
                 cpu = sample["cpu_safety_max_c"]
-                temperature = cpu if temperature is None else max(temperature, cpu)
+                if cpu is not None:
+                    temperature = cpu if temperature is None else max(temperature, cpu)
             except (OSError, ValueError) as error:
-                sample.update(safety_valid=False, hwinfo_error=str(error), fan_rpm=None)
-                self.reason = f"Thermal safety unavailable: {error}"
+                sample.update(hwinfo_error=str(error), fan_rpm=None, core_clocks_mhz=None,
+                              core_average_c=None, core_max_c=None, cpu_package_c=None,
+                              hwinfo_package_watts=None, critical_temperature=None,
+                              thermal_throttling=None, cpu_safety_max_c=None)
         sample["safety_max_c"] = temperature
         stalled = perf_counter_ns() - (self.last_read_ns or started) > 3_000_000_000
         if stalled:
             sample["safety_valid"] = False
         if temperature is not None and temperature >= EMERGENCY_C:
             self.reason = f"Thermal emergency at {temperature:.2f} C."
+        elif sample.get("critical_temperature"):
+            self.reason = "Thermal emergency: current critical temperature flag."
         elif stalled:
             self.reason = "Thermal safety sampling stalled."
         elif not valid or sample.get(TEMP) is None or not 0 <= sample[TEMP] <= 130:
             sample["safety_valid"] = False
             self.reason = "Thermal safety counters are missing or inconsistent."
-        elif temperature >= WARNING_C:
-            self.reason = f"Thermal warning at {temperature:.2f} C."
-        elif sample["throttle_reasons"] or sample["passive_limit_percent"] < 100:
-            self.reason = "Thermal warning: ACPI throttling or passive limiting."
-        elif sample.get("thermal_throttling"):
-            self.reason = "Thermal warning: current CPU throttling."
-        elif sample.get("throttle_ambiguous") or not sample.get("throttle_known", True):
-            self.reason = "Thermal safety unavailable: unresolved CPU throttling metadata."
-        if temperature is not None and temperature > START_C:
+        if (sample["throttle_reasons"] or (valid and sample["passive_limit_percent"] < 100)
+                or sample.get("thermal_throttling") or sample.get("throttle_ambiguous")):
             self.affected = True
         sample["thermal_state"] = ("excluded" if self.reason else "affected" if getattr(self, "affected", False)
                                    else "observed" if "hwinfo_poll_unix_s" in sample else "acpi_only")
@@ -124,16 +109,18 @@ class Guard(WindowsTelemetry):
             self.last_read_ns = started
         return sample
 
-    def admission_cap(self, requested):
-        return min(requested or 15, 15) if self.affected else requested
-
     def screen(self, samples):
         """A clear screen is necessary but never sufficient for a fair comparison."""
         if self.failed.is_set():
             return "excluded"
         if self.affected:
             return "affected"
-        polls = {s["values"].get("hwinfo_poll_unix_s") for s in samples}
+        polls = set()
+        for sample in samples:
+            values = sample["values"]
+            if not values.get("cpu_coverage", True) or not values.get("throttle_known", True):
+                return "insufficient_coverage"
+            polls.add(values.get("hwinfo_poll_unix_s"))
         if None in polls or len(polls) < 2:
             return "insufficient_coverage"
         return "clear"

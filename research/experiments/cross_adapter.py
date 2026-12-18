@@ -66,8 +66,6 @@ def compare(exe, cases):
                 case["failure_sample"] = guard.failure_sample
                 case["samples"] = list(monitor.samples)
             case["thermal_screen"] = guard.screen(case["samples"])
-            if case["thermal_screen"] == "affected":
-                raise RuntimeError("Thermal headroom lost. Exclude this trial and stop.")
 
 
 def main():
