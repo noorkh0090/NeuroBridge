@@ -1208,10 +1208,15 @@ The six replay summaries matched exactly. Live quality and stability remain unve
 
 ### Phase 29 — NPU remote host memory
 
-The [only preflight](../results/native_runtime/remote_host_20261218T065920.577526Z.json)
+The [first preflight](../results/native_runtime/remote_host_20261218T065920.577526Z.json)
 stopped before A0 Q1. HWiNFO SM2 returned WinError 2. ACPI 62.05 C alone
 cannot satisfy safety requirements. No NPU compilation, remote allocation,
 latency, throughput or workload resource measurements were obtained.
+
+A [user-requested check after HWiNFO startup](../results/native_runtime/remote_host_20261218T070304.951907Z.json)
+still returned SM2 WinError 2. The ACPI zone reached 95.05 C, independently
+triggering the emergency stop before A0 Q1. Core temperatures and current
+throttling were unavailable. No workload started.
 
 [Software checks](../results/native_runtime/remote_host_software_20261218T070030.973803Z.json)
 verified the pinned model hash and static FP32 ports without compilation.
