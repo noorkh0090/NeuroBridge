@@ -175,18 +175,15 @@ def run(verify=False):
                 if report["cases"]:
                     sleep(25)
                 report["status"] = "passive_stop"
-                with live.Guard({}, require_cpu=True) as guard:
+                with live.Guard({}, sample_cpu=True) as guard:
                     samples = []
                     report["passive"].append(samples)
                     gate(guard, samples)
-                    guard.policy = live.ThermalPolicy()
 
                     def poll():
                         row = guard.read()
                         report["safety"].append(row)
                         guard.check()
-                        if guard.policy.reduction:
-                            raise RuntimeError("End CPU comparison on thermal reduction")
 
                     report["status"] = "stopped"
                     report["cases"].append({})

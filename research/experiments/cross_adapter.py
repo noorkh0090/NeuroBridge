@@ -45,16 +45,13 @@ def compare(exe, cases):
             sleep(25)
         case = dict(mode=mode, passive=[], launched=False)
         cases.append(case)
-        with live.Guard({}, require_cpu=True) as guard:
+        with live.Guard({}, sample_cpu=True) as guard:
             gate(guard, case["passive"])
-            guard.policy = live.ThermalPolicy()
 
             def authorize():
                 guard.check()
                 if monitor.error:
                     raise RuntimeError("Thermal sampler failed") from monitor.error
-                if guard.policy.reduction:
-                    raise RuntimeError("Thermal reduction ends the comparison")
 
             try:
                 with guard.capture() as monitor:

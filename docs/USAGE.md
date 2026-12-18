@@ -317,9 +317,7 @@ closes the window at the end. `--output-dir` defaults to `results/`;
 only a timestamped JSON record is written. Ctrl+C requests cleanup.
 Keep the test window visible during measurement.
 
-Leave at least 25 seconds between repetitions and wait for the
-thermal zone to return to at most 75 °C. Exit 3 indicates the
-cooldown gate held the run. Exit 4 indicates invalid safety counters
+Leave at least 25 seconds between repetitions. Exit 4 indicates invalid safety counters
 or a thermal stop. Stop the campaign on exit 4. The safety check requires
 matching ACPI zone coverage for high-precision and coarse temperature,
 throttle reason, and passive limit. It records missing readings as
@@ -344,9 +342,8 @@ host transfer without OpenVINO inference. `npu` measures the full
 pipeline through 1280 × 720 output-ready pixels in memory. Each run
 writes a timestamped result directory containing the live metrics and
 the native capture JSON. Keep the window visible and allow at least
-25 seconds of cooldown between runs. Both processes apply the 75 °C
-start, 85 °C early stop and 95 °C emergency gates and stop on unreliable safety readings
-or reported throttling. Exit 3 means cooldown is still required.
+25 seconds of cooldown between runs. Both processes stop at 95 C
+or on unreliable required readings. Throttling is logged for analysis.
 Exit 4 means to stop the campaign and inspect the recorded safety
 samples. Ctrl+C stops admissions and lets submitted requests finish
 before releasing their buffers.
@@ -372,7 +369,7 @@ one controlled output image verified by GPU back-buffer readback.
 `--simulate-present-stall` pauses
 output consumption for 350 ms and resizes the window, then
 resumes from the latest frame. Leave at least 25 seconds between
-runs and keep the 75 °C restart, 85 °C early stop and 95 °C emergency thresholds.
+runs and keep the 95 C emergency stop enabled.
 Close the output window or press Ctrl+C to stop. If shutdown
 reports an unsettled inference request, keep its process alive
 so the owned buffers remain valid until the runtime settles.
@@ -483,7 +480,7 @@ output-close, interrupt, or mismatch for minimize. Stop on a safety hold.
 python experiments/tests/validate_external_window.py --capture build/Release/native_window_capture.exe --presenter build/Release/native_window_present.exe minimize
 ~~~
 
-Exit 3 means a start hold. Exit 4 includes missing safety counters. Require
+Exit 4 includes missing safety counters. Require
 valid Thermal Zone Information high-precision and coarse readings, throttle
 reasons and passive limit in the current session. Never override the guard.
 
@@ -500,17 +497,13 @@ build/Release/native_window_capture.exe --thermal-only --output-dir results/cont
 ~~~
 
 Inspect `thermal_instances`, `pdh_last_status_hex` and every telemetry row.
-A successful thermal-only diagnostic can still be above the 75 C start
-limit. Expect 0x800007d2 for array sizing and success on the subsequent
-read. Missing, inconsistent or stalled readings, throttle or a passive
-limit below 100% require stopping. At 95 C stop immediately. A start
-hold (3) allows cooling at idle before a new attempt. Preserve the failed
-directory. Do not retry an unavailable sensor as a workload.
+Expect 0x800007d2 for array sizing and success on the subsequent read.
+Missing, inconsistent or stalled required readings end the run. A maximum
+of 95 C or higher stops admissions. Keep the failed result for review.
 
-The matrix sleeps at least 25 seconds after each success. It additionally
-waits at idle for three samples at or below 72 C before invoking each
-case, up to 180 polls. Each child still applies its own gates. Use at
-least the same cooldown between separate lifecycle commands. The
+The matrix sleeps at least 25 seconds after each success and checks three
+valid passive samples before launching each case. Use at least the same
+cooldown between separate lifecycle commands. The
 interrupt and minimize cases exercise windowed and borderless continuous
 operation respectively. Use only the owned fixture and leave the keyboard
 and mouse idle during focus checks.
@@ -518,8 +511,8 @@ and mouse idle during focus checks.
 ### CPU comparison and thermal-aware pacing
 
 Use the x64 MSVC configuration above. The comparison DLLs are test-only
-targets. The native presenter needs neither DLL at runtime. With two valid
-start readings at or below 75 C the CPU test runs a short fixed synthetic
+targets. The native presenter needs neither DLL at runtime. After three
+valid samples the CPU test runs a short fixed synthetic
 comparison without device inference. It writes results/color_cpu_*.json.
 
 ~~~powershell
@@ -529,8 +522,7 @@ python -m unittest discover -s experiments/tests
 ~~~
 
 Experiment 08 accepts `--processing-cap 30` or `--processing-cap 45`
-in NPU mode. The default 0 leaves processing uncapped. Safety reductions
-apply to all three modes. Use the following qualification command only
+in NPU mode. The default 0 leaves processing uncapped. Use the following command only
 with reliable readings and after cooling. It uses only the separate
 animated fixture. Do not proceed after a warning or uncertain readings.
 
@@ -541,14 +533,16 @@ python experiments/tests/validate_stability.py --pacing --build build/Release --
 This mode targets depth 2, where output loss was measured. It tries 30,
 45 and uncapped at 640x360 before 960x540 for each of 10, 30 and 60 s.
 Without --pacing the existing two-depth benchmark remains available.
-Inspect `thermal_reduction` and `reduced_admissions` to identify mixed-rate
-cases. A constant temperature alone no longer changes the rate.
+Review throttle reasons and passive limits for potential timing bias.
 
 ### Practical qualification
 
-For Windows experiment 07 and live NPU operation keep HWiNFO Sensors running with Shared Memory
-Support enabled. The reader requires the current Celsius CPU readings,
-individual cores, Core Max, CPU Package and throttling flags. Fan RPM is optional.
+Windows experiments 07 and 08 and guarded research comparisons require
+valid ACPI monitoring. HWiNFO is optional at startup. To record core and
+package temperatures, CPU throttling flags and optional fan RPM, run
+Sensors with Shared Memory Support enabled. If absent, these readings are
+unavailable. ACPI can miss CPU hot spots. A previously active feed that
+stops updating, disappears or becomes invalid ends the run.
 If Windows returns error 2, check that the feed is published in the
 current session. See the [HWiNFO settings discussion](https://hwinfo.com/forum/threads/shared-memory-cannot-be-turned-back-on-free-version-file-not-found.7617/).
 The native thermal-only probe checks ACPI separately. It cannot establish
@@ -565,11 +559,9 @@ Each stage runs 30 then 45 admissions/s, each at depth 1 then 2.
 All cases must pass before progressing from 10 to 30 to 60 s.
 The harness checks foreground and keyboard focus and the borderless
 window style. Compare queue edges, expired frames and working sets in
-the JSON. At least 25 s separate cases. Require three readings at or
-below 72 C with publisher progress, then the independent 75 C start gates.
-During processing the hottest reading above 75 C limits admissions to
-15/s. Stop at 85 C, any throttle, passive limiting or unreliable data.
-The 95 C emergency limit remains active. Exit 4 blocks progression.
+the JSON. At least 25 s separate cases. The 95 C emergency stop applies
+to any monitored temperature. The software no longer reduces the cap
+based on temperature. Exit 4 blocks progression.
 Only after safe 720p validation, use `--practical 1080` for the independent
 960x540 suite if thermal conditions permit.
 

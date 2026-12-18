@@ -23,20 +23,7 @@ SHAPES = ((1, 1, H, W), (1, 1, H * 2, W * 2))
 COUNT = 96
 
 
-def gate(guard, samples):
-    guard.prime()
-    for i in range(5):
-        if i:
-            sleep(1)
-        row = guard.read()
-        samples.append(row)
-        guard.check()
-        if row["safety_max_c"] > 75:
-            raise RuntimeError("Passive thermal gate exceeded 75 C")
-        if i >= 2 and all(s["safety_max_c"] <= 72 for s in samples[-3:]):
-            if row["hwinfo_poll_unix_s"] > samples[-3]["hwinfo_poll_unix_s"]:
-                return
-    raise RuntimeError("Insufficient cooldown or missing fresh HWiNFO publication")
+gate = live.passive_gate
 
 
 def workspace(tensors):
@@ -225,14 +212,10 @@ def batch(slots, frames, count, check, expected=None):
 
 
 def trial(guard, record, frames, interrupted=lambda: False, remote_host=False):
-    guard.policy = live.ThermalPolicy()
-
     def check():
         if interrupted():
             raise KeyboardInterrupt
         guard.check()
-        if guard.policy.reduction:
-            raise RuntimeError("Thermal reduction triggered. End matched campaign.")
 
     core = ov.Core()
     meta = json.loads((image.MODEL_DIR / "provenance.json").read_text())
@@ -301,7 +284,6 @@ def trial(guard, record, frames, interrupted=lambda: False, remote_host=False):
         record["postflight"] = guard.read()
         check()
     finally:
-        record["thermal_reduction"] = guard.policy.reduction
         record["failure_sample"] = guard.failure_sample
         live.settle_cancelled(slots, record)
 
@@ -330,7 +312,7 @@ def main():
                 record = dict(depth=depth, variant=variant, passive=[], workload_started=False)
                 report["trials"].append(record)
                 report["status"] = "passive_stop"
-                with live.Guard({}, require_cpu=True) as guard:
+                with live.Guard({}, sample_cpu=True) as guard:
                     gate(guard, record["passive"])
                     report["status"] = "trial_failed"
                     if frames is None:

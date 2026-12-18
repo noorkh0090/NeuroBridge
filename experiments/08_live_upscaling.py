@@ -354,33 +354,38 @@ def settle_cancelled(slots, result):
             sleep(0.05)
 
 
-class ThermalPolicy:
-    """Latch a slower rate for the session. A successful poll cannot date the sensor."""
-
-    def __init__(self):
-        self.reduction = None
-
-    def observe(self, temperature, now):
-        if temperature >= 85:
-            return f"Thermal warning at {temperature:.2f} C (early stop)."
-        if self.reduction is None and temperature > 75:
-            self.reduction = dict(qpc_ns=now, celsius=temperature, cap=15)
-        return None
+def passive_gate(guard, samples, stop=None):
+    """Require three valid ACPI samples and progress from any active SM2 publisher."""
+    guard.prime()
+    for i in range(5):
+        if i:
+            sleep(1)
+        row = guard.read()
+        samples.append(row)
+        guard.check()
+        if stop is not None and stop.is_set():
+            raise KeyboardInterrupt
+        if row["safety_max_c"] >= 95:
+            raise RuntimeError("Thermal emergency during passive gate")
+        if i >= 2:
+            polls = [s["hwinfo_poll_unix_s"] for s in samples if "hwinfo_poll_unix_s" in s]
+            if not polls or polls[-1] > polls[0]:
+                return
+    raise RuntimeError("Thermal safety unavailable: HWiNFO publication stalled.")
 
 
 class Guard(WindowsTelemetry):
     """Cross-check the same ACPI fields that the native capture process checks."""
 
-    def __init__(self, luids, require_cpu=False):
+    def __init__(self, luids, sample_cpu=False):
         super().__init__(luids)
-        self.cpu_sensors = hwinfo.Reader() if require_cpu else None
+        self.cpu_sensors = hwinfo.Reader() if sample_cpu else None
         self.failure_sample = None
         self.presenter_pid = None
         self.last_read_ns = 0
         self.zones = None
         self.failed = Event()
         self.reason = None
-        self.policy = None
         add = bind(ct.WinDLL("pdh"), "PdhAddEnglishCounterW", wt.DWORD, wt.HANDLE,
                    wt.LPCWSTR, ct.c_size_t, ct.POINTER(wt.HANDLE))
         for metric, counter in (("coarse_kelvin", "Temperature"), ("throttle_reasons", "Throttle Reasons"),
@@ -413,8 +418,8 @@ class Guard(WindowsTelemetry):
         temperature = sample.get(TEMP)
         if getattr(self, "cpu_sensors", None):
             try:
-                sample.update(self.cpu_sensors.read(started))
-                if temperature is not None:
+                sample.update(self.cpu_sensors.optional(started))
+                if temperature is not None and "hwinfo_poll_unix_s" in sample:
                     temperature = max(temperature, sample["core_max_c"], sample["cpu_package_c"],
                                       sample["hottest_core_reading_c"], sample["core_average_c"])
             except (OSError, ValueError) as error:
@@ -429,13 +434,6 @@ class Guard(WindowsTelemetry):
             self.reason = "Thermal safety counters are missing or inconsistent."
         elif temperature >= 95:
             self.reason = f"Thermal emergency at {temperature:.2f} C."
-        elif sample.get("cpu_stop"):
-            self.reason = f"Thermal warning: {sample['cpu_stop']} at {temperature:.2f} C."
-        elif temperature >= 85 or sample["throttle_reasons"] or sample["passive_limit_percent"] < 100:
-            self.reason = f"Thermal warning at {temperature:.2f} C."
-        elif getattr(self, "policy", None) and not self.reason:
-            self.reason = self.policy.observe(temperature, started)
-            sample["reduced"] = self.policy.reduction is not None
         if self.reason:
             if not self.failed.is_set():
                 self.failure_sample = sample
@@ -514,10 +512,8 @@ class Pipeline:
         self.mailbox = mailbox
         self.depth = depth
         self.scheduler = None
-        self.thermal_latched = False
         self.acknowledged_outputs = 0
         self.last_admission = None
-        self.reduced_admissions = 0
         self.presenter = presenter
         self.sink = None if slots else np.empty((height, width, 3), dtype=np.uint8)
         self.accepted = rolling()
@@ -590,8 +586,6 @@ class Pipeline:
             raise RuntimeError("Mailbox accepted a duplicate or reversed source marker.")
         self.accepted.append(marker)
         self.last_admission = acquired
-        if cap == 15 and (not self.scheduler or self.thermal_latched):
-            self.reduced_admissions += 1
         self.admitted += 1
         if self.admitted <= 120:
             self.first_queue.append((acquired - copied) / 1e6)
@@ -697,32 +691,16 @@ def execute(args, directory, stop, result):
     result.update(resolution_wh=[width, height], output_resolution_wh=[width * 2, height * 2] if depth else None)
     result["clock_verification"] = verify_clock()
     with ExitStack() as stack:
-        guard = stack.enter_context(Guard({}, require_cpu=bool(depth)))
+        guard = stack.enter_context(Guard({}, sample_cpu=bool(depth)))
         def save_warning():
             if guard.failure_sample is not None:
                 result["thermal_failure_sample"] = guard.failure_sample
 
         stack.callback(save_warning)
-        guard.prime()
-        gate = []
-        for index in range(5 if depth else 2):
-            if index:
-                sleep(1)
-            gate.append(guard.read())
-            result["initial_safety_samples"] = gate
-            guard.check()
-            if stop.is_set():
-                raise KeyboardInterrupt
-            if gate[-1]["safety_max_c"] > 75:
-                result["status"] = "thermal_gate"
-                raise RuntimeError(f"Start gate held at {gate[-1]['safety_max_c']:.2f} C.")
-            if depth and gate[-1]["hwinfo_poll_unix_s"] > gate[0]["hwinfo_poll_unix_s"]:
-                break
-        if depth and gate[-1]["hwinfo_poll_unix_s"] == gate[0]["hwinfo_poll_unix_s"]:
-            raise RuntimeError("Thermal safety unavailable: HWiNFO did not publish another sample.")
+        result["initial_safety_samples"] = []
+        passive_gate(guard, result["initial_safety_samples"], stop)
         slots = []
         if depth:
-            guard.policy = ThermalPolicy()
             slots, meta, luids = offline.allocate(width, height, depth, True)
             stack.callback(settle_cancelled, slots, result)
             result.update(meta)
@@ -798,11 +776,7 @@ def execute(args, directory, stop, result):
                     if pipeline:
                         pipeline.retire(check=guard.check)
                         guard.check()
-                        cap = 15 if guard.policy and guard.policy.reduction else args.processing_cap
-                        if pipeline.scheduler:
-                            pipeline.thermal_latched = cap == 15
-                            if not pipeline.thermal_latched:
-                                cap = pipeline.scheduler.cap
+                        cap = pipeline.scheduler.cap if pipeline.scheduler else args.processing_cap
                         if not pipeline.accept(cap, guard.check):
                             if early and (not pipeline.free or pipeline.delay_ms(cap) or
                                           pipeline.scheduler and len(pipeline.active) >= pipeline.scheduler.depth):
@@ -832,11 +806,8 @@ def execute(args, directory, stop, result):
                         finally:
                             settle_cancelled(slots, result)
                 window.deadline_ns = end if end > start else perf_counter_ns()
-                if guard.policy:
-                    result["thermal_reduction"] = guard.policy.reduction
-                    if pipeline.scheduler:
-                        result["adaptive"] = pipeline.scheduler.report()
-                    result["reduced_admissions"] = pipeline.reduced_admissions
+                if pipeline and pipeline.scheduler:
+                    result["adaptive"] = pipeline.scheduler.report()
                 if end == start:
                     result["partial_resource_samples"] = list(window.samples.copy())
                     if pipeline:
@@ -860,7 +831,8 @@ def execute(args, directory, stop, result):
         resources = window.summarize()
         resources["samples"] = list(window.samples)
         if depth:
-            polls = {row["values"]["hwinfo_poll_unix_s"]: row["values"] for row in window.samples}
+            polls = {row["values"]["hwinfo_poll_unix_s"]: row["values"] for row in window.samples
+                     if "hwinfo_poll_unix_s" in row["values"]}
             resources["hwinfo"] = {key: stats([v[key] for v in polls.values() if v[key] is not None])
                                    for key in ("core_average_c", "core_max_c", "cpu_package_c", "fan_rpm")}
         working_sets = [row["values"]["process_working_set_bytes"] for row in window.samples

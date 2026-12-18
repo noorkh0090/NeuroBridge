@@ -597,7 +597,7 @@ copying another input. The producer can overwrite unread input while the
 consumer waits. Event waits are bounded at 10 ms and callbacks still wake
 retirement. Late frames earn no catch-up credit. The check does not reserve
 output space. In-flight requests can still compete with a slow presenter.
-Uncapped operation skips both admission checks until a safety reduction.
+Uncapped operation skips both admission checks.
 
 ### Live CPU monitoring
 
@@ -615,34 +615,27 @@ once. Each sample retains Core Max, both available package readings,
 the hottest individual reading, any thermal throttling, ACPI and the
 highest valid fan RPM when present. Missing fan data is null.
 
-The live NPU guard requires a recent advancing HWiNFO publication and
-valid PDH safety fields. Equal temperatures are allowed. The guard
-rejects future, reversed or over-three-second-old publication timestamps,
-more than three monotonic seconds without progress, missing or invalid
-safety data and changed CPU sensor counts. A current publication dates
-the provider update, not each physical sensor. The highest observed
-temperature controls the gates. Above 75 C the guard latches 15 admissions/s
-through shutdown. It stops at 85 C or on current or unresolved asserted throttling.
-The 75 C start gate, 95 C emergency check, three-second sampling watchdog,
-zone matching, throttle and passive checks remain in force. Capture and
-the animated source keep their independent native guards. Slowing
-admissions does not slow WGC or the source.
+Valid Windows ACPI counters are required. A missing HWiNFO mapping at
+startup is recorded with null CPU metrics and an error. Once available,
+SM2 must remain valid with stable coverage and fresh publications.
+The live guard rejects future or reversed timestamps and sampling stalls
+over three seconds. Equal values alone do not indicate stale data.
+The highest monitored temperature triggers emergency shutdown at 95 C.
+ACPI alone cannot establish the temperature of individual CPU cores.
 
 SM2 type 8, original core or package/ring thermal throttling label and
 Yes/No unit identify a current indicator in Value. The separate ValueMax
 column is historical ([field order](https://github.com/david-morgenstern/hwinfo-mcp/blob/main/src/hwinfo_mcp/shared_memory.py)).
 No firmware latch reset time or instantaneous hardware state can be inferred.
-Unknown asserted flags, absence of recognized indicators and lost coverage
-stop processing. ACPI Throttle Reasons remains an independent veto.
+Current, ambiguous and historical flags, ACPI throttle reasons and passive
+limiting are diagnostics. They do not set an admission rate or stop a run.
 
 Each fresh publication records individual readings and the elapsed monotonic
 time at or above 90 C per group, ID and label. A lower value resets that
 core. Invalid samples clear continuity, repeated polls add no time and
-publication gaps over three seconds fail closed. Ten seconds on one core
-or an average of 85 C trips the CPU guard. The existing stricter hottest
-reading stop at 85 C normally ends a session on the first excursion.
-The native ACPI watchdog also stops at 85 C and retains the 95 C emergency
-limit. Only the Python supervisor evaluates SM2 for the live pair. Standalone
+publication gaps over three seconds fail closed. The 85 C average and
+ten seconds at 90 C on one core are recorded indicators. Native capture
+uses the same 95 C emergency threshold. Only the Python supervisor evaluates SM2 for the live pair. Standalone
 native capture has no per-core visibility. Optional telemetry in earlier
 benchmarks is not a safety supervisor.
 
@@ -659,4 +652,4 @@ The controller starts at 30/s and one slot. Two matching votes at least
 deadline misses or a 50 ms presenter block favor lower load. Source rate,
 completion delay and useful rate govern recovery. Mailbox acknowledgments
 approximate consumption, falling back to ready counts without a presenter.
-Thermal reduction takes priority. Only the last 64 transitions are retained.
+Only the last 64 transitions are retained.

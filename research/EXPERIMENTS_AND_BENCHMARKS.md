@@ -14,7 +14,7 @@ establish the cause or duration. A0 remains the baseline pending device validati
 When safe and authorized, run `python -B research/experiments/tensor_ownership.py`.
 Each depth uses A0/A1 then A1/A0 with 25 seconds between cases, a fresh passive
 check and separate NPU LATENCY compilation per case. Q2 requires all Q1 cases
-to succeed. A thermal reduction ends the comparison to avoid mixing pacing regimes.
+to succeed. Flag thermal throttling when comparing performance.
 Both arms use the pinned ESPCN and the same five seeded 640×360 BGR inputs.
 A0 binds application FP32 tensors. A1 obtains both tensors from a new request.
 The shared scratch layout mirrors OptimizedBuffers without its tensor allocations.
@@ -184,7 +184,7 @@ For a future independently cleared run only, use
 `python -B research/experiments/cross_adapter.py --hardware`.
 The parent requires fresh passive gates before each case, waits 25 seconds
 between cases and checks the live guard before granting work over stdin.
-Reduction, failed telemetry, interruption or a failed control ends the pair.
+An emergency stop, failed required telemetry, interruption or a failed control ends the pair.
 Closing input prevents further grants. An outstanding synchronous call
 must return before cleanup. A wedged driver can therefore delay shutdown.
 
@@ -229,7 +229,7 @@ These are software comparisons, not full-resolution compiled inference.
 
 Only for a future authorized, safely gated campaign, `--npu` runs a fixed-order
 screen at each resolution. It requires fresh passive readings and 25 seconds
-between arms. It stops on reduction, telemetry failure, mismatch or device
+between arms. It stops at 95 C or on required telemetry failure, mismatch or device
 substitution. Four changing frames warm up each arm. Compare against stored
 blocking baseline Y and BGR, then time 24 synchronous requests on the last
 preprocessed frame. Throughput excludes preprocessing and reconstruction.

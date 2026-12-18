@@ -21,22 +21,22 @@ class CorePolicy(unittest.TestCase):
             return self.reader.read(second * 10**9)
 
     def test_boundaries(self):
-        self.assertNotIn("cpu_stop", self.sample(0, 84, 84.99))
-        self.assertEqual(self.sample(0, 84, 85)["cpu_stop"], "early stop")
-        self.assertEqual(self.sample(1, 85, 85)["cpu_stop"], "core average")
-        self.assertEqual(self.sample(2, 95)["cpu_stop"], "emergency")
+        self.assertNotIn("cpu_indicator", self.sample(0, 84, 84.99))
+        self.assertEqual(self.sample(0, 84, 85)["cpu_indicator"], "high temperature")
+        self.assertEqual(self.sample(1, 85, 85)["cpu_indicator"], "core average")
+        self.assertEqual(self.sample(2, 95)["cpu_indicator"], "emergency")
 
     def test_sustained_and_duplicate(self):
         for t in range(10):
-            self.assertEqual(self.sample(t, 90)["cpu_stop"], "early stop")
+            self.assertEqual(self.sample(t, 90)["cpu_indicator"], "high temperature")
         repeat = self.sample(10, 90, poll=9)
         self.assertEqual(list(repeat["core_90_seconds"].values()), [9])
-        self.assertEqual(self.sample(10, 90)["cpu_stop"], "sustained core")
+        self.assertEqual(self.sample(10, 90)["cpu_indicator"], "sustained core")
 
     def test_switch_and_recovery(self):
         for t in range(15):
             row = self.sample(t, 90 if t < 7 else 60, 90 if t >= 7 else 60)
-            self.assertEqual(row["cpu_stop"], "early stop")
+            self.assertEqual(row["cpu_indicator"], "high temperature")
         self.assertEqual(list(row["core_90_seconds"].values()), [7])
         self.assertFalse(self.sample(15)["core_90_seconds"])
 
@@ -52,10 +52,10 @@ class CorePolicy(unittest.TestCase):
     def test_current_and_peak(self):
         row = self.sample(0, peak=1)
         self.assertTrue(row["throttle_flags"][0]["historical_max"])
-        self.assertNotIn("cpu_stop", row)
-        self.assertEqual(self.sample(1, flag=1)["cpu_stop"], "current throttling")
+        self.assertNotIn("cpu_indicator", row)
+        self.assertEqual(self.sample(1, flag=1)["cpu_indicator"], "current throttling")
 
     def test_ambiguous(self):
         row = self.sample(0, flag=1, ambiguous=True)
         self.assertFalse(row["thermal_throttling"])
-        self.assertIn("ambiguous", row["cpu_stop"])
+        self.assertIn("ambiguous", row["cpu_indicator"])

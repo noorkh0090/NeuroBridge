@@ -224,12 +224,11 @@ def inspect_case(core, w, h, export):
 def device_case(core, model, w, h, row, guard, gold):
     """Optional synchronous NPU-only arm, with independent baseline output storage."""
     from time import perf_counter_ns as clock
-    guard.policy = live.ThermalPolicy()
 
     def check():
         guard.check()
-        if guard.policy.reduction or monitor.error:
-            raise RuntimeError("Thermal reduction or sampler failure ends comparison")
+        if monitor.error:
+            raise RuntimeError("Thermal sampler failed")
 
     results = []
     with guard.capture() as monitor:
@@ -319,7 +318,7 @@ def main():
                         sleep(25)
                     row = dict(input_wh=[w, h], mode=mode, passive=[])
                     report["device_trials"].append(row)
-                    with live.Guard({}, require_cpu=True) as guard:
+                    with live.Guard({}, sample_cpu=True) as guard:
                         gate(guard, row["passive"])
                         model = original(core, w, h) if gold is None else core.read_model(paths[w])
                         try:

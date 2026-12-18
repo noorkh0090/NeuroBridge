@@ -121,6 +121,16 @@ class Reader:
         self.hot = {}
         self.last_ns = None
 
+    def optional(self, now_ns):
+        """ACPI is mandatory. Never discard a previously active CPU feed silently."""
+        try:
+            return self.read(now_ns)
+        except OSError as error:
+            if self.poll is not None:
+                raise
+            return dict(hwinfo_error=str(error), core_average_c=None, core_max_c=None,
+                        cpu_package_c=None, thermal_throttling=None, fan_rpm=None)
+
     def read(self, now_ns):
         try:
             return self._read(now_ns)
@@ -156,15 +166,15 @@ class Reader:
         durations = {k: (self.advanced_ns - start) / 1e9 for k, start in self.hot.items()}
         row.update(fresh_publication=fresh, sample_ns=now_ns, core_90_seconds=durations)
         if max(row["core_max_c"], row["cpu_package_c"], row["hottest_core_reading_c"]) >= 95:
-            row["cpu_stop"] = "emergency"
+            row["cpu_indicator"] = "emergency"
         elif row["thermal_throttling"]:
-            row["cpu_stop"] = "current throttling"
+            row["cpu_indicator"] = "current throttling"
         elif row["throttle_ambiguous"] or not row["throttle_known"]:
-            row["cpu_stop"] = "ambiguous throttling metadata"
+            row["cpu_indicator"] = "ambiguous throttling metadata"
         elif row["core_average_c"] >= 85:
-            row["cpu_stop"] = "core average"
+            row["cpu_indicator"] = "core average"
         elif any(seconds >= 10 for seconds in durations.values()):
-            row["cpu_stop"] = "sustained core"
+            row["cpu_indicator"] = "sustained core"
         elif max(row["core_max_c"], row["cpu_package_c"], row["hottest_core_reading_c"]) >= 85:
-            row["cpu_stop"] = "early stop"
+            row["cpu_indicator"] = "high temperature"
         return row

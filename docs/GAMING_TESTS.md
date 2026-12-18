@@ -31,10 +31,9 @@ or capture is disallowed. This protocol launches nothing.
    Use a controller. Stand still for 10 seconds, pan for 20, walk out
    for 15 and retrace for 15. Discard trials interrupted by combat,
    loading or weather changes. Warm the scene before recording.
-4. Require valid thermal monitoring throughout every arm. Start at or
-   below 75 C on all safety readings, stop at 85 C (95 C emergency),
-   any throttle, passive limit below 100%,
-   missing readings or instability. Cool down between trials. Use only an
+4. Require valid thermal monitoring throughout every arm. Stop at 95 C,
+   on missing required readings or instability. Record throttling and passive
+   limits. Cool down at least 25 seconds between trials. Use only an
    already available, permitted external monitor for baseline arms.
    If none is available, defer those trials.
 

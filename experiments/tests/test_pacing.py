@@ -76,21 +76,19 @@ class PacingTests(unittest.TestCase):
                 clock.return_value += 1
                 self.assertEqual(pipeline.delay_ms(cap), 0)
 
-    def test_stable_temperature_alone_does_not_reduce_or_stop(self):
-        policy = live.ThermalPolicy()
-        self.assertIsNone(policy.observe(65, 0))
-        self.assertIsNone(policy.observe(65, 8_000_000_000))
-        self.assertIsNone(policy.observe(65, 60_000_000_000))
-        self.assertIsNone(policy.reduction)
+    @patch.object(live, "sleep")
+    def test_gate_without_hwinfo(self, sleep):
+        guard = Mock()
+        guard.read.return_value = {"safety_max_c": 94.99, "hwinfo_error": "missing"}
+        live.passive_gate(guard, [])
+        self.assertEqual(guard.read.call_count, 3)
 
-    def test_temperature_changes_reset_plateau_but_keep_reduction(self):
-        policy = live.ThermalPolicy()
-        self.assertIsNone(policy.observe(75, 0))
-        self.assertIsNone(policy.reduction)
-        self.assertIsNone(policy.observe(76, 7_000_000_000))
-        self.assertIsNone(policy.observe(67, 16_000_000_000))
-        self.assertEqual(policy.reduction["cap"], 15)
-        self.assertIn("warning", policy.observe(85, 17_000_000_000))
+    @patch.object(live, "sleep")
+    def test_gate_rejects_stalled_active_publisher(self, sleep):
+        guard = Mock()
+        guard.read.return_value = {"safety_max_c": 60, "hwinfo_poll_unix_s": 100}
+        with self.assertRaisesRegex(RuntimeError, "stalled"):
+            live.passive_gate(guard, [])
 
     def test_unsupported_cancel_still_waits(self):
         request = Mock()

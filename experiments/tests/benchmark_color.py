@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import platform
 import sys
-from time import perf_counter_ns, sleep
+from time import perf_counter_ns
 
 import cv2
 import numpy as np
@@ -56,15 +56,10 @@ def run():
     report = dict(utc=now.isoformat(), python=platform.python_version(), opencv=cv2.__version__,
                   numpy=np.__version__, openvino=live.ov.__version__, seed=42, input_wh=[960, 540],
                   synthetic_cpu_only=True, conversion_buffer_bytes=1920*1080*7)
-    with live.Guard({}) as guard:
-        guard.prime()
-        for i in range(2):
-            if i:
-                sleep(1)
-            row = guard.read()
-            guard.check()
-            if row[live.TEMP] > 75:
-                raise RuntimeError("Start gate held")
+    with live.Guard({}, sample_cpu=True) as guard:
+        report["passive"] = []
+        live.passive_gate(guard, report["passive"])
+        row = report["passive"][-1]
         report["initial_c"] = row[live.TEMP]
         report["conversion_ms"] = conversions(Path("build/Release"), rng, guard)
         b = live.image.OptimizedBuffers(rng.integers(256, size=(540, 960, 3), dtype=np.uint8))

@@ -41,9 +41,7 @@ namespace fs = std::filesystem;
 constexpr auto format = DXGI_FORMAT_B8G8R8A8_UNORM;
 constexpr auto pool_format = dx::DirectXPixelFormat::B8G8R8A8UIntNormalized;
 constexpr int pool_depth = 2;
-constexpr double start_limit_c = 75.0;
 constexpr double abort_limit_c = 95.0;
-constexpr double early_limit_c = 85.0;
 constexpr COLORREF background = RGB(25, 82, 146);
 constexpr COLORREF swatch = RGB(212, 49, 100);
 std::atomic_bool interrupted{false};
@@ -123,22 +121,19 @@ struct CounterQuery {
     }
 };
 
-constexpr bool safe_temperature(double celsius, double limit) {
-    return celsius >= 0 && celsius < abort_limit_c && celsius < early_limit_c && celsius <= limit;
+constexpr bool safe_temperature(double celsius) {
+    return celsius >= 0 && celsius < abort_limit_c;
 }
-static_assert(safe_temperature(75, start_limit_c) && !safe_temperature(75.1, start_limit_c));
-static_assert(safe_temperature(84.99, abort_limit_c) && !safe_temperature(85, abort_limit_c));
-static_assert(!safe_temperature(95, abort_limit_c));
+static_assert(safe_temperature(94.99) && !safe_temperature(95) && !safe_temperature(-1));
 
 struct Reading {
     double qpc{};
     std::optional<double> high_raw, coarse_kelvin, temperature, throttle, passive;
     std::optional<double> working_set, peak_working_set, ram_used, cpu, power, gpu_engine;
     bool safety_valid{};
-    bool safe(double limit) const {
+    bool safe() const {
         // ACPI watchdog. The live supervisor independently checks per-core SM2 data.
-        return safety_valid && safe_temperature(*temperature, limit) &&
-            *throttle == 0 && *passive >= 100;
+        return safety_valid && safe_temperature(*temperature);
     }
 };
 
@@ -686,7 +681,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
         if (now >= next_sample) {
             if (readings.size() >= 128) readings.erase(readings.begin());
             readings.push_back(sample(pdh));
-            if (!readings.back().safe(abort_limit_c)) { status = "thermal_stop"; break; }
+            if (!readings.back().safe()) { status = "thermal_stop"; break; }
             next_sample = now + 1;
         }
         if (config.lifecycle && !resized && now >= begin + config.seconds / 2.0) {
@@ -857,7 +852,7 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
         const auto now = qpc_seconds();
         if (!IsWindow(fixture.hwnd())) break;
         if (now >= thermal) {
-            if (!sample(pdh).safe(abort_limit_c)) return 4;
+            if (!sample(pdh).safe()) return 4;
             thermal = now + 1;
         }
         if (now >= next) {
@@ -896,12 +891,8 @@ int execute(const Settings& config) {
         if (interrupted || (stop_event && WaitForSingleObject(stop_event.get(), 0) == WAIT_OBJECT_0)) {
             status = "interrupted"; break;
         }
-        if (!reading.safety_valid || !reading.safe(abort_limit_c)) {
+        if (!reading.safety_valid || !reading.safe()) {
             status = reading.safety_valid ? "thermal_stop" : "thermal_unavailable";
-            break;
-        }
-        if (!config.thermal_only && !reading.safe(start_limit_c)) {
-            status = "thermal_gate";
             break;
         }
     }
@@ -928,7 +919,7 @@ int execute(const Settings& config) {
                 run_capture(config, fixture.get(), *capture, pdh, run, readings, status, mailbox.get(), stop_event.get());
             if (readings.size() >= 128) readings.erase(readings.begin());
             readings.push_back(sample(pdh));
-            if (!readings.back().safe(abort_limit_c)) status = "thermal_stop";
+            if (!readings.back().safe()) status = "thermal_stop";
             const bool dimensions = capture && (config.lifecycle
                 ? run.verified_sizes.count({640, 360}) && run.verified_sizes.count({1280, 720}) && run.window_closed
                 : capture->recreations == 0 && run.last_width == config.width && run.last_height == config.height);
@@ -1033,8 +1024,8 @@ int execute(const Settings& config) {
         out << std::quoted(winrt::to_string(zone));
         comma = true;
     }
-    out << "],\"thermal_limits_c\":{\"start_at_most\":" << start_limit_c << ",\"abort_at_or_above\":" << abort_limit_c
-        << ",\"early_stop_at_or_above\":" << early_limit_c << "},\"telemetry\":[";
+    out << "],\"thermal_limits_c\":{\"abort_at_or_above\":" << abort_limit_c
+        << "},\"telemetry\":[";
     for (size_t i = 0; i < readings.size(); ++i) {
         if (i) out << ',';
         reading_json(out, readings[i]);
@@ -1063,7 +1054,6 @@ int execute(const Settings& config) {
     if (std::string_view(status) == "source_resized") return 5;
     if (std::string_view(status) == "source_unavailable") return 7;
     if (std::string_view(status) == "source_closed") return 6;
-    if (std::string_view(status) == "thermal_gate") return 3;
     if (std::string_view(status) == "thermal_unavailable" || std::string_view(status) == "thermal_stop") return 4;
     return std::string_view(status) == "completed" ? 0 : 1;
 }

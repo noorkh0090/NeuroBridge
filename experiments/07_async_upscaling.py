@@ -246,16 +246,16 @@ def windows_monitor(luids, stop, warnings):
             sample["passive_limit_percent"] = min(
                 (value for _, value in self.counters.values("passive_limit_percent")), default=None)
             try:
-                sample.update(self.cpu_sensors.read(perf_counter_ns()))
-                if sample.get("cpu_stop"):
-                    warnings.append(sample["cpu_stop"])
+                sample.update(self.cpu_sensors.optional(perf_counter_ns()))
+                if sample.get("cpu_indicator") == "emergency":
+                    warnings.append(sample["cpu_indicator"])
                     stop.set()
             except (OSError, ValueError) as error:
                 warnings.append(str(error))
                 stop.set()
-            for metric, warned in ((TEMP, lambda value: not 0 <= value < 85),
-                                   ("throttle_reasons", lambda value: value != 0),
-                                   ("passive_limit_percent", lambda value: value != 100)):
+            for metric, warned in ((TEMP, lambda value: not 0 <= value < 95),
+                                   ("throttle_reasons", lambda value: not math.isfinite(value) or value < 0),
+                                   ("passive_limit_percent", lambda value: not 0 <= value <= 100)):
                 value = sample[metric]
                 if value is None or warned(value):
                     warnings.append(f"{metric}={value}")
@@ -302,13 +302,9 @@ def run(args) -> None:
                 monitor.prime()
             initial = monitor.read() if monitor else None
             check_stop()
-            if monitor:
-                from windows_telemetry import TEMP, NPU, engine_prefix
-                if max(initial[TEMP], initial["core_max_c"], initial["cpu_package_c"],
-                       initial["hottest_core_reading_c"]) > 75:
-                    raise RuntimeError("Thermal start gate exceeded 75 C.")
             slots, metadata, luids = allocate(width, height, args.queue_depth or 1, bool(args.queue_depth))
             if monitor:
+                from windows_telemetry import NPU, engine_prefix
                 monitor.engine_prefixes[NPU] = engine_prefix(luids.get("NPU", ""))
                 monitor.read()
                 check_stop()
@@ -359,7 +355,7 @@ def run(args) -> None:
             resources.update(initial=initial, before_processing=before, after_processing=after,
                              metadata=monitor.describe({"video": {"telemetry": resources}}),
                              thermal_counter_registration=monitor.thermal_paths,
-                             thermal_early_stop_c=85, thermal_abort_temperature_c=95)
+                             thermal_abort_temperature_c=95)
         check_stop()
         if not count or (count_expected > 0 and count != count_expected):
             raise RuntimeError(f"Decoded {count} of {count_expected} reported source frames.")

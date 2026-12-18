@@ -81,22 +81,38 @@ class SensorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "coverage"):
                 reader.read(2)
 
-    def test_hottest_value_and_throttling_win(self):
-        for acpi, data in [(97.05, publication()), (65.05, publication(maximum=89)),
-                           (65.05, publication(package=95)), (65.05, publication(throttle=1)),
-                           (65.05, None)]:
+    def test_optional_feed_loss_after_activation(self):
+        reader = hwinfo.Reader()
+        with patch.object(hwinfo, "snapshot", side_effect=[publication(), OSError("lost")]), \
+                patch.object(hwinfo, "time", return_value=100):
+            reader.optional(0)
+            with self.assertRaises(OSError):
+                reader.optional(1)
+
+    def test_emergency_only_and_optional_hwinfo(self):
+        for acpi, data, emergency in [(95, None, True), (97.05, publication(), True),
+                                      (65.05, publication(maximum=89), False),
+                                      (65.05, publication(package=95), True),
+                                      (65.05, publication(throttle=1), False),
+                                      (94.95, None, False)]:
             guard = live.Guard.__new__(live.Guard)
             guard.reason = guard.zones = guard.presenter_pid = None
-            guard.policy = live.ThermalPolicy()
             guard.cpu_sensors = hwinfo.Reader()
             guard.last_read_ns = 0
             guard.failed = live.Event()
             values = {live.TEMP: (273.15 + acpi) * 10, "coarse_kelvin": round(273.15 + acpi),
-                      "throttle_reasons": 0, "passive_limit_percent": 100}
+                      "throttle_reasons": 1, "passive_limit_percent": 80}
             guard.counters = SimpleNamespace(temperature_scale=10, values=lambda key, **kw: [("tz", values[key])])
             with patch.object(live.WindowsTelemetry, "read", return_value={live.TEMP: acpi}), \
                     patch.object(hwinfo, "time", return_value=100), \
                     patch.object(hwinfo, "snapshot", return_value=data, side_effect=None if data else OSError("missing")):
-                guard.read()
-                with self.assertRaisesRegex(RuntimeError, "Thermal"):
+                row = guard.read()
+                self.assertEqual(row["throttle_reasons"], 1)
+                if data is None:
+                    self.assertIsNone(row["thermal_throttling"])
+                    self.assertIn("hwinfo_error", row)
+                if emergency:
+                    with self.assertRaisesRegex(RuntimeError, "Thermal emergency"):
+                        guard.check()
+                else:
                     guard.check()

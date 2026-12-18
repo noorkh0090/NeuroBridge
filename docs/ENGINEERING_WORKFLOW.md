@@ -19,10 +19,11 @@ No skill authorizes implementation, device work, publication or a change to safe
 ## Experiment gates
 
 For controlled live qualification follow [the existing procedure](USAGE.md#practical-qualification)
-and [current readiness decision](GAMING_TESTS.md). Require a reliable passive preflight
-at or below 75 °C and at least 25 seconds between cases. Preserve the latched reduction
-to 15 admissions/s above 75 °C, early stop at 85 °C and emergency stop at 95 °C.
-Stop on thermal warning, throttling, missing or invalid required readings or stalled sampling.
+and [current readiness decision](GAMING_TESTS.md). Require valid ACPI readings
+and at least 25 seconds between cases. HWiNFO is optional at startup.
+Stop at 95 C on any monitored temperature, on failed required telemetry or
+if an active feed is lost. Log throttling and passive limiting for analysis.
+Flag affected runs before comparing performance.
 Check publication freshness independently of equal readings. Record the stop without retrying
 the failed case. Optional fan data can remain unavailable. Preserve any stricter applicable gate.
 

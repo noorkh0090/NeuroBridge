@@ -10,23 +10,11 @@ from time import sleep
 from validate_external_window import live
 
 
-def cooled(directory: Path) -> bool:
-    """Wait at idle for headroom before the independent native start gates."""
+def cooled(directory: Path):
     samples = []
-    with live.Guard({}, require_cpu=True) as guard:
-        guard.prime()
+    with live.Guard({}, sample_cpu=True) as guard:
         try:
-            for _ in range(180):
-                row = guard.read()
-                samples.append(dict(qpc_ns=live.perf_counter_ns(), **row))
-                guard.check()
-                if row["safety_max_c"] >= 85:
-                    raise RuntimeError("Thermal warning during cooldown. Stop qualification.")
-                if (len(samples) >= 3 and all(s["safety_max_c"] <= 72 for s in samples[-3:])
-                        and row["hwinfo_poll_unix_s"] > samples[-3]["hwinfo_poll_unix_s"]):
-                    return True
-                sleep(1)
-            return False
+            live.passive_gate(guard, samples)
         finally:
             (directory / "cooldown.json").write_text(json.dumps(samples, indent=2) + "\n")
 
@@ -51,16 +39,13 @@ def run(build: Path, root: Path, completed=(), pacing=False, practical=None) -> 
                 case = directory / (f"{seconds}s_{width}_q{depth}" + (f"_cap{cap}" if pacing or practical else ""))
                 case.mkdir()
                 try:
-                    ready = cooled(case)
+                    cooled(case)
                 except (RuntimeError, OSError) as error:
                     record = dict(utc=datetime.now(UTC).isoformat(), status="thermal_stop", error=str(error),
                                   stage="cooldown", workload_started=False, exit_code=4)
                     (case / "attempt.json").write_text(json.dumps(record, indent=2) + "\n")
                     print(f"Stopped at {case}: {error}")
                     return 4
-                if not ready:
-                    print(f"Still above cooldown target at {case}.")
-                    return 3
                 started = datetime.now(UTC).isoformat()
                 code = subprocess.call(command + ["sustained", "--output-dir", str(case),
                                                   "--duration", str(seconds), "--width", str(width),
