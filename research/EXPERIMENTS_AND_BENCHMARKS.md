@@ -198,3 +198,41 @@ each blocking inference and A0's combined copies separately. It excludes
 gate messages, setup, pattern generation and verification. This is a
 feasibility probe, insufficient for an adoption decision on performance.
 See [results](../docs/BENCHMARKS.md#cross-adapter-heap-feasibility).
+
+### ESPCN clamp experiment
+
+[Script](experiments/espcn_clamp.py) and [two static IR pairs](experiments/clamp_ir/)
+derived from [ESPCN x2 release 1.0.0](../artifacts/espcn_x2/provenance.json)
+under the [original license](../artifacts/espcn_x2/LICENSE).
+The only functional edit replaces DepthToSpace → max(0,x) → min(1,x)
+with Clamp(0,1) → DepthToSpace. A scalar function commutes with this
+fixed permutation. NCHW input, depth-first mode, block size two and
+FP32 weights are preserved. The clip still processes 4HW values.
+
+Run `python -B research/experiments/espcn_clamp.py` to reload and check
+the committed candidate. The initial export used
+`python -B research/experiments/espcn_clamp.py --export --blocked-by results/native_runtime/cross_adapter_20261218T082438.234369Z.json`.
+Export requires absent destination files. It uses ov.serialize to avoid
+default weight compression. XML node IDs can vary across exports.
+The report includes file hashes and original versus candidate graph data.
+
+The OpenVINO reference evaluator could evaluate both tails, but failed on
+the first Convolution of the complete original. The software check therefore
+compares the imported and reloaded tails with a separate NumPy permutation
+and clipping oracle at both static sizes. A small second check reads each
+graph's own weights and biases into the same NumPy cross-correlation and
+Tanh implementation. This shared prefix can mask a common error. Separate
+tail evaluations feed sequential and live BT.601 reconstruction with cubic
+chroma and unchanged rounding. Require exact finite Y, BGR and consecutive
+frame differences. Reject stale or corrupt output, including subpixel swaps.
+These are software comparisons, not full-resolution compiled inference.
+
+Only for a future authorized, safely gated campaign, `--npu` runs a fixed-order
+screen at each resolution. It requires fresh passive readings and 25 seconds
+between arms. It stops on reduction, telemetry failure, mismatch or device
+substitution. Four changing frames warm up each arm. Compare against stored
+blocking baseline Y and BGR, then time 24 synchronous requests on the last
+preprocessed frame. Throughput excludes preprocessing and reconstruction.
+Working sets include reference storage. This single pair cannot establish
+repeatability. Retain production until matched replicated device evidence
+shows a useful improvement with exact output.

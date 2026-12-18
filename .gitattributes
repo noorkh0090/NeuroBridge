@@ -3,3 +3,5 @@
 /artifacts/benchmark_model/*/model.bin binary
 /artifacts/benchmark_model/*/*.fp16 binary
 /artifacts/espcn_x2/*.onnx binary
+/research/experiments/clamp_ir/*.xml -text whitespace=trailing-space,space-before-tab,cr-at-eol
+/research/experiments/clamp_ir/*.bin binary

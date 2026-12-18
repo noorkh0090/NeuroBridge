@@ -1,0 +1,1277 @@
+{
+  "utc": "2026-12-18T08:38:20.068845+00:00",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "python": "3.14.7",
+  "original_sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044",
+  "onnx_bytes": 86884,
+  "graph_order": [
+    "original",
+    "clamp_before_shuffle"
+  ],
+  "software": [
+    {
+      "input_wh": [
+        640,
+        360
+      ],
+      "original_ir": {
+        ".xml": {
+          "bytes": 26728,
+          "sha256": "41c4dbdb2809833260b0be4108b59ab544a0d3cc24ce22743e0a9b1487b38923"
+        },
+        ".bin": {
+          "bytes": 85184,
+          "sha256": "85cd8e0633c31f69f5aa198f6c32ed1c1182957ee75258704f8e459f1c0ba252"
+        }
+      },
+      "candidate_ir": {
+        ".xml": {
+          "bytes": 24955,
+          "sha256": "a96623911afd802521ef1396c2321579c50d7f4f325041a14d7b4bb51344e26e"
+        },
+        ".bin": {
+          "bytes": 85176,
+          "sha256": "4d4e12f84d92142f1b4fac6fa97fe86d6ec2ccd5d093bd44b34d013ceac2996c"
+        }
+      },
+      "imported_ops": [
+        {
+          "Parameter": 1,
+          "Result": 1,
+          "Minimum": 1,
+          "Maximum": 1,
+          "DepthToSpace": 1,
+          "Add": 3,
+          "Reshape": 3,
+          "Concat": 3,
+          "Broadcast": 3,
+          "Subtract": 3,
+          "Constant": 17,
+          "ShapeOf": 6,
+          "Convolution": 3,
+          "Tanh": 2
+        },
+        {
+          "Parameter": 1,
+          "Result": 1,
+          "DepthToSpace": 1,
+          "Clamp": 1,
+          "Add": 3,
+          "Reshape": 3,
+          "Concat": 3,
+          "Broadcast": 3,
+          "Subtract": 3,
+          "Constant": 15,
+          "ShapeOf": 6,
+          "Convolution": 3,
+          "Tanh": 2
+        }
+      ],
+      "save_model_no_compression_ops": {
+        "Parameter": 1,
+        "Result": 1,
+        "Minimum": 1,
+        "Maximum": 1,
+        "DepthToSpace": 1,
+        "Add": 3,
+        "Reshape": 3,
+        "Concat": 3,
+        "Broadcast": 3,
+        "Subtract": 3,
+        "Constant": 17,
+        "ShapeOf": 6,
+        "Convolution": 3,
+        "Tanh": 2
+      },
+      "folded_graphs": [
+        {
+          "operators": {
+            "Parameter": 1,
+            "Constant": 8,
+            "Convolution": 3,
+            "Add": 3,
+            "Tanh": 2,
+            "DepthToSpace": 1,
+            "Maximum": 1,
+            "Minimum": 1,
+            "Result": 1
+          },
+          "layers": [
+            {
+              "op": "Parameter",
+              "shape": [
+                1,
+                1,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 921600
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                64,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 58982400,
+              "weights": [
+                64,
+                1,
+                5,
+                5
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  2,
+                  2
+                ],
+                "pads_end": [
+                  2,
+                  2
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 368640000
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                64,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 58982400
+            },
+            {
+              "op": "Tanh",
+              "shape": [
+                1,
+                64,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 58982400
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                32,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 29491200,
+              "weights": [
+                32,
+                64,
+                3,
+                3
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  1,
+                  1
+                ],
+                "pads_end": [
+                  1,
+                  1
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 4246732800
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                32,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 29491200
+            },
+            {
+              "op": "Tanh",
+              "shape": [
+                1,
+                32,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 29491200
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                4,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400,
+              "weights": [
+                4,
+                32,
+                3,
+                3
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  1,
+                  1
+                ],
+                "pads_end": [
+                  1,
+                  1
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 265420800
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                4,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400
+            },
+            {
+              "op": "DepthToSpace",
+              "shape": [
+                1,
+                1,
+                720,
+                1280
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400,
+              "attributes": {
+                "block_size": 2,
+                "mode": "depth_first"
+              }
+            },
+            {
+              "op": "Maximum",
+              "shape": [
+                1,
+                1,
+                720,
+                1280
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400
+            },
+            {
+              "op": "Minimum",
+              "shape": [
+                1,
+                1,
+                720,
+                1280
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400
+            },
+            {
+              "op": "Result",
+              "shape": [
+                1,
+                1,
+                720,
+                1280
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400
+            }
+          ],
+          "convolution_macs": 4880793600
+        },
+        {
+          "operators": {
+            "Parameter": 1,
+            "Constant": 6,
+            "Convolution": 3,
+            "Add": 3,
+            "Tanh": 2,
+            "Clamp": 1,
+            "DepthToSpace": 1,
+            "Result": 1
+          },
+          "layers": [
+            {
+              "op": "Parameter",
+              "shape": [
+                1,
+                1,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 921600
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                64,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 58982400,
+              "weights": [
+                64,
+                1,
+                5,
+                5
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  2,
+                  2
+                ],
+                "pads_end": [
+                  2,
+                  2
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 368640000
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                64,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 58982400
+            },
+            {
+              "op": "Tanh",
+              "shape": [
+                1,
+                64,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 58982400
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                32,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 29491200,
+              "weights": [
+                32,
+                64,
+                3,
+                3
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  1,
+                  1
+                ],
+                "pads_end": [
+                  1,
+                  1
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 4246732800
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                32,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 29491200
+            },
+            {
+              "op": "Tanh",
+              "shape": [
+                1,
+                32,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 29491200
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                4,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400,
+              "weights": [
+                4,
+                32,
+                3,
+                3
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  1,
+                  1
+                ],
+                "pads_end": [
+                  1,
+                  1
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 265420800
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                4,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400
+            },
+            {
+              "op": "Clamp",
+              "shape": [
+                1,
+                4,
+                360,
+                640
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400,
+              "attributes": {
+                "min": 0.0,
+                "max": 1.0
+              }
+            },
+            {
+              "op": "DepthToSpace",
+              "shape": [
+                1,
+                1,
+                720,
+                1280
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400,
+              "attributes": {
+                "block_size": 2,
+                "mode": "depth_first"
+              }
+            },
+            {
+              "op": "Result",
+              "shape": [
+                1,
+                1,
+                720,
+                1280
+              ],
+              "type": "f32",
+              "logical_bytes": 3686400
+            }
+          ],
+          "convolution_macs": 4880793600
+        }
+      ],
+      "parameter_bytes": 85136,
+      "exact_parameters": true,
+      "tail": {
+        "elements": 921600,
+        "max_abs_error": 0,
+        "negative_detected": true
+      },
+      "motion_32x20": [
+        {
+          "frame": 0,
+          "luma_max_abs_error": 0,
+          "bgr_mismatches": 0,
+          "delta_mismatches": null,
+          "clipped": 55,
+          "vs_original": {
+            "psnr_db": null,
+            "ssim": 1.0,
+            "identical_to_reference": true
+          },
+          "both_vs_hr": {
+            "psnr_db": 13.53615818686462,
+            "ssim": 0.7425643589891451,
+            "identical_to_reference": false
+          }
+        },
+        {
+          "frame": 1,
+          "luma_max_abs_error": 0,
+          "bgr_mismatches": 0,
+          "delta_mismatches": 0,
+          "clipped": 42,
+          "vs_original": {
+            "psnr_db": null,
+            "ssim": 1.0,
+            "identical_to_reference": true
+          },
+          "both_vs_hr": {
+            "psnr_db": 13.431682212677224,
+            "ssim": 0.7394915315171134,
+            "identical_to_reference": false
+          }
+        },
+        {
+          "frame": 2,
+          "luma_max_abs_error": 0,
+          "bgr_mismatches": 0,
+          "delta_mismatches": 0,
+          "clipped": 61,
+          "vs_original": {
+            "psnr_db": null,
+            "ssim": 1.0,
+            "identical_to_reference": true
+          },
+          "both_vs_hr": {
+            "psnr_db": 13.2872477358346,
+            "ssim": 0.7157469912917414,
+            "identical_to_reference": false
+          }
+        },
+        {
+          "frame": 3,
+          "luma_max_abs_error": 0,
+          "bgr_mismatches": 0,
+          "delta_mismatches": 0,
+          "clipped": 47,
+          "vs_original": {
+            "psnr_db": null,
+            "ssim": 1.0,
+            "identical_to_reference": true
+          },
+          "both_vs_hr": {
+            "psnr_db": 13.181936790426441,
+            "ssim": 0.7206247304600973,
+            "identical_to_reference": false
+          }
+        }
+      ]
+    },
+    {
+      "input_wh": [
+        960,
+        540
+      ],
+      "original_ir": {
+        ".xml": {
+          "bytes": 26856,
+          "sha256": "a608905abe296dfc9ed2cae3b644736d00d7557ee76981f9df916388e2257ee2"
+        },
+        ".bin": {
+          "bytes": 85184,
+          "sha256": "85cd8e0633c31f69f5aa198f6c32ed1c1182957ee75258704f8e459f1c0ba252"
+        }
+      },
+      "candidate_ir": {
+        ".xml": {
+          "bytes": 25075,
+          "sha256": "373be3000f8dc95721bad50faab18c5d292641c3331f7b90334ddb29a40c3e39"
+        },
+        ".bin": {
+          "bytes": 85176,
+          "sha256": "4d4e12f84d92142f1b4fac6fa97fe86d6ec2ccd5d093bd44b34d013ceac2996c"
+        }
+      },
+      "imported_ops": [
+        {
+          "Parameter": 1,
+          "Result": 1,
+          "Minimum": 1,
+          "Maximum": 1,
+          "DepthToSpace": 1,
+          "Add": 3,
+          "Reshape": 3,
+          "Concat": 3,
+          "Broadcast": 3,
+          "Subtract": 3,
+          "Constant": 17,
+          "ShapeOf": 6,
+          "Convolution": 3,
+          "Tanh": 2
+        },
+        {
+          "Parameter": 1,
+          "Result": 1,
+          "DepthToSpace": 1,
+          "Clamp": 1,
+          "Add": 3,
+          "Reshape": 3,
+          "Concat": 3,
+          "Broadcast": 3,
+          "Subtract": 3,
+          "Constant": 15,
+          "ShapeOf": 6,
+          "Convolution": 3,
+          "Tanh": 2
+        }
+      ],
+      "save_model_no_compression_ops": {
+        "Parameter": 1,
+        "Result": 1,
+        "Minimum": 1,
+        "Maximum": 1,
+        "DepthToSpace": 1,
+        "Add": 3,
+        "Reshape": 3,
+        "Concat": 3,
+        "Broadcast": 3,
+        "Subtract": 3,
+        "Constant": 17,
+        "ShapeOf": 6,
+        "Convolution": 3,
+        "Tanh": 2
+      },
+      "folded_graphs": [
+        {
+          "operators": {
+            "Parameter": 1,
+            "Constant": 8,
+            "Convolution": 3,
+            "Add": 3,
+            "Tanh": 2,
+            "DepthToSpace": 1,
+            "Maximum": 1,
+            "Minimum": 1,
+            "Result": 1
+          },
+          "layers": [
+            {
+              "op": "Parameter",
+              "shape": [
+                1,
+                1,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 2073600
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                64,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 132710400,
+              "weights": [
+                64,
+                1,
+                5,
+                5
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  2,
+                  2
+                ],
+                "pads_end": [
+                  2,
+                  2
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 829440000
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                64,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 132710400
+            },
+            {
+              "op": "Tanh",
+              "shape": [
+                1,
+                64,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 132710400
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                32,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 66355200,
+              "weights": [
+                32,
+                64,
+                3,
+                3
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  1,
+                  1
+                ],
+                "pads_end": [
+                  1,
+                  1
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 9555148800
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                32,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 66355200
+            },
+            {
+              "op": "Tanh",
+              "shape": [
+                1,
+                32,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 66355200
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                4,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400,
+              "weights": [
+                4,
+                32,
+                3,
+                3
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  1,
+                  1
+                ],
+                "pads_end": [
+                  1,
+                  1
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 597196800
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                4,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400
+            },
+            {
+              "op": "DepthToSpace",
+              "shape": [
+                1,
+                1,
+                1080,
+                1920
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400,
+              "attributes": {
+                "block_size": 2,
+                "mode": "depth_first"
+              }
+            },
+            {
+              "op": "Maximum",
+              "shape": [
+                1,
+                1,
+                1080,
+                1920
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400
+            },
+            {
+              "op": "Minimum",
+              "shape": [
+                1,
+                1,
+                1080,
+                1920
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400
+            },
+            {
+              "op": "Result",
+              "shape": [
+                1,
+                1,
+                1080,
+                1920
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400
+            }
+          ],
+          "convolution_macs": 10981785600
+        },
+        {
+          "operators": {
+            "Parameter": 1,
+            "Constant": 6,
+            "Convolution": 3,
+            "Add": 3,
+            "Tanh": 2,
+            "Clamp": 1,
+            "DepthToSpace": 1,
+            "Result": 1
+          },
+          "layers": [
+            {
+              "op": "Parameter",
+              "shape": [
+                1,
+                1,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 2073600
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                64,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 132710400,
+              "weights": [
+                64,
+                1,
+                5,
+                5
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  2,
+                  2
+                ],
+                "pads_end": [
+                  2,
+                  2
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 829440000
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                64,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 132710400
+            },
+            {
+              "op": "Tanh",
+              "shape": [
+                1,
+                64,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 132710400
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                32,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 66355200,
+              "weights": [
+                32,
+                64,
+                3,
+                3
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  1,
+                  1
+                ],
+                "pads_end": [
+                  1,
+                  1
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 9555148800
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                32,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 66355200
+            },
+            {
+              "op": "Tanh",
+              "shape": [
+                1,
+                32,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 66355200
+            },
+            {
+              "op": "Convolution",
+              "shape": [
+                1,
+                4,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400,
+              "weights": [
+                4,
+                32,
+                3,
+                3
+              ],
+              "attributes": {
+                "strides": [
+                  1,
+                  1
+                ],
+                "dilations": [
+                  1,
+                  1
+                ],
+                "pads_begin": [
+                  1,
+                  1
+                ],
+                "pads_end": [
+                  1,
+                  1
+                ],
+                "auto_pad": "explicit"
+              },
+              "macs": 597196800
+            },
+            {
+              "op": "Add",
+              "shape": [
+                1,
+                4,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400
+            },
+            {
+              "op": "Clamp",
+              "shape": [
+                1,
+                4,
+                540,
+                960
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400,
+              "attributes": {
+                "min": 0.0,
+                "max": 1.0
+              }
+            },
+            {
+              "op": "DepthToSpace",
+              "shape": [
+                1,
+                1,
+                1080,
+                1920
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400,
+              "attributes": {
+                "block_size": 2,
+                "mode": "depth_first"
+              }
+            },
+            {
+              "op": "Result",
+              "shape": [
+                1,
+                1,
+                1080,
+                1920
+              ],
+              "type": "f32",
+              "logical_bytes": 8294400
+            }
+          ],
+          "convolution_macs": 10981785600
+        }
+      ],
+      "parameter_bytes": 85136,
+      "exact_parameters": true,
+      "tail": {
+        "elements": 2073600,
+        "max_abs_error": 0,
+        "negative_detected": true
+      },
+      "motion_32x20": [
+        {
+          "frame": 0,
+          "luma_max_abs_error": 0,
+          "bgr_mismatches": 0,
+          "delta_mismatches": null,
+          "clipped": 55,
+          "vs_original": {
+            "psnr_db": null,
+            "ssim": 1.0,
+            "identical_to_reference": true
+          },
+          "both_vs_hr": {
+            "psnr_db": 13.53615818686462,
+            "ssim": 0.7425643589891451,
+            "identical_to_reference": false
+          }
+        },
+        {
+          "frame": 1,
+          "luma_max_abs_error": 0,
+          "bgr_mismatches": 0,
+          "delta_mismatches": 0,
+          "clipped": 42,
+          "vs_original": {
+            "psnr_db": null,
+            "ssim": 1.0,
+            "identical_to_reference": true
+          },
+          "both_vs_hr": {
+            "psnr_db": 13.431682212677224,
+            "ssim": 0.7394915315171134,
+            "identical_to_reference": false
+          }
+        },
+        {
+          "frame": 2,
+          "luma_max_abs_error": 0,
+          "bgr_mismatches": 0,
+          "delta_mismatches": 0,
+          "clipped": 61,
+          "vs_original": {
+            "psnr_db": null,
+            "ssim": 1.0,
+            "identical_to_reference": true
+          },
+          "both_vs_hr": {
+            "psnr_db": 13.2872477358346,
+            "ssim": 0.7157469912917414,
+            "identical_to_reference": false
+          }
+        },
+        {
+          "frame": 3,
+          "luma_max_abs_error": 0,
+          "bgr_mismatches": 0,
+          "delta_mismatches": 0,
+          "clipped": 47,
+          "vs_original": {
+            "psnr_db": null,
+            "ssim": 1.0,
+            "identical_to_reference": true
+          },
+          "both_vs_hr": {
+            "psnr_db": 13.181936790426441,
+            "ssim": 0.7206247304600973,
+            "identical_to_reference": false
+          }
+        }
+      ]
+    }
+  ],
+  "device_trials": [],
+  "npu": "blocked",
+  "internal_precision": null,
+  "decision": "retain original",
+  "prior_gate": "cross_adapter_20261218T082438.234369Z.json",
+  "reason": "RuntimeError: Thermal safety unavailable: HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support."
+}

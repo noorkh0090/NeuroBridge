@@ -121,3 +121,52 @@ Requests and imported tensors unwind before the owned NT handle closes,
 then the placed buffer, heap and device release. The same ordering applies
 on exceptions. No independent cross-API cache-coherence guarantee or
 driver-internal copy trace is available.
+
+### ESPCN precision and fusion evidence
+
+The [pinned Apache-2.0 model](../artifacts/espcn_x2/provenance.json)
+has SHA-256 `6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044`.
+The production path in `07_async_upscaling.allocate` reshapes it to static
+NCHW, selects NPU with LATENCY and checks execution devices. No precision
+override is supplied. FP32 describes the graph's 21,284 trained values
+and external luma tensors. It cannot establish instruction precision.
+
+Evidence in [snapshot O](references.md) and the installed 2026.5.1 API:
+
+- The installed bindings expose PERFORMANCE_HINT, OPTIMIZATION_CAPABILITIES
+  and INFERENCE_PRECISION_HINT. The NPU header declares NPU_COMPILER_TYPE.
+  Snapshot N `src/plugin/src/plugin_property_manager.cpp` 797 advertises FP16,
+  INT8 and export/import. `src/al/include/intel_npu/config/options.hpp` 51–77
+  defaults the precision option to f16 and validates f16 or i8.
+  `tests/functional/internal/plugin/test_properties.cpp` 111 registers the option.
+  Availability depends on compiler support, including the driver adapter
+  version check in `src/compiler_adapter/src/driver_compiler_adapter.cpp` 50.
+  The local device guide D `npu-device.rst` 107–111 describes FP16 hardware
+  computation and quantized support. See the Meteor Lake compiler caveat above.
+  Live supported values, compiler selection and per-layer execution remain unknown.
+- ONNX import exposes bias reshapes and adds, DepthToSpace and scalar-first
+  Maximum/Minimum for Clip. There are no explicit activation Converts.
+  Static reshape alone leaves shape arithmetic. In this wheel, saving with
+  FP16 compression disabled and reloading preserved baseline op counts.
+  An explicit ConstantFolding pass on inspection copies resolves the bias
+  shape subgraphs. The generic common optimization pipeline registers folding
+  and a DepthToSpace conversion matcher in
+  `src/common/transformations/src/transformations/common_optimizations/common_optimizations.cpp`
+  186–225. The adjacent `clamp_fusion.cpp` 26–53 matches scalar bounds on
+  the right. The imported order differs. Automatic canonicalization or
+  backend fusion may still erase any advantage.
+- N `src/compiler_adapter/src/model_serializer.cpp` 307–326 conditionally
+  downgrades Interpolate and eliminates Identity for compatibility. Neither
+  op occurs here. Driver graph lowering is opaque. Intel's
+  `tests/functional/behavior/dynamic_host_pipeline/espcn_x2_model.hpp`
+  uses generated weights, ReLU and a different shuffle/activation sequence.
+  It cannot validate this checkpoint.
+
+| Rank | Change | Potential gain and tradeoff |
+|---|---|---|
+| 1 | Move scalar clipping before pixel shuffle | Exact for finite values, small change. One fewer pointwise node and an opportunity to fuse clipping into the final convolution. Benefit could vanish after lowering. |
+| 2 | Pre-fold static bias shape arithmetic | Exact and simple, likely only setup savings if compilation already folds constants. |
+| 3 | FP16 ports or weight storage | Half the corresponding logical bytes. Extra host conversions and rounding risk. Existing internal FP16 may limit compute benefit. |
+| 4 | Calibrated INT8 | Targets the dominant convolution, high calibration and quality risk. Requires representative data, supported quantized lowering and independent validation of edges and motion. A precision hint alone cannot establish quantization. |
+
+Only rank 1 is a candidate. The other rows are untested alternatives.

@@ -1251,3 +1251,43 @@ visibility and timing remain unverified. A1 omits explicit intermediate
 application copies by design. Physical zero-copy remains unproven.
 Keep staged A0. No ESPCN or live integration was attempted.
 [Build and protocol](../research/EXPERIMENTS_AND_BENCHMARKS.md#shared-heap-feasibility-protocol).
+
+### ESPCN clamp before pixel shuffle
+
+Historical [Q2 live data](../results/pacing/stability_20261212T055900.035864Z)
+showed mean / p95 submission-to-callback latency of 9.55 / 11.07 ms
+at 640×360 (498 frames) and 30.76 / 38.49 ms at 960×540 (290).
+The latter session changed admission rate. These are context only.
+
+[Offline report](../results/native_runtime/espcn_clamp_20261218T083820.068845Z.json)
+and [reproduction](../research/EXPERIMENTS_AND_BENCHMARKS.md#espcn-clamp-experiment).
+
+| Static input | Output | Dense convolution MACs, both | Logical FP32 outputs of conv 1 / 2 / 3, bytes | Control / candidate IR bytes |
+|---|---|---:|---|---:|
+| 640×360 | 1280×720 | 4,880,793,600 | 58,982,400 / 29,491,200 / 3,686,400 | 111,912 / 110,131 |
+| 960×540 | 1920×1080 | 10,981,785,600 | 132,710,400 / 66,355,200 / 8,294,400 | 112,040 / 110,251 |
+
+Per low-resolution pixel, 5×5 (1→64), 3×3 (64→32) and 3×3 (32→4)
+cost 1,600 + 18,432 + 1,152 MACs, including padded positions.
+The middle layer accounts for 87.0%. Bias adds cover 100 channels and
+Tanh covers the first 96. DepthToSpace permutes four channels into one.
+Logical sizes exclude tiling, fusion and allocator overhead. The candidate
+reduces imported nodes from 48 to 45 including two scalar constants.
+Each IR retains 85,136 trained FP32 bytes. The ONNX source is 86,884 bytes.
+The roughly 1.6% smaller IR does not imply faster execution.
+
+All 2,995,200 static tail values matched exactly. Both IRs also passed the
+same four moving 32×20 HUD frames with saturated colors, thin lines and
+text. Against original reconstruction, SSIM was 1, PSNR infinite (JSON
+null for zero MSE), and there were zero BGR or temporal delta mismatches.
+Against the synthetic 64×40 high-resolution targets both scored
+13.18–13.54 dB and SSIM 0.716–0.743. Fine alternating lines are lost
+during area downsampling. This small stress fixture cannot predict
+general image quality. Corrupted outputs and swapped subpixels were detected.
+
+The [prior failed gate](../results/native_runtime/cross_adapter_20261218T082438.234369Z.json)
+reported HWiNFO SM2 unavailable. No new preflight or device work ran.
+NPU correctness, compile time, working set, throughput and latency changes
+remain unmeasured. Keep the original model. Regression commands
+`python -B -m unittest discover -s research/experiments` and
+`python -B -m unittest discover -s experiments/tests` passed 31 and 37 tests.
