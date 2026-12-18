@@ -3,7 +3,7 @@
 **Wait before playing.** The last check reached 102°C. Resume only after
 the emergency clears and the controlled 720p tests pass. Game support is unverified.
 
-1. Open the game offline in **Windowed** mode at **640×360**. If unavailable, stop.
+1. Open the game offline in **Windowed** mode at a size below. Use the matching input in step 3.
 2. In PowerShell at the project root, list the window titles.
 
    ```powershell
@@ -16,7 +16,16 @@ the emergency clears and the controlled 720p tests pass. Game support is unverif
    python -B experiments/08_live_upscaling.py --window-title "ELDEN RING" --input-resolution 640x360 --processing-cap 30 --seconds 10 --stats
    ```
 
-Expect a borderless **1280×720** preview. If the captured size differs, stop.
+| Input | 2x output |
+| --- | --- |
+| 640x360 | 1280x720 |
+| 960x540 | 1920x1080 |
+| 1280x720 | 2560x1440 |
+| 1600x900 | 3200x1800 |
+
+Change only `--input-resolution 640x360` to match your window.
+Larger sizes need more memory and separate NPU validation.
+Expect a borderless preview. If the captured size differs, stop.
 **Exit early with Ctrl+Alt+F10** or Ctrl+C in PowerShell.
 
 <details>
@@ -40,8 +49,8 @@ or capture is disallowed. This protocol launches nothing.
 
 ## First manual trial
 
-Offline checks on the launcher passed 62 experiment tests and 41 research
-tests. Release capture, presenter and both color targets built. Compile-time
+Offline checks on the launcher passed 62 experiment tests and 42 research
+tests. Both larger sizes passed offline shape and Q1 color equivalence checks. Release capture, presenter and both color targets built. Compile-time
 checks covered 16:9, wide and negative-origin monitor rectangles. Tests used
 mock windows and exit statuses, checked unsupported sizes before inference,
 and exercised existing child shutdown and request lifetime tests. No actual

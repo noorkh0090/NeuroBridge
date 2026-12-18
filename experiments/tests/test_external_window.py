@@ -48,7 +48,8 @@ class ExternalWindowTest(unittest.TestCase):
             exe = str(Path(__file__).resolve())
             base = ["live", "--window-title", "Source", "--output-dir", tmp,
                     "--capture-exe", exe, "--presenter-exe", exe, "--processing-cap", "30", "--stats"]
-            for size, output in [("640x360", "1280x720"), ("960x540", "1920x1080")]:
+            for size, output in [("640x360", "1280x720"), ("960x540", "1920x1080"),
+                                 ("1280x720", "2560x1440"), ("1600x900", "3200x1800")]:
                 for flags, status, code in [([], "manual_exit", 0), (["--direct-bgr"], "source_closed", 0),
                                             (["--fused-color"], "source_unavailable", 7),
                                             (["--fused-color", "--direct-bgr"], "source_resized", 5)]:
@@ -106,6 +107,9 @@ class ExternalWindowTest(unittest.TestCase):
         model.reshape({0: [1, 1, 271, 481]})
         self.assertEqual(list(model.output().shape), [1, 1, 542, 962])
         self.assertEqual(model.output().element_type, live.ov.Type.f32)
+        for w, h in ((1280, 720), (1600, 900)):
+            model.reshape({0: [1, 1, h, w]})
+            self.assertEqual(list(model.output().shape), [1, 1, 2*h, 2*w])
 
     def test_selector_requires_choice_and_rejects_presenter(self):
         def name(hwnd, buffer, _length):

@@ -504,7 +504,8 @@ Settings arguments(int argc, wchar_t** argv) {
                 "Select 640x360 or 1280x720.");
     else
         require(s.width >= 16 && s.height >= 16 && s.width <= 1920 && s.height <= 1080 &&
-                s.width * s.height <= 1024 * 1024 && (!s.fixture_source || (s.width >= 400 && s.height >= 160)),
+                (s.width * s.height <= 1024 * 1024 || (s.width == 1600 && s.height == 900)) &&
+                (!s.fixture_source || (s.width >= 400 && s.height >= 160)),
                 "Unsupported static resolution.");
     require(s.fps == 30 || s.fps == 60, "Select 30 or 60 FPS.");
     require((s.target && s.seconds == 0) || (s.seconds >= 2 && s.seconds <= (s.fixture_source ? 90 : s.target ? 60 : 6)), "Duration is outside this mode's bounds.");

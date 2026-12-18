@@ -393,8 +393,8 @@ Listing only prints local titles. Keep that output private. Use the single
 | Option | Contract |
 | --- | --- |
 | `--window-title` | Unique case-insensitive title from the list. No substring selection. Enables the separate borderless output and Release paths. |
-| `--input-resolution` | Required WGC size, either 640x360 or 960x540. Alias for `--size`. |
-| `--output-resolution` | Optional assertion of 1280x720 or 1920x1080 respectively. Never changes the model scale. |
+| `--input-resolution` | Required WGC size, 640x360, 960x540, 1280x720 or 1600x900. Alias for `--size`. |
+| `--output-resolution` | Optional assertion of 1280x720, 1920x1080, 2560x1440 or 3200x1800 respectively. Never changes the model scale. |
 | `--processing-cap` | 0 (default uncapped), 30 or 45 NPU admissions/s. |
 | `--queue-depth` | 1 by default, or 2. |
 | `--seconds` | 2 to 60. Omit for continuous operation. |
@@ -429,7 +429,7 @@ python experiments/08_live_upscaling.py --capture-exe $capture --presenter-exe $
 Omitting it uses the size reported by WGC. This prototype preserves
 the static shape throughout the run and supports visible content
 from 16 × 16 through 1920 × 1080 within a 1,048,576-input-pixel
-budget. Device compilation and warm-up determine whether a shape
+budget, with a specific exception for 1600x900. Device compilation and warm-up determine whether a shape
 is supported. External benchmark sessions run for 2-60 seconds. Queue depths
 1 and 2 remain available. External windows supply their own pacing.
 
@@ -652,7 +652,7 @@ This creates timestamped synthetic JSON without opening devices.
 Prepared only. Do not run during this phase. On Windows x64 build the
 Release targets and verify the installed NumPy CPU flags include AVX2 and
 FMA3. The live launcher loads the DLL from build/Release relative to the
-repository. It accepts `--fused-color` in NPU mode at 640x360 or 960x540,
+repository. It accepts `--fused-color` in NPU mode at the four game sizes,
 Q1 or Q2. Without that flag the original OpenCV path remains selected.
 
 ~~~powershell

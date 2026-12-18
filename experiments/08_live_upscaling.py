@@ -387,8 +387,8 @@ def verify_output_sample(directory, marker, verification, width, height):
 
 def checked_size(size, requested=None):
     width, height = size
-    if not (16 <= width <= 1920 and 16 <= height <= 1080 and width * height <= image.MAX_PIXELS):
-        raise ValueError("Source dimensions exceed the static workspace (16x16 minimum, 1920x1080 and 1,048,576 pixels maximum).")
+    if not (16 <= width <= 1920 and 16 <= height <= 1080 and (width * height <= image.MAX_PIXELS or size == (1600, 900))):
+        raise ValueError("Source dimensions exceed the static workspace (16x16 minimum, 1920x1080 and 1,048,576 pixels maximum except 1600x900).")
     if requested is not None and requested != size:
         raise ValueError(f"Selected WGC content is {width}x{height}; the requested static size must match.")
     return width, height
@@ -411,7 +411,7 @@ def load_fused_kernel():
     return kernel
 
 
-FUSED_SIZES = ((640, 360), (960, 540))
+FUSED_SIZES = ((640, 360), (960, 540), (1280, 720), (1600, 900))
 TAIL = 16
 
 
@@ -744,7 +744,7 @@ def execute(args, directory, stop, result):
     result.update(resolution_wh=[width, height], output_resolution_wh=[width * 2, height * 2] if depth else None)
     if args.fused_color:
         if (width, height) not in FUSED_SIZES:
-            raise ValueError("--fused-color supports only 640x360 and 960x540.")
+            raise ValueError("--fused-color requires a supported game resolution.")
         load_fused_kernel()
     result["clock_verification"] = verify_clock()
     with ExitStack() as stack:
@@ -1047,9 +1047,9 @@ def main():
         args.borderless = True
         if args.seconds is None:
             args.continuous = True
-        outputs = {"640x360": "1280x720", "960x540": "1920x1080"}
+        outputs = {f"{w}x{h}": f"{2*w}x{2*h}" for w, h in FUSED_SIZES}
         if not args.size or args.size.lower() not in outputs:
-            parser.error("Game input must be 640x360 or 960x540.")
+            parser.error("Game input must be one of " + ", ".join(outputs))
         if args.output_resolution is not None and args.output_resolution.lower() != outputs[args.size.lower()]:
             parser.error("Game output must be exactly twice the selected input dimensions.")
     elif args.output_resolution is not None:

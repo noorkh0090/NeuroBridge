@@ -10,7 +10,7 @@ import numpy as np
 
 from color_memory import ROOT, gate, image, live
 
-SIZES = live.FUSED_SIZES
+SIZES = ((640, 360), (960, 540))  # Fixed Phase 38 reference corpus.
 TAIL = live.TAIL
 Fused = live.Fused
 

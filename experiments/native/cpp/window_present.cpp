@@ -512,7 +512,8 @@ int wmain(int argc, wchar_t** argv) {
             surface = {std::stoi(argv[5]), std::stoi(argv[6])};
             check(surface.width >= 32 && surface.width <= 3840 && surface.height >= 32 && surface.height <= 2160 &&
                   surface.width % 2 == 0 && surface.height % 2 == 0 &&
-                  size_t(surface.width) * surface.height <= 4 * 1024 * 1024, "Output dimensions exceed the workspace.");
+                  (size_t(surface.width) * surface.height <= 4 * 1024 * 1024 ||
+                   (surface.width == 3200 && surface.height == 1800)), "Output dimensions exceed the workspace.");
         }
         const HWND source = argc == 9 ? reinterpret_cast<HWND>(std::stoull(argv[8])) : nullptr;
         check(argc != 9 || IsWindow(source), "Invalid game source window.");

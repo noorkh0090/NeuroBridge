@@ -80,6 +80,11 @@ class Integrated(unittest.TestCase):
     def test_slots(self):
         self.assertEqual(len(list(validation())), 4)
 
+    def test_larger_game_sizes(self):
+        for size in ((1280, 720), (1600, 900)):
+            with self.subTest(size=size):
+                self.assertEqual(verify(*size, 1, False)["hashes"], verify(*size, 1, True)["hashes"])
+
     def test_unavailable(self):
         with patch.object(live.np, "_core", None), patch.object(live.ct, "CDLL") as load:
             with self.assertRaisesRegex(RuntimeError, "AVX2"):
