@@ -376,6 +376,39 @@ The mock request and presenter-timeout tests require no device
 work. Run them with
 `python -m unittest discover -s experiments/tests -p test_live_request_shutdown.py`.
 
+## External game mode
+
+This opt-in mode uses the existing live launcher. No game or live NPU trial
+has qualified. Read the [manual prerequisites](GAMING_TESTS.md#first-manual-trial)
+before starting capture. From the repository root with the configured build tree:
+
+~~~powershell
+cmake --build build --config Release --target native_window_capture native_window_present fused_color_test capture_color_test
+python -B experiments/08_live_upscaling.py --list-windows
+~~~
+
+Listing only prints local titles. Keep that output private. Use the single
+[trial command](GAMING_TESTS.md#first-manual-trial) with the exact title.
+
+| Option | Contract |
+| --- | --- |
+| `--window-title` | Unique case-insensitive title from the list. No substring selection. Enables the separate borderless output and Release paths. |
+| `--input-resolution` | Required WGC size, either 640x360 or 960x540. Alias for `--size`. |
+| `--output-resolution` | Optional assertion of 1280x720 or 1920x1080 respectively. Never changes the model scale. |
+| `--processing-cap` | 0 (default uncapped), 30 or 45 NPU admissions/s. |
+| `--queue-depth` | 1 by default, or 2. |
+| `--seconds` | 2 to 60. Omit for continuous operation. |
+| `--fused-color` | Opt in to the AVX2/FMA3 reconstruction DLL. |
+| `--direct-bgr` | Independently select BGR24-v1 capture. Both switches off keeps RGB24 and OpenCV reconstruction. |
+| `--stats` | Print the available summary at exit. Missing values show as n/a. |
+
+Ctrl+Alt+F10 requests a normal stop during capture. Registration failure
+aborts startup. Ctrl+C interrupts, including during setup. Source closure
+ends capture. A resize exits with code 5. Minimization, lost visibility
+or no surfaces for three seconds can end the session with code 7.
+Restore the source and explicitly select it again. See
+[measurement boundaries](ARCHITECTURE.md#external-game-presentation).
+
 ## Upscale a selected window
 
 Build both Release targets as described above. Open the source

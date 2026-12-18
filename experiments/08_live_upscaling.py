@@ -183,6 +183,8 @@ class Presenter:
             command += [str(width * 2), str(height * 2)]
             if args.borderless:
                 command.append("borderless")
+                if getattr(args, "window_title", None):
+                    command.append(str(args.window_handle))
         self.process = subprocess.Popen(command,
                                         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
         stack.callback(self.close)
@@ -721,10 +723,13 @@ def allocate_live(width, height, depth, fused):
 
 def execute(args, directory, stop, result):
     depth = args.queue_depth if args.mode == "npu" else 0
-    general = args.select_window or args.window_handle is not None
+    general = args.select_window or args.window_handle is not None or args.window_title is not None
     target = None
     if general:
-        if args.select_window:
+        if args.window_title:
+            target = window_selection.titled_window(args.window_title)
+            args.window_handle = target[0]
+        elif args.select_window:
             saved_handler = signal.signal(signal.SIGINT, signal.default_int_handler)
             try:
                 target = window_selection.choose_window()
@@ -777,6 +782,9 @@ def execute(args, directory, stop, result):
             result["warmup_ms"] = (perf_counter_ns() - started) / 1e6
         command = [str(args.capture_exe.resolve()), "--seconds", str(args.seconds),
                    "--output-dir", str(directory.resolve())]
+        if args.window_title:
+            command.append("--exit-hotkey")
+            print("Ctrl+Alt+F10 exits after capture starts. Ctrl+C interrupts.", flush=True)
         if target:
             command += ["--window-handle", str(target[0]), "--window-pid", str(target[1]),
                         "--width", str(width), "--height", str(height)]
@@ -880,7 +888,7 @@ def execute(args, directory, stop, result):
             raise RuntimeError("Expected exactly one native capture result.")
         native_path = native_results[0]
         native = json.loads(native_path.read_text(encoding="utf-8"))
-        stopped = general and native["status"] in ("source_resized", "source_closed", "source_unavailable")
+        stopped = general and native["status"] in ("source_resized", "source_closed", "source_unavailable", "manual_exit")
         guard.check()
         after = guard.read()
         guard.check()
@@ -975,9 +983,26 @@ def execute(args, directory, stop, result):
         result["status"] = native["status"] if stopped else "completed"
 
 
+def session_stats(result):
+    stages = result.get("latency_breakdown", {}).get("stage_ms", {})
+    resources = result.get("python_resource_usage", {}).get("summary", {})
+    metrics = {
+        "Captured/s": result.get("capture_sequence_fps"),
+        "Processed/s": result.get("processing_fps"),
+        "Submissions/s": result.get("dxgi_submissions_per_second"),
+        "NPU request ms": (stages.get("inference") or {}).get("mean"),
+        "Software age ms": (stages.get("dequeue_to_present_return") or {}).get("mean"),
+        "Input drops": result.get("dropped_before_accept"),
+        "Output drops": result.get("presentation", {}).get("dropped"),
+        "System CPU %": resources.get("system_cpu_utilization_percent", {}).get("mean"),
+    }
+    return " | ".join(f"{k} {v:.2f}" if isinstance(v, float) else f"{k} {v if v is not None else 'n/a'}"
+                      for k, v in metrics.items())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--capture-exe", required=True, type=Path)
+    parser.add_argument("--capture-exe", type=Path)
     parser.add_argument("--mode", choices=("capture", "bridge", "npu"), default="npu")
     parser.add_argument("--queue-depth", choices=(1, 2), default=1, type=int)
     parser.add_argument("--wait-diagnostics", action="store_true", help="Retain latest 2048 admission waits.")
@@ -996,12 +1021,41 @@ def main():
     parser.add_argument("--simulate-present-stall", action="store_true",
                         help="Pause native mailbox consumption briefly without blocking the device.")
     selected = parser.add_mutually_exclusive_group()
+    selected.add_argument("--list-windows", action="store_true", help="List visible titles without capturing.")
+    selected.add_argument("--window-title", help="Exact title for borderless game mode, ignoring case.")
     selected.add_argument("--select-window", action="store_true", help="Choose a visible window from a local list.")
     selected.add_argument("--window-handle", type=lambda value: int(value, 0), help="Explicit HWND for a known source.")
-    parser.add_argument("--size", metavar="WIDTHxHEIGHT", help="Require this exact WGC content size.")
+    parser.add_argument("--stats", action="store_true", help="Print a session summary on exit.")
+    parser.add_argument("--output-resolution", help="Require the exact 2x game output.")
+    parser.add_argument("--size", "--input-resolution", metavar="WIDTHxHEIGHT", help="Require this exact WGC content size.")
     parser.add_argument("--continuous", action="store_true")
     parser.add_argument("--borderless", action="store_true")
     args = parser.parse_args()
+    if args.list_windows:
+        try:
+            for _, _, title in window_selection.visible_windows():
+                print(title)
+        except (OSError, RuntimeError) as error:
+            parser.error(str(error))
+        return 0
+    if args.window_title is not None:
+        if not args.window_title.strip() or args.sample_image or args.simulate_present_stall:
+            parser.error("Game mode requires a title and excludes fixture options.")
+        release = Path(__file__).resolve().parents[1] / "build" / "Release"
+        args.capture_exe = args.capture_exe or release / "native_window_capture.exe"
+        args.presenter_exe = args.presenter_exe or release / "native_window_present.exe"
+        args.borderless = True
+        if args.seconds is None:
+            args.continuous = True
+        outputs = {"640x360": "1280x720", "960x540": "1920x1080"}
+        if not args.size or args.size.lower() not in outputs:
+            parser.error("Game input must be 640x360 or 960x540.")
+        if args.output_resolution is not None and args.output_resolution.lower() != outputs[args.size.lower()]:
+            parser.error("Game output must be exactly twice the selected input dimensions.")
+    elif args.output_resolution is not None:
+        parser.error("--output-resolution requires --window-title.")
+    if not args.capture_exe:
+        parser.error("--capture-exe is required outside game mode.")
     if args.adaptive and (args.mode != "npu" or args.queue_depth != 2):
         parser.error("--adaptive requires NPU mode and --queue-depth 2.")
     if args.fused_color and args.mode != "npu":
@@ -1012,7 +1066,7 @@ def main():
         parser.error("Early admission requires NPU mode.")
     if args.processing_cap and args.mode != "npu":
         parser.error("Processing caps require NPU mode.")
-    general = args.select_window or args.window_handle is not None
+    general = args.select_window or args.window_handle is not None or args.window_title is not None
     if general and (not args.presenter_exe or args.mode != "npu" or args.fps is not None):
         parser.error("External windows require the NPU presenter and use their own source pacing.")
     if not general and (args.fps is None or args.size is not None):
@@ -1091,6 +1145,8 @@ def main():
             json.dump(result, stream, indent=2, allow_nan=False)
             stream.write("\n")
     print(f"Live result: {directory / 'metrics.json'}", flush=True)
+    if args.stats:
+        print(session_stats(result))
     return code
 
 

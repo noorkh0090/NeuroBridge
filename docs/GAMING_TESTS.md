@@ -16,6 +16,54 @@ with the manual comparison under these conditions. Complete the controlled
 first. Stop if any stage fails, required thermal counters are unavailable,
 or capture is disallowed. This protocol launches nothing.
 
+## First manual trial
+
+Offline checks on the launcher passed 62 experiment tests and 41 research
+tests. Release capture, presenter and both color targets built. Compile-time
+checks covered 16:9, wide and negative-origin monitor rectangles. Tests used
+mock windows and exit statuses, checked unsupported sizes before inference,
+and exercised existing child shutdown and request lifetime tests. No actual
+foreground, hotkey, game, display or live NPU behavior was verified.
+
+~~~powershell
+python -B -m unittest discover -s experiments/tests
+python -B -m unittest discover -s research/experiments
+~~~
+
+**Deferred.** The [last passive observation](BENCHMARKS.md#phase-43-sensor-identity)
+reached 102 C. No game was opened. First resolve the emergency, pass the
+controlled checks above and verify this launcher with the external fixture,
+including visible output, hotkey, focus, aspect ratio and clean shutdown.
+If the watchdog fails or an emergency occurs, stop.
+
+Elden Ring is a candidate only. [Bandai Namco's PC graphics notes](https://www.bandainamcoent.com/news/elden-ring-patch-notes-v1-09)
+do not establish either required WGC size or capture compatibility.
+Use the game's own offline and windowed options if available. A compatible
+borderless source must meet the same size rule. Exclusive fullscreen is
+outside this mode. Keep game protections enabled. Do not force a size,
+modify game files or work around blocked capture.
+
+After [building and listing windows](USAGE.md#external-game-mode), confirm
+the actual title and select 640x360 if offered. Replace the example title
+below with the complete listed text. The command attaches to an already
+running window. It does not start the game.
+
+~~~powershell
+python -B experiments/08_live_upscaling.py --window-title "ELDEN RING" --input-resolution 640x360 --output-resolution 1280x720 --processing-cap 30 --queue-depth 1 --seconds 10 --stats
+~~~
+
+Windows borders and title bars can change the WGC dimensions. If the
+launcher reports a mismatch, the trial is unsupported at that size.
+960x540 to 1920x1080 requires separate qualification. Start with both
+experimental flags off. Use a controller and keep the game foreground.
+If Windows refuses the focus request, select the game with Alt+Tab.
+Expect a centered 16:9 preview on its initial monitor. Other desktop
+content can remain visible outside the preview. Clicks pass to underlying
+windows without coordinate conversion. Avoid pointer input outside the
+source. Stop with Ctrl+Alt+F10 or Ctrl+C on a blank or frozen picture,
+input loss, recursion or distortion. Check child exit and the saved
+metrics before any longer comparison.
+
 ## Prepare one reproducible scene
 
 1. Use the same laptop, AC supply, display, refresh rate and existing
@@ -55,7 +103,8 @@ an unmatched client size a native-resolution comparison.
 
 Use the same visible target area for C and D. If the game obscures the
 preview or loses focus, stop and record the failure. Do not judge quality
-from a partially occluded preview. Disable no protections. For D select
+from a partially occluded preview. Disable no protections. For the older
+resizable preview comparison below, record it as a separate mode. Select
 only the game from the numbered list and confirm the displayed size.
 For timed D runs use the command below, changing depth to 2 for D2.
 

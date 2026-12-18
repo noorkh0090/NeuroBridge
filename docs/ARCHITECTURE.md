@@ -507,6 +507,30 @@ and paint-based latency are explicitly unavailable. Capture-ID
 ordering, pixel/tensor contracts, and representative sequential
 verification are independent of that fixture instrumentation.
 
+### External game presentation
+
+Title selection reuses the visible top-level window filter. The selected
+HWND and owner PID pass to WGC. The output class is excluded. The capture
+worker observes owner changes and handles Ctrl+Alt+F10 in its existing
+message loop. A scoped registration releases the hotkey on exit. Manual
+exit returns through the normal request drain and mailbox accounting.
+The launcher checks the pinned model digest and NPU execution devices
+through experiment 07. Input size is checked before model allocation.
+
+Only title mode passes a source HWND to the presenter. The nonactivating
+topmost popup follows source foreground visibility. It uses Windows
+[layered window hit testing](https://learn.microsoft.com/en-us/windows/win32/winmsg/window-features#layered-windows)
+without hooks or input forwarding. The rectangle fits whole 16-by-9 units
+on the source monitor at startup. DXGI stretches the fixed 2x backbuffer to
+that rectangle. The monitor may therefore rescale the image. Verify actual
+layered flip-chain visibility and focus on hardware before use.
+
+The optional exit summary reuses session WGC sequence, output-ready and
+DXGI submission rates. Drops are separate before admission and in delivery.
+Retained mean latencies cover submission to NPU callback and WGC dequeue
+to Present return. CPU is the mean across retained system samples.
+These quantities cannot establish game FPS, scanout or input-to-photon delay.
+
 ## Future work
 
 - **AI Super Resolution** is an independent objective to reconstruct

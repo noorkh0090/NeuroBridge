@@ -30,7 +30,7 @@ def identity(hwnd):
     return pid.value
 
 
-def choose_window():
+def visible_windows():
     windows = []
 
     @WindowCallback
@@ -39,8 +39,9 @@ def choose_window():
             pid = identity(hwnd)
         except ValueError:
             return True
-        name = ct.create_unicode_buffer(256)
-        if get_title(hwnd, name, len(name)):
+        name = ct.create_unicode_buffer(1024)
+        # Never offer a truncated prefix as an exact title match.
+        if 0 < get_title(hwnd, name, len(name)) < len(name) - 1:
             title = "".join(ch if ch.isprintable() else " " for ch in name.value).strip()
             if title:
                 windows.append((hwnd, pid, title))
@@ -50,6 +51,22 @@ def choose_window():
         raise ct.WinError(ct.get_last_error())
     if not windows:
         raise RuntimeError("No eligible titled windows are visible on this desktop.")
+    return windows
+
+
+def titled_window(title):
+    matches = [(hwnd, pid) for hwnd, pid, name in visible_windows()
+               if name.casefold() == title.strip().casefold()]
+    if len(matches) != 1:
+        raise ValueError("Expected one exact visible title. Check --list-windows for missing or duplicate names.")
+    hwnd, pid = matches[0]
+    if identity(hwnd) != pid:
+        raise ValueError("The selected window changed owner.")
+    return hwnd, pid
+
+
+def choose_window():
+    windows = visible_windows()
     for index, (_, _, title) in enumerate(windows, 1):
         print(f"{index:>3}  {title}")
     try:

@@ -112,9 +112,21 @@ LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(window, msg, wp, lp);
 }
 
+// Both game outputs are 16:9. Fit whole multiples to avoid independent axis rounding.
+constexpr RECT game_rect(RECT monitor) {
+    const LONG units = std::min((monitor.right - monitor.left) / 16, (monitor.bottom - monitor.top) / 9);
+    const LONG left = monitor.left + (monitor.right - monitor.left - 16 * units) / 2;
+    const LONG top = monitor.top + (monitor.bottom - monitor.top - 9 * units) / 2;
+    return {left, top, left + 16 * units, top + 9 * units};
+}
+static_assert(game_rect({0, 0, 1920, 1080}).bottom == 1080);
+static_assert(game_rect({0, 0, 2560, 1080}).left == 320);
+static_assert(game_rect({-1280, 0, 0, 1024}).top == 152);
+static_assert(game_rect({-1280, 0, 0, 1024}).left == -1280);
+
 struct Window {
     HWND hwnd{};
-    Window(Size surface, bool general, bool borderless) {
+    Window(Size surface, bool general, bool borderless, HWND source) {
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         HINSTANCE instance = GetModuleHandleW(nullptr);
         WNDCLASSW cls{};
@@ -124,7 +136,13 @@ struct Window {
         check(RegisterClassW(&cls), "Could not register output window.");
         const DWORD style = borderless ? WS_POPUP : WS_OVERLAPPEDWINDOW;
         RECT rect{0, 0, surface.width, surface.height};
-        if (general) {
+        if (source) {
+            MONITORINFO monitor{sizeof(MONITORINFO)};
+            check(surface.width * 9 == surface.height * 16 &&
+                  GetMonitorInfoW(MonitorFromWindow(source, MONITOR_DEFAULTTONULL), &monitor),
+                  "Game output requires a 16:9 surface and visible source monitor.");
+            rect = game_rect(monitor.rcMonitor);
+        } else if (general) {
             RECT work{};
             if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0)) {
                 const auto scale = std::min({1.0, std::max(320L, work.right - work.left - 32) / double(surface.width),
@@ -135,11 +153,19 @@ struct Window {
         }
         AdjustWindowRect(&rect, style, FALSE);
         // Place the output next to the capture fixture. Capture remains bound to the source HWND.
-        hwnd = CreateWindowExW(WS_EX_NOACTIVATE, cls.lpszClassName, L"NeuroBridge ESPCN Output", style,
-            borderless ? 0 : general ? CW_USEDEFAULT : 647, borderless ? 0 : general ? CW_USEDEFAULT : 16,
+        // Layered + transparent lets pointer input reach the underlying desktop.
+        constexpr DWORD game_style = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TRANSPARENT;
+        const DWORD extended = WS_EX_NOACTIVATE | (source ? game_style : 0);
+        hwnd = CreateWindowExW(extended, cls.lpszClassName, L"NeuroBridge ESPCN Output", style,
+            source ? rect.left : borderless ? 0 : general ? CW_USEDEFAULT : 647,
+            source ? rect.top : borderless ? 0 : general ? CW_USEDEFAULT : 16,
             rect.right - rect.left, rect.bottom - rect.top, nullptr, nullptr, instance, nullptr);
         check(hwnd, "Could not create output window.");
-        ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        if (source && !SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA)) {
+            DestroyWindow(hwnd);
+            throw std::runtime_error("Could not configure click-through presentation.");
+        }
+        if (!source) ShowWindow(hwnd, SW_SHOWNOACTIVATE);
     }
     ~Window() { if (IsWindow(hwnd)) DestroyWindow(hwnd); }
 };
@@ -248,10 +274,10 @@ void save_bmp(const std::filesystem::path& path, const std::vector<uint8_t>& pix
 }
 
 int run(const std::wstring& name, const std::filesystem::path& output, bool image, bool simulate,
-        Size surface, bool general, bool borderless) {
+        Size surface, bool general, bool borderless, HWND source) {
     check(!std::filesystem::exists(output), "Presentation result already exists.");
     Mailbox mailbox(name, surface.bytes());
-    Window window(surface, general, borderless);
+    Window window(surface, general, borderless, source);
     Graphics gpu(window.hwnd, surface);
     ComPtr<ID3D11Texture2D> sample_staging;
     if (image) {
@@ -292,6 +318,11 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
             DispatchMessageW(&msg);
         }
         if (closed) break;
+        if (source) {
+            const bool show = GetForegroundWindow() == source && !IsIconic(source) && IsWindowVisible(source);
+            if (show != bool(IsWindowVisible(window.hwnd)))
+                ShowWindow(window.hwnd, show ? SW_SHOWNOACTIVATE : SW_HIDE);
+        }
         RECT current{};
         GetClientRect(window.hwnd, &current);
         if (current.right != earlier.right || current.bottom != earlier.bottom) ++client_size_changes;
@@ -474,8 +505,8 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
 
 int wmain(int argc, wchar_t** argv) {
     try {
-        check(argc == 5 || argc == 7 || (argc == 8 && std::wstring(argv[7]) == L"borderless"),
-              "Usage: native_window_present mailbox result-json sample(0/1) stall(0/1) [width height [borderless]]");
+        check(argc == 5 || argc == 7 || ((argc == 8 || argc == 9) && std::wstring(argv[7]) == L"borderless"),
+              "Usage: native_window_present mailbox result-json sample(0/1) stall(0/1) [width height [borderless [source-hwnd]]]");
         Size surface{};
         if (argc >= 7) {
             surface = {std::stoi(argv[5]), std::stoi(argv[6])};
@@ -483,8 +514,10 @@ int wmain(int argc, wchar_t** argv) {
                   surface.width % 2 == 0 && surface.height % 2 == 0 &&
                   size_t(surface.width) * surface.height <= 4 * 1024 * 1024, "Output dimensions exceed the workspace.");
         }
+        const HWND source = argc == 9 ? reinterpret_cast<HWND>(std::stoull(argv[8])) : nullptr;
+        check(argc != 9 || IsWindow(source), "Invalid game source window.");
         return run(argv[1], argv[2], std::wstring(argv[3]) == L"1", std::wstring(argv[4]) == L"1",
-                   surface, argc >= 7, argc == 8);
+                   surface, argc >= 7, argc >= 8, source);
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

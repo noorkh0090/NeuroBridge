@@ -3,7 +3,8 @@
 import ctypes as ct
 import hashlib
 import json
-from contextlib import ExitStack, redirect_stdout
+from contextlib import ExitStack, redirect_stdout, redirect_stderr
+from tempfile import TemporaryDirectory
 from importlib import import_module
 from io import StringIO
 from pathlib import Path
@@ -20,6 +21,73 @@ selection = live.window_selection
 
 
 class ExternalWindowTest(unittest.TestCase):
+    def test_title_requires_unique_exact_visible_owner(self):
+        windows = [(10, 11, "Game"), (20, 21, "Game guide")]
+        with patch.object(selection, "visible_windows", return_value=windows), \
+                patch.object(selection, "identity", return_value=11) as owner:
+            self.assertEqual(selection.titled_window("GAME"), (10, 11))
+            with self.assertRaises(ValueError):
+                selection.titled_window("gam")
+            owner.return_value = 12
+            with self.assertRaisesRegex(ValueError, "owner"):
+                selection.titled_window("Game")
+            windows.append((30, 31, "game"))
+            with self.assertRaisesRegex(ValueError, "exact"):
+                selection.titled_window("Game")
+
+    def test_list_does_not_capture(self):
+        with patch.object(sys, "argv", ["live", "--list-windows"]), \
+                patch.object(selection, "visible_windows", return_value=[(1, 2, "Source")]), \
+                patch.object(live, "execute") as execute, redirect_stdout(StringIO()) as output:
+            self.assertEqual(live.main(), 0)
+            execute.assert_not_called()
+            self.assertEqual(output.getvalue().strip(), "Source")
+
+    def test_game_configuration_and_exit_codes(self):
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            exe = str(Path(__file__).resolve())
+            base = ["live", "--window-title", "Source", "--output-dir", tmp,
+                    "--capture-exe", exe, "--presenter-exe", exe, "--processing-cap", "30", "--stats"]
+            for size, output in [("640x360", "1280x720"), ("960x540", "1920x1080")]:
+                for flags, status, code in [([], "manual_exit", 0), (["--direct-bgr"], "source_closed", 0),
+                                            (["--fused-color"], "source_unavailable", 7),
+                                            (["--fused-color", "--direct-bgr"], "source_resized", 5)]:
+                    def finish(args, directory, stop, result):
+                        self.assertEqual((args.mode, args.processing_cap, args.queue_depth), ("npu", 30, 1))
+                        self.assertTrue(args.borderless and args.continuous)
+                        self.assertEqual(args.direct_bgr, "--direct-bgr" in flags)
+                        self.assertEqual(args.fused_color, "--fused-color" in flags)
+                        result.update(status=status, changed_source_wh=[800, 600])
+                    argv = base + ["--input-resolution", size, "--output-resolution", output] + flags
+                    with patch.object(sys, "argv", argv), patch.object(live, "execute", finish):
+                        self.assertEqual(live.main(), code)
+            for flags in ([], ["--size", "800x600"], ["--size", "640x360", "--output-resolution", "1920x1080"],
+                          ["--size", "640x360", "--mode", "bridge"], ["--size", "640x360", "--sample-image"]):
+                with patch.object(sys, "argv", base + flags), patch.object(live, "execute") as run:
+                    with self.assertRaises(SystemExit):
+                        live.main()
+                    run.assert_not_called()
+
+    def test_game_size_mismatch_before_model_or_capture(self):
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+            argv = ["live", "--window-title", "Game", "--size", "640x360", "--seconds", "10",
+                    "--output-dir", tmp, "--capture-exe", __file__, "--presenter-exe", __file__]
+            with patch.object(sys, "argv", argv), patch.object(selection, "titled_window", return_value=(1, 2)), \
+                    patch.object(selection, "source_size", return_value=(641, 360)), patch.object(live, "Guard") as guard:
+                self.assertEqual(live.main(), 1)
+                guard.assert_not_called()
+                record = json.loads(next(Path(tmp).rglob("metrics.json")).read_text())
+                self.assertIn("must match", record["error"])
+                self.assertNotIn("Game", json.dumps(record))
+
+    def test_session_stats_distinguish_zero_and_missing(self):
+        line = live.session_stats(dict(processing_fps=0.0, latency_breakdown=dict(
+            stage_ms=dict(inference=dict(mean=11.5), dequeue_to_present_return=dict(mean=28.5)))))
+        self.assertIn("Processed/s 0.00", line)
+        self.assertIn("System CPU % n/a", line)
+        self.assertIn("NPU request ms 11.50", line)
+        self.assertIn("Software age ms 28.50", line)
+
     def test_static_workspace_and_exact_size(self):
         self.assertEqual(live.checked_size((481, 271)), (481, 271))
         with self.assertRaisesRegex(ValueError, "must match"):

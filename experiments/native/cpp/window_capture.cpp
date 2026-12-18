@@ -445,7 +445,7 @@ struct Settings {
     int width{640}, height{360}, fps{30}, seconds{3};
     HWND target{};
     DWORD target_pid{};
-    bool enabled{}, thermal_only{}, lifecycle{}, info{}, fixture_source{};
+    bool enabled{}, thermal_only{}, lifecycle{}, info{}, fixture_source{}, exit_hotkey{};
 };
 
 Settings arguments(int argc, wchar_t** argv) {
@@ -466,6 +466,7 @@ Settings arguments(int argc, wchar_t** argv) {
         if (option == L"--test-window") s.enabled = true;
         else if (option == L"--fixture-source") s.fixture_source = true;
         else if (option == L"--thermal-only") s.thermal_only = true;
+        else if (option == L"--exit-hotkey") s.exit_hotkey = true;
         else if (option == L"--window-info") s.info = true;
         else if (option == L"--window-handle" || option == L"--window-pid") {
             const auto value = next();
@@ -492,6 +493,7 @@ Settings arguments(int argc, wchar_t** argv) {
     }
     require(!s.early || !s.mailbox.empty(), "Early admission requires a live mailbox.");
     require(!s.bgr || !s.mailbox.empty(), "BGR24 v1 requires a live mailbox.");
+    require(!s.exit_hotkey || s.target, "Exit hotkey requires an external source.");
     require(int(s.enabled) + int(s.thermal_only) + int(s.fixture_source) + int(!!s.target) == 1,
             "Select exactly one capture, fixture, or thermal mode.");
     require(!s.info || s.target, "Window info requires an explicitly selected HWND.");
@@ -658,6 +660,14 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
     winrt::handle timer{CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
                                               TIMER_MODIFY_STATE | SYNCHRONIZE)};
     require(bool(timer), "Could not create a high-resolution source pacing timer.");
+    struct ExitKey {
+        bool registered{};
+        ~ExitKey() { if (registered) UnregisterHotKey(nullptr, 1); }
+    } exit_key;
+    if (config.exit_hotkey) {
+        exit_key.registered = RegisterHotKey(nullptr, 1, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, VK_F10) != FALSE;
+        require(exit_key.registered, "Ctrl+Alt+F10 is already reserved or unavailable.");
+    }
     const HANDLE handles[] = {capture.signals->closed.get(), capture.signals->frame.get(), timer.get()};
     while (true) {
         if (interrupted || (mailbox && mailbox->stopped()) ||
@@ -665,7 +675,12 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             status = "interrupted"; break;
         }
         MSG msg{};
-        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&msg);
+        bool manual_exit = false;
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            if (exit_key.registered && msg.message == WM_HOTKEY && msg.wParam == 1) manual_exit = true;
+            else DispatchMessageW(&msg);
+        }
+        if (manual_exit) { status = "manual_exit"; break; }
         const auto now = qpc_seconds();
         if (WaitForSingleObject(handles[0], 0) == WAIT_OBJECT_0 || (config.target && !IsWindow(config.target))) {
             run.window_closed = true;
@@ -1057,7 +1072,7 @@ int execute(const Settings& config) {
     if (std::string_view(status) == "source_unavailable") return 7;
     if (std::string_view(status) == "source_closed") return 6;
     if (std::string_view(status) == "thermal_unavailable" || std::string_view(status) == "thermal_stop") return 4;
-    return std::string_view(status) == "completed" ? 0 : 1;
+    return std::string_view(status) == "completed" || std::string_view(status) == "manual_exit" ? 0 : 1;
 }
 } // namespace
 

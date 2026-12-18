@@ -12,6 +12,8 @@ in a separate Direct3D window.
 - [Engineering audit](docs/CODE_AUDIT.md) records confirmed defects, regressions, and open issues.
 
 Start with the [selected-window usage instructions](docs/USAGE.md#upscale-a-selected-window).
+The [external game launcher](docs/USAGE.md#external-game-mode) has passed offline checks only.
+See the [first manual trial checklist](docs/GAMING_TESTS.md#first-manual-trial) before use.
 
 Timestamped JSON files in [results/](results/) are tracked in Git for external review.
 
