@@ -1,5 +1,29 @@
 # Benchmarks
 
+## Phase 42 controlled NPU comparison
+
+**BLOCKED** at revision `615553d`. The [control attempt](../results/native_runtime/stability_20261218T131050.468901Z/10s_640_q1_cap30/attempt.json)
+used [command A](USAGE.md#phase-39-qualification-commands) for the controlled
+60 Hz source, 640x360 to 1280x720, fixed Q1, cap 30 and 10 seconds.
+The [single preflight sample](../results/native_runtime/stability_20261218T131050.468901Z/10s_640_q1_cap30/cooldown.json)
+triggered the 95 C emergency stop before fixture launch. No retry, B or BA.
+
+| Preflight only | A | B |
+| --- | --- | --- |
+| Core average / maximum, C | 72.93 / 99 | Unavailable |
+| Package sensors / ACPI maximum, C | 101 and 75 / 88.05 | Unavailable |
+| Current SM2 throttling | P-cores 8 to 11 and package/ring | Unavailable |
+| Process working set / system RAM used, bytes | 77,127,680 / 12,317,085,696 | Unavailable |
+| PDH / SM2 package watts | 90.92 / 20.59 | Unavailable |
+
+Temperature triggered the stop independently of throttling. The two power
+sources disagree. CPU utilization and fan RPM were unavailable. No in-window
+submissions, postprocessing distribution, request latency, software age,
+mailbox wait, drops, pacing or workload resource samples exist for either arm.
+No percentage change or bottleneck can be established. NPU discovery did
+not verify live execution, exact pixels, ordering or child shutdown.
+Keep OpenCV as default.
+
 ## Phase 41 measurement policy
 
 Earlier stops and rate reductions describe the policy in effect at collection.

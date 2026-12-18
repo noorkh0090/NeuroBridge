@@ -336,3 +336,12 @@ One passive readiness check using the live Guard and passive_gate stopped
 on missing CPU telemetry. [Recorded findings](../docs/BENCHMARKS.md#phase-40-controlled-ab-qualification).
 No retry or simulation. For a newly authorized [A/B sequence](../docs/USAGE.md#phase-39-qualification-commands)
 begin with A. Apply the current [comparison policy](../docs/ENGINEERING_WORKFLOW.md#experiment-gates).
+
+## Phase 42 controlled hardware attempt
+
+The four [Release targets](../docs/USAGE.md#phase-39-qualification-commands)
+built successfully. The pinned SHA-256 matched, the AVX2/FMA3 check passed,
+the reconstruction DLL loaded and OpenVINO 2026.5.1 discovered Intel AI Boost.
+Python 3.14.7 unittest discovery passed 57 tests in experiments/tests and
+41 in research/experiments. The [control preflight](../docs/BENCHMARKS.md#phase-42-controlled-npu-comparison)
+stopped at 101 C before inference. No comparison qualified.
