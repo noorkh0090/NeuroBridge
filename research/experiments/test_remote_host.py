@@ -43,6 +43,8 @@ class RemoteHost(unittest.TestCase):
             core.get_property.return_value = ""
             guard.read.return_value = {}
             guard.failure_sample = None
+            guard.capture.return_value.__enter__.return_value.error = None
+            guard.screen.return_value = "insufficient_coverage"
             for variant in ("A0", "A1", "A2"):
                 record = dict(variant=variant, depth=2)
                 exp.trial(guard, record, frames, remote_host=True)
@@ -51,6 +53,13 @@ class RemoteHost(unittest.TestCase):
                 self.assertEqual(record["measured"]["latency_ms"]["to_callback"]["samples"], 6)
                 exp.json.dumps(record, allow_nan=False)
             core.get_default_context.assert_called_once_with("NPU")
+
+    def test_rejected_submission_has_no_pending_request(self):
+        slots = exp.initialize(self.compiled, "A2", 1, {}, self.context)
+        slots[0].request.start_async = Mock(side_effect=RuntimeError("submission rejected"))
+        with self.assertRaisesRegex(RuntimeError, "submission rejected"):
+            exp.batch(slots, np.zeros((1, exp.H, exp.W, 3), np.uint8), 1, lambda: None)
+        self.assertFalse(slots[0].in_flight)
 
     def test_both_depths(self):
         frames = np.random.default_rng(42).integers(0, 256, (5, exp.H, exp.W, 3), dtype=np.uint8)
@@ -74,7 +83,7 @@ class RemoteHost(unittest.TestCase):
     def test_interruption_preserves_active_storage(self):
         slots = exp.initialize(self.compiled, "A2", 2, {}, self.context)
         frames = np.zeros((1, exp.H, exp.W, 3), np.uint8)
-        check = Mock(side_effect=[None, KeyboardInterrupt])
+        check = Mock(side_effect=[None, None, KeyboardInterrupt])
         with self.assertRaises(KeyboardInterrupt):
             exp.batch(slots, frames, 2, check)
         self.assertTrue(slots[0].in_flight)

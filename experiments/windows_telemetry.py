@@ -139,6 +139,8 @@ class PerformanceCounters:
         if require_all and any(not items[i].name or items[i].reading.status not in (0, 1)
                                or not math.isfinite(items[i].reading.value) for i in range(count.value)):
             return
+        if require_all and len({items[i].name.casefold() for i in range(count.value)}) != count.value:
+            return
         for index in range(count.value):
             item = items[index]
             if item.name and item.reading.status in (0, 1) and math.isfinite(item.reading.value):
@@ -187,10 +189,10 @@ class WindowsTelemetry:
         total = kernel + user  # Kernel time includes idle time.
         return 100 * (total - idle) / total if total > 0 and 0 <= idle <= total else None
 
-    def prime(self) -> None:
+    def prime(self) -> bool:
         self.prev_cpu_times = None
         self.cpu_percent()
-        self.counters.collect()
+        return self.counters.collect()
 
     def read(self) -> dict:
         sample = dict.fromkeys(SOURCES)

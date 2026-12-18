@@ -1,16 +1,18 @@
 # Proposed experiments, pending approval
 
-**First experiment — change who owns the two luma tensors.** Keep Python, OpenVINO and the current model. Compare the existing prebound FP32 buffers against new requests whose input and output tensors are obtained before any external binding. This changes one boundary in the largest measured interval, reuses the existing correctness harness and avoids a toolchain or driver change. A negative result closes a plausible staging hypothesis cheaply. It cannot establish the absence of all internal copies.
+Follow the [audit and prioritized qualification order](OPTIMIZATION_SUMMARY.md).
+The tensor ownership comparison below is implemented and awaiting hardware
+evidence. Start live qualification with the unchanged control.
 
 ## Conditions for any future run
 
-This report grants no execution approval. The [recorded safety stop](EXPERIMENTS_AND_BENCHMARKS.md) remains a blocker to automatic testing. Follow the existing [qualification procedure](../docs/USAGE.md#practical-qualification), [manual test status](../docs/GAMING_TESTS.md), `experiments/08_live_upscaling.py` 342–427 and `experiments/tests/validate_stability.py` 13–31, 83.
+This report grants no execution approval. The [recorded safety stop](EXPERIMENTS_AND_BENCHMARKS.md) remains a blocker to automatic testing. Follow the existing [qualification procedure](../docs/USAGE.md#practical-qualification), [manual test status](../docs/GAMING_TESTS.md) and [shared safety policy](../docs/ARCHITECTURE.md#live-cpu-monitoring).
 
 - Require reliable current passive readings, no throttling, start at or below 75 °C and retain at least 25 seconds between cases. Preserve reduction to 15 admissions/s above 75 °C, early warning at 85 °C and emergency stop at 95 °C. End the campaign on warnings, invalid or stalled safety data, or throttling. Record the stop even when no work starts. Never retry to obtain a favorable sample.
 - Keep CPU core average for analysis and preserve hottest-core, package, ACPI and throttle checks. Missing optional RPM stays unavailable. Stop admission on errors and keep allocations alive through terminal confirmation. No change to cooling, system power or device settings is part of this plan.
 - Start with a small controlled 640×360 source and 1280×720 result. No games. Longer qualification would require safe completion of the existing 10, 30 and 60 second progression. 1080p is a separate decision.
 
-## A discriminating first comparison
+## Isolated tensor comparison
 
 1. Freeze the ESPCN SHA-256, input sequence, static layout, NPU-only execution, latency hint, Q1, warm-up, cap and timing boundaries. Record W build, driver and resolved compiler if queryable. Hold the same compiled model for both ownership variants where practical and report per-variant request setup separately.
 2. Control A0 uses `07_async_upscaling.allocate` semantics. In A1 get both tensors from a **fresh** request and retain the owning request, tensor objects and views for the slot lifetime. Confirm input writability, output readability, type, shape, byte strides, contiguity and non-aliasing across slots. If inaccessible, record the limitation and retain A0. No raw pointer workaround.

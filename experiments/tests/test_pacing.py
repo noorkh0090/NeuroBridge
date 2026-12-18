@@ -12,6 +12,13 @@ live = import_module("08_live_upscaling")
 
 
 class PacingTests(unittest.TestCase):
+    def test_thermal_ceiling_includes_uncapped(self):
+        guard = live.Guard.__new__(live.Guard)
+        guard.affected = False
+        self.assertEqual(guard.admission_cap(0), 0)
+        guard.affected = True
+        self.assertEqual([guard.admission_cap(c) for c in (0, 10, 30, 45, 60)], [15, 10, 15, 15, 15])
+
     def test_adaptive_shrink_keeps_inflight_slot_and_rejects_old_input(self):
         source = Mock()
         slots = [Mock(), Mock()]
@@ -76,14 +83,17 @@ class PacingTests(unittest.TestCase):
                 clock.return_value += 1
                 self.assertEqual(pipeline.delay_ms(cap), 0)
 
-    @patch.object(live, "sleep")
-    def test_gate_without_hwinfo(self, sleep):
+    @patch("thermal_guard.sleep")
+    def test_acpi_only_gate_boundary(self, sleep):
         guard = Mock()
-        guard.read.return_value = {"safety_max_c": 94.99, "hwinfo_error": "missing"}
+        guard.read.return_value = {"safety_max_c": 75}
         live.passive_gate(guard, [])
         self.assertEqual(guard.read.call_count, 3)
+        guard.read.return_value = {"safety_max_c": 75.01}
+        with self.assertRaisesRegex(RuntimeError, "start requires"):
+            live.passive_gate(guard, [])
 
-    @patch.object(live, "sleep")
+    @patch("thermal_guard.sleep")
     def test_gate_rejects_stalled_active_publisher(self, sleep):
         guard = Mock()
         guard.read.return_value = {"safety_max_c": 60, "hwinfo_poll_unix_s": 100}

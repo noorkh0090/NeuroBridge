@@ -41,6 +41,8 @@ namespace fs = std::filesystem;
 constexpr auto format = DXGI_FORMAT_B8G8R8A8_UNORM;
 constexpr auto pool_format = dx::DirectXPixelFormat::B8G8R8A8UIntNormalized;
 constexpr int pool_depth = 2;
+constexpr double start_limit_c = 75.0;
+constexpr double warning_limit_c = 85.0;
 constexpr double abort_limit_c = 95.0;
 constexpr COLORREF background = RGB(25, 82, 146);
 constexpr COLORREF swatch = RGB(212, 49, 100);
@@ -74,6 +76,7 @@ struct CounterQuery {
     std::map<std::string, unsigned long> codes;
     std::set<std::wstring> zones;
     double last_sample{};
+    bool thermal_affected{};
 
     PDH_HCOUNTER add(const wchar_t* path) {
         PDH_HCOUNTER result{};
@@ -121,10 +124,12 @@ struct CounterQuery {
     }
 };
 
-constexpr bool safe_temperature(double celsius) {
-    return celsius >= 0 && celsius < abort_limit_c;
+constexpr bool safe_sample(double celsius, double throttle, double passive) {
+    return celsius >= 0 && celsius < abort_limit_c && celsius < warning_limit_c &&
+           throttle == 0 && passive == 100;
 }
-static_assert(safe_temperature(94.99) && !safe_temperature(95) && !safe_temperature(-1));
+static_assert(safe_sample(84.99, 0, 100) && !safe_sample(85, 0, 100) && !safe_sample(95, 0, 100));
+static_assert(!safe_sample(60, 1, 100) && !safe_sample(60, 0, 99) && !safe_sample(-1, 0, 100));
 
 struct Reading {
     double qpc{};
@@ -133,7 +138,7 @@ struct Reading {
     bool safety_valid{};
     bool safe() const {
         // ACPI watchdog. The live supervisor independently checks per-core SM2 data.
-        return safety_valid && safe_temperature(*temperature);
+        return safety_valid && temperature && throttle && passive && safe_sample(*temperature, *throttle, *passive);
     }
 };
 
@@ -189,6 +194,7 @@ Reading sample(CounterQuery& pdh) {
         if (celsius < 0 || celsius > 130) r.safety_valid = false;
         else r.temperature = std::max(r.temperature.value_or(celsius), celsius);
     }
+    if (!r.safe() || *r.temperature > start_limit_c) pdh.thermal_affected = true;
     return r;
 }
 
@@ -884,7 +890,7 @@ int execute(const Settings& config) {
     std::unique_ptr<LiveMailbox> mailbox;
     Run run;
     std::cout << std::boolalpha;
-    for (int i = 0; i < (config.thermal_only ? 5 : 2); ++i) {
+    for (int i = 0; i < (config.thermal_only ? 5 : 3); ++i) {
         if (i) Sleep(1000);
         readings.push_back(sample(pdh));
         const auto& reading = readings.back();
@@ -893,6 +899,10 @@ int execute(const Settings& config) {
         }
         if (!reading.safety_valid || !reading.safe()) {
             status = reading.safety_valid ? "thermal_stop" : "thermal_unavailable";
+            break;
+        }
+        if (!config.thermal_only && *reading.temperature > start_limit_c) {
+            status = "thermal_gate";
             break;
         }
     }
@@ -1024,8 +1034,10 @@ int execute(const Settings& config) {
         out << std::quoted(winrt::to_string(zone));
         comma = true;
     }
-    out << "],\"thermal_limits_c\":{\"abort_at_or_above\":" << abort_limit_c
-        << "},\"telemetry\":[";
+    out << "],\"thermal_affected\":" << std::boolalpha << pdh.thermal_affected
+        << ",\"thermal_limits_c\":{\"start_at_most\":" << start_limit_c
+        << ",\"warning_at_or_above\":" << warning_limit_c
+        << ",\"abort_at_or_above\":" << abort_limit_c << "},\"telemetry\":[";
     for (size_t i = 0; i < readings.size(); ++i) {
         if (i) out << ',';
         reading_json(out, readings[i]);
@@ -1054,6 +1066,7 @@ int execute(const Settings& config) {
     if (std::string_view(status) == "source_resized") return 5;
     if (std::string_view(status) == "source_unavailable") return 7;
     if (std::string_view(status) == "source_closed") return 6;
+    if (std::string_view(status) == "thermal_gate") return 3;
     if (std::string_view(status) == "thermal_unavailable" || std::string_view(status) == "thermal_stop") return 4;
     return std::string_view(status) == "completed" ? 0 : 1;
 }

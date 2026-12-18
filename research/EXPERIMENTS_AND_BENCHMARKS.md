@@ -1,5 +1,9 @@
 # Experiments and benchmark evidence
 
+See the [phase 24-31 audit](OPTIMIZATION_SUMMARY.md) for current decisions,
+qualification gates and software checks. Earlier records retain the safety
+policy in effect when collected.
+
 ## Tensor ownership experiment
 
 The [standalone comparison](experiments/tensor_ownership.py) targets the possible

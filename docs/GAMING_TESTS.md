@@ -7,8 +7,8 @@ queue depth is qualified. Assess 720p independently with the
 [practical suite](USAGE.md#practical-qualification). A safe pass at 720p
 does not require a 1080p pass. The earlier [pacing revalidation](BENCHMARKS.md#color-and-pacing-revalidation)
 completed six ten-second trials without output loss. The first 30-second
-trial stopped because ACPI freshness was uncertain even after reducing
-work. Neither cap qualifies for gaming. The earlier [controlled run](BENCHMARKS.md#continuous-validation)
+trial stopped under the former equal-value rule. A plateau alone
+cannot establish whether firmware refreshed a reading. Neither cap qualifies for gaming. The earlier [controlled run](BENCHMARKS.md#continuous-validation)
 reached 97.05 C with no game running. Seven cases completed. The remaining
 matrix and interactive lifecycle checks are unqualified. Do not proceed
 with the manual comparison under these conditions. Complete the controlled
@@ -31,9 +31,9 @@ or capture is disallowed. This protocol launches nothing.
    Use a controller. Stand still for 10 seconds, pan for 20, walk out
    for 15 and retrace for 15. Discard trials interrupted by combat,
    loading or weather changes. Warm the scene before recording.
-4. Require valid thermal monitoring throughout every arm. Stop at 95 C,
-   on missing required readings or instability. Record throttling and passive
-   limits. Cool down at least 25 seconds between trials. Use only an
+4. Apply the [thermal gates](USAGE.md#practical-qualification) to every arm.
+   End the comparison on reduced headroom, throttling, passive limiting,
+   missing required readings or instability. Cool down at least 25 seconds between trials. Use only an
    already available, permitted external monitor for baseline arms.
    If none is available, defer those trials.
 

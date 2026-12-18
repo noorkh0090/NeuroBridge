@@ -211,3 +211,44 @@ All 30 tests passed with `python -m unittest discover -s experiments/tests`.
 stopped before any new device work. No native capture or presenter
 process remained. Live shutdown, borderless focus, output equivalence,
 stale frames and memory growth still need safe hardware validation.
+
+## Integration audit through 81d039c
+
+The [phase 24–31 review](../research/OPTIMIZATION_SUMMARY.md) lists the evidence,
+candidate boundaries and exact regression commands. This review supersedes
+older operational advice. Historical measurements keep their original meaning.
+
+- The refactor admitted starts below 95 C even with active throttling and
+  permitted missing CPU coverage. The [blocked color case](../results/native_runtime/color_timing_20261217T192109.291319Z.json)
+  illustrates the blind spot. ACPI was 78.05 C while a CPU core and package
+  reached 98 C. An average or a thermal zone can conceal a hot core.
+- Windows 07 and supervised NPU and research paths share one guard. Require
+  SM2 CPU coverage, a progressing publisher and healthy ACPI. Fail on PDH
+  initialization errors, invalid or duplicate zone names, changed coverage,
+  polling gaps, active or unresolved throttling and passive limiting.
+  Historical SM2 maxima alone remain diagnostic. Fan data remains optional.
+  Native capture independently enforces ACPI thresholds with compile-time
+  boundary checks. It cannot verify CPU health by itself.
+- Restored three cool start readings, the 75 C gate, live 15/s reduction,
+  85 C stop and 95 C emergency. The live launcher now returns 4 on an
+  emergency instead of reporting generic failure. Native start holds return
+  3. Both stop progression. The new single-arm screen checks candidate
+  identity and rejects missing, affected or insufficient coverage.
+- A rejected research submission could previously leave a phantom pending
+  request. Mark ownership in flight after successful submission with Ctrl+C
+  deferred. Check the sampler before submission. Live shutdown retains slots
+  until terminal confirmation even when cancellation is unsupported.
+  A permanently blocked runtime call can still delay cleanup indefinitely.
+  Blocking compilation, synchronous inference and native driver calls cannot
+  be preempted by a Python poll. No recovery guarantee is implied.
+- The controlled reference uses separate synchronous storage after drain.
+  It detects processing differences on sampled inputs. An error common to
+  both paths before that boundary needs the independent padded-row packing
+  tests. Software tests cannot verify WGC delivery, driver coherency, sensor
+  update cadence or hardware cancellation.
+
+The two suites passed 44 and 32 tests. They include synthetic telemetry,
+publication progress, emergency exit classification, cooldown and screen
+stops, rejected submission, held requests, IPC and pixel checks. Six Release
+targets and the host-only heap self-test passed. No hardware qualification
+or gaming readiness follows.

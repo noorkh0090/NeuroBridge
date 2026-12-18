@@ -615,29 +615,31 @@ once. Each sample retains Core Max, both available package readings,
 the hottest individual reading, any thermal throttling, ACPI and the
 highest valid fan RPM when present. Missing fan data is null.
 
-Valid Windows ACPI counters are required. A missing HWiNFO mapping at
-startup is recorded with null CPU metrics and an error. Once available,
-SM2 must remain valid with stable coverage and fresh publications.
-The live guard rejects future or reversed timestamps and sampling stalls
-over three seconds. Equal values alone do not indicate stale data.
-The highest monitored temperature triggers emergency shutdown at 95 C.
-ACPI alone cannot establish the temperature of individual CPU cores.
+The shared [guard](../experiments/thermal_guard.py) requires matching ACPI
+zones and fresh SM2 CPU readings for Windows 07, live NPU and supervised
+research workloads. Standalone capture, capture-only and bridge modes have
+ACPI coverage only. Native capture independently checks those zones. A zone
+cannot describe the hottest CPU core. The guard uses the highest monitored
+temperature for protection and keeps CPU and zone metrics separate.
+Three passive observations at or below 75 C must include CPU publisher
+progress when required. Repeated values are valid with healthy publications.
+Invalid readings, changed coverage, reversed or old CPU timestamps and gaps
+over three seconds stop work.
 
 SM2 type 8, original core or package/ring thermal throttling label and
 Yes/No unit identify a current indicator in Value. The separate ValueMax
 column is historical ([field order](https://github.com/david-morgenstern/hwinfo-mcp/blob/main/src/hwinfo_mcp/shared_memory.py)).
 No firmware latch reset time or instantaneous hardware state can be inferred.
-Current, ambiguous and historical flags, ACPI throttle reasons and passive
-limiting are diagnostics. They do not set an admission rate or stop a run.
-
-Each fresh publication records individual readings and the elapsed monotonic
-time at or above 90 C per group, ID and label. A lower value resets that
-core. Invalid samples clear continuity, repeated polls add no time and
-publication gaps over three seconds fail closed. The 85 C average and
-ten seconds at 90 C on one core are recorded indicators. Native capture
-uses the same 95 C emergency threshold. Only the Python supervisor evaluates SM2 for the live pair. Standalone
-native capture has no per-core visibility. Optional telemetry in earlier
-benchmarks is not a safety supervisor.
+Only historical maxima are diagnostic. Active or unresolved throttling,
+ACPI throttle reasons or passive limiting stop work. Both guards stop at
+85 C and retain the 95 C emergency boundary. The per-core 90 C duration
+tracker remains diagnostic because the earlier warning already stops work.
+Above 75 C the live NPU supervisor limits admissions to 15/s for the rest
+of the session, including adaptive and uncapped runs. Either process can
+disqualify the comparison. The live screen counts distinct CPU publications
+inside the native QPC measurement window, excluding setup and drain. See
+[comparison criteria](../research/OPTIMIZATION_SUMMARY.md). Optional telemetry
+in earlier benchmarks provides no equivalent safety supervision.
 
 ### Optional adaptive admission
 

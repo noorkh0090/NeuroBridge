@@ -24,9 +24,9 @@ import cv2
 import numpy as np
 import openvino as ov
 
-from windows_telemetry import GPU, NPU, TEMP, WindowsTelemetry, bind, engine_prefix
+from windows_telemetry import GPU, NPU, TEMP, bind, engine_prefix
 import window_selection
-import hwinfo
+from thermal_guard import Guard, passive_gate
 from adaptive import Adaptive
 
 offline = import_module("07_async_upscaling")
@@ -354,102 +354,6 @@ def settle_cancelled(slots, result):
             sleep(0.05)
 
 
-def passive_gate(guard, samples, stop=None):
-    """Require three valid ACPI samples and progress from any active SM2 publisher."""
-    guard.prime()
-    for i in range(5):
-        if i:
-            sleep(1)
-        row = guard.read()
-        samples.append(row)
-        guard.check()
-        if stop is not None and stop.is_set():
-            raise KeyboardInterrupt
-        if row["safety_max_c"] >= 95:
-            raise RuntimeError("Thermal emergency during passive gate")
-        if i >= 2:
-            polls = [s["hwinfo_poll_unix_s"] for s in samples if "hwinfo_poll_unix_s" in s]
-            if not polls or polls[-1] > polls[0]:
-                return
-    raise RuntimeError("Thermal safety unavailable: HWiNFO publication stalled.")
-
-
-class Guard(WindowsTelemetry):
-    """Cross-check the same ACPI fields that the native capture process checks."""
-
-    def __init__(self, luids, sample_cpu=False):
-        super().__init__(luids)
-        self.cpu_sensors = hwinfo.Reader() if sample_cpu else None
-        self.failure_sample = None
-        self.presenter_pid = None
-        self.last_read_ns = 0
-        self.zones = None
-        self.failed = Event()
-        self.reason = None
-        add = bind(ct.WinDLL("pdh"), "PdhAddEnglishCounterW", wt.DWORD, wt.HANDLE,
-                   wt.LPCWSTR, ct.c_size_t, ct.POINTER(wt.HANDLE))
-        for metric, counter in (("coarse_kelvin", "Temperature"), ("throttle_reasons", "Throttle Reasons"),
-                                ("passive_limit_percent", "% Passive Limit")):
-            handle = wt.HANDLE()
-            if self.counters.query and not add(self.counters.query, rf"\Thermal Zone Information(*)\{counter}",
-                                               0, ct.byref(handle)):
-                self.counters.handles[metric] = handle
-
-    def read(self):
-        started = perf_counter_ns()
-        sample = super().read()
-        high = dict(self.counters.values(TEMP, require_all=True))
-        coarse = dict(self.counters.values("coarse_kelvin", require_all=True))
-        throttle = dict(self.counters.values("throttle_reasons", require_all=True))
-        passive = dict(self.counters.values("passive_limit_percent", require_all=True))
-        if self.zones is None:
-            self.zones = set(high)
-        valid = (bool(high) and self.zones == high.keys() == coarse.keys() == throttle.keys() == passive.keys()
-                 and self.counters.temperature_scale == 10
-                 and all(abs(high[k] / 10 - coarse[k]) <= 1 and 0 <= high[k] / 10 - 273.15 <= 130
-                         and 0 <= throttle[k] and 0 <= passive[k] <= 100 for k in high))
-        sample.update(safety_valid=valid, throttle_reasons=max(throttle.values(), default=None),
-                      passive_limit_percent=min(passive.values(), default=None))
-        if self.presenter_pid is not None:
-            prefix = f"pid_{self.presenter_pid}_"
-            sample["presenter_process_busiest_gpu_engine_percent"] = max(
-                (value for name, value in self.counters.values(GPU)
-                 if name.startswith(prefix) and 0 <= value <= 100), default=None)
-        temperature = sample.get(TEMP)
-        if getattr(self, "cpu_sensors", None):
-            try:
-                sample.update(self.cpu_sensors.optional(started))
-                if temperature is not None and "hwinfo_poll_unix_s" in sample:
-                    temperature = max(temperature, sample["core_max_c"], sample["cpu_package_c"],
-                                      sample["hottest_core_reading_c"], sample["core_average_c"])
-            except (OSError, ValueError) as error:
-                sample.update(safety_valid=False, hwinfo_error=str(error), fan_rpm=None)
-                self.reason = f"Thermal safety unavailable: {error}"
-        sample["safety_max_c"] = temperature
-        if perf_counter_ns() - (self.last_read_ns or started) > 3_000_000_000:
-            sample["safety_valid"] = False
-            self.reason = "Thermal safety sampling stalled."
-        elif not valid or sample[TEMP] is None:
-            sample["safety_valid"] = False
-            self.reason = "Thermal safety counters are missing or inconsistent."
-        elif temperature >= 95:
-            self.reason = f"Thermal emergency at {temperature:.2f} C."
-        if self.reason:
-            if not self.failed.is_set():
-                self.failure_sample = sample
-            self.failed.set()
-        else:
-            self.last_read_ns = started
-        return sample
-
-    def check(self):
-        if not self.failed.is_set() and (not self.last_read_ns or perf_counter_ns() - self.last_read_ns > 3_000_000_000):
-            self.reason = "Thermal safety sampling stalled."
-            self.failed.set()
-        if self.failed.is_set():
-            raise RuntimeError(self.reason)
-
-
 def stats(values):
     if not values:
         return None
@@ -658,6 +562,7 @@ class Pipeline:
             np.copyto(slot.buffers.image, source)
             # Reproduce the synchronous optimized color/inference sequence from experiment 06.
             slot.buffers.preprocess()
+            guard.check()
             offline.submit(slot)
             wait_request(slot, STARTUP_TIMEOUT_NS, guard.check)
             image.validate_luma(slot.buffers.output_tensor.data)
@@ -693,6 +598,10 @@ def execute(args, directory, stop, result):
     with ExitStack() as stack:
         guard = stack.enter_context(Guard({}, sample_cpu=bool(depth)))
         def save_warning():
+            if guard.failed.is_set() or result.get("status") in ("thermal_stop", "thermal_gate"):
+                result["thermal_screen"] = "excluded"
+            elif guard.affected:
+                result["thermal_screen"] = "affected"
             if guard.failure_sample is not None:
                 result["thermal_failure_sample"] = guard.failure_sample
 
@@ -777,6 +686,8 @@ def execute(args, directory, stop, result):
                         pipeline.retire(check=guard.check)
                         guard.check()
                         cap = pipeline.scheduler.cap if pipeline.scheduler else args.processing_cap
+                        if depth:
+                            cap = guard.admission_cap(cap)
                         if not pipeline.accept(cap, guard.check):
                             if early and (not pipeline.free or pipeline.delay_ms(cap) or
                                           pipeline.scheduler and len(pipeline.active) >= pipeline.scheduler.depth):
@@ -829,6 +740,15 @@ def execute(args, directory, stop, result):
         after = guard.read()
         guard.check()
         resources = window.summarize()
+        begin_s = native["measurement_start_qpc_seconds"]
+        end_s = begin_s + native["measurement_elapsed_s"]
+        result["thermal_screen"] = guard.screen(
+            s for s in window.samples if begin_s <= s["monotonic_ns"] / 1e9 < end_s)
+        result["thermal_cap_15"] = bool(depth and guard.affected)
+        if native.get("thermal_affected") is True:
+            result["thermal_screen"] = "affected"
+        elif "thermal_affected" not in native:
+            result["thermal_screen"] = "insufficient_coverage"
         resources["samples"] = list(window.samples)
         if depth:
             polls = {row["values"]["hwinfo_poll_unix_s"]: row["values"] for row in window.samples
@@ -1005,11 +925,14 @@ def main():
         code = 130
     except (OSError, ValueError, RuntimeError, cv2.error, subprocess.TimeoutExpired) as error:
         result["error"] = str(error)
-        if "Thermal safety" in str(error) or "Thermal warning" in str(error):
+        if str(error).startswith("Thermal "):
             result["status"] = "thermal_stop"
+            result["thermal_screen"] = "excluded"
         code = {"thermal_gate": 3, "thermal_stop": 4, "interrupted": 130}.get(result["status"], 1)
         print(f"Live capture failed: {error}", file=sys.stderr)
     finally:
+        if code and "thermal_screen" in result:
+            result["thermal_screen"] = "excluded"
         signal.signal(signal.SIGINT, previous)
         with (directory / "metrics.json").open("x", encoding="utf-8") as stream:
             json.dump(result, stream, indent=2, allow_nan=False)

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import hwinfo
+import thermal_guard as thermal
 live = import_module("08_live_upscaling")
 
 
@@ -81,38 +82,77 @@ class SensorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "coverage"):
                 reader.read(2)
 
-    def test_optional_feed_loss_after_activation(self):
+    def test_required_feed_loss_after_activation(self):
         reader = hwinfo.Reader()
         with patch.object(hwinfo, "snapshot", side_effect=[publication(), OSError("lost")]), \
                 patch.object(hwinfo, "time", return_value=100):
-            reader.optional(0)
+            reader.read(0)
             with self.assertRaises(OSError):
-                reader.optional(1)
+                reader.read(1)
 
-    def test_emergency_only_and_optional_hwinfo(self):
-        for acpi, data, emergency in [(95, None, True), (97.05, publication(), True),
-                                      (65.05, publication(maximum=89), False),
-                                      (65.05, publication(package=95), True),
-                                      (65.05, publication(throttle=1), False),
-                                      (94.95, None, False)]:
+    def test_failed_prime_blocks_gate(self):
+        guard = live.Guard.__new__(live.Guard)
+        guard.failed = live.Event()
+        with patch.object(thermal.WindowsTelemetry, "prime", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "initialization"):
+                live.passive_gate(guard, [])
+        self.assertTrue(guard.failed.is_set())
+
+    def test_gate_requires_publisher_progress_at_start_boundary(self):
+        from unittest.mock import Mock
+        for ticks, passes in [([1, 1, 2], True), ([1] * 5, False)]:
+            guard = Mock()
+            guard.read.side_effect = [dict(safety_max_c=75, hwinfo_poll_unix_s=t) for t in ticks]
+            with patch.object(thermal, "sleep"):
+                if passes:
+                    live.passive_gate(guard, [])
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "publication stalled"):
+                        live.passive_gate(guard, [])
+            self.assertEqual(guard.read.call_count, len(ticks))
+
+    def test_guard_policy(self):
+        for acpi, data, throttle, passive, failure in [
+                (95, None, 0, 100, "emergency"), (95, publication(), 0, 100, "emergency"),
+                (65, publication(package=95), 0, 100, "emergency"),
+                (65, publication(maximum=85), 0, 100, "warning"),
+                (65, publication(throttle=1), 0, 100, "throttling"),
+                (65, None, 0, 100, "unavailable"),
+                (65, publication(), 1, 100, "passive"),
+                (65, publication(), 0, 80, "passive"),
+                (85, publication(), 0, 100, "warning"),
+                (84.99, publication(), 0, 100, None)]:
             guard = live.Guard.__new__(live.Guard)
             guard.reason = guard.zones = guard.presenter_pid = None
             guard.cpu_sensors = hwinfo.Reader()
             guard.last_read_ns = 0
             guard.failed = live.Event()
             values = {live.TEMP: (273.15 + acpi) * 10, "coarse_kelvin": round(273.15 + acpi),
-                      "throttle_reasons": 1, "passive_limit_percent": 80}
+                      "throttle_reasons": throttle, "passive_limit_percent": passive}
             guard.counters = SimpleNamespace(temperature_scale=10, values=lambda key, **kw: [("tz", values[key])])
-            with patch.object(live.WindowsTelemetry, "read", return_value={live.TEMP: acpi}), \
+            with patch.object(thermal.WindowsTelemetry, "read", return_value={live.TEMP: acpi}), \
                     patch.object(hwinfo, "time", return_value=100), \
                     patch.object(hwinfo, "snapshot", return_value=data, side_effect=None if data else OSError("missing")):
                 row = guard.read()
-                self.assertEqual(row["throttle_reasons"], 1)
+                self.assertEqual(row["throttle_reasons"], throttle)
                 if data is None:
-                    self.assertIsNone(row["thermal_throttling"])
+                    self.assertNotIn("core_average_c", row)
                     self.assertIn("hwinfo_error", row)
-                if emergency:
-                    with self.assertRaisesRegex(RuntimeError, "Thermal emergency"):
+                if failure:
+                    self.assertEqual(row["thermal_state"], "excluded")
+                    with self.assertRaisesRegex(RuntimeError, failure):
                         guard.check()
                 else:
                     guard.check()
+                    self.assertEqual(row["thermal_state"], "affected")
+                    self.assertEqual(guard.screen([]), "affected")
+
+    def test_coverage_requires_distinct_cpu_publications(self):
+        guard = live.Guard.__new__(live.Guard)
+        guard.failed, guard.affected = live.Event(), False
+        rows = [{"values": {"hwinfo_poll_unix_s": t}} for t in [1, 1, 3]]
+        self.assertEqual(guard.screen(rows[:2]), "insufficient_coverage")
+        self.assertEqual(guard.screen([{"values": {live.TEMP: 65}}]), "insufficient_coverage")
+        self.assertEqual(guard.screen(rows), "clear")
+        guard.failed.set()
+        self.assertEqual(guard.screen(rows), "excluded")

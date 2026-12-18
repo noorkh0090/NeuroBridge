@@ -199,10 +199,11 @@ def batch(slots, frames, count, check, expected=None):
         slot.buffers.image = frames[index]
         start = clock()
         slot.buffers.preprocess()
+        check()
         slot.completion.ready.clear()
-        slot.in_flight = True
         slot.submitted_ns = clock()
         slot.request.start_async()
+        slot.in_flight = True
         pending.append((slot, index, start, clock()))
     while pending:
         retire()
@@ -212,7 +213,11 @@ def batch(slots, frames, count, check, expected=None):
 
 
 def trial(guard, record, frames, interrupted=lambda: False, remote_host=False):
+    monitor = None
+
     def check():
+        if monitor is not None and monitor.error:
+            raise RuntimeError("Thermal safety sampling failed") from monitor.error
         if interrupted():
             raise KeyboardInterrupt
         guard.check()
@@ -283,6 +288,7 @@ def trial(guard, record, frames, interrupted=lambda: False, remote_host=False):
             check()
         record["postflight"] = guard.read()
         check()
+        record["thermal_screen"] = guard.screen(measured["samples"])
     finally:
         record["failure_sample"] = guard.failure_sample
         live.settle_cancelled(slots, record)
@@ -327,6 +333,8 @@ def main():
                         signal.signal(signal.SIGINT, old)
                     if interrupted.is_set():
                         raise KeyboardInterrupt
+                    if record["thermal_screen"] == "affected":
+                        raise RuntimeError("Thermal headroom lost. Exclude this trial and stop.")
                     record["passed"] = True
         report["status"] = "completed"
     except (Exception, KeyboardInterrupt) as exc:

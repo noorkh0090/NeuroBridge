@@ -19,11 +19,11 @@ No skill authorizes implementation, device work, publication or a change to safe
 ## Experiment gates
 
 For controlled live qualification follow [the existing procedure](USAGE.md#practical-qualification)
-and [current readiness decision](GAMING_TESTS.md). Require valid ACPI readings
-and at least 25 seconds between cases. HWiNFO is optional at startup.
-Stop at 95 C on any monitored temperature, on failed required telemetry or
-if an active feed is lost. Log throttling and passive limiting for analysis.
-Flag affected runs before comparing performance.
+and [current readiness decision](GAMING_TESTS.md). Require ACPI and current
+HWiNFO CPU data, three passive readings at or below 75 C and at least 25 seconds
+between cases. Above 75 C exclude the comparison and limit live NPU admissions
+to 15/s. Stop at 85 C, with emergency shutdown at 95 C, on throttling, passive
+limiting or invalid required telemetry. Apply the [comparison rules](../research/OPTIMIZATION_SUMMARY.md).
 Check publication freshness independently of equal readings. Record the stop without retrying
 the failed case. Optional fan data can remain unavailable. Preserve any stricter applicable gate.
 

@@ -270,13 +270,17 @@ def device_case(core, model, w, h, row, guard, gold):
             t = clock()
             req.infer()
             times.append((clock()-t)/1e6)
-        elapsed = (clock()-start)/1e9
+        end = clock()
+        elapsed = (end-start)/1e9
         check()
         row.update(inference_ms=live.stats(times), inference_fps=len(times)/elapsed,
                    elapsed_s=elapsed, after_bytes=image.process_memory_bytes())
-    row["samples"] = list(monitor.samples)
+    row["samples"] = [s for s in monitor.samples if start <= s["monotonic_ns"] < end]
     row["postflight"] = guard.read()
     check()
+    row["thermal_screen"] = guard.screen(row["samples"])
+    if row["thermal_screen"] == "affected":
+        raise RuntimeError("Thermal headroom lost. Exclude this trial and stop.")
     return results
 
 

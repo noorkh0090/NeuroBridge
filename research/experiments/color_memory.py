@@ -187,8 +187,13 @@ def run(verify=False):
 
                     report["status"] = "stopped"
                     report["cases"].append({})
+                    first = len(report["safety"])
                     case(*size, report["cases"][-1], poll)
                     poll()
+                    screen = guard.screen([{"values": v} for v in report["safety"][first:]])
+                    report["cases"][-1]["thermal_screen"] = screen
+                    if screen == "affected":
+                        raise RuntimeError("Thermal headroom lost. Exclude this trial and stop.")
         report["status"] = "passed"
     except Exception as exc:
         report.setdefault("status", "failed")

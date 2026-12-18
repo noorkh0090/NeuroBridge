@@ -318,7 +318,7 @@ only a timestamped JSON record is written. Ctrl+C requests cleanup.
 Keep the test window visible during measurement.
 
 Leave at least 25 seconds between repetitions. Exit 4 indicates invalid safety counters
-or a thermal stop. Stop the campaign on exit 4. The safety check requires
+or a thermal stop. Exit 3 indicates a start hold above 75 C. Stop on either code. The safety check requires
 matching ACPI zone coverage for high-precision and coarse temperature,
 throttle reason, and passive limit. It records missing readings as
 `null`. `--thermal-only` samples the counters without opening a window.
@@ -342,8 +342,8 @@ host transfer without OpenVINO inference. `npu` measures the full
 pipeline through 1280 × 720 output-ready pixels in memory. Each run
 writes a timestamped result directory containing the live metrics and
 the native capture JSON. Keep the window visible and allow at least
-25 seconds of cooldown between runs. Both processes stop at 95 C
-or on unreliable required readings. Throttling is logged for analysis.
+25 seconds of cooldown between runs. Both guards stop at 85 C, on throttling, passive limiting or
+unreliable required readings. Emergency shutdown applies at 95 C.
 Exit 4 means to stop the campaign and inspect the recorded safety
 samples. Ctrl+C stops admissions and lets submitted requests finish
 before releasing their buffers.
@@ -498,8 +498,8 @@ build/Release/native_window_capture.exe --thermal-only --output-dir results/cont
 
 Inspect `thermal_instances`, `pdh_last_status_hex` and every telemetry row.
 Expect 0x800007d2 for array sizing and success on the subsequent read.
-Missing, inconsistent or stalled required readings end the run. A maximum
-of 95 C or higher stops admissions. Keep the failed result for review.
+Missing, inconsistent or stalled required readings end the run. A warning at
+85 C or emergency at 95 C stops admissions. Keep the failed result for review.
 
 The matrix sleeps at least 25 seconds after each success and checks three
 valid passive samples before launching each case. Use at least the same
@@ -537,12 +537,15 @@ Review throttle reasons and passive limits for potential timing bias.
 
 ### Practical qualification
 
-Windows experiments 07 and 08 and guarded research comparisons require
-valid ACPI monitoring. HWiNFO is optional at startup. To record core and
-package temperatures, CPU throttling flags and optional fan RPM, run
-Sensors with Shared Memory Support enabled. If absent, these readings are
-unavailable. ACPI can miss CPU hot spots. A previously active feed that
-stops updating, disappears or becomes invalid ends the run.
+For Windows 07, 08 NPU and supervised research workloads, require valid
+ACPI counters and HWiNFO Sensors with Shared Memory Support enabled.
+Fan RPM is optional. Start only after three passive readings at or below
+75 C and a new CPU publication. Active or unresolved throttling, ACPI
+limiting, missing or stale data and any reading at or above 85 C end the
+run. The 95 C emergency stop remains independent. Above 75 C the live
+NPU path caps admissions at 15/s until exit. Stop the comparison and
+retain the record. Use the [single-arm procedure](../research/OPTIMIZATION_SUMMARY.md)
+before considering a matrix. Do not retry failed gates.
 If Windows returns error 2, check that the feed is published in the
 current session. See the [HWiNFO settings discussion](https://hwinfo.com/forum/threads/shared-memory-cannot-be-turned-back-on-free-version-file-not-found.7617/).
 The native thermal-only probe checks ACPI separately. It cannot establish
@@ -559,9 +562,9 @@ Each stage runs 30 then 45 admissions/s, each at depth 1 then 2.
 All cases must pass before progressing from 10 to 30 to 60 s.
 The harness checks foreground and keyboard focus and the borderless
 window style. Compare queue edges, expired frames and working sets in
-the JSON. At least 25 s separate cases. The 95 C emergency stop applies
-to any monitored temperature. The software no longer reduces the cap
-based on temperature. Exit 4 blocks progression.
+the JSON. At least 25 s separate cases. Any nonzero exit blocks progression.
+The matrix returns 4 for an affected or insufficient thermal screen even
+when the underlying run completed.
 Only after safe 720p validation, use `--practical 1080` for the independent
 960x540 suite if thermal conditions permit.
 

@@ -121,16 +121,6 @@ class Reader:
         self.hot = {}
         self.last_ns = None
 
-    def optional(self, now_ns):
-        """ACPI is mandatory. Never discard a previously active CPU feed silently."""
-        try:
-            return self.read(now_ns)
-        except OSError as error:
-            if self.poll is not None:
-                raise
-            return dict(hwinfo_error=str(error), core_average_c=None, core_max_c=None,
-                        cpu_package_c=None, thermal_throttling=None, fan_rpm=None)
-
     def read(self, now_ns):
         try:
             return self._read(now_ns)

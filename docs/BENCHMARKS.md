@@ -1,5 +1,14 @@
 # Benchmarks
 
+## Comparison eligibility after the thermal audit
+
+Use the [audit and qualification procedure](../research/OPTIMIZATION_SUMMARY.md).
+Only completed, correct runs with clear thermal coverage and matched settings
+can inform adoption. Exclude thermal holds, warnings, any reduced-rate run,
+missing CPU coverage and older ACPI-only trials from current rankings.
+Keep those records for diagnosis. The phase 24-31 review found no qualified
+live speedup. This audit ran software checks and Release builds only.
+
 ## CPU color memory comparison
 
 [Untimed software verification](../results/native_runtime/color_verify_20261217T191009.393390Z.json)

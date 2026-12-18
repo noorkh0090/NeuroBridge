@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 live = import_module("08_live_upscaling")
+import thermal_guard as thermal
 import windows_telemetry as telemetry
 
 
@@ -32,10 +33,46 @@ class ContinuousTest(unittest.TestCase):
             return 0
 
         counters = telemetry.PerformanceCounters.__new__(telemetry.PerformanceCounters)
-        counters.handles = {live.TEMP: 1}
+        counters.handles = {thermal.TEMP: 1}
         counters.read_array = read
-        self.assertEqual(list(counters.values(live.TEMP)), [("ok", 3402)])
-        self.assertEqual(list(counters.values(live.TEMP, require_all=True)), [])
+        self.assertEqual(list(counters.values(thermal.TEMP)), [("ok", 3402)])
+        self.assertEqual(list(counters.values(thermal.TEMP, require_all=True)), [])
+
+        items[1].name = "OK"
+        items[1].reading.status = 0
+        self.assertEqual(list(counters.values(thermal.TEMP, require_all=True)), [])
+
+    def test_emergency_exit(self):
+        with TemporaryDirectory() as folder, redirect_stderr(StringIO()), patch.object(
+                sys, "argv", ["live", "--capture-exe", __file__, "--fps", "30", "--seconds", "3",
+                              "--output-dir", folder]), patch.object(
+                live, "execute", side_effect=RuntimeError("Thermal emergency at 95 C.")):
+            self.assertEqual(live.main(), 4)
+            metrics, = Path(folder).glob("*/metrics.json")
+            self.assertEqual(json.loads(metrics.read_text())["thermal_screen"], "excluded")
+
+    def test_single_arm_and_affected_stop(self):
+        stability = import_module("validate_stability")
+        for arm in ("control", "direct-bgr", "early-admission"):
+            with (TemporaryDirectory() as folder, patch.object(stability, "cooled"),
+                  patch.object(stability, "sleep") as wait,
+                  patch.object(stability.subprocess, "call") as launch):
+                def attempt(command):
+                    for flag, value in (("--depth", "1"), ("--width", "640"), ("--duration", "10"),
+                                        ("--processing-cap", "30"), ("--candidate", arm)):
+                        self.assertEqual(command[command.index(flag)+1], value)
+                    self.assertIn("--borderless", command)
+                    path = Path(command[command.index("--output-dir")+1]) / "external_window_test"
+                    path.mkdir()
+                    (path / "metrics.json").write_text(json.dumps(dict(
+                        thermal_screen="affected", python_resource_usage=dict(working_set_delta_bytes=None),
+                        queue_first_ms=None, queue_last_ms=None, drop_breakdown=dict(expired=0),
+                        presentation=dict(drop_breakdown=dict(expired=0)))))
+                    return 0
+                launch.side_effect = attempt
+                self.assertEqual(stability.run(Path(folder), Path(folder), screen=arm), 4)
+                launch.assert_called_once()
+                wait.assert_not_called()
 
     def test_matrix_cools_and_stops_on_first_error(self):
         stability = import_module("validate_stability")
@@ -49,7 +86,7 @@ class ContinuousTest(unittest.TestCase):
                 metrics = case / "external_window_test" / "metrics.json"
                 metrics.parent.mkdir()
                 metrics.write_text(json.dumps(dict(
-                    python_resource_usage=dict(working_set_delta_bytes=None),
+                    thermal_screen="clear", python_resource_usage=dict(working_set_delta_bytes=None),
                     queue_first_ms=None, queue_last_ms=None, drop_breakdown=dict(expired=0),
                     presentation=dict(drop_breakdown=dict(expired=0)))))
                 return 0
@@ -125,7 +162,7 @@ class ContinuousTest(unittest.TestCase):
         guard.zones = None
         guard.last_read_ns = 0
         guard.counters = SimpleNamespace(values=lambda _, **kw: [], temperature_scale=10)
-        with patch.object(live.WindowsTelemetry, "read", return_value={}):
+        with patch.object(thermal.WindowsTelemetry, "read", return_value={}):
             guard.read()
             with self.assertRaises(RuntimeError):
                 guard.check()
@@ -137,9 +174,9 @@ class ContinuousTest(unittest.TestCase):
             guard.reason = guard.presenter_pid = guard.zones = None
             guard.last_read_ns = 0
             zones = ["a", "b"]
-            values = {live.TEMP: 3302, "coarse_kelvin": 330, "throttle_reasons": 0, "passive_limit_percent": 100}
+            values = {thermal.TEMP: 3302, "coarse_kelvin": 330, "throttle_reasons": 0, "passive_limit_percent": 100}
             guard.counters = SimpleNamespace(temperature_scale=10, values=lambda k, **kw: [(z, values[k]) for z in zones])
-            with patch.object(live.WindowsTelemetry, "read", side_effect=lambda: {live.TEMP: 57.05}):
+            with patch.object(thermal.WindowsTelemetry, "read", side_effect=lambda: {thermal.TEMP: 57.05}):
                 guard.read()
                 guard.check()
                 if late:
