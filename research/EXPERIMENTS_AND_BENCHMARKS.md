@@ -255,3 +255,32 @@ RGB24 Q1 cap-30 control with the new trace. Compare mailbox residence
 and submit-to-callback on the same late and on-time IDs before choosing a
 candidate. Check observer overhead against a matched uninstrumented build.
 Keep the [qualification gates](OPTIMIZATION_SUMMARY.md#hardware-qualification-procedure).
+
+## Phase 36 — Deadline scheduling
+
+Run the [virtual experiment](experiments/deadline_simulation.py) from the
+repository root. It creates a new timestamped JSON file under
+`results/native_runtime/`. These commands use no device execution.
+
+~~~powershell
+python -B research/experiments/deadline_simulation.py
+python -B -m unittest discover -s experiments/tests
+python -B -m unittest discover -s research/experiments
+~~~
+
+The [340 comparisons](../docs/BENCHMARKS.md#phase-36-virtual-admission)
+retain relative scheduling. Strict absolute scheduling cannot recover
+late admissions under the same minimum interval. Relaxation violates
+spacing. Latest successful publication is already the input policy.
+The [control flow audit](../docs/ARCHITECTURE.md#phase-36-admission-audit)
+identifies a possible 10 ms fallback when eligibility changes between
+checks. Its real incidence is unknown.
+
+Next, only after approval and safe qualification, compare a fixed 720p
+Q1 cap-30 RGB24 control against a single change that rechecks eligibility
+once when the pacing deadline expires between checks. First instrument
+wait reasons, deadline slack and acknowledgement state in bounded traces
+and verify the change offline. Keep timeout fallback on genuine blocking.
+Use the same 60 Hz fixture and matched alternating runs. Require exact
+pixels, zero spacing violations, no spin, stable useful submissions and
+lower paired mailbox and software-age tails. Preserve all existing gates.

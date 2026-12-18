@@ -1379,3 +1379,91 @@ Release capture, presentation and capture_color_test built successfully.
 Both [regression suites](../research/OPTIMIZATION_SUMMARY.md#software-regression-procedure)
 passed, 51 live/offline tests and 32 research tests. No live performance
 or instrumentation overhead was measured.
+
+## Phase 36 virtual admission
+
+[Machine-readable simulation](../results/native_runtime/deadline_20261218T120714.436252Z.json) at
+reference 4b0ab05. The [audit](ARCHITECTURE.md#phase-36-admission-audit)
+defines the production contract. No device or thermal workload ran.
+The four-second synthetic runs use integer nanoseconds and a single
+latest input, FIFO completion and one replaceable output. The source
+publishes at floor(i × 10^9 / Hz), starting at time zero. Dequeue is
+assumed 2 ms before publication. Inputs are 30/45/60/90/120 Hz, depths
+1/2 and caps 15/30/45/60 or zero. No Phase 35 percentile is used to
+invent an event. The [archived rates](#phase-35-latency-replay) include
+five cases with reduced admissions and cannot isolate pacing.
+
+### Policies
+
+A uses the last actual acquisition plus the rounded-up period. B uses
+the first acquisition of each cap segment as origin. After admission at
+offset t it schedules grid index floor(t × r / 10^9) + 1 directly, with
+a ceiling division to nanoseconds. No expired tick is replayed.
+This follows the missed-tick idea in Intel OpenVINO snapshot O,
+`src/plugins/intel_npu/tools/protopipe/src/simulation/dummy_source.cpp`,
+lines 44–64. Both variants use the same event and millisecond wait model.
+
+- Strict B takes the later of the grid deadline and A's eligibility.
+  The next grid tick is at most one rounded-up period from now. Thus the
+  minimum spacing dominates and strict B is algebraically equivalent to A.
+- Recovery B allows at most 20% shortening, retaining strict 15/s spacing.
+  It can correct phase at the cost of the original contract. After cap
+  changes all modes enforce the new spacing from the last actual admission
+  before reanchoring. Uncapped operation discards accumulated pacing debt.
+
+### Inputs and denominators
+
+The stable model spends 2 ms on input processing, 16 ms on independent
+request service, 5 ms on ordered postprocessing, 0.5 ms on presenter
+acquisition and 2 ms to return. Five single-scenario variations exercise
+9/27/12/40/7 ms request service indexed by source ID modulo five plus
+18 ms delayed callbacks every seventh ID, presenter stall from 1 to 1.6 s,
+24 ms postprocessing, cyclic wait lateness of 0/0.6/2/4 ms, or batched
+triples 0.5 ms apart with dropped IDs and a 350 ms gap. The separate
+reduced suite applies 15/s over [1,3) seconds, then restores the initial
+cap. It omits unchanged 15/s cases. This virtual recovery is independent
+of the live thermal latch.
+
+Arrays are nearest-rank p50/p95/p99 in ms. Residence runs from publication
+to acquisition. Age runs from dequeue to simulated submission return.
+Useful counts in-window returns aged at most 50 ms per second. Deadline
+misses are older returns. Replacements, input expiry, overwritten output
+and output expiry are separate. Phase error sums within-segment elapsed
+time minus the ideal span for the admission count, including gaps and
+stalls. Skipped ticks count crossed grid opportunities at admissions.
+Occupancy is the time integral of owned slots from request start through
+retirement divided by duration. Inference slot utilization divides summed
+service time by duration times depth. It cannot measure NPU utilization.
+Presenter blocking counts wait time while otherwise eligible until output
+acknowledgement or wake. Recovery measures time from presenter resumption
+to the first useful return from a fresh dequeue. Timer dispatch, real GPU
+contention, driver queues and mutex races are unmeasured.
+
+### Outcomes
+
+Equal-weight case averages below use per-case p95 values. Violations are
+total intervals shorter than the production minimum under the effective cap.
+
+| Suite | Policy | Useful/s | Residence p95 ms | Age p95 ms | Misses | Violations |
+|---|---|---:|---:|---:|---:|---:|
+| 300 constant | A or strict B | 23.965 | 12.864 | 48.573 | 4,804 | 0 |
+| 300 constant | Recovery B | 24.606 | 11.304 | 47.005 | 4,610 | 5,340 |
+| 40 reduced | A or strict B | 26.294 | 13.261 | 40.831 | 52 | 0 |
+| 40 reduced | Recovery B | 26.713 | 12.103 | 39.628 | 0 | 530 |
+
+At stable 60 Hz, cap 30 and Q2, A admitted 118 frames and returned 117.
+Admission intervals were 34.00/34.33/34.33 ms, residence 8.00/15.67/16.33
+and age 35.50/43.17/43.83. Recovery B returned 120 with 79 spacing
+violations. Across constant cases 4,073 shortfalls exceeded one nanosecond,
+the largest reaching 6.667 ms. Useful rate fell in 11 cases. In reduced
+runs 412 shortfalls exceeded one nanosecond outside the strict 15/s segment.
+
+A separate always-ready 45/s clock advanced 162,000 intervals with a fixed
+250 µs offset after each due time, without millisecond waits. A and strict
+B slipped 40.500126 s over one nominal hour. Recovery B slipped 250 µs
+but incurred 126,000 one-nanosecond violations from fractional periods.
+This isolates arithmetic drift from overload.
+
+**Decision:** retain A. All 340 strict comparisons matched. Recovery B fails
+the spacing contract. No runtime flag or production change is justified.
+The software suites passed 51 and 37 tests. Native code was unchanged.

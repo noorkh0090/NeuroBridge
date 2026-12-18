@@ -698,3 +698,51 @@ traces retain the ID. Independent ring rollover can leave older submissions
 with only native timestamps. Missing pairs reduce coverage. Missing return
 timestamps break interval continuity. Never sum overlapping stage statistics.
 See [offline reporting](USAGE.md#offline-latency-report).
+
+## Phase 36 admission audit
+
+At 4b0ab05, [Pipeline and the control loop](../experiments/08_live_upscaling.py)
+retire the oldest ready request first. A later callback can signal before
+the head finishes. The slot remains owned through ordered postprocessing.
+The loop checks the safety-adjusted cap and free slots before reading.
+For a positive effective rate r, consecutive accepted acquisitions must
+be at least ceil(10^9/r) ns apart. The first is immediately eligible.
+The input timestamp is sampled under the mailbox mutex before copying.
+Only acceptance advances last_admission. Stale rejection leaves the
+spacing clock untouched. Zero skips pacing and presenter checks.
+
+**Confirmed mechanisms**
+
+- A late acquisition shifts the next permitted time. Integer millisecond
+  waits round up and are limited to 10 ms. A signal can wake them early.
+  A software test moves the clock from one nanosecond before eligibility
+  to the deadline between accept and the second delay_ms call. The loop's
+  zero-delay fallback requests 10 ms in that case. Actual sleep can differ.
+- Native publication and request callbacks signal the same auto-reset
+  event. Multiple signals can coalesce. State survives in the sequence,
+  acknowledgement and per-request completion event. An event is a prompt
+  to recheck state. There is no demonstrated lost frame notification bug.
+- A capped attempt needs an immediately lockable, acknowledged presenter
+  mailbox. Native acknowledgement follows its private copy and does not
+  wake the admission event. It neither confirms Present nor reserves space
+  for work already in flight. A free slot alone cannot guarantee admission.
+- [Native capture](../experiments/native/cpp/window_capture.cpp) replaces
+  unread pixels under its mutex. Python takes the latest successfully
+  published, unacknowledged ID and rejects age over 50 ms from dequeue or
+  an expired measurement window. Busy writes can lose a newer frame.
+  There is no input FIFO to prune. A second latest-frame policy C would
+  duplicate this behavior. Early admission can suppress upstream readback
+  until an eligible empty read grants demand. It can leave an older
+  pending publication and is a separate candidate.
+- Adaptive checks run after the initial free-slot, depth and cap checks.
+  They can change cap or depth and recheck both before consumption.
+  Already-owned slots survive depth reduction. The outer wait can still
+  use the previous effective cap for that iteration. Safety reduction to
+  15/s takes precedence. Neither experimental mode was stacked here.
+
+**Attribution limits.** Phase 35 archives lack paired admission deadlines,
+wait reasons and per-frame occupancy. Rounding, blocked acknowledgements,
+service overlap and FIFO retirement can all contribute. Their individual
+shares of the recorded delay remain unknown. No evidence establishes that
+Windows missed wakeups or selected a stale surface. See the
+[virtual comparisons](BENCHMARKS.md#phase-36-virtual-admission).
