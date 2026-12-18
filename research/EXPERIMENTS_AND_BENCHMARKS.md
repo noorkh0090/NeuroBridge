@@ -299,3 +299,25 @@ If material, alternate baseline and retry with identical diagnostics,
 60 Hz source, 10-second windows, gates and cooldowns. Check exact pixels,
 ordered completion, no short spacing, CPU and wake rates, useful submissions
 and tail age. Reject activation if the edge is rare or tail costs persist.
+
+## Phase 38 — Direct BGR reconstruction
+
+[Audit and allocation table](MEMORY_TRAFFIC.md) and [exactness results](../docs/BENCHMARKS.md#phase-38-color-fusion).
+The following commands built and checked the isolated Windows x64 candidate
+on MSVC with AVX2 and FMA3. The two suites passed 58 and 39 tests.
+
+~~~powershell
+cmake --build build --config Release --target fused_color_test
+python -B research/experiments/fused_color.py
+python -B -m unittest discover -s experiments/tests
+python -B -m unittest discover -s research/experiments
+~~~
+
+The separate `python -B research/experiments/fused_color.py --timing`
+attempt stopped at the safety gate. Do not retry this failed gate.
+For a future authorized, safe comparison, use two warm-up pairs and eight
+alternating timed pairs per size with preallocated buffers and identical
+inputs, separating cases by at least 25 s. Require clear thermal coverage,
+exact pixels and repeatable median and tail improvements before considering
+integration. Check real archived model luma when available. Current scope
+leaves the production path unchanged.

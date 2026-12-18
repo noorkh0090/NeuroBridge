@@ -775,3 +775,12 @@ attempt annotates the record with admission outcome and consumed ID.
 Loop exit leaves admission unknown. See the top-level status and stop reason
 for measurement completion or shutdown. No extra mutex, thread or hot-path
 file write was added.
+
+## Phase 38 color workspace
+
+The [ownership and byte audit](../research/MEMORY_TRAFFIC.md) follows
+RGB24 capture through the two mailboxes and the A0 request to DXGI.
+An excluded Release test DLL fuses luma quantization, normalization,
+matrix reconstruction and BGR packing after cubic resize. Only the
+offline harness loads it. Production retains live_postprocess, existing
+slot lifetimes and the independent sequential control.

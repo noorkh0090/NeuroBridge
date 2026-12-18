@@ -37,7 +37,7 @@ test DLL matches the checkout.
 
 ~~~powershell
 cmake -S experiments/native/cpp -B build -A x64 -DNEUROBRIDGE_CAPTURE_ONLY=ON
-cmake --build build --config Release --target native_window_capture native_window_present capture_color_test
+cmake --build build --config Release --target native_window_capture native_window_present capture_color_test fused_color_test
 $ov = python -B -c "from openvino.utils import get_cmake_path;print(get_cmake_path())"
 cmake -S experiments/native/cpp -B build/heap -A x64 "-DOpenVINO_DIR=$ov"
 cmake --build build/heap --config Release --target native_interop_probe native_inference_validation native_parallel_benchmark

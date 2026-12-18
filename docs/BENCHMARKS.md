@@ -1506,3 +1506,27 @@ All 378 pairs had zero spacing violations. The synthetic median and useful
 rate justify retaining an opt-in experiment. Slightly higher age tails and
 wake counts, plus unknown incidence, rule out changing the default.
 No live gain was measured.
+
+## Phase 38 color fusion
+
+[Untimed validation](../results/native_runtime/fused_20261218T123023.115516Z.json)
+and the [guarded attempt](../results/native_runtime/fused_20261218T123040.427859Z.json)
+produced identical validation records. Each covered 14 inputs per size.
+Both 1280×720 and 1920×1080 outputs were contiguous BGR8. Every paired
+SHA-256 matched. Changed pixels, changed channels, maximum and mean absolute
+error were zero throughout. The harness detected one corrupted channel,
+checked independent backing arrays, retained input pixels, chroma and
+model output, and matched preprocessing. Tests also compare a separate
+sequential postprocessor on changing inputs and rounding boundaries.
+
+Fixtures include black, white, saturated bars, gradient, checkerboard,
+alternating luma extremes, text and edges, two seeded random frames,
+half-code neighbors and five resized archived inputs. Luma is synthetic,
+including grayscale-derived planes for archived images. No inference ran.
+Exact agreement applies to these fixtures and this OpenCV dispatch.
+
+The CPU timing gate stopped before warm-up. HWiNFO SM2 was unavailable
+(WinError 2) and ACPI measured 84.05 C above the 75 C start gate. CPU
+temperature was unavailable. Neither size has timing samples for either
+path. Median and p95 remain unavailable. No retry. The [structural
+estimates](../research/MEMORY_TRAFFIC.md) justify further study only.
