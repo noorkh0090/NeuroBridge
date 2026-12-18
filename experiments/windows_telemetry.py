@@ -194,7 +194,8 @@ class WindowsTelemetry:
         self.cpu_percent()
         return self.counters.collect()
 
-    def read(self) -> dict:
+    def read(self, *, zones=None) -> dict:
+        """Optionally retain the complete validated zone array from the same PDH read."""
         sample = dict.fromkeys(SOURCES)
         if self.memory_status(ct.byref(self.memory)):
             sample["system_ram_used_bytes"] = self.memory.total_phys - self.memory.available_phys
@@ -213,9 +214,12 @@ class WindowsTelemetry:
                  if name == PKG_INSTANCE and value >= 0),
                 None,
             )
+            temperatures = self.counters.values(TEMP, require_all=zones is not None)
+            if zones is not None:
+                zones.update(temperatures)
+                temperatures = zones.items()
             sample[TEMP] = max(
-                (value / self.counters.temperature_scale - 273.15
-                 for _, value in self.counters.values(TEMP) if value > 0),
+                (value / self.counters.temperature_scale - 273.15 for _, value in temperatures if value > 0),
                 default=None,
             )
         return sample

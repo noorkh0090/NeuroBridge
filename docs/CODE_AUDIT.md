@@ -252,3 +252,26 @@ publication progress, emergency exit classification, cooldown and screen
 stops, rejected submission, held requests, IPC and pixel checks. Six Release
 targets and the host-only heap self-test passed. No hardware qualification
 or gaming readiness follows.
+
+## Monitoring simplification and source check
+
+The base diagnostics and safety guard previously fetched the high-precision
+PDH array twice per sample. Both now use the same strict array. Ordinary
+telemetry retains its existing filtering. One CPU maximum feeds both the
+diagnostic label and the emergency check. Current recognized throttle flags
+and unresolved metadata give different stop reasons. A historical maximum
+alone leaves the fixed cap intact. The independent native watchdog and
+pre-launch checks protect different processes and remain in place.
+
+The local [Win32_TemperatureProbe](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-temperatureprobe)
+query returned zero instances. No LibreHardwareMonitor or OpenHardwareMonitor
+WMI namespace was present. The bundled Level Zero SDK 1.37.0
+`include/level_zero/zes_api.h` sensor enumeration at lines 7856-7867
+does not establish individual CPU core or CPU throttling coverage.
+Retain read-only SM2 for CPU monitoring. ACPI alone cannot qualify a run.
+
+Both [regression commands](../research/OPTIMIZATION_SUMMARY.md#software-regression-procedure)
+passed (46 and 32 tests). New checks cover a single strict array fetch,
+historical-only throttling without rate changes, absent optional diagnostics,
+collection failure and a CPU emergency with missing zone data. The
+[controlled screen](BENCHMARKS.md#720p-rgb24-qualification) stopped before launch.

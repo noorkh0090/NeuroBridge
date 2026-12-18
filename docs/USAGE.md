@@ -539,7 +539,9 @@ Review throttle reasons and passive limits for potential timing bias.
 
 For Windows 07, 08 NPU and supervised research workloads, require valid
 ACPI counters and HWiNFO Sensors with Shared Memory Support enabled.
-Fan RPM is optional. Start only after three passive readings at or below
+A running HWiNFO process alone does not confirm SM2 access. WinError 2
+means the mapping was unavailable in the test session. Preserve the
+failed attempt and stop. Fan RPM is optional. Start only after three passive readings at or below
 75 C and a new CPU publication. Active or unresolved throttling, ACPI
 limiting, missing or stale data and any reading at or above 85 C end the
 run. The 95 C emergency stop remains independent. Above 75 C the live

@@ -66,8 +66,8 @@ class Guard(WindowsTelemetry):
 
     def read(self):
         started = perf_counter_ns()
-        sample = super().read()
-        high = dict(self.counters.values(TEMP, require_all=True))
+        high = {}
+        sample = super().read(zones=high)
         coarse = dict(self.counters.values("coarse_kelvin", require_all=True))
         throttle = dict(self.counters.values("throttle_reasons", require_all=True))
         passive = dict(self.counters.values("passive_limit_percent", require_all=True))
@@ -85,33 +85,33 @@ class Guard(WindowsTelemetry):
                 (value for name, value in self.counters.values(GPU)
                  if name.startswith(prefix) and 0 <= value <= 100), default=None)
         temperature = sample.get(TEMP)
-        if valid and temperature is not None:
-            # Never mask a hotter zone if the aggregate and strict reads disagree.
-            temperature = max(temperature, max(high.values()) / 10 - 273.15)
         if getattr(self, "cpu_sensors", None):
             try:
                 sample.update(self.cpu_sensors.read(started))
-                if temperature is not None and "hwinfo_poll_unix_s" in sample:
-                    temperature = max(temperature, sample["core_max_c"], sample["cpu_package_c"],
-                                      sample["hottest_core_reading_c"], sample["core_average_c"])
+                cpu = sample["cpu_safety_max_c"]
+                temperature = cpu if temperature is None else max(temperature, cpu)
             except (OSError, ValueError) as error:
                 sample.update(safety_valid=False, hwinfo_error=str(error), fan_rpm=None)
                 self.reason = f"Thermal safety unavailable: {error}"
         sample["safety_max_c"] = temperature
-        if perf_counter_ns() - (self.last_read_ns or started) > 3_000_000_000:
+        stalled = perf_counter_ns() - (self.last_read_ns or started) > 3_000_000_000
+        if stalled:
             sample["safety_valid"] = False
+        if temperature is not None and temperature >= EMERGENCY_C:
+            self.reason = f"Thermal emergency at {temperature:.2f} C."
+        elif stalled:
             self.reason = "Thermal safety sampling stalled."
         elif not valid or sample.get(TEMP) is None or not 0 <= sample[TEMP] <= 130:
             sample["safety_valid"] = False
             self.reason = "Thermal safety counters are missing or inconsistent."
-        elif temperature >= EMERGENCY_C:
-            self.reason = f"Thermal emergency at {temperature:.2f} C."
         elif temperature >= WARNING_C:
             self.reason = f"Thermal warning at {temperature:.2f} C."
         elif sample["throttle_reasons"] or sample["passive_limit_percent"] < 100:
             self.reason = "Thermal warning: ACPI throttling or passive limiting."
-        elif sample.get("thermal_throttling") or sample.get("throttle_ambiguous") or not sample.get("throttle_known", True):
-            self.reason = "Thermal warning: current or unresolved CPU throttling."
+        elif sample.get("thermal_throttling"):
+            self.reason = "Thermal warning: current CPU throttling."
+        elif sample.get("throttle_ambiguous") or not sample.get("throttle_known", True):
+            self.reason = "Thermal safety unavailable: unresolved CPU throttling metadata."
         if temperature is not None and temperature > START_C:
             self.affected = True
         sample["thermal_state"] = ("excluded" if self.reason else "affected" if getattr(self, "affected", False)

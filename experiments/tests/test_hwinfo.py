@@ -33,7 +33,10 @@ class SensorTests(unittest.TestCase):
             self.assertEqual(suite.run(Path(tmp), Path(tmp), practical=720), 4)
             launch.assert_not_called()
             attempt, = Path(tmp).glob("*/10s_640_q1_cap30/attempt.json")
-            self.assertFalse(live.json.loads(attempt.read_text())["workload_started"])
+            record = live.json.loads(attempt.read_text())
+            self.assertFalse(record["workload_started"])
+            self.assertEqual(record["output_wh"], [1280, 720])
+            self.assertEqual(record["candidate"], "control")
 
     def test_current_core_mean_and_optional_fan(self):
         row = hwinfo.decode(publication())
@@ -130,7 +133,11 @@ class SensorTests(unittest.TestCase):
             values = {live.TEMP: (273.15 + acpi) * 10, "coarse_kelvin": round(273.15 + acpi),
                       "throttle_reasons": throttle, "passive_limit_percent": passive}
             guard.counters = SimpleNamespace(temperature_scale=10, values=lambda key, **kw: [("tz", values[key])])
-            with patch.object(thermal.WindowsTelemetry, "read", return_value={live.TEMP: acpi}), \
+            def read(*, zones):
+                zones.update(guard.counters.values(live.TEMP))
+                return {live.TEMP: acpi}
+
+            with patch.object(thermal.WindowsTelemetry, "read", side_effect=read), \
                     patch.object(hwinfo, "time", return_value=100), \
                     patch.object(hwinfo, "snapshot", return_value=data, side_effect=None if data else OSError("missing")):
                 row = guard.read()
@@ -146,6 +153,59 @@ class SensorTests(unittest.TestCase):
                     guard.check()
                     self.assertEqual(row["thermal_state"], "affected")
                     self.assertEqual(guard.screen([]), "affected")
+
+    def test_single_strict_zone_read_with_historical_flag_and_no_diagnostics(self):
+        from struct import pack_into
+        from unittest.mock import Mock
+        data = bytearray(publication())
+        pack_into("<d", data, 312 + 4 * 316 + 300, 1)
+        guard = live.Guard.__new__(live.Guard)
+        guard.reason = guard.zones = guard.presenter_pid = None
+        guard.cpu_sensors = hwinfo.Reader()
+        guard.last_read_ns = 0
+        guard.failed, guard.affected = live.Event(), False
+        guard.memory = live.ct.c_int()
+        guard.working_set = import_module("windows_telemetry").ProcessMemory()
+        guard.process = 0
+        guard.memory_status = guard.process_memory = lambda *args: False
+        guard.cpu_percent = lambda: None
+        values = {live.TEMP: 3302, "coarse_kelvin": 330, "throttle_reasons": 0, "passive_limit_percent": 100}
+        calls = []
+        def counters(key, *, require_all=False):
+            if key in values:
+                calls.append((key, require_all))
+                return [("tz", values[key])]
+            return []
+        guard.counters = SimpleNamespace(values=counters, temperature_scale=10, collect=Mock(return_value=True))
+        with patch.object(hwinfo, "time", return_value=100), patch.object(hwinfo, "snapshot", return_value=data):
+            sample = guard.read()
+            guard.check()
+            self.assertEqual(calls, [(key, True) for key in values])
+            self.assertAlmostEqual(sample[live.TEMP], 57.05)
+            self.assertEqual(sample["cpu_safety_max_c"], 71)
+            self.assertTrue(sample["throttle_flags"][0]["historical_max"])
+            self.assertEqual(guard.admission_cap(30), 30)
+            guard.counters.collect.return_value = False
+            self.assertFalse(guard.read()["safety_valid"])
+            with self.assertRaisesRegex(RuntimeError, "counters"):
+                guard.check()
+
+    def test_cpu_emergency_visible_even_when_zone_data_missing(self):
+        guard = live.Guard.__new__(live.Guard)
+        guard.reason = guard.zones = guard.presenter_pid = None
+        guard.cpu_sensors = hwinfo.Reader()
+        guard.last_read_ns = 0
+        guard.failed = live.Event()
+        guard.counters = SimpleNamespace(values=lambda *args, **kw: [])
+        with patch.object(thermal.WindowsTelemetry, "read", return_value={live.TEMP: None}), \
+                patch.object(hwinfo, "snapshot", return_value=publication(package=95)), \
+                patch.object(hwinfo, "time", return_value=100):
+            row = guard.read()
+            self.assertFalse(row["safety_valid"])
+            self.assertIsNone(row[live.TEMP])
+            self.assertEqual(row["safety_max_c"], 95)
+            with self.assertRaisesRegex(RuntimeError, "emergency"):
+                guard.check()
 
     def test_coverage_requires_distinct_cpu_publications(self):
         guard = live.Guard.__new__(live.Guard)

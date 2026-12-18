@@ -1,5 +1,24 @@
 # Benchmarks
 
+## 720p RGB24 qualification
+
+On 2026-12-18 the [control attempt](../results/native_runtime/stability_20261218T092933.045981Z/10s_640_q1_cap30/attempt.json)
+stopped at the first [passive sample](../results/native_runtime/stability_20261218T092933.045981Z/10s_640_q1_cap30/cooldown.json).
+The command was `python -B experiments/tests/validate_stability.py --screen control --build build/Release --output-dir results/native_runtime`.
+Python 3.14.7 and OpenVINO 2026.5.1 were installed. The original ONNX SHA-256
+matched the [pinned provenance](../artifacts/espcn_x2/provenance.json).
+Requested settings were fixed Q1, 30 admissions/s, a controlled 60 Hz
+640x360 source, 1280x720 borderless output and ten seconds on NPU.
+
+SM2 was unavailable (WinError 2) despite a running HWiNFO process.
+The ACPI maximum of 76.05 C also exceeded the 75 C start limit. CPU
+temperature and throttling were unknown. The passive sample reported
+13,485,195,264 bytes system RAM in use and 77,172,736 bytes process
+working set. CPU utilization was unavailable and the raw zero watt
+reading was unverified. No workload ran and there was no retry. Direct
+BGR was skipped. Useful FPS, latency, frame age, drops, load resources,
+output equivalence and performance changes remain unmeasured.
+
 ## Comparison eligibility after the thermal audit
 
 Use the [audit and qualification procedure](../research/OPTIMIZATION_SUMMARY.md).

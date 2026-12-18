@@ -43,10 +43,14 @@ def run(build: Path, root: Path, completed=(), pacing=False, practical=None, scr
                     continue
                 case = directory / (f"{seconds}s_{width}_q{depth}" + (f"_cap{cap}" if pacing or practical else ""))
                 case.mkdir()
+                record = dict(requested_seconds=seconds, queue_depth=depth, candidate=screen or "control",
+                              input_wh=[width, width * 9 // 16], output_wh=[width * 2, width * 9 // 8],
+                              source="controlled external fixture", target_fps=60, processing_cap=cap,
+                              requested_device="NPU", scheduler="fixed", borderless=bool(practical))
                 try:
                     cooled(case)
                 except (RuntimeError, OSError) as error:
-                    record = dict(utc=datetime.now(UTC).isoformat(), status="thermal_stop", error=str(error),
+                    record.update(utc=datetime.now(UTC).isoformat(), status="thermal_stop", error=str(error),
                                   stage="cooldown", workload_started=False, exit_code=4)
                     (case / "attempt.json").write_text(json.dumps(record, indent=2) + "\n")
                     print(f"Stopped at {case}: {error}")
@@ -56,9 +60,7 @@ def run(build: Path, root: Path, completed=(), pacing=False, practical=None, scr
                                                   "--duration", str(seconds), "--width", str(width),
                                                   "--depth", str(depth), "--processing-cap", str(cap)]
                                        + (["--borderless"] if practical else []))
-                record = dict(started_utc=started, requested_seconds=seconds, queue_depth=depth,
-                              candidate=screen or "control", input_wh=[width, width * 9 // 16], exit_code=code,
-                              source="controlled external fixture", target_fps=60, processing_cap=cap)
+                record.update(started_utc=started, exit_code=code)
                 if not code:
                     metrics, = case.glob("external_window_*/metrics.json")
                     data = json.loads(metrics.read_text())

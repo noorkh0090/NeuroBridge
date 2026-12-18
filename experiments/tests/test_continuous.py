@@ -176,7 +176,11 @@ class ContinuousTest(unittest.TestCase):
             zones = ["a", "b"]
             values = {thermal.TEMP: 3302, "coarse_kelvin": 330, "throttle_reasons": 0, "passive_limit_percent": 100}
             guard.counters = SimpleNamespace(temperature_scale=10, values=lambda k, **kw: [(z, values[k]) for z in zones])
-            with patch.object(thermal.WindowsTelemetry, "read", side_effect=lambda: {thermal.TEMP: 57.05}):
+            def read(**kwargs):
+                kwargs["zones"].update(guard.counters.values(thermal.TEMP))
+                return {thermal.TEMP: 57.05}
+
+            with patch.object(thermal.WindowsTelemetry, "read", side_effect=read):
                 guard.read()
                 guard.check()
                 if late:

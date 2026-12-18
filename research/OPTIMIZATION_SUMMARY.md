@@ -54,7 +54,9 @@ and zero device patterns. No benchmark timings were collected. The
 
 ## Hardware qualification procedure
 
-Future supervised work only. Apply [safety gates](../docs/USAGE.md#practical-qualification)
+The [first controlled 720p screen](../docs/BENCHMARKS.md#720p-rgb24-qualification)
+stopped before launch. RGB24 remains the control and Direct BGR remains opt-in.
+For future supervised work apply [safety gates](../docs/USAGE.md#practical-qualification)
 before any case, including the first. Keep at least 25 s between cases.
 Stop the campaign at the first failed gate, affected screen, error, invalid
 output or unreliable telemetry. Save partial evidence and do not retry.

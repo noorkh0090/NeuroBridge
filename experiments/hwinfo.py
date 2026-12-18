@@ -105,7 +105,8 @@ def decode(data):
             target.append(value)
     if not (cores and maxima and packages and flags):
         raise ValueError("missing HWiNFO core temperatures, Core Max, CPU Package or thermal throttling")
-    return dict(hwinfo_poll_unix_s=poll, core_average_c=fmean(cores or averages),
+    return dict(hwinfo_poll_unix_s=poll, core_average_c=fmean(cores),
+                cpu_safety_max_c=max(cores + averages + maxima + packages),
                 cpu_sensor_counts=[len(group) for group in (cores, averages, maxima, packages, throttles)],
                 core_max_c=max(maxima), cpu_package_c=max(packages), package_readings_c=packages,
                 hottest_core_reading_c=max(cores + averages), thermal_throttling=any(throttles),
@@ -155,7 +156,7 @@ class Reader:
                 self.hot.setdefault(key, now_ns)
         durations = {k: (self.advanced_ns - start) / 1e9 for k, start in self.hot.items()}
         row.update(fresh_publication=fresh, sample_ns=now_ns, core_90_seconds=durations)
-        if max(row["core_max_c"], row["cpu_package_c"], row["hottest_core_reading_c"]) >= 95:
+        if row["cpu_safety_max_c"] >= 95:
             row["cpu_indicator"] = "emergency"
         elif row["thermal_throttling"]:
             row["cpu_indicator"] = "current throttling"
@@ -165,6 +166,6 @@ class Reader:
             row["cpu_indicator"] = "core average"
         elif any(seconds >= 10 for seconds in durations.values()):
             row["cpu_indicator"] = "sustained core"
-        elif max(row["core_max_c"], row["cpu_package_c"], row["hottest_core_reading_c"]) >= 85:
+        elif row["cpu_safety_max_c"] >= 85:
             row["cpu_indicator"] = "high temperature"
         return row

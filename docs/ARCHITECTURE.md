@@ -615,6 +615,13 @@ once. Each sample retains Core Max, both available package readings,
 the hottest individual reading, any thermal throttling, ACPI and the
 highest valid fan RPM when present. Missing fan data is null.
 
+The guard derives ACPI maximum and zone checks from one strict PDH array
+per poll. The separate CPU maximum covers the individual readings, any
+reported aggregate, Core Max and package channels. A missing source still
+invalidates the sample even if another source reports an emergency. History,
+per-core durations, fan, power and utilization are diagnostics. Only safety
+signals can invalidate a fixed-rate measurement or trigger thermal pacing.
+
 The shared [guard](../experiments/thermal_guard.py) requires matching ACPI
 zones and fresh SM2 CPU readings for Windows 07, live NPU and supervised
 research workloads. Standalone capture, capture-only and bridge modes have

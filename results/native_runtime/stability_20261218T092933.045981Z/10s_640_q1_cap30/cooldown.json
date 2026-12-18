@@ -1,0 +1,18 @@
+[
+  {
+    "system_ram_used_bytes": 13485195264,
+    "process_working_set_bytes": 77172736,
+    "system_cpu_utilization_percent": null,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 0.0,
+    "thermal_zone_max_celsius": 76.05000000000001,
+    "safety_valid": false,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0,
+    "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+    "fan_rpm": null,
+    "safety_max_c": 76.05000000000001,
+    "thermal_state": "excluded"
+  }
+]
