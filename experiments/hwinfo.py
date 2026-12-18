@@ -65,11 +65,22 @@ def decode(data):
     individual, flags = {}, []
     clocks, critical, power = {}, [], []
     invalid = False
+    channels = []
+    _, _, _, _, start, size, groups, *_ = HEADER.unpack_from(data)
     for i in range(count):
         pos = offset + stride * i
         kind, group, ident, label, unit, value = READING.unpack_from(data, pos)
         name = label.split(b"\0")[0].decode("ascii", "replace").lower()
         units = unit.split(b"\0")[0].lower()
+        if (name in ("cpu package", "cpu package power", "core max") or "critical temperature" in name):
+            # Keep duplicate labels distinct, including the original SM2 sensor group.
+            channel = dict(index=i, group=group, id=ident, label=name, kind=kind,
+                           unit=unit.split(b"\0")[0].decode("latin1"), value=value if math.isfinite(value) else None)
+            if group < groups:
+                base = start + group * size
+                channel["sensor"] = data[base+8:base+136].split(b"\0")[0].decode("ascii", "replace")
+                channel["sensor_id"], channel["instance"] = Struct("<II").unpack_from(data, base)
+            channels.append(channel)
         if kind == 3 and units == b"rpm" and math.isfinite(value) and 0 <= value < 100000:
             fans.append(value)
         elif kind == 5 and name == "cpu package power" and units == b"w" and math.isfinite(value) and value >= 0:
@@ -115,7 +126,7 @@ def decode(data):
                     value = max(value, individual[key])
                 individual[key] = value
             target.append(value)
-    return dict(hwinfo_poll_unix_s=poll, core_average_c=fmean(cores) if cores else None,
+    return dict(hwinfo_poll_unix_s=poll, hwinfo_channels=channels, core_average_c=fmean(cores) if cores else None,
                 cpu_coverage=bool(not invalid and cores and maxima and packages and throttles),
                 cpu_safety_max_c=max(cores + averages + maxima + packages, default=None),
                 cpu_sensor_counts=[len(group) for group in (cores, averages, maxima, packages, throttles)],
@@ -136,6 +147,15 @@ class Reader:
         self.hot = {}
         self.last_ns = None
 
+    def optional_sample(self, now_ns):
+        try:
+            return self.read(now_ns)
+        except (OSError, ValueError) as error:
+            return dict(hwinfo_error=str(error), fan_rpm=None, core_clocks_mhz=None,
+                        core_average_c=None, core_max_c=None, cpu_package_c=None,
+                        hwinfo_package_watts=None, critical_temperature=None,
+                        thermal_throttling=None, cpu_safety_max_c=None)
+
     def read(self, now_ns):
         try:
             return self._read(now_ns)
@@ -151,13 +171,16 @@ class Reader:
         poll = row["hwinfo_poll_unix_s"]
         if not 0 <= int(time()) - poll <= 3 or (self.poll is not None and poll < self.poll):
             raise ValueError("old or invalid HWiNFO poll timestamp")
-        if self.last_ns is not None and not 0 <= now_ns - self.last_ns <= 3_000_000_000:
-            raise ValueError("HWiNFO sampling stopped or clock reversed")
+        if self.last_ns is not None and now_ns < self.last_ns:
+            raise ValueError("HWiNFO clock reversed")
         self.last_ns = now_ns
         fresh = poll != self.poll
         if fresh:
             if self.poll is not None and (poll - self.poll > 3 or now_ns - self.advanced_ns > 3_000_000_000):
-                raise ValueError("HWiNFO publication gap")
+                # The current publication is fresh, but continuous coverage was lost.
+                self.hot.clear()
+                row["cpu_coverage"] = False
+                row["hwinfo_gap"] = True
             self.poll, self.advanced_ns = poll, now_ns
         if now_ns - self.advanced_ns > 3_000_000_000:
             raise ValueError("HWiNFO publisher stopped advancing")

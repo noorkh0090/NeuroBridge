@@ -59,9 +59,9 @@ stopped before launch. RGB24 remains the control and Direct BGR remains opt-in.
 For future supervised work apply [safety gates](../docs/USAGE.md#practical-qualification)
 before any case, including the first. Keep at least 25 s between cases.
 Stop on a failed watchdog, emergency, error or invalid output. Retain partial evidence.
-Classify throttling separately from correctness. Keep affected and incomplete runs in separate groups.
-A missing screen or fewer than two distinct CPU publications during measurement
-cannot support a performance comparison. A clear screen alone cannot certify
+Report matched results with their telemetry labels. Missing optional CPU samples or
+throttling limit attribution without invalidating performance or correctness.
+A clear screen alone cannot certify
 fresh firmware, causality or thermal equivalence. Check the actual sample
 intervals, power, CPU and ACPI histories across arms. Short research probes
 can remain feasibility-only, particularly when samples include setup.
@@ -75,7 +75,7 @@ can remain feasibility-only, particularly when samples include setup.
 python -B experiments/tests/validate_stability.py --screen control --build build/Release --output-dir results/native_runtime
 ~~~
 
-2. Change only the screen name to `direct-bgr`. If clear, complete the
+2. Change only the screen name to `direct-bgr`. If successful, complete the
    reverse pair, candidate then control. Preserve revision, builds, model
    hash, driver, foreground source, size, cap and load. Inspect each
    timestamped attempt, metrics, native capture and presentation JSON.
@@ -106,8 +106,8 @@ python -B experiments/tests/validate_stability.py --screen control --build build
 ## Phase 39 readiness
 
 Readiness describes code eligibility. All live execution remains subject
-to the safety gates. The last [timing hold](../docs/BENCHMARKS.md#phase-38-color-fusion)
-remains unresolved.
+to the safety gates. The [timing stop](../docs/BENCHMARKS.md#phase-38-color-fusion)
+describes only that attempt.
 
 | Path | Classification | Evidence or restriction |
 |---|---|---|
@@ -126,6 +126,6 @@ Fused color and Direct BGR meet at packed BGR8. The latter saves no
 additional slot bytes. Scratch-only reuse overlaps the fused storage
 plan and cannot be added. Keep A0 ownership, host staging and fixed
 admission throughout A–D. No zero-copy claim. Follow the [commands](../docs/USAGE.md#phase-39-qualification-commands).
-Before a monitored manual game trial, clear safety holds, qualify the
+Before a monitored manual game trial, check current safety and qualify the
 chosen individual configuration and complete the controlled 10/30/60 s
 stability and lifecycle checks. Combined optimization and 1080p are optional.

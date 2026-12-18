@@ -74,7 +74,9 @@ class ContinuousTest(unittest.TestCase):
                 launch.assert_called_once()
                 wait.assert_called_once_with(25)
                 attempt, = Path(folder).rglob("attempt.json")
-                self.assertFalse(json.loads(attempt.read_text())["comparison_eligible"])
+                saved = json.loads(attempt.read_text())
+                self.assertTrue(saved["validation_passed"])
+                self.assertEqual(saved["thermal_screen"], "affected")
 
     def test_matrix_cools_and_stops_on_first_error(self):
         stability = import_module("validate_stability")
@@ -172,7 +174,7 @@ class ContinuousTest(unittest.TestCase):
     def test_late_sample_or_lost_zone_latches_failure(self):
         for late in (True, False):
             guard = live.Guard.__new__(live.Guard)
-            guard.failed = live.Event()
+            guard.failed, guard.affected = live.Event(), False
             guard.reason = guard.presenter_pid = guard.zones = None
             guard.last_read_ns = 0
             zones = ["a", "b"]

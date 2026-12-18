@@ -319,8 +319,8 @@ Keep the test window visible during measurement.
 
 Leave at least 25 seconds between repetitions. Exit 4 indicates invalid safety counters
 or an emergency stop. Stop on this code. The safety check requires
-matching ACPI zone coverage for high-precision and coarse temperature,
-throttle reason, and passive limit. It records missing readings as
+matching ACPI zones for high-precision and coarse temperature.
+Throttle reasons and passive limits are optional. It records missing readings as
 `null`. `--thermal-only` samples the counters without opening a window.
 
 ## Run the controlled live ESPCN experiment
@@ -480,8 +480,8 @@ python experiments/tests/validate_external_window.py --capture build/Release/nat
 ~~~
 
 Exit 4 includes missing safety counters. Require
-valid Thermal Zone Information high-precision and coarse readings, throttle
-reasons and passive limit in the current session. Never override the guard.
+valid Thermal Zone Information high-precision and coarse readings
+in the current session. Never override the guard.
 
 ### Diagnosing a thermal stop
 
@@ -560,8 +560,9 @@ All cases must pass before progressing from 10 to 30 to 60 s.
 The harness checks foreground and keyboard focus and the borderless
 window style. Compare queue edges, expired frames and working sets in
 the JSON. At least 25 s separate cases. Any nonzero exit blocks progression.
-An affected or insufficient screen preserves the correctness exit code and
-sets `comparison_eligible` to false. Analyze these groups separately.
+The validator records `validation_passed` after a successful child exit.
+Report performance with the `thermal_screen` label even when throttling
+occurs or optional telemetry is unavailable. Neither condition rejects a result.
 Only after safe 720p validation, use `--practical 1080` for the independent
 960x540 suite if thermal conditions permit.
 
@@ -572,7 +573,7 @@ software replay. Use `--windows-only` for just the per-second supplement.
 For an authorized, safely gated experiment 08 NPU command add
 `--queue-depth 2 --adaptive`. Omit `--adaptive` for fixed scheduling.
 A processing cap of 30 or 45 sets the adaptive ceiling, otherwise it is 60.
-Early admission remains opt-in. Do not retry the recorded thermal stop.
+Early admission remains opt-in. Check the current watchdog before work.
 
 ## Offline latency report
 
@@ -630,8 +631,8 @@ Future supervised qualification requires fresh authorization and the
 [existing gates](#practical-qualification). Use one command at a time.
 Each screen uses the owned 60 Hz external source, 640x360 to 1280x720,
 borderless presentation, pinned ESPCN NPU LATENCY, fixed Q1, cap 30,
-10 seconds and no scheduler candidates. Stop on failure. Separate affected
-and insufficient screens from clear comparisons. Allow at least 25 s between cases.
+10 seconds and no scheduler candidates. Stop on failure. Label observed throttling
+and incomplete coverage. Allow at least 25 s between cases.
 
 ~~~powershell
 # A

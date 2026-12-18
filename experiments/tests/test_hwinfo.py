@@ -54,6 +54,10 @@ class SensorTests(unittest.TestCase):
         row = hwinfo.decode(data)
         self.assertEqual(row["core_average_c"], 61)
         self.assertEqual(row["cpu_package_c"], 91)
+        packages = [r for r in row["hwinfo_channels"] if r["label"] == "cpu package"]
+        self.assertEqual([(r["id"], r["value"]) for r in packages], [(3, 71), (10, 91)])
+        self.assertEqual(packages[1]["unit"], "C")
+        self.assertEqual(row["hwinfo_poll_unix_s"], 100)
 
     def test_missing_invalid_and_truncated(self):
         for bad in (publication()[:-100],
@@ -186,6 +190,12 @@ class SensorTests(unittest.TestCase):
             self.assertEqual(sample["cpu_safety_max_c"], 71)
             self.assertTrue(sample["throttle_flags"][0]["historical_max"])
             self.assertFalse(guard.affected)
+            guard.counters.values = lambda key, **kw: [("tz", values[key])] if key in (live.TEMP, "coarse_kelvin") else []
+            sample = guard.read()
+            guard.check()
+            self.assertIsNone(sample["throttle_reasons"])
+            self.assertIsNone(sample["passive_limit_percent"])
+            self.assertLessEqual(sample["pdh_read_start_unix_ns"], sample["pdh_read_end_unix_ns"])
             guard.counters.collect.return_value = False
             self.assertFalse(guard.read()["safety_valid"])
             with self.assertRaisesRegex(RuntimeError, "counters"):
@@ -196,7 +206,7 @@ class SensorTests(unittest.TestCase):
         guard.reason = guard.zones = guard.presenter_pid = None
         guard.cpu_sensors = hwinfo.Reader()
         guard.last_read_ns = 0
-        guard.failed = live.Event()
+        guard.failed, guard.affected = live.Event(), False
         guard.counters = SimpleNamespace(values=lambda *args, **kw: [])
         with patch.object(thermal.WindowsTelemetry, "read", return_value={live.TEMP: None}), \
                 patch.object(hwinfo, "snapshot", return_value=publication(package=95)), \

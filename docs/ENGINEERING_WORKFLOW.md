@@ -27,9 +27,10 @@ Keep the evidence and do not retry failed cases automatically. Preserve OS and h
 
 HWiNFO is optional. ACPI cannot establish core temperatures. Record unavailable diagnostics
 explicitly. Current throttling or passive limiting marks affected measurements. Historical
-maxima alone do not. Neither changes pacing or correctness. Keep affected and incomplete
-runs separate from clear runs under the [comparison rules](../research/OPTIMIZATION_SUMMARY.md).
-Archived restrictions are historical.
+maxima alone do not. Neither changes pacing, completion or correctness.
+Report matched measurements with their operating conditions even if optional telemetry is
+incomplete. State uncertainty about cause. Evaluate the current watchdog independently of
+archived stops. See the [comparison rules](../research/OPTIMIZATION_SUMMARY.md).
 
 ## Choose one starting skill
 

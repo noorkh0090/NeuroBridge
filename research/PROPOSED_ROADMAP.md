@@ -8,8 +8,8 @@ evidence. Start live qualification with the unchanged control.
 
 This report grants no execution approval. The [recorded safety stop](EXPERIMENTS_AND_BENCHMARKS.md) remains a blocker to automatic testing. Follow the existing [qualification procedure](../docs/USAGE.md#practical-qualification), [manual test status](../docs/GAMING_TESTS.md) and [shared safety policy](../docs/ARCHITECTURE.md#live-cpu-monitoring).
 
-- Follow the [current emergency policy](../docs/ENGINEERING_WORKFLOW.md#experiment-gates). Keep 25 seconds between cases and separate affected measurements from clear comparisons.
-- Keep CPU core average for analysis and preserve hottest-core, package, ACPI and throttle checks. Missing optional RPM stays unavailable. Stop admission on errors and keep allocations alive through terminal confirmation. No change to cooling, system power or device settings is part of this plan.
+- Follow the [current emergency policy](../docs/ENGINEERING_WORKFLOW.md#experiment-gates). Keep 25 seconds between cases and report measured results with coverage and throttling labels.
+- Keep CPU core average for analysis and preserve hottest-core, package and ACPI emergency checks. Record throttling as context. Missing optional RPM stays unavailable. Stop admission on errors and keep allocations alive through terminal confirmation. No change to cooling, system power or device settings is part of this plan.
 - Start with a small controlled 640×360 source and 1280×720 result. No games. Longer qualification would require safe completion of the existing 10, 30 and 60 second progression. 1080p is a separate decision.
 
 ## Isolated tensor comparison

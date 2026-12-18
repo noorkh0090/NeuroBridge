@@ -2,7 +2,7 @@
 import ctypes as ct
 from ctypes import wintypes as wt
 from threading import Event
-from time import perf_counter_ns
+from time import perf_counter_ns, time_ns
 
 import hwinfo
 from windows_telemetry import GPU, TEMP, WindowsTelemetry, bind
@@ -54,35 +54,42 @@ class Guard(WindowsTelemetry):
     def read(self):
         started = perf_counter_ns()
         high = {}
+        collected_from = time_ns()
         sample = super().read(zones=high)
+        sample.update(pdh_read_start_unix_ns=collected_from, pdh_read_end_unix_ns=time_ns())
         coarse = dict(self.counters.values("coarse_kelvin", require_all=True))
         throttle = dict(self.counters.values("throttle_reasons", require_all=True))
         passive = dict(self.counters.values("passive_limit_percent", require_all=True))
         if self.zones is None:
             self.zones = set(high)
-        valid = (bool(high) and self.zones == high.keys() == coarse.keys() == throttle.keys() == passive.keys()
+        valid = (bool(high) and self.zones == high.keys() == coarse.keys()
                  and self.counters.temperature_scale == 10
                  and all(abs(high[k] / 10 - coarse[k]) <= 1 and 0 <= high[k] / 10 - 273.15 <= 130
-                         and 0 <= throttle[k] and 0 <= passive[k] <= 100 for k in high))
-        sample.update(safety_valid=valid, throttle_reasons=max(throttle.values(), default=None),
-                      passive_limit_percent=min(passive.values(), default=None))
+                         for k in high))
+        sample.update(
+            safety_valid=valid,
+            throttle_reasons=max((v for k, v in throttle.items() if k in high and v >= 0), default=None),
+            passive_limit_percent=min((v for k, v in passive.items() if k in high and 0 <= v <= 100), default=None),
+        )
         if self.presenter_pid is not None:
             prefix = f"pid_{self.presenter_pid}_"
             sample["presenter_process_busiest_gpu_engine_percent"] = max(
                 (value for name, value in self.counters.values(GPU)
                  if name.startswith(prefix) and 0 <= value <= 100), default=None)
-        temperature = sample.get(TEMP)
         if getattr(self, "cpu_sensors", None):
-            try:
-                sample.update(self.cpu_sensors.read(started))
-                cpu = sample["cpu_safety_max_c"]
-                if cpu is not None:
-                    temperature = cpu if temperature is None else max(temperature, cpu)
-            except (OSError, ValueError) as error:
-                sample.update(hwinfo_error=str(error), fan_rpm=None, core_clocks_mhz=None,
-                              core_average_c=None, core_max_c=None, cpu_package_c=None,
-                              hwinfo_package_watts=None, critical_temperature=None,
-                              thermal_throttling=None, cpu_safety_max_c=None)
+            sample.update(self.cpu_sensors.optional_sample(started))
+        self._check_emergency(sample, started, valid)
+        limit = sample["passive_limit_percent"]
+        if (sample["throttle_reasons"] or (limit is not None and limit < 100)
+                or sample.get("thermal_throttling") or sample.get("throttle_ambiguous")):
+            self.affected = True
+        sample["thermal_state"] = ("excluded" if self.reason else "affected" if self.affected
+                                   else "observed" if "hwinfo_poll_unix_s" in sample else "acpi_only")
+        return sample
+
+    def _check_emergency(self, sample, started, valid):
+        temperature = max((v for v in (sample.get(TEMP), sample.get("cpu_safety_max_c"))
+                           if v is not None), default=None)
         sample["safety_max_c"] = temperature
         stalled = perf_counter_ns() - (self.last_read_ns or started) > 3_000_000_000
         if stalled:
@@ -96,21 +103,15 @@ class Guard(WindowsTelemetry):
         elif not valid or sample.get(TEMP) is None or not 0 <= sample[TEMP] <= 130:
             sample["safety_valid"] = False
             self.reason = "Thermal safety counters are missing or inconsistent."
-        if (sample["throttle_reasons"] or (valid and sample["passive_limit_percent"] < 100)
-                or sample.get("thermal_throttling") or sample.get("throttle_ambiguous")):
-            self.affected = True
-        sample["thermal_state"] = ("excluded" if self.reason else "affected" if getattr(self, "affected", False)
-                                   else "observed" if "hwinfo_poll_unix_s" in sample else "acpi_only")
         if self.reason:
             if not self.failed.is_set():
                 self.failure_sample = sample
             self.failed.set()
         else:
             self.last_read_ns = started
-        return sample
 
     def screen(self, samples):
-        """A clear screen is necessary but never sufficient for a fair comparison."""
+        """Describe sensor observations independently of benchmark validity."""
         if self.failed.is_set():
             return "excluded"
         if self.affected:

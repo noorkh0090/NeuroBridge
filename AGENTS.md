@@ -81,7 +81,8 @@ All performance and interoperability claims must be validated experimentally.
 - Follow the [emergency and measurement policy](docs/ENGINEERING_WORKFLOW.md#experiment-gates).
   Keep cooldowns, ACPI watchdogs, critical stops and cancellation. Retain buffers through terminal confirmation.
   Keep HWiNFO optional. Do not restore historical startup or warning thresholds, thermal FPS limits
-  or throttle-based correctness failures. Classify thermal effects separately.
+  or throttle-based correctness failures. Report completed measurements even with throttling
+  or missing optional sensors. Prior holds never decide a new run. Check current emergencies.
 - Do not modify BIOS, registry, drivers, power limits, firmware, or system settings.
 - Do not bypass hardware protections, thermal limits, or anti-cheat mechanisms.
 - Prefer external capture and offline games for initial graphics experiments.

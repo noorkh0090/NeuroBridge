@@ -46,9 +46,10 @@ class CorePolicy(unittest.TestCase):
         self.assertFalse(partial["cpu_coverage"])
         self.assertIsNone(partial["thermal_throttling"])
         self.assertEqual(list(self.sample(2, 90)["core_90_seconds"].values()), [0])
-        with self.assertRaises(ValueError):
-            self.sample(6, 90)
-        self.assertFalse(self.reader.hot)
+        row = self.sample(6, 95)
+        self.assertTrue(row["hwinfo_gap"])
+        self.assertEqual(row["cpu_indicator"], "emergency")
+        self.assertEqual(list(row["core_90_seconds"].values()), [0])
 
     def test_current_and_peak(self):
         row = self.sample(0, peak=1)

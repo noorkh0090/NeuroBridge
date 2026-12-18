@@ -1,5 +1,38 @@
 # Benchmarks
 
+## Phase 43 sensor identity
+
+**BLOCKED**. Automatic approval review declined A pending evidence that the
+previous emergency had cleared. A [single passive read](../results/native_runtime/thermal_identity_20261218T131704.544784Z.json)
+on 2026-12-18 found a current emergency. No A or B window ran. Live FPS,
+latencies, drops, load resources, pixel equality and percentage changes
+remain unavailable. Production defaults are unchanged.
+
+| SM2 source | Group / reading ID | Current value |
+| --- | --- | --- |
+| DTS CPU Package | 2 / 16777726 | 78 C |
+| DTS Core Max | 2 / 16777727 | 74 C |
+| Enhanced CPU Package | 3 / 16777220 | 102 C |
+| Enhanced CPU Package Power | 3 / 83886080 | 26.31 W |
+
+The 14-core mean was 70.71 C and ACPI maximum 87.05 C. P-cores 8-11 and
+package/ring reported throttling. Critical flags were false. The Enhanced
+temperature crossed the independent 95 C boundary. Both package readings
+were current type 1 Celsius fields in SM2 poll 1797599822, not historical
+maxima. Phase 42 lacked group IDs, so its 101 and 75 C readings cannot be
+assigned retrospectively. The physical reason for the discrepancy is unknown.
+
+Windows PerformanceCounter.CounterHelp for Energy Meter / RAPL_Package0_PKG /
+Power confirms interval-average milliwatts. Dividing by 1000 gave 37.66 W.
+Host collection began at Unix 1797599824.780 s, roughly 2.78 seconds after
+the integer SM2 poll timestamp. SM2 type 5 reports watts. The sampling
+intervals were not synchronized. Neither this pair nor Phase 42's 90.92
+and 20.59 W establishes calibration or workload power. Passive CPU usage
+was 13.33% and working set 24,760,320 bytes.
+
+Release capture, presenter and both color targets built. Software suites
+passed 57 and 41 tests with the [existing commands](CODE_AUDIT.md#phase-41-thermal-policy).
+
 ## Phase 42 controlled NPU comparison
 
 **BLOCKED** at revision `615553d`. The [control attempt](../results/native_runtime/stability_20261218T131050.468901Z/10s_640_q1_cap30/attempt.json)
@@ -52,10 +85,9 @@ output equivalence and performance changes remain unmeasured.
 ## Comparison eligibility after the thermal audit
 
 Use the [audit and qualification procedure](../research/OPTIMIZATION_SUMMARY.md).
-Only completed, correct runs with clear thermal coverage and matched settings
-can inform adoption. Exclude thermal holds, warnings, any reduced-rate run,
-missing CPU coverage and older ACPI-only trials from current rankings.
-Keep those records for diagnosis. The phase 24-31 review found no qualified
+Compare completed, correct runs under matched settings and report coverage
+and throttling alongside the measurements. Missing optional data limits
+attribution. Aborted runs provide diagnostics only. The phase 24-31 review found no qualified
 live speedup. This audit ran software checks and Release builds only.
 
 ## CPU color memory comparison
@@ -1589,7 +1621,7 @@ provenance. OpenVINO discovered Intel AI Boost. No model was compiled.
 
 The first passive sample reported ACPI 66.05 C. HWiNFO SM2 was unavailable
 (WinError 2), leaving CPU temperature and current throttling unknown.
-The required monitoring hold persists. Passive system CPU was 40% and
+The earlier monitoring policy blocked this attempt. Passive system CPU was 40% and
 the probe working set was 114,769,920 bytes. Raw zero package power
 was unverified. These readings describe the probe alone.
 

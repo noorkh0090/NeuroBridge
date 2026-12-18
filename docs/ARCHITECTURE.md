@@ -567,7 +567,7 @@ latency is for that frame alone. Interrupted snapshots can be partial.
 
 The native PDH query records open, registration, priming and latest collection
 codes and the latest thermal array calls. The first successful high-precision
-array identifies the zone set. Each reader requires all four arrays for
+array identifies the zone set. Each reader requires both temperature arrays for
 those zones and rejects invalid entries and sampling gaps over three seconds.
 Equal successive temperatures alone do not imply a stalled poll. PDH cannot
 prove the firmware's refresh time or provide an independent die reading.
@@ -623,6 +623,13 @@ watchdog active. ACPI zones cannot establish CPU core temperature. Native captur
 checks the same required zone data independently. Guarded runs validate the
 watchdog once before work and reject inconsistent zones or sampling gaps over
 three seconds. Equal values alone do not establish staleness.
+Throttle reasons and passive limits are optional in both readers.
+SM2 package channels retain the group name, sensor ID, instance, reading ID,
+array index, unit and current value. Equal labels do not imply equal sources.
+The maximum across valid current temperatures protects the run. A fresh
+publication after a gap still participates, with continuity reset.
+SM2 poll seconds are distinct from the host UTC nanosecond bounds on
+resource collection. Neither identifies the firmware conversion instant.
 
 SM2 type 8, original core or package/ring thermal throttling label and
 Yes/No unit identify a current indicator in Value. The separate ValueMax

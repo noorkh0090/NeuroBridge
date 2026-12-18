@@ -317,7 +317,7 @@ The separate `python -B research/experiments/fused_color.py --timing`
 attempt stopped at the safety gate. Do not retry this failed gate.
 For a future authorized, safe comparison, use two warm-up pairs and eight
 alternating timed pairs per size with preallocated buffers and identical
-inputs, separating cases by at least 25 s. Require clear thermal coverage,
+inputs, separating cases by at least 25 s. Record operating conditions. Require
 exact pixels and repeatable median and tail improvements before considering
 integration. Check real archived model luma when available. Current scope
 leaves the production path unchanged.
@@ -345,3 +345,9 @@ the reconstruction DLL loaded and OpenVINO 2026.5.1 discovered Intel AI Boost.
 Python 3.14.7 unittest discovery passed 57 tests in experiments/tests and
 41 in research/experiments. The [control preflight](../docs/BENCHMARKS.md#phase-42-controlled-npu-comparison)
 stopped at 101 C before inference. No comparison qualified.
+
+## Phase 43 optional diagnostics
+
+[One passive observation](../docs/BENCHMARKS.md#phase-43-sensor-identity)
+identified two separate CPU package channels. The current emergency prevented
+both benchmark arms. No prior stop or throttle flag was used as a gate.

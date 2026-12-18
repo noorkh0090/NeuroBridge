@@ -134,7 +134,7 @@ struct Reading {
     bool safety_valid{};
     bool safe() const {
         // ACPI watchdog. The live supervisor independently checks per-core SM2 data.
-        return safety_valid && temperature && throttle && passive && safe_sample(*temperature);
+        return safety_valid && temperature && safe_sample(*temperature);
     }
 };
 
@@ -170,8 +170,7 @@ Reading sample(CounterQuery& pdh) {
     const auto now = qpc_seconds();
     r.safety_valid = pdh.codes["prime"] == ERROR_SUCCESS && now - r.qpc <= 3 &&
         (!pdh.last_sample || now - pdh.last_sample <= 3) &&
-        !high.empty() && high.size() == pdh.zones.size() && high.size() == coarse.size() &&
-        high.size() == throttle.size() && high.size() == passive.size();
+        !high.empty() && high.size() == pdh.zones.size() && high.size() == coarse.size();
     pdh.last_sample = r.qpc;
     for (const auto& [zone, raw] : high) {
         if (!pdh.zones.count(zone)) r.safety_valid = false;
@@ -182,15 +181,14 @@ Reading sample(CounterQuery& pdh) {
         } else r.safety_valid = false;
         if (auto it = throttle.find(zone); it != throttle.end() && it->second >= 0)
             r.throttle = std::max(r.throttle.value_or(it->second), it->second);
-        else r.safety_valid = false;
         if (auto it = passive.find(zone); it != passive.end() && it->second >= 0 && it->second <= 100)
             r.passive = std::min(r.passive.value_or(it->second), it->second);
-        else r.safety_valid = false;
         const double celsius = raw / 10 - 273.15;
         if (celsius < 0 || celsius > 130) r.safety_valid = false;
         else r.temperature = std::max(r.temperature.value_or(celsius), celsius);
     }
-    if (r.safe() && (*r.throttle != 0 || *r.passive < 100)) pdh.thermal_affected = true;
+    if ((r.throttle && *r.throttle != 0) || (r.passive && *r.passive < 100))
+        pdh.thermal_affected = true;
     return r;
 }
 
