@@ -1,0 +1,224 @@
+{
+  "utc": "2026-12-17T19:21:09.291319+00:00",
+  "mode": "timing",
+  "synthetic_cpu_only": true,
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "seed": 42,
+  "cases": [],
+  "passive": [
+    [
+      {
+        "system_ram_used_bytes": 10951974912,
+        "process_working_set_bytes": 73805824,
+        "system_cpu_utilization_percent": 57.142857142857146,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 0.0,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_poll_unix_s": 1797535268,
+        "core_average_c": 76.0,
+        "cpu_sensor_counts": [
+          14,
+          0,
+          1,
+          2,
+          15
+        ],
+        "core_max_c": 98.0,
+        "cpu_package_c": 98.0,
+        "package_readings_c": [
+          95.0,
+          98.0
+        ],
+        "hottest_core_reading_c": 98.0,
+        "thermal_throttling": true,
+        "core_temperatures_c": {
+          "2:16777216:e-core 0": 71.0,
+          "2:16777217:e-core 1": 71.0,
+          "2:16777218:e-core 2": 71.0,
+          "2:16777219:e-core 3": 71.0,
+          "2:16777220:e-core 4": 79.0,
+          "2:16777221:e-core 5": 78.0,
+          "2:16777222:e-core 6": 79.0,
+          "2:16777223:e-core 7": 80.0,
+          "2:16777224:p-core 8": 74.0,
+          "2:16777225:p-core 9": 98.0,
+          "2:16777226:p-core 10": 70.0,
+          "2:16777227:p-core 11": 92.0,
+          "2:16777228:e-core (lp) 12": 65.0,
+          "2:16777229:e-core (lp) 13": 65.0
+        },
+        "throttle_flags": [
+          {
+            "label": "e-core 0 thermal throttling",
+            "group": 2,
+            "id": 134217728,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": false
+          },
+          {
+            "label": "e-core 1 thermal throttling",
+            "group": 2,
+            "id": 134217729,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": false
+          },
+          {
+            "label": "e-core 2 thermal throttling",
+            "group": 2,
+            "id": 134217730,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": false
+          },
+          {
+            "label": "e-core 3 thermal throttling",
+            "group": 2,
+            "id": 134217731,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": false
+          },
+          {
+            "label": "e-core 4 thermal throttling",
+            "group": 2,
+            "id": 134217732,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": true
+          },
+          {
+            "label": "e-core 5 thermal throttling",
+            "group": 2,
+            "id": 134217733,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": true
+          },
+          {
+            "label": "e-core 6 thermal throttling",
+            "group": 2,
+            "id": 134217734,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": true
+          },
+          {
+            "label": "e-core 7 thermal throttling",
+            "group": 2,
+            "id": 134217735,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": true
+          },
+          {
+            "label": "p-core 8 thermal throttling",
+            "group": 2,
+            "id": 134217736,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": true,
+            "interpretation": "current",
+            "historical_max": true
+          },
+          {
+            "label": "p-core 9 thermal throttling",
+            "group": 2,
+            "id": 134217737,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": true,
+            "interpretation": "current",
+            "historical_max": true
+          },
+          {
+            "label": "p-core 10 thermal throttling",
+            "group": 2,
+            "id": 134217738,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": true,
+            "interpretation": "current",
+            "historical_max": true
+          },
+          {
+            "label": "p-core 11 thermal throttling",
+            "group": 2,
+            "id": 134217739,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": true,
+            "interpretation": "current",
+            "historical_max": true
+          },
+          {
+            "label": "e-core (lp) 12 thermal throttling",
+            "group": 2,
+            "id": 134217740,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": false
+          },
+          {
+            "label": "e-core (lp) 13 thermal throttling",
+            "group": 2,
+            "id": 134217741,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": false,
+            "interpretation": "current",
+            "historical_max": false
+          },
+          {
+            "label": "package/ring thermal throttling",
+            "group": 2,
+            "id": 134217770,
+            "kind": 8,
+            "unit": "yes/no",
+            "current": true,
+            "interpretation": "current",
+            "historical_max": true
+          }
+        ],
+        "throttle_ambiguous": false,
+        "throttle_known": true,
+        "fan_rpm": null,
+        "fresh_publication": true,
+        "sample_ns": 7236160510600,
+        "core_90_seconds": {
+          "2:16777225:p-core 9": 0.0,
+          "2:16777227:p-core 11": 0.0
+        },
+        "cpu_stop": "emergency",
+        "safety_max_c": 98.0
+      }
+    ]
+  ],
+  "safety": [],
+  "status": "passive_stop",
+  "error": "Thermal emergency at 98.00 C."
+}

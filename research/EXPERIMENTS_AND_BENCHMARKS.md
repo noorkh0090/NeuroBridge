@@ -123,3 +123,17 @@ The [presentation record](../results/pacing/stability_20261212T055900.035864Z/10
 [Earlier 960 Q2](../results/continuous/stability_20261212T052318.697549Z/10s_960_q2/external_window_20261212T052322.698013Z_1638a4/metrics.json) reported 39.6 ready and 29.5 submissions/s, 83 overwrites plus 18 busy writes, 13.17 ms postprocessing and 18.01 ms native conversion in its sibling presentation record. Compiler, color path, admission and thermal conditions changed. These two traces cannot isolate one optimization.
 
 **B6, safety exclusions.** The [30-second attempt](../results/continuous/stability_20261212T052318.697549Z/30s_960_q2/external_window_20261212T052736.496762Z_9d82c0/metrics.json) stopped at 97.05 °C, with cancellation rejected and terminal confirmation recorded. The later [720p Q1 cap-30 preflight](../results/practical/720p_q1_cap30_20261212T103522.459965Z/idle.json) started no workload. Its [sample](../results/practical/720p_q1_cap30_20261212T103522.459965Z/cooldown.json) recorded 89.93 °C average core, 101 °C core max and package, active throttling, ACPI 96.05 °C and unavailable RPM. Current temperatures remain unknown. No qualification or game readiness follows from these results.
+
+### Adaptive admission replay
+
+The 1024×576 NPU contention result above motivates testing variable service
+times. GPU counters cannot identify rendering pressure. Following Intel
+Protopipe's missed-tick handling (snapshot O, `src/plugins/intel_npu/tools/protopipe/src/simulation/dummy_source.cpp`,
+lines 52–65), discard elapsed opportunities and pace from the last admission.
+No catch-up credits accrue. The replay uses a 1 ms grid, independent synthetic
+request times of 8–55 ms plus 2 ms overhead, ordered retirement, latest-only
+mailboxes, a 16 ms consumer, a two-second stall and a one-second source gap.
+The source moves between 30, 60 and 120 Hz. Early demand can miss a tick
+because the source runs first. Tick quantization and idealized overlap
+limit extrapolation. [Results and decision](../docs/BENCHMARKS.md#adaptive-scheduling-and-thermal-guard)
+retain fixed scheduling. No GPU utilization signal drives admission.

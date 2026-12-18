@@ -218,6 +218,7 @@ def process(reader, writer, slots, asynchronous, stop):
 
 
 def windows_monitor(luids, stop, warnings):
+    import hwinfo
     import ctypes as ct
     from ctypes import wintypes as wt
     from windows_telemetry import TEMP, WindowsTelemetry, bind
@@ -225,6 +226,7 @@ def windows_monitor(luids, stop, warnings):
     class ThermalMonitor(WindowsTelemetry):
         def __init__(self):
             super().__init__(luids)
+            self.cpu_sensors = hwinfo.Reader()
             add = bind(ct.WinDLL("pdh"), "PdhAddEnglishCounterW",
                        wt.DWORD, wt.HANDLE, wt.LPCWSTR, ct.c_size_t, ct.POINTER(wt.HANDLE))
             self.thermal_paths = {}
@@ -243,12 +245,20 @@ def windows_monitor(luids, stop, warnings):
                                              default=None)
             sample["passive_limit_percent"] = min(
                 (value for _, value in self.counters.values("passive_limit_percent")), default=None)
-            for metric, warned in ((TEMP, lambda value: value >= 95),
+            try:
+                sample.update(self.cpu_sensors.read(perf_counter_ns()))
+                if sample.get("cpu_stop"):
+                    warnings.append(sample["cpu_stop"])
+                    stop.set()
+            except (OSError, ValueError) as error:
+                warnings.append(str(error))
+                stop.set()
+            for metric, warned in ((TEMP, lambda value: not 0 <= value < 85),
                                    ("throttle_reasons", lambda value: value != 0),
-                                   ("passive_limit_percent", lambda value: value < 100)):
+                                   ("passive_limit_percent", lambda value: value != 100)):
                 value = sample[metric]
-                if value is not None and warned(value):
-                    warnings.append(f"{metric}={value:g}")
+                if value is None or warned(value):
+                    warnings.append(f"{metric}={value}")
                     stop.set()
             return sample
 
@@ -286,11 +296,22 @@ def run(args) -> None:
             width, height = (int(reader.get(prop)) for prop in (cv2.CAP_PROP_FRAME_WIDTH, cv2.CAP_PROP_FRAME_HEIGHT))
             if not math.isfinite(fps) or fps <= 0 or min(width, height) <= 0 or width * height > image.MAX_PIXELS:
                 raise ValueError("Source FPS or static dimensions are invalid for the ESPCN workspace.")
-            slots, metadata, luids = allocate(width, height, args.queue_depth or 1, bool(args.queue_depth))
-            monitor = (stack.enter_context(windows_monitor(luids, stop, warnings))
+            monitor = (stack.enter_context(windows_monitor({}, stop, warnings))
                        if sys.platform == "win32" else None)
+            if monitor:
+                monitor.prime()
             initial = monitor.read() if monitor else None
             check_stop()
+            if monitor:
+                from windows_telemetry import TEMP, NPU, engine_prefix
+                if max(initial[TEMP], initial["core_max_c"], initial["cpu_package_c"],
+                       initial["hottest_core_reading_c"]) > 75:
+                    raise RuntimeError("Thermal start gate exceeded 75 C.")
+            slots, metadata, luids = allocate(width, height, args.queue_depth or 1, bool(args.queue_depth))
+            if monitor:
+                monitor.engine_prefixes[NPU] = engine_prefix(luids.get("NPU", ""))
+                monitor.read()
+                check_stop()
             if not read_frame(reader, slots[0].buffers.image):
                 raise RuntimeError("Could not decode the warm-up frame.")
             warm_start = perf_counter_ns()
@@ -338,7 +359,7 @@ def run(args) -> None:
             resources.update(initial=initial, before_processing=before, after_processing=after,
                              metadata=monitor.describe({"video": {"telemetry": resources}}),
                              thermal_counter_registration=monitor.thermal_paths,
-                             thermal_abort_temperature_c=95)
+                             thermal_early_stop_c=85, thermal_abort_temperature_c=95)
         check_stop()
         if not count or (count_expected > 0 and count != count_expected):
             raise RuntimeError(f"Decoded {count} of {count_expected} reported source frames.")

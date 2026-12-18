@@ -12,6 +12,24 @@ live = import_module("08_live_upscaling")
 
 
 class PacingTests(unittest.TestCase):
+    def test_adaptive_shrink_keeps_inflight_slot_and_rejects_old_input(self):
+        source = Mock()
+        slots = [Mock(), Mock()]
+        pipeline = live.Pipeline(slots, source, 2, None, size=(16, 16))
+        pipeline.scheduler = live.Adaptive()
+        pipeline.active.append((pipeline.free.popleft(), 1, 0, 0, 0, 0))
+        self.assertFalse(pipeline.accept(30))
+        source.read.assert_not_called()
+        pipeline.scheduler.depth = 2
+        pipeline.scheduler.complete(30_000_000, 35_000_000, 35_000_000)
+        source.read.return_value = (2, 0, 1, 2, 100_000_000, 20_000_000, 0, False)
+        with patch.object(live, "perf_counter_ns", return_value=20_000_000):
+            self.assertTrue(pipeline.accept(30))
+        self.assertEqual(pipeline.stale, 1)
+        self.assertIs(pipeline.active[0][0], slots[0])
+        self.assertIs(pipeline.free[0], slots[1])
+        slots[1].buffers.preprocess.assert_not_called()
+
     def test_output_acknowledgement_checked_under_mutex(self):
         presenter = live.Presenter.__new__(live.Presenter)
         presenter.lock = 1

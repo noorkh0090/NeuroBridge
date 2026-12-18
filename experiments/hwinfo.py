@@ -11,6 +11,7 @@ from windows_telemetry import bind
 
 HEADER = Struct("<4sIIq6I")
 READING = Struct("<III128s128x16sd")
+HISTORY = Struct("<ddd")  # ValueMin, ValueMax, ValueAvg following SM2 Value
 NAME = r"Global\HWiNFO_SENS_SM2"
 kernel = ct.WinDLL("kernel32", use_last_error=True)
 open_mapping = bind(kernel, "OpenFileMappingW", wt.HANDLE, wt.DWORD, wt.BOOL, wt.LPCWSTR)
@@ -61,8 +62,10 @@ def decode(data):
     if len(data) < offset + stride * count:
         raise ValueError("truncated HWiNFO publication")
     cores, averages, maxima, packages, throttles, fans = [], [], [], [], [], []
+    individual, flags = {}, []
     for i in range(count):
-        kind, _, _, label, unit, value = READING.unpack_from(data, offset + stride * i)
+        pos = offset + stride * i
+        kind, group, ident, label, unit, value = READING.unpack_from(data, pos)
         name = label.split(b"\0")[0].decode("ascii", "replace").lower()
         units = unit.split(b"\0")[0].lower()
         if kind == 3 and units == b"rpm" and math.isfinite(value) and 0 <= value < 100000:
@@ -70,7 +73,18 @@ def decode(data):
         elif "thermal throttling" in name:
             if value not in (0, 1):
                 raise ValueError("invalid HWiNFO throttle flag")
-            throttles.append(bool(value))
+            known = (kind == 8 and units == b"yes/no" and
+                     re.fullmatch(r"(?:core|package/ring|(?:p-|e-)?core (?:\(lp\) )?#?\d+) thermal throttling", name))
+            peak = None
+            if stride >= READING.size + HISTORY.size:
+                maximum = HISTORY.unpack_from(data, pos + READING.size)[1]
+                if maximum in (0, 1):
+                    peak = bool(maximum)
+            flags.append(dict(label=name, group=group, id=ident, kind=kind,
+                              unit=units.decode("ascii", "replace"), current=bool(value),
+                              interpretation="current" if known else "ambiguous", historical_max=peak))
+            if known:
+                throttles.append(bool(value))
         elif kind == 1:
             if name == "core temperatures":
                 target = averages
@@ -80,35 +94,77 @@ def decode(data):
                 target = packages
             elif re.fullmatch(r"(?:(?:p|e|lp e)-)?core (?:\(lp\) )?#?\d+(?: \([pe]-core\))?", name):
                 target = cores
+                key = f"{group}:{ident}:{name}"
+                if key in individual:
+                    raise ValueError("duplicate HWiNFO core")
+                individual[key] = value
             else:
                 continue
             if not units.endswith(b"c") or not 0 < value <= 130:
                 raise ValueError("invalid HWiNFO CPU temperature or units")
             target.append(value)
-    if not ((averages or cores) and maxima and packages and throttles):
+    if not (cores and maxima and packages and flags):
         raise ValueError("missing HWiNFO core temperatures, Core Max, CPU Package or thermal throttling")
     return dict(hwinfo_poll_unix_s=poll, core_average_c=fmean(cores or averages),
                 cpu_sensor_counts=[len(group) for group in (cores, averages, maxima, packages, throttles)],
                 core_max_c=max(maxima), cpu_package_c=max(packages), package_readings_c=packages,
                 hottest_core_reading_c=max(cores + averages), thermal_throttling=any(throttles),
-                fan_rpm=max(fans, default=None))
+                core_temperatures_c=individual, throttle_flags=flags,
+                throttle_ambiguous=any(f["current"] and f["interpretation"] == "ambiguous" for f in flags),
+                throttle_known=bool(throttles), fan_rpm=max(fans, default=None))
 
 
 class Reader:
     def __init__(self):
         self.poll = self.advanced_ns = None
         self.counts = None
+        self.hot = {}
+        self.last_ns = None
 
     def read(self, now_ns):
+        try:
+            return self._read(now_ns)
+        except (ValueError, OSError):
+            self.hot.clear()
+            raise
+
+    def _read(self, now_ns):
         row = decode(snapshot())
-        if self.counts is not None and self.counts != row["cpu_sensor_counts"]:
+        coverage = (row["cpu_sensor_counts"], set(row["core_temperatures_c"]),
+                    {(f["group"], f["id"], f["label"], f["kind"], f["unit"]) for f in row["throttle_flags"]})
+        if self.counts is not None and self.counts != coverage:
             raise ValueError("HWiNFO CPU sensor coverage changed")
-        self.counts = row["cpu_sensor_counts"]
+        self.counts = coverage
         poll = row["hwinfo_poll_unix_s"]
         if not 0 <= int(time()) - poll <= 3 or (self.poll is not None and poll < self.poll):
             raise ValueError("old or invalid HWiNFO poll timestamp")
-        if poll != self.poll:
+        if self.last_ns is not None and not 0 <= now_ns - self.last_ns <= 3_000_000_000:
+            raise ValueError("HWiNFO sampling stopped or clock reversed")
+        self.last_ns = now_ns
+        fresh = poll != self.poll
+        if fresh:
+            if self.poll is not None and (poll - self.poll > 3 or now_ns - self.advanced_ns > 3_000_000_000):
+                raise ValueError("HWiNFO publication gap")
             self.poll, self.advanced_ns = poll, now_ns
         if now_ns - self.advanced_ns > 3_000_000_000:
             raise ValueError("HWiNFO publisher stopped advancing")
+        for key, temp in row["core_temperatures_c"].items():
+            if temp < 90:
+                self.hot.pop(key, None)
+            elif fresh:
+                self.hot.setdefault(key, now_ns)
+        durations = {k: (self.advanced_ns - start) / 1e9 for k, start in self.hot.items()}
+        row.update(fresh_publication=fresh, sample_ns=now_ns, core_90_seconds=durations)
+        if max(row["core_max_c"], row["cpu_package_c"], row["hottest_core_reading_c"]) >= 95:
+            row["cpu_stop"] = "emergency"
+        elif row["thermal_throttling"]:
+            row["cpu_stop"] = "current throttling"
+        elif row["throttle_ambiguous"] or not row["throttle_known"]:
+            row["cpu_stop"] = "ambiguous throttling metadata"
+        elif row["core_average_c"] >= 85:
+            row["cpu_stop"] = "core average"
+        elif any(seconds >= 10 for seconds in durations.values()):
+            row["cpu_stop"] = "sustained core"
+        elif max(row["core_max_c"], row["cpu_package_c"], row["hottest_core_reading_c"]) >= 85:
+            row["cpu_stop"] = "early stop"
         return row

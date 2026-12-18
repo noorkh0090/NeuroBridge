@@ -1167,3 +1167,41 @@ HWiNFO responded and reported thermal throttling. This stopped admission despite
 Neither arm produced device timings, reference comparisons or resource deltas.
 Idle CPU and power fields cannot be interpreted as workload measurements.
 Retain A0. See the [experiment design](../research/EXPERIMENTS_AND_BENCHMARKS.md#tensor-ownership-experiment).
+
+### Adaptive scheduling and thermal guard
+
+The [single passive check](../results/native_runtime/color_timing_20261217T192109.291319Z.json)
+via `python -B research/experiments/color_memory.py` stopped before timing.
+Mean across 14 cores was 76 C, P-core 9 and package peaked at 98 C,
+P-core 11 read 92 C and ACPI read 78.05 C. Five current flags asserted
+(P-cores 8–11 and package/ring). Four E-core flags were maximum-only.
+One publication cannot establish duration. Fan, GPU and NPU activity were
+unavailable. The raw zero power counter is unverified. No live comparison,
+color timing, power savings or hardware performance conclusion followed.
+
+[Simulation](../results/native_runtime/scheduling_20261218T064630.970985Z.json)
+and [one-second replay](../results/native_runtime/windows_20261218T064820.437907Z.json)
+use the same 18 s synthetic trace. All admissions completed in order within
+the window. Age starts at simulated source arrival. Latency starts at admission.
+Misses count ready ages over 50 ms. Useful means consumed within 50 ms.
+Unused includes late, overwritten or unconsumed ready outputs.
+
+| Policy | Accepted | Ready/s | Useful/s | Misses | Unused | Mean slots | Age p95 ms | Changes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Q1 | 631 | 35.06 | 33.22 | 32 | 33 | 0.54 | 57 | 0 |
+| Q2 | 726 | 40.33 | 36.78 | 63 | 64 | 0.73 | 60 | 0 |
+| Adaptive | 559 | 31.06 | 28.56 | 42 | 45 | 0.55 | 60 | 9 |
+| Early Q1 | 416 | 23.11 | 21.44 | 30 | 30 | 0.39 | 57 | 0 |
+| Early Q2 | 469 | 26.06 | 22.83 | 58 | 58 | 0.52 | 57 | 0 |
+| Early adaptive | 297 | 16.50 | 14.39 | 38 | 38 | 0.33 | 57 | 6 |
+
+All p95 processing latencies were 57 ms. Every case recovered its first
+fresh consumption after 24 ms. Adaptive reached 60/s again at 16.37 s,
+while early adaptive ended at 30/s. Changes stayed at least one second
+apart. Keep fixed scheduling as control. Lower waste versus Q2 came at
+lower useful throughput and no p95 benefit.
+
+Release capture rebuilt with `cmake --build build --config Release --target native_window_capture`.
+Software regressions passed with `python -B -m unittest discover -s experiments/tests`
+(37) and `python -B -m unittest discover -s research/experiments` (17).
+The six replay summaries matched exactly. Live quality and stability remain unverified.

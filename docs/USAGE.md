@@ -345,7 +345,7 @@ pipeline through 1280 × 720 output-ready pixels in memory. Each run
 writes a timestamped result directory containing the live metrics and
 the native capture JSON. Keep the window visible and allow at least
 25 seconds of cooldown between runs. Both processes apply the 75 °C
-start and 95 °C stop gates and stop on unreliable safety readings
+start, 85 °C early stop and 95 °C emergency gates and stop on unreliable safety readings
 or reported throttling. Exit 3 means cooldown is still required.
 Exit 4 means to stop the campaign and inspect the recorded safety
 samples. Ctrl+C stops admissions and lets submitted requests finish
@@ -372,7 +372,7 @@ one controlled output image verified by GPU back-buffer readback.
 `--simulate-present-stall` pauses
 output consumption for 350 ms and resizes the window, then
 resumes from the latest frame. Leave at least 25 seconds between
-runs and keep the 75 °C restart and 95 °C abort thresholds.
+runs and keep the 75 °C restart, 85 °C early stop and 95 °C emergency thresholds.
 Close the output window or press Ctrl+C to stop. If shutdown
 reports an unsettled inference request, keep its process alive
 so the owned buffers remain valid until the runtime settles.
@@ -546,9 +546,9 @@ cases. A constant temperature alone no longer changes the rate.
 
 ### Practical qualification
 
-For live NPU operation keep HWiNFO Sensors running with Shared Memory
+For Windows experiment 07 and live NPU operation keep HWiNFO Sensors running with Shared Memory
 Support enabled. The reader requires the current Celsius CPU readings,
-Core Max, CPU Package and throttling flags. Fan RPM is optional.
+individual cores, Core Max, CPU Package and throttling flags. Fan RPM is optional.
 If Windows returns error 2, check that the feed is published in the
 current session. See the [HWiNFO settings discussion](https://hwinfo.com/forum/threads/shared-memory-cannot-be-turned-back-on-free-version-file-not-found.7617/).
 The native thermal-only probe checks ACPI separately. It cannot establish
@@ -572,3 +572,12 @@ During processing the hottest reading above 75 C limits admissions to
 The 95 C emergency limit remains active. Exit 4 blocks progression.
 Only after safe 720p validation, use `--practical 1080` for the independent
 960x540 suite if thermal conditions permit.
+
+### Adaptive scheduling research
+
+Run `python -B research/experiments/adaptive_simulation.py` for deterministic
+software replay. Use `--windows-only` for just the per-second supplement.
+For an authorized, safely gated experiment 08 NPU command add
+`--queue-depth 2 --adaptive`. Omit `--adaptive` for fixed scheduling.
+A processing cap of 30 or 45 sets the adaptive ceiling, otherwise it is 60.
+Early admission remains opt-in. Do not retry the recorded thermal stop.

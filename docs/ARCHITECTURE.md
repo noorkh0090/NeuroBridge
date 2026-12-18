@@ -601,7 +601,7 @@ Uncapped operation skips both admission checks until a safety reduction.
 
 ### Live CPU monitoring
 
-Experiment 08 opens the existing HWiNFO SM2 mapping read-only. The reader
+Experiments 07 (Windows) and 08 (NPU) open the existing HWiNFO SM2 mapping read-only. The reader
 checks the active signature, section sizes and bounds before copying and
 rechecks the header around the copy. It uses the published strides and
 original labels. See the [SM2 layout](https://github.com/AanFadhil/qt-PC-stats-monitor/blob/master/hwisenssm2.h)
@@ -609,8 +609,8 @@ and [publication consistency discussion](https://github.com/Seraksab/Hwinfo.Shar
 Header checks cannot guarantee an atomic update of every sensor.
 
 The primary metric is the arithmetic mean of current individual core
-temperatures, including LP cores. If only the Core Temperatures aggregate
-exists, use that. The resource summary counts each publisher timestamp
+temperatures, including LP cores. Aggregate-only data cannot establish
+per-core continuity and fails closed. The live summary counts each publisher timestamp
 once. Each sample retains Core Max, both available package readings,
 the hottest individual reading, any thermal throttling, ACPI and the
 highest valid fan RPM when present. Missing fan data is null.
@@ -622,8 +622,41 @@ more than three monotonic seconds without progress, missing or invalid
 safety data and changed CPU sensor counts. A current publication dates
 the provider update, not each physical sensor. The highest observed
 temperature controls the gates. Above 75 C the guard latches 15 admissions/s
-through shutdown. It stops at 85 C or on any thermal throttling.
+through shutdown. It stops at 85 C or on current or unresolved asserted throttling.
 The 75 C start gate, 95 C emergency check, three-second sampling watchdog,
 zone matching, throttle and passive checks remain in force. Capture and
 the animated source keep their independent native guards. Slowing
 admissions does not slow WGC or the source.
+
+SM2 type 8, original core or package/ring thermal throttling label and
+Yes/No unit identify a current indicator in Value. The separate ValueMax
+column is historical ([field order](https://github.com/david-morgenstern/hwinfo-mcp/blob/main/src/hwinfo_mcp/shared_memory.py)).
+No firmware latch reset time or instantaneous hardware state can be inferred.
+Unknown asserted flags, absence of recognized indicators and lost coverage
+stop processing. ACPI Throttle Reasons remains an independent veto.
+
+Each fresh publication records individual readings and the elapsed monotonic
+time at or above 90 C per group, ID and label. A lower value resets that
+core. Invalid samples clear continuity, repeated polls add no time and
+publication gaps over three seconds fail closed. Ten seconds on one core
+or an average of 85 C trips the CPU guard. The existing stricter hottest
+reading stop at 85 C normally ends a session on the first excursion.
+The native ACPI watchdog also stops at 85 C and retains the 95 C emergency
+limit. Only the Python supervisor evaluates SM2 for the live pair. Standalone
+native capture has no per-core visibility. Optional telemetry in earlier
+benchmarks is not a safety supervisor.
+
+### Optional adaptive admission
+
+Two slots stay allocated. Only the admission limit changes, so a shrink
+leaves both requests owned through ordered retirement. Marker deltas over
+native dequeue time estimate source rate. An exponentially weighted mean
+(20% new) tracks submission-to-callback and acquisition-to-ready durations.
+Reject frames predicted to exceed 50 ms from dequeue, allowing a fresh
+10 ms probe margin after long estimates. This is a target, not a guarantee.
+The controller starts at 30/s and one slot. Two matching votes at least
+500 ms apart change the cap by up to 15/s or adjust occupancy. Repeated
+deadline misses or a 50 ms presenter block favor lower load. Source rate,
+completion delay and useful rate govern recovery. Mailbox acknowledgments
+approximate consumption, falling back to ready counts without a presenter.
+Thermal reduction takes priority. Only the last 64 transitions are retained.

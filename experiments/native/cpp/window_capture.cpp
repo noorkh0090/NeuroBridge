@@ -43,6 +43,7 @@ constexpr auto pool_format = dx::DirectXPixelFormat::B8G8R8A8UIntNormalized;
 constexpr int pool_depth = 2;
 constexpr double start_limit_c = 75.0;
 constexpr double abort_limit_c = 95.0;
+constexpr double early_limit_c = 85.0;
 constexpr COLORREF background = RGB(25, 82, 146);
 constexpr COLORREF swatch = RGB(212, 49, 100);
 std::atomic_bool interrupted{false};
@@ -122,13 +123,21 @@ struct CounterQuery {
     }
 };
 
+constexpr bool safe_temperature(double celsius, double limit) {
+    return celsius >= 0 && celsius < abort_limit_c && celsius < early_limit_c && celsius <= limit;
+}
+static_assert(safe_temperature(75, start_limit_c) && !safe_temperature(75.1, start_limit_c));
+static_assert(safe_temperature(84.99, abort_limit_c) && !safe_temperature(85, abort_limit_c));
+static_assert(!safe_temperature(95, abort_limit_c));
+
 struct Reading {
     double qpc{};
     std::optional<double> high_raw, coarse_kelvin, temperature, throttle, passive;
     std::optional<double> working_set, peak_working_set, ram_used, cpu, power, gpu_engine;
     bool safety_valid{};
     bool safe(double limit) const {
-        return safety_valid && *temperature < abort_limit_c && *temperature <= limit &&
+        // ACPI watchdog. The live supervisor independently checks per-core SM2 data.
+        return safety_valid && safe_temperature(*temperature, limit) &&
             *throttle == 0 && *passive >= 100;
     }
 };
@@ -1025,7 +1034,7 @@ int execute(const Settings& config) {
         comma = true;
     }
     out << "],\"thermal_limits_c\":{\"start_at_most\":" << start_limit_c << ",\"abort_at_or_above\":" << abort_limit_c
-        << "},\"telemetry\":[";
+        << ",\"early_stop_at_or_above\":" << early_limit_c << "},\"telemetry\":[";
     for (size_t i = 0; i < readings.size(); ++i) {
         if (i) out << ',';
         reading_json(out, readings[i]);

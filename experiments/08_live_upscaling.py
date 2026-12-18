@@ -27,6 +27,7 @@ import openvino as ov
 from windows_telemetry import GPU, NPU, TEMP, WindowsTelemetry, bind, engine_prefix
 import window_selection
 import hwinfo
+from adaptive import Adaptive
 
 offline = import_module("07_async_upscaling")
 image = offline.image
@@ -426,8 +427,11 @@ class Guard(WindowsTelemetry):
         elif not valid or sample[TEMP] is None:
             sample["safety_valid"] = False
             self.reason = "Thermal safety counters are missing or inconsistent."
-        elif (temperature >= 95 or sample["throttle_reasons"] or sample["passive_limit_percent"] < 100
-              or sample.get("thermal_throttling")):
+        elif temperature >= 95:
+            self.reason = f"Thermal emergency at {temperature:.2f} C."
+        elif sample.get("cpu_stop"):
+            self.reason = f"Thermal warning: {sample['cpu_stop']} at {temperature:.2f} C."
+        elif temperature >= 85 or sample["throttle_reasons"] or sample["passive_limit_percent"] < 100:
             self.reason = f"Thermal warning at {temperature:.2f} C."
         elif getattr(self, "policy", None) and not self.reason:
             self.reason = self.policy.observe(temperature, started)
@@ -509,6 +513,9 @@ class Pipeline:
         self.active = deque()
         self.mailbox = mailbox
         self.depth = depth
+        self.scheduler = None
+        self.thermal_latched = False
+        self.acknowledged_outputs = 0
         self.last_admission = None
         self.reduced_admissions = 0
         self.presenter = presenter
@@ -557,23 +564,33 @@ class Pipeline:
         return max(0, min(10, (remaining + 999_999) // 1_000_000))
 
     def accept(self, cap=0, check=lambda: None):
-        if self.depth and not self.free:
+        if self.depth and (not self.free or self.scheduler and len(self.active) >= self.scheduler.depth):
             return False
-        if cap and (self.delay_ms(cap) or (self.presenter and not self.presenter.available())):
+        if cap and self.delay_ms(cap):
+            return False
+        blocked = bool(cap and self.presenter and not self.presenter.available())
+        if self.scheduler:
+            if self.presenter and not blocked:
+                self.acknowledged_outputs = self.presenter.published - self.presenter.replaced
+            self.scheduler.check(perf_counter_ns(), blocked,
+                                 self.acknowledged_outputs if self.presenter else self.finished)
+            if len(self.active) >= self.scheduler.depth or self.delay_ms(self.scheduler.cap):
+                return False
+        if blocked:
             return False
         slot = self.free[0] if self.depth else None
         frame = self.mailbox.read(slot.buffers.image if slot else self.sink)
         if frame is None:
             return False
         marker, paint, dequeue, copied, deadline, acquired, transfer, stale = frame
-        if stale:
+        if stale or (self.scheduler and not self.scheduler.frame(marker, dequeue, perf_counter_ns())):
             self.stale += 1
             return True
         if self.accepted and marker <= self.accepted[-1]:
             raise RuntimeError("Mailbox accepted a duplicate or reversed source marker.")
         self.accepted.append(marker)
         self.last_admission = acquired
-        if cap == 15:
+        if cap == 15 and (not self.scheduler or self.thermal_latched):
             self.reduced_admissions += 1
         self.admitted += 1
         if self.admitted <= 120:
@@ -591,7 +608,7 @@ class Pipeline:
         self.record("preprocessing", perf_counter_ns() - start)
         check()
         offline.submit(slot)
-        self.active.append((self.free.popleft(), marker, paint, dequeue, deadline))
+        self.active.append((self.free.popleft(), marker, paint, dequeue, deadline, acquired))
         return True
 
     def finish(self, marker, paint, dequeue, deadline, ready):
@@ -610,7 +627,7 @@ class Pipeline:
                 and perf_counter_ns() - self.active[0][0].submitted_ns >= INFERENCE_TIMEOUT_NS):
             raise RuntimeError("NPU inference exceeded the per-frame deadline.")
         while self.active and (drain or self.active[0][0].completion.ready.is_set()):
-            slot, marker, paint, dequeue, deadline = self.active.popleft()
+            slot, marker, paint, dequeue, deadline, acquired = self.active.popleft()
             inference_done = wait_request(slot, INFERENCE_TIMEOUT_NS, check)
             self.processed += 1
             self.callback_order.append((inference_done, marker))
@@ -620,6 +637,8 @@ class Pipeline:
             self.record("inference", inference_done - slot.submitted_ns)
             self.record("ordered_retirement_wait", start - inference_done)
             self.record("postprocessing", ready - start)
+            if self.scheduler:
+                self.scheduler.complete(inference_done - slot.submitted_ns, ready - acquired, ready - dequeue)
             self.finish(marker, paint, dequeue, deadline, ready)
             if self.presenter:
                 self.presenter.publish(slot.buffers.pixels, marker, paint, dequeue, ready, deadline)
@@ -754,6 +773,8 @@ def execute(args, directory, stop, result):
         if presenter:
             guard.presenter_pid = presenter.process.pid
         pipeline = Pipeline(slots, mailbox, depth, presenter, (width, height)) if mailbox else None
+        if args.adaptive:
+            pipeline.scheduler = Adaptive(args.processing_cap or 60)
         if pipeline:
             stack.callback(pipeline.stop_notifications)
         before = guard.read()
@@ -778,8 +799,13 @@ def execute(args, directory, stop, result):
                         pipeline.retire(check=guard.check)
                         guard.check()
                         cap = 15 if guard.policy and guard.policy.reduction else args.processing_cap
+                        if pipeline.scheduler:
+                            pipeline.thermal_latched = cap == 15
+                            if not pipeline.thermal_latched:
+                                cap = pipeline.scheduler.cap
                         if not pipeline.accept(cap, guard.check):
-                            if early and (not pipeline.free or pipeline.delay_ms(cap)):
+                            if early and (not pipeline.free or pipeline.delay_ms(cap) or
+                                          pipeline.scheduler and len(pipeline.active) >= pipeline.scheduler.depth):
                                 mailbox.request_frame(False)
                             if wait_one(mailbox.ready, pipeline.delay_ms(cap) or 10) == 0xFFFFFFFF:
                                 raise ct.WinError(ct.get_last_error())
@@ -808,6 +834,8 @@ def execute(args, directory, stop, result):
                 window.deadline_ns = end if end > start else perf_counter_ns()
                 if guard.policy:
                     result["thermal_reduction"] = guard.policy.reduction
+                    if pipeline.scheduler:
+                        result["adaptive"] = pipeline.scheduler.report()
                     result["reduced_admissions"] = pipeline.reduced_admissions
                 if end == start:
                     result["partial_resource_samples"] = list(window.samples.copy())
@@ -912,6 +940,7 @@ def main():
     parser.add_argument("--capture-exe", required=True, type=Path)
     parser.add_argument("--mode", choices=("capture", "bridge", "npu"), default="npu")
     parser.add_argument("--queue-depth", choices=(1, 2), default=1, type=int)
+    parser.add_argument("--adaptive", action="store_true", help="Adapt admissions within two NPU slots and a 60 FPS or lower ceiling.")
     parser.add_argument("--early-admission", action="store_true", help="Request readback only when ready for input.")
     parser.add_argument("--direct-bgr", action="store_true", help="Use the BGR24-v1 mailbox with a matching capture build.")
     parser.add_argument("--fps", choices=(30, 60), type=int)
@@ -930,6 +959,8 @@ def main():
     parser.add_argument("--continuous", action="store_true")
     parser.add_argument("--borderless", action="store_true")
     args = parser.parse_args()
+    if args.adaptive and (args.mode != "npu" or args.queue_depth != 2):
+        parser.error("--adaptive requires NPU mode and --queue-depth 2.")
     if args.direct_bgr and args.mode == "capture":
         parser.error("Direct BGR requires a live mailbox.")
     if args.early_admission and args.mode != "npu":
