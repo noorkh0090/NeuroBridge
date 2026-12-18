@@ -390,7 +390,7 @@ def checked_size(size, requested=None):
     if not (16 <= width <= 1920 and 16 <= height <= 1080 and (width * height <= image.MAX_PIXELS or size == (1600, 900))):
         raise ValueError("Source dimensions exceed the static workspace (16x16 minimum, 1920x1080 and 1,048,576 pixels maximum except 1600x900).")
     if requested is not None and requested != size:
-        raise ValueError(f"Selected WGC content is {width}x{height}; the requested static size must match.")
+        raise ValueError(f"Selected client size is {width}x{height}; the requested static size must match.")
     return width, height
 
 
@@ -740,7 +740,7 @@ def execute(args, directory, stop, result):
             if args.selected_owner is not None and target[1] != args.selected_owner:
                 raise ValueError("Window owner changed. Refresh the list.")
         width, height = checked_size(window_selection.source_size(args.capture_exe, *target), args.size)
-        print(f"Selected {width}x{height} WGC content -> {2*width}x{2*height}. Validating static ESPCN on NPU.", flush=True)
+        print(f"Selected {width}x{height} client -> {2*width}x{2*height}. Validating static ESPCN on NPU.", flush=True)
     else:
         width, height = WIDTH, HEIGHT
     result.update(resolution_wh=[width, height], output_resolution_wh=[width * 2, height * 2] if depth else None)
@@ -1029,7 +1029,7 @@ def main(argv=None, *, selected_owner=None):
     selected.add_argument("--window-handle", type=lambda value: int(value, 0), help="Explicit HWND for a known source.")
     parser.add_argument("--stats", action="store_true", help="Print a session summary on exit.")
     parser.add_argument("--output-resolution", help="Require the exact 2x game output.")
-    parser.add_argument("--size", "--input-resolution", metavar="WIDTHxHEIGHT", help="Require this exact WGC content size.")
+    parser.add_argument("--size", "--input-resolution", metavar="WIDTHxHEIGHT", help="Require this exact client size.")
     parser.add_argument("--continuous", action="store_true")
     parser.add_argument("--borderless", action="store_true")
     args = parser.parse_args(argv)

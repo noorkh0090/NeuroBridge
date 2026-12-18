@@ -4,6 +4,7 @@
 #include <pdhmsg.h>
 #include <psapi.h>
 #include <d3d11.h>
+#include <dwmapi.h>
 #include <dxgi1_2.h>
 #include <windows.graphics.capture.interop.h>
 #include <windows.graphics.directx.direct3d11.interop.h>
@@ -318,6 +319,64 @@ void validate_target(HWND window, DWORD expected_pid) {
             "Select a source application window separate from the desktop shell and NeuroBridge output.");
 }
 
+struct Crop {
+    int x{}, y{}, width{}, height{};
+    constexpr bool same(Crop b) const {
+        return x == b.x && y == b.y && width == b.width && height == b.height;
+    }
+};
+
+// All rectangles share physical desktop coordinates. Never infer symmetric borders.
+constexpr Crop client_box(RECT client, RECT visible, RECT outer, int w, int h) {
+    const bool dwm = visible.right - visible.left == w && visible.bottom - visible.top == h;
+    const bool win = outer.right - outer.left == w && outer.bottom - outer.top == h;
+    if ((!dwm && !win) || (dwm && win && (visible.left != outer.left || visible.top != outer.top)))
+        return {};
+    const auto frame = dwm ? visible : outer;
+    if (client.left < frame.left || client.top < frame.top || client.right > frame.right ||
+        client.bottom > frame.bottom || client.right <= client.left || client.bottom <= client.top)
+        return {};
+    return {int(client.left - frame.left), int(client.top - frame.top),
+            int(client.right - client.left), int(client.bottom - client.top)};
+}
+
+constexpr bool check_boxes(int w, int h, int border, int title) {
+    const RECT c{-1800, -500, -1800+w, -500+h};
+    const RECT f{c.left-border, c.top-title, c.right+border, c.bottom+border};
+    const RECT outer{f.left-7, f.top-7, f.right+7, f.bottom+7};
+    return client_box(c, f, outer, w+2*border, h+title+border).same({border,title,w,h})
+        && client_box(c, c, c, w, h).same({0,0,w,h})
+        && !client_box(c, f, outer, w+2*border+1, h+title+border).width;
+}
+// Simulate DPI-dependent nonclient extents in physical pixels.
+constexpr bool check_dpi(int dpi) {
+    return check_boxes(1280, 720, (dpi + 48) / 96, (30*dpi + 48) / 96);
+}
+static_assert(check_dpi(96) && check_dpi(120) && check_dpi(144) && check_dpi(192));
+static_assert(check_boxes(640,360,1,30) && check_boxes(960,540,2,45));
+static_assert(check_boxes(1280,720,1,38) && check_boxes(1600,900,3,60));
+static_assert(!client_box({-1,0,9,10}, {0,0,10,10}, {}, 10,10).width);
+static_assert(!client_box({1,1,9,9}, {0,0,10,10}, {1,0,11,10}, 10,10).width);
+static_assert(!Crop{1,38,1280,720}.same({1,39,1280,719}));
+
+RECT desktop_client(HWND hwnd) {
+    RECT r{};
+    require(GetClientRect(hwnd, &r), "Cannot query source client dimensions.");
+    POINT a{r.left,r.top}, b{r.right,r.bottom};
+    require(ClientToScreen(hwnd, &a) && ClientToScreen(hwnd, &b), "Cannot locate source client.");
+    return {std::min(a.x,b.x), std::min(a.y,b.y), std::max(a.x,b.x), std::max(a.y,b.y)};
+}
+
+Crop geometry(HWND hwnd, SizeInt32 surface, RECT client) {
+    RECT visible{}, outer{};
+    require(GetWindowRect(hwnd, &outer) &&
+            SUCCEEDED(DwmGetWindowAttribute(hwnd, DWMWA_EXTENDED_FRAME_BOUNDS, &visible, sizeof(visible))),
+            "Cannot establish DWM capture bounds.");
+    const auto crop = client_box(client, visible, outer, surface.Width, surface.Height);
+    require(crop.width > 0, "Ambiguous WGC/client geometry. Restore the window or try borderless mode.");
+    return crop;
+}
+
 class Capture {
 public:
     winrt::com_ptr<ID3D11Device> device;
@@ -330,6 +389,7 @@ public:
     winrt::com_ptr<ID3D11Texture2D> staging;
     std::vector<unsigned char> rgb;
     SizeInt32 size{};
+    Crop crop{};
     bool dxgi_output1{};
     int recreations{};
     int adapter_vendor{}, adapter_device{};
@@ -338,7 +398,7 @@ public:
     wgc::GraphicsCaptureItem::Closed_revoker on_closed;
     wgc::Direct3D11CaptureFramePool::FrameArrived_revoker on_frame;
 
-    explicit Capture(wgc::GraphicsCaptureItem target, SizeInt32 expected = {}) : item(std::move(target)) {
+    explicit Capture(wgc::GraphicsCaptureItem target, SizeInt32 expected = {}, Crop region = {}) : item(std::move(target)) {
         require(bool(signals->frame) && bool(signals->closed), "Could not allocate capture events.");
         require(wgc::GraphicsCaptureSession::IsSupported(), "Windows Graphics Capture is unsupported.");
         winrt::check_hresult(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
@@ -363,7 +423,7 @@ public:
         const auto initial = item.Size();
         require(!expected.Width || (initial.Width == expected.Width && initial.Height == expected.Height),
                 "Selected source size changed before capture could start.");
-        allocate(initial);
+        allocate(initial, region);
         pool = wgc::Direct3D11CaptureFramePool::CreateFreeThreaded(projected, pool_format, pool_depth, size);
         session = pool.CreateCaptureSession(item);
         session.IsCursorCaptureEnabled(false);
@@ -379,20 +439,21 @@ public:
         try { if (pool) pool.Close(); } catch (const winrt::hresult_error&) {}
     }
 
-    void allocate(SizeInt32 new_size) {
+    void allocate(SizeInt32 new_size, Crop region = {}) {
         require(new_size.Width > 0 && new_size.Height > 0 &&
                 new_size.Width <= 1920 && new_size.Height <= 1080, "Unexpected or unsupported capture size.");
         size = new_size;
+        crop = region.width ? region : Crop{0, 0, size.Width, size.Height};
         D3D11_TEXTURE2D_DESC desc{};
-        desc.Width = size.Width;
-        desc.Height = size.Height;
+        desc.Width = crop.width;
+        desc.Height = crop.height;
         desc.MipLevels = desc.ArraySize = desc.SampleDesc.Count = 1;
         desc.Format = format;
         desc.Usage = D3D11_USAGE_STAGING;
         desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
         staging = nullptr;
         winrt::check_hresult(device->CreateTexture2D(&desc, nullptr, staging.put()));
-        rgb.resize(static_cast<size_t>(size.Width) * size.Height * 3);
+        rgb.resize(static_cast<size_t>(crop.width) * crop.height * 3);
         max_rgb_bytes = std::max(max_rgb_bytes, static_cast<unsigned>(rgb.size()));
     }
 
@@ -412,22 +473,22 @@ public:
         require(desc.Format == format && desc.Width >= UINT(size.Width) && desc.Height >= UINT(size.Height),
                 "Unexpected WGC texture format or dimensions.");
         const auto copy_start = qpc_seconds();
-        D3D11_BOX box{0, 0, 0, UINT(size.Width), UINT(size.Height), 1};
+        D3D11_BOX box{UINT(crop.x), UINT(crop.y), 0, UINT(crop.x+crop.width), UINT(crop.y+crop.height), 1};
         context->CopySubresourceRegion(staging.get(), 0, 0, 0, 0, surface.get(), 0, &box);
         const auto copy_end = qpc_seconds();
         D3D11_MAPPED_SUBRESOURCE mapped{};
         winrt::check_hresult(context->Map(staging.get(), 0, D3D11_MAP_READ, 0, &mapped));
         const auto map_end = qpc_seconds();
         row_pitch = mapped.RowPitch;
-        if (row_pitch < UINT(size.Width) * 4 || !mapped.pData) {
+        if (row_pitch < UINT(crop.width) * 4 || !mapped.pData) {
             context->Unmap(staging.get(), 0);
             throw std::runtime_error("Invalid staging buffer row pitch or data.");
         }
         if (mapped_count) ++*mapped_count;
-        staging_bytes = row_pitch * size.Height;
+        staging_bytes = row_pitch * crop.height;
         max_staging_bytes = std::max(max_staging_bytes, staging_bytes);
         capture_color::pack(static_cast<const unsigned char*>(mapped.pData), row_pitch,
-                            rgb.data(), size.Width, size.Height, bgr);
+                            rgb.data(), crop.width, crop.height, bgr);
         const auto conversion_end = qpc_seconds();
         context->Unmap(staging.get(), 0);
         submit_ms = (copy_end - copy_start) * 1000;
@@ -760,11 +821,17 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 }
             }
             const auto size = frame.ContentSize();
-            if (size.Width != capture.size.Width || size.Height != capture.size.Height) {
+            const bool surface_changed = size.Width != capture.size.Width || size.Height != capture.size.Height;
+            RECT client{};
+            if (config.target) client = desktop_client(config.target);
+            const bool resized = config.target && (client.right-client.left != capture.crop.width ||
+                                                   client.bottom-client.top != capture.crop.height);
+            if (surface_changed || resized ||
+                (config.target && !capture.crop.same(geometry(config.target, size, client)))) {
                 if (measured) ++run.rejected;
                 frame.Close();
                 if (config.target) {
-                    run.changed_size = size;
+                    run.changed_size = {int(client.right-client.left), int(client.bottom-client.top)};
                     status = "source_resized";
                     run.elapsed = std::clamp(dequeued - begin, 0.0, deadline - begin);
                     return;
@@ -789,8 +856,8 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             const bool in_window = dequeued < deadline;
             if (in_window) {
                 ++run.frames;
-                run.last_width = size.Width;
-                run.last_height = size.Height;
+                run.last_width = capture.crop.width;
+                run.last_height = capture.crop.height;
                 if (stamp <= 0) ++run.missing_surface_timestamps;
                 else if (dequeued < stamp) {
                     ++run.future_surface_timestamps;
@@ -806,7 +873,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 run.map.add(map);
                 run.conversion.add(convert);
                 if (fixture && !marker) ++run.mismatched;
-                else run.verified_sizes.emplace(size.Width, size.Height);
+                else run.verified_sizes.emplace(capture.crop.width, capture.crop.height);
             }
             if (!fixture) {
                 if (in_window) {
@@ -883,11 +950,16 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
 }
 
 int execute(const Settings& config) {
+    if (config.target)
+        require(SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) != nullptr,
+                "Per-monitor DPI awareness unavailable.");
     if (config.info) {
-        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         validate_target(config.target, config.target_pid);
         const auto size = window_item(config.target).Size();
-        std::cout << "{\"resolution_wh\":[" << size.Width << ',' << size.Height << "]}\n";
+        const auto crop = geometry(config.target, size, desktop_client(config.target));
+        std::cout << "{\"resolution_wh\":[" << size.Width << ',' << size.Height
+                  << "],\"client_wh\":[" << crop.width << ',' << crop.height
+                  << "],\"crop_xywh\":[" << crop.x << ',' << crop.y << ',' << crop.width << ',' << crop.height << "]}\n";
         return 0;
     }
     winrt::handle stop_event{config.stop_event.empty() ? nullptr :
@@ -925,10 +997,11 @@ int execute(const Settings& config) {
                 validate_target(config.target, config.target_pid);
                 auto item = window_item(config.target);
                 const auto size = item.Size();
-                if (size.Width != config.width || size.Height != config.height) {
-                    run.changed_size = size;
+                const auto crop = geometry(config.target, size, desktop_client(config.target));
+                if (crop.width != config.width || crop.height != config.height) {
+                    run.changed_size = {crop.width, crop.height};
                     status = "source_resized";
-                } else capture = std::make_unique<Capture>(std::move(item), SizeInt32{config.width, config.height});
+                } else capture = std::make_unique<Capture>(std::move(item), size, crop);
             } else {
                 fixture = std::make_unique<Fixture>(config.width, config.height);
                 capture = std::make_unique<Capture>(window_item(fixture->hwnd()));
@@ -967,6 +1040,12 @@ int execute(const Settings& config) {
     if (run.changed_size.Width || run.changed_size.Height)
         out << '[' << run.changed_size.Width << ',' << run.changed_size.Height << ']';
     else out << "null";
+    if (capture && config.target) {
+        const auto c = capture->crop;
+        out << ",\"wgc_wh\":[" << capture->size.Width << ',' << capture->size.Height
+            << "],\"client_wh\":[" << c.width << ',' << c.height
+            << "],\"crop_xywh\":[" << c.x << ',' << c.y << ',' << c.width << ',' << c.height << ']';
+    }
     out << ",\"source_target_fps\":";
     if (config.target) out << "null"; else out << config.fps;
     out << ",\"duration_requested_s\":" << config.seconds << ",\"measurement_elapsed_s\":" << run.elapsed

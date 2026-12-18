@@ -25,7 +25,7 @@ the emergency clears and the controlled 720p tests pass. Game support is unverif
 
 Change only `--input-resolution 640x360` to match your window.
 Larger sizes need more memory and separate NPU validation.
-Expect a borderless preview. If the captured size differs, stop.
+Expect a borderless preview. Check that Crop matches Client. WGC may include borders.
 **Exit early with Ctrl+Alt+F10** or Ctrl+C in PowerShell.
 
 <details>
@@ -68,7 +68,7 @@ including visible output, hotkey, focus, aspect ratio and clean shutdown.
 If the watchdog fails or an emergency occurs, stop.
 
 Elden Ring is a candidate only. [Bandai Namco's PC graphics notes](https://www.bandainamcoent.com/news/elden-ring-patch-notes-v1-09)
-do not establish either required WGC size or capture compatibility.
+do not establish the required client sizes or capture compatibility.
 Use the game's own offline and windowed options if available. A compatible
 borderless source must meet the same size rule. Exclusive fullscreen is
 outside this mode. Keep game protections enabled. Do not force a size,
@@ -83,8 +83,8 @@ running window. It does not start the game.
 python -B experiments/08_live_upscaling.py --window-title "ELDEN RING" --input-resolution 640x360 --output-resolution 1280x720 --processing-cap 30 --queue-depth 1 --seconds 10 --stats
 ~~~
 
-Windows borders and title bars can change the WGC dimensions. If the
-launcher reports a mismatch, the trial is unsupported at that size.
+The capture worker crops borders and title bars automatically. Stop if
+the client size is unsupported or the crop cannot be verified.
 960x540 to 1920x1080 requires separate qualification. Start with both
 experimental flags off. Use a controller and keep the game foreground.
 If Windows refuses the focus request, select the game with Alt+Tab.

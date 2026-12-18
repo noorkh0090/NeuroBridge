@@ -480,14 +480,24 @@ independent of NPU requests.
 
 The interactive launcher lists eligible, visible titled windows. It
 waits for an explicit choice before opening a graphics capture item.
-The launcher probes the selected HWND's WGC content size, and the
+The launcher probes the selected HWND's client and WGC dimensions. The
 native capture worker checks the HWND and owner PID again before using
 `CreateForWindow`. The presenter class is rejected by both processes,
 and WGC is scoped to the selected HWND. Window titles stay in the
 selection UI and are excluded from results.
 [Win32 window capture interop](https://learn.microsoft.com/windows/win32/api/windows.graphics.capture.interop/nf-windows-graphics-capture-interop-igraphicscaptureiteminterop-createforwindow)
 
-The selected content size fixes the input and 2× output storage
+The worker uses per-monitor DPI awareness v2 and maps both client corners
+to signed desktop pixels. It matches the WGC extent to the
+[DWM extended frame](https://learn.microsoft.com/windows/win32/api/dwmapi/ne-dwmapi-dwmwindowattribute)
+or [window rectangle](https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getwindowrect).
+Conflicting origins, unmatched extents and out-of-bounds crops fail closed.
+The WGC pool retains the full surface. The existing D3D11 CopySubresourceRegion
+uses the client box before mapping the client-sized staging texture. No extra
+image copy or resize is needed. Native JSON records wgc_wh, client_wh and
+crop_xywh in surface pixels. A change in extent or relative crop ends capture.
+
+The selected client size fixes the input and 2× output storage
 contracts. Python verifies workspace limits, reshapes the pinned
 model, verifies the output tensor, compiles on NPU, and warms the
 requests before starting capture. WGC content-size changes end the

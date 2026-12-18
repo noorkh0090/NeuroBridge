@@ -397,8 +397,9 @@ if (!(Test-Path .venv\Scripts\nb.cmd)) { Set-Content -Encoding ascii .venv\Scrip
 | `nb` | Select a numbered window, or press R to refresh or Q to quit |
 
 Only start after [controlled qualification](GAMING_TESTS.md#first-manual-trial).
-The selected window's actual WGC size determines support. Borders can make
-the client estimate inaccurate. Check the displayed dimensions and title.
+The client size determines support. Run `nb build` after updating. A decorated
+window can show `Client: 1280x720 | WGC: 1282x759 | Crop: 1280x720 | Output: 2560x1440`.
+If Windows cannot establish the crop, restore the window or use borderless mode.
 The launcher passes the handle and checks its owner again. Duplicate titles
 are allowed. Keep the terminal private. Titles stay out of the session arguments.
 
@@ -426,7 +427,7 @@ Listing only prints local titles. Keep that output private. Use the single
 | Option | Contract |
 | --- | --- |
 | `--window-title` | Unique case-insensitive title from the list. No substring selection. Enables the separate borderless output and Release paths. |
-| `--input-resolution` | Required WGC size, 640x360, 960x540, 1280x720 or 1600x900. Alias for `--size`. |
+| `--input-resolution` | Required client size, 640x360, 960x540, 1280x720 or 1600x900. Alias for `--size`. |
 | `--output-resolution` | Optional assertion of 1280x720, 1920x1080, 2560x1440 or 3200x1800 respectively. Never changes the model scale. |
 | `--processing-cap` | 0 (default uncapped), 30 or 45 NPU admissions/s. |
 | `--queue-depth` | 1 by default, or 2. |
@@ -458,8 +459,8 @@ python experiments/08_live_upscaling.py --capture-exe $capture --presenter-exe $
 ```
 
 `--window-handle` accepts an explicit HWND for a known test source.
-`--size WIDTHxHEIGHT` can require an exact WGC content size.
-Omitting it uses the size reported by WGC. This prototype preserves
+`--size WIDTHxHEIGHT` can require an exact client size.
+Omitting it uses the measured client size. This prototype preserves
 the static shape throughout the run and supports visible content
 from 16 × 16 through 1920 × 1080 within a 1,048,576-input-pixel
 budget, with a specific exception for 1600x900. Device compilation and warm-up determine whether a shape

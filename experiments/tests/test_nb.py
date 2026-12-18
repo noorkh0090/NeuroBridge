@@ -24,16 +24,16 @@ class LauncherTests(unittest.TestCase):
         selection = runtime.window_selection
         selection.visible_windows.return_value = [(7, 8, "Private"), (9, 10, "Private")]
         selection.identity.return_value = 10
-        selection.source_size.return_value = (640, 360)
+        selection.source_geometry.return_value = (640, 360), (642, 399), (1, 38, 640, 360)
         runtime.main.return_value = 0
         answers = ["r", "0", "invalid", "2", "5", "", "", "", "", "", "y", "q"]
-        with patch.object(nb, "client_size", return_value=(630, 320)), patch.object(nb, "binaries"), \
+        with patch.object(nb, "client_size", return_value=(640, 360)), patch.object(nb, "binaries"), \
                 patch("builtins.input", side_effect=answers):
             self.assertEqual(nb.menu(runtime), 0)
         runtime.main.assert_called_once_with(
             ["--window-handle", "9", "--input-resolution", "640x360", "--processing-cap",
              "30", "--queue-depth", "1", "--seconds", "10", "--stats"], selected_owner=10)
-        self.assertIn("Client 630x320 | WGC 640x360 | 2x 1280x720", self.output.getvalue())
+        self.assertIn("Client: 640x360 | WGC: 642x399 | Crop: 640x360 | Output: 1280x720", self.output.getvalue())
         self.assertIn("Invalid window", self.output.getvalue())
 
     def test_presets_and_runtime_parser(self):
@@ -55,10 +55,37 @@ class LauncherTests(unittest.TestCase):
         row = (1, 2, "Test", (640, 360))
         with patch.object(nb, "client_size", return_value=row[3]), \
                 patch.object(live.window_selection, "identity", side_effect=[3, 2]), \
-                patch.object(live.window_selection, "source_size", return_value=(642, 362)) as size:
+                patch.object(live.window_selection, "source_geometry", return_value=((642, 362), (642, 362), (0, 0, 642, 362))) as size:
             with self.assertRaisesRegex(ValueError, "changed"):
                 nb.inspect_source(live, row)
             size.assert_not_called()
+            with self.assertRaisesRegex(ValueError, "changed"):
+                nb.inspect_source(live, row)
+
+    def test_silksong_crop_and_borderless(self):
+        validate = live.window_selection.validate_geometry
+        for w, h in live.FUSED_SIZES:
+            for x, y, right, bottom in [(0, 0, 0, 0), (1, 38, 1, 1), (2, 57, 3, 2)]:
+                info = dict(client_wh=[w, h], resolution_wh=[w+x+right, h+y+bottom], crop_xywh=[x,y,w,h])
+                self.assertEqual(validate(info)[0], (w, h))
+        row = (1, 2, "Silksong", (1280, 720))
+        with patch.object(nb, "client_size", return_value=row[3]), \
+                patch.object(live.window_selection, "identity", return_value=2), \
+                patch.object(live.window_selection, "source_geometry",
+                             return_value=(row[3], (1282, 759), (1, 38, 1280, 720))):
+            self.assertEqual(nb.inspect_source(live, row), row[3])
+        self.assertIn("Client: 1280x720 | WGC: 1282x759 | Crop: 1280x720 | Output: 2560x1440",
+                      self.output.getvalue())
+
+    def test_invalid_crop_and_unsupported_client(self):
+        for crop in [(-1, 0, 1280, 720), (3, 0, 1280, 720), (0, 40, 1280, 720), (0, 0, 1280, 719)]:
+            with self.assertRaises(ValueError):
+                live.window_selection.validate_geometry(dict(client_wh=[1280,720], resolution_wh=[1282,759],
+                                                            crop_xywh=crop))
+        row = (1, 2, "Test", (800, 600))
+        with patch.object(nb, "client_size", return_value=row[3]), \
+                patch.object(live.window_selection, "identity", return_value=2), \
+                patch.object(live.window_selection, "source_geometry", return_value=(row[3], row[3], (0,0,800,600))):
             with self.assertRaisesRegex(ValueError, "Unsupported"):
                 nb.inspect_source(live, row)
 

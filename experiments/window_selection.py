@@ -86,12 +86,29 @@ def choose_window():
     return hwnd, pid
 
 
-def source_size(executable, hwnd, pid):
+def source_geometry(executable, hwnd, pid):
     result = subprocess.run([str(executable.resolve()), "--window-handle", str(hwnd),
                              "--window-pid", str(pid), "--window-info"],
                             capture_output=True, text=True, timeout=5, check=False)
     if result.returncode:
         detail = result.stderr.strip()
         raise RuntimeError(f"Windows Graphics Capture could not inspect the selected window. {detail}")
-    width, height = json.loads(result.stdout)["resolution_wh"]
-    return width, height
+    return validate_geometry(json.loads(result.stdout))
+
+
+def validate_geometry(info):
+    try:
+        w, h = info["resolution_wh"]
+        cw, ch = info["client_wh"]
+        x, y, width, height = info["crop_xywh"]
+    except (KeyError, TypeError, ValueError) as error:
+        raise RuntimeError("Missing capture geometry. Run nb build.") from error
+    if (not all(type(v) is int for v in (w, h, cw, ch, x, y, width, height))
+            or min(x, y) < 0 or min(cw, ch) <= 0 or (width, height) != (cw, ch)
+            or x + width > w or y + height > h):
+        raise ValueError("Invalid client crop bounds. Restore the source and select it again.")
+    return (cw, ch), (w, h), (x, y, width, height)
+
+
+def source_size(executable, hwnd, pid):
+    return source_geometry(executable, hwnd, pid)[0]

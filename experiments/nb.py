@@ -92,13 +92,13 @@ def inspect_source(live, row):
     selection = live.window_selection
     if selection.identity(hwnd) != pid or client_size(hwnd) != client or not client:
         raise ValueError("Source changed or unavailable. Refresh the list.")
-    size = selection.source_size(RELEASE / "native_window_capture.exe", hwnd, pid)
-    print(f"Client {dims(client)} | WGC {dims(size)} | 2x {dims(size, 2)}")
-    if size not in live.FUSED_SIZES:
-        raise ValueError("Unsupported WGC size. Choose " + ", ".join(map(dims, live.FUSED_SIZES)))
+    size, surface, crop = selection.source_geometry(RELEASE / "native_window_capture.exe", hwnd, pid)
     if size != client:
-        print("Capture differs from client size. Check window borders before starting.")
-    return size
+        raise ValueError("Client changed during selection. Refresh the list.")
+    print(f"Client: {dims(client)} | WGC: {dims(surface)} | Crop: {dims(crop[2:])} | Output: {dims(size, 2)}")
+    if client not in live.FUSED_SIZES:
+        raise ValueError("Unsupported client size. Choose " + ", ".join(map(dims, live.FUSED_SIZES)))
+    return client
 
 
 def choose(prompt, options):
