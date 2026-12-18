@@ -1,0 +1,470 @@
+{
+  "analyzed_utc": "2026-12-18T11:54:38.442175+00:00",
+  "kind": "offline analysis of historical Q2 measurements",
+  "hardware_run": false,
+  "eligible_for_adoption": false,
+  "records": [
+    {
+      "source": "results/pacing/stability_20261212T055900.035864Z/10s_640_q2_cap0/external_window_20261212T060052.647848Z_8a88ec/metrics.json",
+      "reduced_admissions": 0,
+      "status": "completed",
+      "thermal_screen": null,
+      "display_latency_ms": null,
+      "device_execution_ms": null,
+      "useful_submission_fps": 49.7,
+      "submitted_in_window": 497,
+      "retained_in_window": 497,
+      "missing_present_timestamps": 0,
+      "missing_latency_pairs": 497,
+      "matched_processing_rows": 0,
+      "occupied_slots_after_submit": null,
+      "full_at_submit": null,
+      "dropped_before_accept": 1,
+      "stale_input": 0,
+      "dropped_after_processing": 0,
+      "stale_output": 0,
+      "software_latency_budgets": null,
+      "submission_interval_budgets": {
+        "30": {
+          "budget_ms": 33.33,
+          "samples": 496,
+          "within": 471
+        },
+        "45": {
+          "budget_ms": 22.22,
+          "samples": 496,
+          "within": 396
+        },
+        "60": {
+          "budget_ms": 16.67,
+          "samples": 496,
+          "within": 160
+        }
+      },
+      "stage_ms": {
+        "mailbox_queue_delay": {
+          "samples": 498,
+          "mean": 0.12900682730923696,
+          "p50": 0.0543,
+          "p95": 0.5768,
+          "p99": 2.2212
+        },
+        "inference": {
+          "samples": 498,
+          "mean": 9.545102610441768,
+          "p50": 9.4191,
+          "p95": 11.0686,
+          "p99": 15.7372
+        },
+        "postprocessing": {
+          "samples": 498,
+          "mean": 4.481918875502008,
+          "p50": 4.4555,
+          "p95": 5.0231,
+          "p99": 5.2917
+        },
+        "dequeue_to_present_return": {
+          "samples": 498,
+          "mean": 20.769702,
+          "p50": 18.4638,
+          "p95": 41.5237,
+          "p99": 42.1495
+        },
+        "in_window_return_interval": {
+          "samples": 496,
+          "mean": 20.063550403225808,
+          "median": 16.774,
+          "max": 52.011,
+          "p50": 16.773,
+          "p95": 33.38,
+          "p99": 49.702
+        }
+      }
+    },
+    {
+      "source": "results/pacing/stability_20261212T055900.035864Z/10s_640_q2_cap30/external_window_20261212T055926.512721Z_b230fd/metrics.json",
+      "reduced_admissions": 56,
+      "status": "completed",
+      "thermal_screen": null,
+      "display_latency_ms": null,
+      "device_execution_ms": null,
+      "useful_submission_fps": 21.4,
+      "submitted_in_window": 214,
+      "retained_in_window": 214,
+      "missing_present_timestamps": 0,
+      "missing_latency_pairs": 214,
+      "matched_processing_rows": 0,
+      "occupied_slots_after_submit": null,
+      "full_at_submit": null,
+      "dropped_before_accept": 274,
+      "stale_input": 1,
+      "dropped_after_processing": 0,
+      "stale_output": 0,
+      "software_latency_budgets": null,
+      "submission_interval_budgets": {
+        "30": {
+          "budget_ms": 33.33,
+          "samples": 213,
+          "within": 30
+        },
+        "45": {
+          "budget_ms": 22.22,
+          "samples": 213,
+          "within": 0
+        },
+        "60": {
+          "budget_ms": 16.67,
+          "samples": 213,
+          "within": 0
+        }
+      },
+      "stage_ms": {
+        "mailbox_queue_delay": {
+          "samples": 214,
+          "mean": 11.118608411214954,
+          "p50": 12.1439,
+          "p95": 29.4765,
+          "p99": 30.6965
+        },
+        "inference": {
+          "samples": 214,
+          "mean": 16.76516121495327,
+          "p50": 16.7912,
+          "p95": 18.0309,
+          "p99": 19.8124
+        },
+        "postprocessing": {
+          "samples": 214,
+          "mean": 5.205278037383177,
+          "p50": 5.0553,
+          "p95": 6.7675,
+          "p99": 7.564
+        },
+        "dequeue_to_present_return": {
+          "samples": 214,
+          "mean": 38.466252,
+          "p50": 39.5919,
+          "p95": 57.7635,
+          "p99": 58.9912
+        },
+        "in_window_return_interval": {
+          "samples": 213,
+          "mean": 46.612492957746475,
+          "median": 38.503,
+          "max": 82.753,
+          "p50": 38.503,
+          "p95": 78.514,
+          "p99": 81.497
+        }
+      }
+    },
+    {
+      "source": "results/pacing/stability_20261212T055900.035864Z/10s_640_q2_cap45/external_window_20261212T060009.637159Z_f7a9f4/metrics.json",
+      "reduced_admissions": 54,
+      "status": "completed",
+      "thermal_screen": null,
+      "display_latency_ms": null,
+      "device_execution_ms": null,
+      "useful_submission_fps": 25.4,
+      "submitted_in_window": 254,
+      "retained_in_window": 254,
+      "missing_present_timestamps": 0,
+      "missing_latency_pairs": 254,
+      "matched_processing_rows": 0,
+      "occupied_slots_after_submit": null,
+      "full_at_submit": null,
+      "dropped_before_accept": 197,
+      "stale_input": 1,
+      "dropped_after_processing": 0,
+      "stale_output": 0,
+      "software_latency_budgets": null,
+      "submission_interval_budgets": {
+        "30": {
+          "budget_ms": 33.33,
+          "samples": 253,
+          "within": 134
+        },
+        "45": {
+          "budget_ms": 22.22,
+          "samples": 253,
+          "within": 24
+        },
+        "60": {
+          "budget_ms": 16.67,
+          "samples": 253,
+          "within": 0
+        }
+      },
+      "stage_ms": {
+        "mailbox_queue_delay": {
+          "samples": 254,
+          "mean": 11.104658267716536,
+          "p50": 11.7125,
+          "p95": 28.984,
+          "p99": 30.5465
+        },
+        "inference": {
+          "samples": 254,
+          "mean": 14.036465748031496,
+          "p50": 13.5069,
+          "p95": 16.9997,
+          "p99": 17.4048
+        },
+        "postprocessing": {
+          "samples": 254,
+          "mean": 4.924481496062992,
+          "p50": 4.8942,
+          "p95": 5.8017,
+          "p99": 6.5717
+        },
+        "dequeue_to_present_return": {
+          "samples": 254,
+          "mean": 34.673563,
+          "p50": 34.4986,
+          "p95": 53.327,
+          "p99": 56.1886
+        },
+        "in_window_return_interval": {
+          "samples": 253,
+          "mean": 39.24377865612648,
+          "median": 33.218,
+          "max": 82.293,
+          "p50": 33.218,
+          "p95": 79.367,
+          "p99": 81.946
+        }
+      }
+    },
+    {
+      "source": "results/pacing/stability_20261212T055900.035864Z/10s_960_q2_cap0/external_window_20261212T060311.031397Z_b29ec0/metrics.json",
+      "reduced_admissions": 54,
+      "status": "completed",
+      "thermal_screen": null,
+      "display_latency_ms": null,
+      "device_execution_ms": null,
+      "useful_submission_fps": 28.9,
+      "submitted_in_window": 289,
+      "retained_in_window": 289,
+      "missing_present_timestamps": 0,
+      "missing_latency_pairs": 289,
+      "matched_processing_rows": 0,
+      "occupied_slots_after_submit": null,
+      "full_at_submit": null,
+      "dropped_before_accept": 134,
+      "stale_input": 0,
+      "dropped_after_processing": 0,
+      "stale_output": 0,
+      "software_latency_budgets": null,
+      "submission_interval_budgets": {
+        "30": {
+          "budget_ms": 33.33,
+          "samples": 288,
+          "within": 206
+        },
+        "45": {
+          "budget_ms": 22.22,
+          "samples": 288,
+          "within": 57
+        },
+        "60": {
+          "budget_ms": 16.67,
+          "samples": 288,
+          "within": 0
+        }
+      },
+      "stage_ms": {
+        "mailbox_queue_delay": {
+          "samples": 290,
+          "mean": 6.543732413793103,
+          "p50": 3.5428,
+          "p95": 26.0363,
+          "p99": 29.1345
+        },
+        "inference": {
+          "samples": 290,
+          "mean": 30.757344827586206,
+          "p50": 30.909,
+          "p95": 38.489,
+          "p99": 45.8565
+        },
+        "postprocessing": {
+          "samples": 290,
+          "mean": 10.943636551724138,
+          "p50": 10.97,
+          "p95": 12.9937,
+          "p99": 14.302
+        },
+        "dequeue_to_present_return": {
+          "samples": 290,
+          "mean": 57.915138,
+          "p50": 56.2764,
+          "p95": 78.6572,
+          "p99": 87.5038
+        },
+        "in_window_return_interval": {
+          "samples": 288,
+          "mean": 34.289329861111106,
+          "median": 24.445999999999998,
+          "max": 88.649,
+          "p50": 24.441,
+          "p95": 77.67,
+          "p99": 84.274
+        }
+      }
+    },
+    {
+      "source": "results/pacing/stability_20261212T055900.035864Z/10s_960_q2_cap30/external_window_20261212T060135.368330Z_a9eefc/metrics.json",
+      "reduced_admissions": 55,
+      "status": "completed",
+      "thermal_screen": null,
+      "display_latency_ms": null,
+      "device_execution_ms": null,
+      "useful_submission_fps": 19.2,
+      "submitted_in_window": 192,
+      "retained_in_window": 192,
+      "missing_present_timestamps": 0,
+      "missing_latency_pairs": 192,
+      "matched_processing_rows": 0,
+      "occupied_slots_after_submit": null,
+      "full_at_submit": null,
+      "dropped_before_accept": 263,
+      "stale_input": 0,
+      "dropped_after_processing": 0,
+      "stale_output": 0,
+      "software_latency_budgets": null,
+      "submission_interval_budgets": {
+        "30": {
+          "budget_ms": 33.33,
+          "samples": 191,
+          "within": 2
+        },
+        "45": {
+          "budget_ms": 22.22,
+          "samples": 191,
+          "within": 0
+        },
+        "60": {
+          "budget_ms": 16.67,
+          "samples": 191,
+          "within": 0
+        }
+      },
+      "stage_ms": {
+        "mailbox_queue_delay": {
+          "samples": 193,
+          "mean": 9.93826787564767,
+          "p50": 10.5061,
+          "p95": 28.3463,
+          "p99": 30.5361
+        },
+        "inference": {
+          "samples": 193,
+          "mean": 26.416006735751296,
+          "p50": 23.1851,
+          "p95": 36.0009,
+          "p99": 40.6346
+        },
+        "postprocessing": {
+          "samples": 193,
+          "mean": 9.67409689119171,
+          "p50": 9.5818,
+          "p95": 10.6734,
+          "p99": 11.4637
+        },
+        "dequeue_to_present_return": {
+          "samples": 193,
+          "mean": 54.399397,
+          "p50": 51.4231,
+          "p95": 78.489,
+          "p99": 87.6613
+        },
+        "in_window_return_interval": {
+          "samples": 191,
+          "mean": 51.749162303664924,
+          "median": 46.956,
+          "max": 84.44,
+          "p50": 46.956,
+          "p95": 76.448,
+          "p99": 84.083
+        }
+      }
+    },
+    {
+      "source": "results/pacing/stability_20261212T055900.035864Z/10s_960_q2_cap45/external_window_20261212T060226.537429Z_536161/metrics.json",
+      "reduced_admissions": 55,
+      "status": "completed",
+      "thermal_screen": null,
+      "display_latency_ms": null,
+      "device_execution_ms": null,
+      "useful_submission_fps": 19.8,
+      "submitted_in_window": 198,
+      "retained_in_window": 198,
+      "missing_present_timestamps": 0,
+      "missing_latency_pairs": 198,
+      "matched_processing_rows": 0,
+      "occupied_slots_after_submit": null,
+      "full_at_submit": null,
+      "dropped_before_accept": 233,
+      "stale_input": 0,
+      "dropped_after_processing": 0,
+      "stale_output": 0,
+      "software_latency_budgets": null,
+      "submission_interval_budgets": {
+        "30": {
+          "budget_ms": 33.33,
+          "samples": 197,
+          "within": 27
+        },
+        "45": {
+          "budget_ms": 22.22,
+          "samples": 197,
+          "within": 6
+        },
+        "60": {
+          "budget_ms": 16.67,
+          "samples": 197,
+          "within": 0
+        }
+      },
+      "stage_ms": {
+        "mailbox_queue_delay": {
+          "samples": 199,
+          "mean": 11.03421959798995,
+          "p50": 10.4552,
+          "p95": 29.0705,
+          "p99": 30.0446
+        },
+        "inference": {
+          "samples": 199,
+          "mean": 26.95909447236181,
+          "p50": 24.1201,
+          "p95": 37.6451,
+          "p99": 46.6329
+        },
+        "postprocessing": {
+          "samples": 199,
+          "mean": 10.233886432160805,
+          "p50": 10.1191,
+          "p95": 11.7989,
+          "p99": 12.7951
+        },
+        "dequeue_to_present_return": {
+          "samples": 199,
+          "mean": 56.693811,
+          "p50": 54.3137,
+          "p95": 80.8454,
+          "p99": 85.8198
+        },
+        "in_window_return_interval": {
+          "samples": 197,
+          "mean": 50.19931979695431,
+          "median": 47.767,
+          "max": 86.978,
+          "p50": 47.767,
+          "p95": 80.607,
+          "p99": 86.644
+        }
+      }
+    }
+  ]
+}

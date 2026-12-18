@@ -578,3 +578,29 @@ For an authorized, safely gated experiment 08 NPU command add
 `--queue-depth 2 --adaptive`. Omit `--adaptive` for fixed scheduling.
 A processing cap of 30 or 45 sets the adaptive ceiling, otherwise it is 60.
 Early admission remains opt-in. Do not retry the recorded thermal stop.
+
+## Offline latency report
+
+Live NPU runs write `latency_breakdown` inside metrics.json after drain.
+Rebuild capture and presentation together for the extended fields. The
+offline reader requires only Python and the original sibling JSON files.
+From the repository root, reproduce one recorded case without opening devices.
+
+~~~powershell
+$case = 'results/pacing/stability_20261212T055900.035864Z/10s_640_q2_cap30/external_window_20261212T055926.512721Z_b230fd'
+python -B experiments/latency_report.py "$case/metrics.json"
+~~~
+
+Read `software_latency_budgets` for dequeue through successful Present
+return and `submission_interval_budgets` for consecutive return spacing.
+Each reports within-budget count and denominator at 30, 45 and 60 FPS.
+The comparison uses the exact reciprocal rate before rounding. Useful
+submission FPS counts distinct successful in-window IDs over measurement
+seconds. Latency and interval distributions use retained history. Session
+drop counts include stale frames, so avoid counting them twice.
+
+Mean, median, nearest-rank p50/p95/p99, maximum and sample count are in
+each populated new distribution. For even counts the median averages
+the middle pair while p50 takes the lower one. Empty distributions are
+null. Older aggregates lack some fields. Review run status and thermal
+coverage before interpretation. See [boundaries](ARCHITECTURE.md#frame-latency-instrumentation).

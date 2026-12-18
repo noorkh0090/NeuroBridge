@@ -662,3 +662,39 @@ deadline misses or a 50 ms presenter block favor lower load. Source rate,
 completion delay and useful rate govern recovery. Mailbox acknowledgments
 approximate consumption, falling back to ready counts without a presenter.
 Only the last 64 transitions are retained.
+
+## Frame latency instrumentation
+
+Experiment 08 reuses validated Windows QPC and CPython perf_counter_ns
+alignment. IDs are controlled paint markers or external capture sequence
+numbers. An external ID identifies a capture, independent of visual changes.
+No IPC layout changes are required. The capture timestamp is WGC dequeue.
+SystemRelativeTime remains diagnostic because it can lead the local clock.
+
+| Boundary | Measurement and limits |
+|---|---|
+| Source to dequeue | Only a controlled paint timestamp establishes this age. External source age is unavailable. |
+| Dequeue to input copy | Includes capture overhead, native copy submission, staging Map, conversion and publication copy. Capture aggregates cover readbacks, including later drops. Map includes host API work and synchronization. GPU execution time is unknown. |
+| Input copy to admission | Mailbox residence until the consumer accepts the frame. It can include pacing and backpressure. Host reformat and preprocessing are separate elapsed intervals. |
+| Request | The new host interval runs from the existing pre-start_async timestamp through return from the submit helper. Existing inference runs from that same start to callback observation. Callback delivery can precede host return. Neither interval isolates device compute. |
+| Retirement | Callback to start of ordered postprocessing includes waiting behind older requests. Processing CPU stages report elapsed wall time, including descheduling. They do not measure CPU cycles. |
+| Output | Output-ready to Present return includes publication and presenter work. DXGI capacity wait can overlap other stages. Texture upload measures the API call. The new submission trace retains dequeue, Present entry and successful return on the same clock. Physical display time is unavailable. |
+
+The pipeline records one extra monotonic timestamp after submission.
+A fixed 8192 × 12 int64 ring (786,432 bytes) retains ordered retirement rows.
+The width includes marker and occupied slots. Other columns are nanoseconds
+as named in `frame_trace_fields`. Occupancy counts owned slots immediately
+after submission, including completed requests awaiting retirement. Full
+means all allocated slots are owned. These samples cannot measure time at
+capacity or plugin queue depth. The presenter saves the existing dequeue
+timestamp with each successful ID at nanosecond serialization precision.
+Clock resolution may be coarser. Metadata is joined after drain, outside
+the hot path. No extra callbacks, locks or per-frame file writes are used.
+
+Warm-up precedes publication. Stage distributions include retirement of
+admitted work during drain. The budget report uses successful in-window
+returns only. It joins by ID and checks matching dequeue times where both
+traces retain the ID. Independent ring rollover can leave older submissions
+with only native timestamps. Missing pairs reduce coverage. Missing return
+timestamps break interval continuity. Never sum overlapping stage statistics.
+See [offline reporting](USAGE.md#offline-latency-report).

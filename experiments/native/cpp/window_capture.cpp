@@ -556,7 +556,9 @@ struct Timing {
         const auto p = [&](double rank) { return ms[size_t(std::ceil(rank * ms.size())) - 1]; };
         out << "{\"samples\":" << ms.size() << ",\"mean\":"
             << std::accumulate(ms.begin(), ms.end(), 0.0) / ms.size()
-            << ",\"p50\":" << p(.50) << ",\"p95\":" << p(.95) << ",\"p99\":" << p(.99) << '}';
+            << ",\"p50\":" << p(.50) << ",\"p95\":" << p(.95) << ",\"p99\":" << p(.99)
+            << ",\"median\":" << (ms[(ms.size()-1)/2] + ms[ms.size()/2]) / 2
+            << ",\"max\":" << ms.back() << '}';
     }
 };
 

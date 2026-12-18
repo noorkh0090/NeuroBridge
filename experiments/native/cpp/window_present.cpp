@@ -198,7 +198,7 @@ bool marker_valid(const std::vector<uint8_t>& pixels, uint64_t marker) {
 
 struct Sample {
     uint64_t marker;
-    double start, end, deadline;
+    double start, end, deadline, dequeue;
     double copy, queue, wait, convert, upload, call, output_to_submit, capture_to_submit, age;
 };
 
@@ -215,7 +215,9 @@ void stats(std::ostream& out, const std::deque<Sample>& samples, double Sample::
     std::sort(values.begin(), values.end());
     const auto p = [&](int percent) { return values[(values.size() * percent + 99) / 100 - 1]; };
     out << "{\"samples\":" << values.size() << ",\"mean\":" << total / values.size()
-        << ",\"p50\":" << p(50) << ",\"p95\":" << p(95) << ",\"p99\":" << p(99) << '}';
+        << ",\"p50\":" << p(50) << ",\"p95\":" << p(95) << ",\"p99\":" << p(99)
+            << ",\"median\":" << (values[(values.size()-1)/2] + values[values.size()/2]) / 2
+            << ",\"max\":" << values.back() << '}';
 }
 
 void save_bmp(const std::filesystem::path& path, const std::vector<uint8_t>& pixels, Size surface) {
@@ -347,7 +349,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                 ++submitted;
                 if (submit_end < h.deadline) ++in_window;
                 if (samples.size() == 8192) samples.pop_front();
-                samples.push_back({h.marker, present_start, submit_end, h.deadline, copied,
+                samples.push_back({h.marker, present_start, submit_end, h.deadline, h.dequeue, copied,
                     (copied_at - h.published) * 1000, capacity_ms, (converted - copied_at) * 1000,
                     (submit_start - converted) * 1000, (submit_end - present_start) * 1000,
                     (submit_end - h.output_ready) * 1000, (submit_end - h.dequeue) * 1000,
@@ -459,7 +461,8 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
     comma = false;
     for (const auto& s : samples) {
         if (comma) out << ',';
-        out << "{\"marker\":" << s.marker << ",\"start_qpc_s\":" << s.start
+        out << std::setprecision(9) << "{\"marker\":" << s.marker << ",\"dequeue_qpc_s\":" << s.dequeue
+            << ",\"start_qpc_s\":" << s.start
             << ",\"return_qpc_s\":" << s.end << ",\"in_window\":"
             << (s.end < s.deadline ? "true" : "false") << '}';
         comma = true;

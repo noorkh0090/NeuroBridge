@@ -240,3 +240,18 @@ preprocessed frame. Throughput excludes preprocessing and reconstruction.
 Working sets include reference storage. This single pair cannot establish
 repeatability. Retain production until matched replicated device evidence
 shows a useful improvement with exact output.
+
+## Phase 35 — End-to-end latency instrumentation
+
+The [latency audit](../docs/ARCHITECTURE.md#frame-latency-instrumentation)
+and [six archived cases](../docs/BENCHMARKS.md#phase-35-latency-replay)
+separate queue residence, host calls, callback timing, submission pacing
+and software age. Deterministic tests exercise reversed completion, bounded
+slot ownership, missing data, invalid ordering, rollover and exact budgets.
+No thermal policy or default changed.
+
+Next, when separately authorized and safe, measure the unchanged 720p
+RGB24 Q1 cap-30 control with the new trace. Compare mailbox residence
+and submit-to-callback on the same late and on-time IDs before choosing a
+candidate. Check observer overhead against a matched uninstrumented build.
+Keep the [qualification gates](OPTIMIZATION_SUMMARY.md#hardware-qualification-procedure).

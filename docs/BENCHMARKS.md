@@ -1328,3 +1328,54 @@ returned a core mean of 90.43 C, Core Max and CPU Package of 102 C and
 current throttling. This exceeds the 95 C emergency threshold. The timestamp
 records transcription of the returned fields. No sustained duration can
 be inferred. Neither RGB24 nor Direct BGR ran.
+
+## Phase 35 latency replay
+
+[Offline replay](../results/native_runtime/latency_replay_20261218T115438.442175Z.json)
+of six completed 10-second Q2 external fixture recordings. The original
+metrics and native submissions are unchanged. Parentheses give the requested
+cap, with 0 uncapped. Successful return intervals use consecutive in-window
+timestamps. The last three columns count intervals meeting the exact budgets
+of approximately 33.33, 22.22 and 16.67 ms.
+
+| Input width (cap) | Submissions/s | Intervals | 30 | 45 | 60 |
+|---|---:|---:|---:|---:|---:|
+| 640 (0) | 49.7 | 496 | 471 | 396 | 160 |
+| 640 (30) | 21.4 | 213 | 30 | 0 | 0 |
+| 640 (45) | 25.4 | 253 | 134 | 24 | 0 |
+| 960 (0) | 28.9 | 288 | 206 | 57 | 0 |
+| 960 (30) | 19.2 | 191 | 2 | 0 | 0 |
+| 960 (45) | 19.8 | 197 | 27 | 6 | 0 |
+
+The [640 cap-30 case](../results/pacing/stability_20261212T055900.035864Z/10s_640_q2_cap30/external_window_20261212T055926.512721Z_b230fd/metrics.json)
+recorded 488 readbacks, 274 pre-admission drops including one expired
+frame, 214 submissions and no presenter drops. It had 56 reduced admissions.
+Representative elapsed times in milliseconds follow. Legacy aggregates use
+nearest-rank p50. Only the last row has raw timestamps sufficient to derive
+a median (38.503 ms) and maximum.
+
+| Stage | n | Mean | p50 | p95 | p99 | Max |
+|---|---:|---:|---:|---:|---:|---:|
+| Staging Map | 488 | 0.744 | 0.716 | 1.186 | 1.699 | — |
+| BGRA to RGB | 488 | 0.622 | 0.578 | 1.126 | 1.411 | — |
+| Input mailbox wait | 214 | 11.119 | 12.144 | 29.477 | 30.697 | — |
+| Preprocessing | 214 | 1.410 | 1.406 | 2.240 | 2.489 | — |
+| Submit to callback | 214 | 16.765 | 16.791 | 18.031 | 19.812 | — |
+| Ordered retirement | 214 | 0.110 | 0.104 | 0.173 | 0.218 | — |
+| Postprocessing | 214 | 5.205 | 5.055 | 6.768 | 7.564 | — |
+| Output-ready to Present return | 214 | 2.154 | 2.076 | 2.645 | 3.136 | — |
+| Dequeue to Present return | 214 | 38.466 | 39.592 | 57.764 | 58.991 | — |
+| Return spacing | 213 | 46.612 | 38.503 | 78.514 | 81.497 | 82.753 |
+
+Request latency had the largest mean among the individual processing
+stages. Mailbox waiting had a longer p95. Cross-frame overlap and missing
+paired dequeue timestamps prevent attribution of individual long frames,
+reconstruction of latency compliance or inference of physical display FPS.
+Older native stage summaries can include drain submissions. Five cases
+had reduced admissions. None qualifies for a new adoption decision.
+
+The software checks used synthetic clocks and archived measurements only.
+Release capture, presentation and capture_color_test built successfully.
+Both [regression suites](../research/OPTIMIZATION_SUMMARY.md#software-regression-procedure)
+passed, 51 live/offline tests and 32 research tests. No live performance
+or instrumentation overhead was measured.

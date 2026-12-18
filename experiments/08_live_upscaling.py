@@ -28,6 +28,7 @@ from windows_telemetry import GPU, NPU, TEMP, bind, engine_prefix
 import window_selection
 from thermal_guard import Guard, passive_gate
 from adaptive import Adaptive
+from latency_report import FIELDS, breakdown, stats
 
 offline = import_module("07_async_upscaling")
 image = offline.image
@@ -263,6 +264,7 @@ class Presenter:
         if self.process.returncode != 0:
             raise RuntimeError(f"Native presenter exited with status {self.process.returncode}.")
         native = json.loads(self.path.read_text(encoding="utf-8"))
+        self.native = native
         markers = [entry["marker"] for entry in native["submissions"]]
         retained = {m for m in markers if not completed or m >= completed[0]}
         if markers != sorted(set(markers)) or not retained.issubset(completed):
@@ -354,14 +356,6 @@ def settle_cancelled(slots, result):
             sleep(0.05)
 
 
-def stats(values):
-    if not values:
-        return None
-    values = sorted(values)
-    return {"samples": len(values), "mean": sum(values) / len(values),
-            **{f"p{p}": values[(len(values) * p + 99) // 100 - 1] for p in (50, 95, 99)}}
-
-
 def stop_capture_child(process, stop_handle):
     if process is None or process.poll() is not None:
         return
@@ -426,6 +420,7 @@ class Pipeline:
         self.completed = rolling()
         self.first_queue = deque(maxlen=120)
         self.callback_order = rolling()
+        self.trace = np.empty((HISTORY, len(FIELDS)), dtype=np.int64) if depth else None
         self.stale = 0
         self.samples = {key: rolling() for key in ("capture_paint_to_dequeue", "mailbox_queue_delay",
                                             "host_reformat_copy", "dequeue_to_admission", "preprocessing",
@@ -503,10 +498,13 @@ class Pipeline:
             return True
         start = perf_counter_ns()
         slot.buffers.preprocess()
-        self.record("preprocessing", perf_counter_ns() - start)
+        prepared = perf_counter_ns()
+        self.record("preprocessing", prepared - start)
         check()
         offline.submit(slot)
-        self.active.append((self.free.popleft(), marker, paint, dequeue, deadline, acquired))
+        returned = perf_counter_ns()
+        self.active.append((self.free.popleft(), marker, paint, dequeue, deadline, acquired,
+                            copied, start, prepared, returned, len(self.active) + 1))
         return True
 
     def finish(self, marker, paint, dequeue, deadline, ready):
@@ -525,13 +523,16 @@ class Pipeline:
                 and perf_counter_ns() - self.active[0][0].submitted_ns >= INFERENCE_TIMEOUT_NS):
             raise RuntimeError("NPU inference exceeded the per-frame deadline.")
         while self.active and (drain or self.active[0][0].completion.ready.is_set()):
-            slot, marker, paint, dequeue, deadline, acquired = self.active.popleft()
+            (slot, marker, paint, dequeue, deadline, acquired,
+             copied, pre, prepared, returned, occupied) = self.active.popleft()
             inference_done = wait_request(slot, INFERENCE_TIMEOUT_NS, check)
             self.processed += 1
             self.callback_order.append((inference_done, marker))
             start = perf_counter_ns()
             live_postprocess(slot.buffers)
             ready = perf_counter_ns()
+            self.trace[self.finished % HISTORY] = (marker, dequeue, copied, acquired, pre, prepared,
+                                                  slot.submitted_ns, returned, inference_done, start, ready, occupied)
             self.record("inference", inference_done - slot.submitted_ns)
             self.record("ordered_retirement_wait", start - inference_done)
             self.record("postprocessing", ready - start)
@@ -546,6 +547,12 @@ class Pipeline:
                 np.copyto(output, slot.buffers.pixels)
                 self.reference_ids.append(marker)
             self.free.append(slot)
+
+    def retained_trace(self):
+        if self.finished <= HISTORY:
+            return self.trace[:self.finished].tolist()
+        split = self.finished % HISTORY
+        return self.trace[split:].tolist() + self.trace[:split].tolist()
 
     def validate_references(self, guard, stop):
         if not self.slots:
@@ -824,6 +831,10 @@ def execute(args, directory, stop, result):
         if general:
             result["processing_fps"] = result["unique_output_ready_fps"]
             result["dxgi_submissions_per_second"] = result["presentation"]["unique_submission_fps"]
+        if depth:
+            result["frame_trace_fields"] = FIELDS
+            result["frame_trace_ns"] = pipeline.retained_trace()
+            result["latency_breakdown"] = breakdown(result, native, presenter.native if presenter else {})
         result["status"] = native["status"] if stopped else "completed"
 
 
