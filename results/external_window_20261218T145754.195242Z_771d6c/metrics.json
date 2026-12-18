@@ -1,0 +1,25 @@
+{
+  "started_at_utc": "2026-12-18T14:57:54.195242+00:00",
+  "status": "failed",
+  "mode": "npu",
+  "source_fps": null,
+  "source_kind": "selected_window",
+  "queue_depth": 1,
+  "continuous": false,
+  "borderless": true,
+  "processing_cap": 30,
+  "postprocessing": "lut_merge_add",
+  "statistics_scope": {
+    "counts_and_rates": "session",
+    "latest_per_stage": 8192,
+    "latest_python_resource_samples": 1024,
+    "latest_native_resource_samples": 128,
+    "queue_edge_samples": 120
+  },
+  "seconds": 10,
+  "python": "3.11.9",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "5.1.0",
+  "presentation_enabled": true,
+  "error": "Expected one exact visible title. Check --list-windows for missing or duplicate names."
+}
