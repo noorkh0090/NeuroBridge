@@ -617,3 +617,50 @@ the existing qualification gates.
 For [offline comparisons](BENCHMARKS.md#phase-37-expired-wait-comparison)
 run `python -B research/experiments/admission_waits.py` from the root.
 This creates timestamped synthetic JSON without opening devices.
+
+## Phase 39 qualification commands
+
+Prepared only. Do not run during this phase. On Windows x64 build the
+Release targets and verify the installed NumPy CPU flags include AVX2 and
+FMA3. The live launcher loads the DLL from build/Release relative to the
+repository. It accepts `--fused-color` in NPU mode at 640x360 or 960x540,
+Q1 or Q2. Without that flag the original OpenCV path remains selected.
+
+~~~powershell
+cmake --build build --config Release --target fused_color_test native_window_capture native_window_present capture_color_test
+python -B research/experiments/test_integrated_color.py
+~~~
+
+Future supervised qualification requires fresh authorization and the
+[existing gates](#practical-qualification). Use one command at a time.
+Each screen uses the owned 60 Hz external source, 640x360 to 1280x720,
+borderless presentation, pinned ESPCN NPU LATENCY, fixed Q1, cap 30,
+10 seconds and no scheduler candidates. Stop on any failure, affected or
+insufficient screen. Respect at least 25 s cooldown between cases.
+
+~~~powershell
+# A
+python -B experiments/tests/validate_stability.py --screen control --build build/Release --output-dir results/native_runtime
+# B
+python -B experiments/tests/validate_stability.py --screen fused-color --build build/Release --output-dir results/native_runtime
+# C
+python -B experiments/tests/validate_stability.py --screen direct-bgr --build build/Release --output-dir results/native_runtime
+~~~
+
+Only after B and C independently qualify against A, compare D against the
+best individual arm. This sequencing is an operator requirement.
+
+~~~powershell
+# D
+python -B experiments/tests/validate_stability.py --screen direct-bgr+fused-color --build build/Release --output-dir results/native_runtime
+~~~
+
+Use AB/BA and AC/CA. Inspect each attempt, metrics, presentation and capture
+JSON. Require exact sample pixels against the independent synchronous path,
+ordered IDs, original hash, NPU-only execution, expected mailbox and
+postprocessing labels, focus and clean child exit. Compare useful in-window
+submissions/s, dequeue-to-return software age and its tail, interval budgets,
+postprocessing, stale and other drops, CPU samples, working-set growth and
+request bytes. External source paint age and scanout remain unavailable.
+Require repeatable benefits beyond run variation without quality, pacing
+or stability regression. See [readiness](../research/OPTIMIZATION_SUMMARY.md#phase-39-readiness).

@@ -86,7 +86,7 @@ if __name__ == "__main__":
     suite = parser.add_mutually_exclusive_group()
     suite.add_argument("--pacing", action="store_true", help="Compare caps at depth two.")
     suite.add_argument("--practical", type=int, choices=(720, 1080), help="Qualify one borderless output height.")
-    suite.add_argument("--screen", choices=("control", "direct-bgr", "early-admission"),
+    suite.add_argument("--screen", choices=("control", "direct-bgr", "early-admission", "fused-color", "direct-bgr+fused-color"),
                        help="One 10 s borderless 720p Q1 cap-30 comparison arm.")
     args = parser.parse_args()
     sys.exit(run(args.build, args.output_dir, pacing=args.pacing, practical=args.practical, screen=args.screen))

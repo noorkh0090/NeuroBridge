@@ -321,3 +321,11 @@ inputs, separating cases by at least 25 s. Require clear thermal coverage,
 exact pixels and repeatable median and tail improvements before considering
 integration. Check real archived model luma when available. Current scope
 leaves the production path unchanged.
+
+## Phase 39 — Fused color integration
+
+The [integrated test](experiments/test_integrated_color.py) uses real
+host tensors and simulated completions. [Results](../docs/BENCHMARKS.md#phase-39-integrated-verification)
+support controlled testing only. The four [Release targets](../docs/USAGE.md#phase-39-qualification-commands)
+built and the Phase 38 unittest commands passed 58 and 41 tests.
+No timing retry, hardware qualification or game was launched.

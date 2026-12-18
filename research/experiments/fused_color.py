@@ -1,6 +1,5 @@
 """Isolated ESPCN reconstruction. No model compilation or device inference."""
 import argparse
-import ctypes as ct
 from datetime import datetime, UTC
 from hashlib import sha256
 import json
@@ -11,53 +10,9 @@ import numpy as np
 
 from color_memory import ROOT, gate, image, live
 
-SIZES = ((640, 360), (960, 540))
-TAIL = 16
-
-
-class Fused:
-    preprocess = image.OptimizedBuffers.preprocess
-
-    def __init__(self, frame):
-        h, w, channels = frame.shape
-        if (w, h) not in SIZES or channels != 3 or frame.dtype != np.uint8 or not frame.flags.c_contiguous:
-            raise ValueError("Expected packed BGR8 at a production size")
-        features = np._core._multiarray_umath.__cpu_features__
-        if not all(features.get(key) for key in ("AVX2", "FMA3")):
-            raise RuntimeError("Requires AVX2 and FMA3")
-        self.image = frame
-        self.size = (2*w, 2*h)
-        self.input_tensor = live.ov.Tensor(live.ov.Type.f32, (1, 1, h, w))
-        self.output_tensor = live.ov.Tensor(live.ov.Type.f32, (1, 1, 2*h, 2*w))
-        self.bgr_float = np.empty(frame.shape, np.float32)
-        self.low_ycc = np.empty_like(self.bgr_float)
-        self.low_chroma = self.bgr_float.ravel()[:2*w*h].reshape(h, w, 2)
-        self.high_chroma = np.empty((2*h, 2*w, 2), np.float32)
-        self.pixels = np.empty((2*h, 2*w, 3), np.uint8)
-        self.y = self.output_tensor.data[0, 0]
-        self.kernel = ct.CDLL(str(ROOT / "build/Release/fused_color_test.dll")).reconstruct
-        self.kernel.argtypes = [ct.c_void_p]*5 + [ct.c_int]
-        self.args = [a.ctypes.data for a in (self.y, self.high_chroma, live.NORMALIZED_LUMA,
-                                              image.YCBCR_TO_BGR, self.pixels)] + [self.y.size - TAIL]
-        # Preserve OpenCV's scalar tail using disjoint, expired low-resolution scratch.
-        scratch = self.low_ycc.reshape(-1, 3)
-        self.tail_input = self.y[-1:, -TAIL:]
-        self.codes = scratch[:TAIL, :].view(np.uint8).reshape(-1)[:TAIL].reshape(1, TAIL)
-        self.norm = scratch[TAIL:2*TAIL].reshape(-1)[:TAIL].reshape(1, TAIL)
-        self.channels = [self.norm, self.high_chroma[-1:, -TAIL:]]
-        self.ycc = scratch[2*TAIL:3*TAIL].reshape(1, TAIL, 3)
-        self.bgr = scratch[3*TAIL:4*TAIL].reshape(1, TAIL, 3)
-        self.dst = self.pixels[-1:, -TAIL:]
-
-    def postprocess(self):
-        cv2.resize(self.low_chroma, self.size, dst=self.high_chroma, interpolation=cv2.INTER_CUBIC)
-        if not self.kernel(*self.args):
-            raise RuntimeError("Unsupported rounding mode or vector length")
-        cv2.multiply(self.tail_input, 255., dst=self.codes, dtype=cv2.CV_8U)
-        cv2.LUT(self.codes, live.NORMALIZED_LUMA, dst=self.norm)
-        cv2.merge(self.channels, dst=self.ycc)
-        cv2.transform(self.ycc, image.YCBCR_TO_BGR, dst=self.bgr)
-        cv2.add(self.bgr, (0., 0., 0., 0.), dst=self.dst, dtype=cv2.CV_8U)
+SIZES = live.FUSED_SIZES
+TAIL = live.TAIL
+Fused = live.Fused
 
 
 def costs(w, h):

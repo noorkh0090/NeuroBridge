@@ -58,7 +58,7 @@ class Slot:
     in_flight: bool = False
 
 
-def allocate(width: int, height: int, depth: int, asynchronous: bool):
+def allocate(width: int, height: int, depth: int, asynchronous: bool, buffer_type=image.OptimizedBuffers):
     provenance = json.loads((image.MODEL_DIR / "provenance.json").read_text(encoding="utf-8"))
     path = image.MODEL_DIR / provenance["file"]
     with path.open("rb") as stream:
@@ -77,7 +77,7 @@ def allocate(width: int, height: int, depth: int, asynchronous: bool):
         raise RuntimeError(f"Unexpected execution devices: {devices}")
     slots = []
     for _ in range(depth):
-        buffers = image.OptimizedBuffers(np.empty((height, width, 3), dtype=np.uint8))
+        buffers = buffer_type(np.empty((height, width, 3), dtype=np.uint8))
         request = compiled.create_infer_request()
         request.set_input_tensor(buffers.input_tensor)
         request.set_output_tensor(buffers.output_tensor)

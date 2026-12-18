@@ -102,3 +102,30 @@ python -B experiments/tests/validate_stability.py --screen control --build build
    configuration, including interruption, source closure, queue age, memory
    growth and orphan checks. The single-arm screen cannot qualify a new
    default. Qualify 1080p independently.
+
+## Phase 39 readiness
+
+Readiness describes code eligibility. All live execution remains subject
+to the safety gates. The last [timing hold](../docs/BENCHMARKS.md#phase-38-color-fusion)
+remains unresolved.
+
+| Path | Classification | Evidence or restriction |
+|---|---|---|
+| Original RGB24 A0 | READY FOR CONTROLLED TEST | First control, original scheduler and color |
+| Direct BGR | READY FOR CONTROLLED TEST | Matched BGR24-v1 mapping required |
+| Fused color | READY FOR CONTROLLED TEST | Offline equality on both sizes, AVX2/FMA3 and matching DLL required |
+| Early admission | RESEARCH ONLY | Demand can reduce admissions and change age |
+| Expired deadline recheck | RESEARCH ONLY | Production incidence unknown, simulated tail risk |
+| Adaptive scheduler | RESEARCH ONLY | Separate Q2-only experiment |
+| Relaxed deadline recovery | REJECTED | Violates minimum spacing |
+| Request-owned A1 and context-host A2 | RESEARCH ONLY | No verified live bindings or device benefit |
+| Default-resource sharing | REJECTED | Import failed on this stack |
+| Cross-adapter heap | BLOCKED | Dual import, visibility and device correctness unverified |
+
+Fused color and Direct BGR meet at packed BGR8. The latter saves no
+additional slot bytes. Scratch-only reuse overlaps the fused storage
+plan and cannot be added. Keep A0 ownership, host staging and fixed
+admission throughout A–D. No zero-copy claim. Follow the [commands](../docs/USAGE.md#phase-39-qualification-commands).
+Before a monitored manual game trial, clear safety holds, qualify the
+chosen individual configuration and complete the controlled 10/30/60 s
+stability and lifecycle checks. Combined optimization and 1080p are optional.

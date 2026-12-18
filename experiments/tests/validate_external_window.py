@@ -85,7 +85,7 @@ def run(args):
         if args.case in ("normal", "odd", "chooser"):
             argv += ["--sample-image"]
         if args.candidate != "control":
-            argv.append("--" + args.candidate)
+            argv.extend("--" + flag for flag in args.candidate.split("+"))
         if sustained and args.borderless:
             argv.append("--borderless")
         if args.case in ("minimize", "interrupt"):
@@ -236,7 +236,8 @@ def run(args):
             assert native["latency_ms"]["paint_to_present_return"] is None
             if sustained:
                 assert report["early_admission"] == (args.candidate == "early-admission")
-                assert report["mailbox_format"] == ("BGR24-v1" if args.candidate == "direct-bgr" else "RGB24")
+                assert report["mailbox_format"] == ("BGR24-v1" if "direct-bgr" in args.candidate else "RGB24")
+                assert report["postprocessing"] == ("fused_color" if "fused-color" in args.candidate else "lut_merge_add")
                 assert report["seconds"] == seconds and report["processing_fps"] > 0
                 assert report["processing_cap"] == args.processing_cap
                 if args.processing_cap:
@@ -300,7 +301,7 @@ if __name__ == "__main__":
     parser.add_argument("--depth", type=int, choices=(1, 2), default=1)
     parser.add_argument("--duration", type=int, choices=(10, 30, 60), default=10)
     parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45), default=0)
-    parser.add_argument("--candidate", choices=("control", "direct-bgr", "early-admission"), default="control")
+    parser.add_argument("--candidate", choices=("control", "direct-bgr", "early-admission", "fused-color", "direct-bgr+fused-color"), default="control")
     parser.add_argument("--borderless", action="store_true")
     parser.add_argument("case", choices=("sustained", "minimize", "normal", "odd", "chooser", "resize", "source-close", "output-close", "interrupt", "mismatch"))
     sys.exit(run(parser.parse_args()))

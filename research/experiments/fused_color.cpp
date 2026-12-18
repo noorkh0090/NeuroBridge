@@ -1,4 +1,4 @@
-// Offline experiment only. Contiguous FP32 planes, interleaved CbCr and BGR8.
+// Opt-in ESPCN reconstruction. Contiguous FP32 planes, interleaved CbCr and BGR8.
 #include <immintrin.h>
 #include <cstdint>
 #include <cstring>

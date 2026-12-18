@@ -1530,3 +1530,22 @@ The CPU timing gate stopped before warm-up. HWiNFO SM2 was unavailable
 temperature was unavailable. Neither size has timing samples for either
 path. Median and p95 remain unavailable. No retry. The [structural
 estimates](../research/MEMORY_TRAFFIC.md) justify further study only.
+
+## Phase 39 integrated verification
+
+[Host-only record](../results/native_runtime/integrated_color_20261218T124148.337012Z.json).
+At each size and depth, 14 changing Phase 38 inputs passed through the live
+allocator and admission/retirement functions with mocked device completion.
+All 56 paired BGR8 hashes matched the frozen reference, with zero differing
+pixels. Q2 completed in reverse notification order and retired FIFO. The
+test checked disjoint slots, stable pixel pointers and preserved input
+and luma hashes. No archived real ESPCN NPU luma tensors were found.
+
+| Input | Control workspace/slot | Fused workspace/slot | Fused Q1 including source | Fused Q2 including sources |
+|---|---:|---:|---:|---:|
+| 640x360 | 35,020,800 | 20,275,200 | 20,966,400 | 41,932,800 |
+| 960x540 | 78,796,800 | 45,619,200 | 47,174,400 | 94,348,800 |
+
+Allocated storage bytes exclude shared mappings, validation scratch and
+driver storage. No device throughput, timing or process memory benefit
+was measured.

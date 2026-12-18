@@ -781,6 +781,26 @@ file write was added.
 The [ownership and byte audit](../research/MEMORY_TRAFFIC.md) follows
 RGB24 capture through the two mailboxes and the A0 request to DXGI.
 An excluded Release test DLL fuses luma quantization, normalization,
-matrix reconstruction and BGR packing after cubic resize. Only the
-offline harness loads it. Production retains live_postprocess, existing
-slot lifetimes and the independent sequential control.
+matrix reconstruction and BGR packing after cubic resize. Phase 39 shares this implementation between the offline harness and
+the opt-in live path. The default remains unchanged.
+
+## Phase 39 fused runtime
+
+The allocator constructs one buffer class per request. The selected
+class owns its application tensors and reusable arrays until terminal
+confirmation. Warm-up and ordered retirement call the same dispatch.
+Only the retiring thread writes the output. The native function has
+no mutable global state. It uses unaligned eight-float loads, indexed
+chroma pairs and two 12-byte packed writes per eight pixels. All raw
+pointers have retained Python owners. The supported output areas minus
+16 pixels are multiples of eight. The final 16 use OpenCV scratch over
+expired low YCbCr. No full-size control arrays are allocated in fused
+slots during measurement. After drain the sample check allocates one
+temporary original workspace and replays output luma through the original
+postprocessor. The qualification harness also runs a separate request.
+
+The existing NumPy feature table is checked before loading native code.
+Missing flags or DLL fail explicitly. The kernel checks MXCSR nearest
+rounding. The scalar tail, original coefficient order, normalized LUT
+and saturation are required. A different OpenCV dispatch or NumPy version
+requires revalidation. No SIMD trial instruction is used for detection.

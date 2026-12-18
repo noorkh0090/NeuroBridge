@@ -55,7 +55,7 @@ full-image allocation per frame in the explicit control.
 [AVX2/FMA reconstruction](experiments/fused_color.cpp) consumes contiguous
 luma and resized CbCr directly, gathers the original 256-entry LUT, evaluates
 the original matrix in nested FP32 multiply-add order, clamps and packs
-BGR directly. The [wrapper](experiments/fused_color.py) retains the cubic
+BGR directly. The [wrapper shared since Phase 39](../experiments/08_live_upscaling.py) retains the cubic
 resize, aliases low chroma over expired low BGR after preprocessing and
 uses separate high chroma. A small synthetic transform probe showed
 different final float lanes with OpenCV 5.1.0. Preserve the final 16 pixels

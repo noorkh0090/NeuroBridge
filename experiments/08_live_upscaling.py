@@ -395,8 +395,76 @@ def checked_size(size, requested=None):
 NORMALIZED_LUMA = np.arange(256, dtype=np.float32) / np.float32(255)
 
 
+def load_fused_kernel():
+    # NumPy already detected OS-enabled SIMD. Never probe by calling the AVX2 DLL.
+    features = getattr(getattr(getattr(np, "_core", None), "_multiarray_umath", None), "__cpu_features__", {})
+    if not all(features.get(key) for key in ("AVX2", "FMA3")):
+        raise RuntimeError("--fused-color requires verified AVX2 and FMA3 support.")
+    path = Path(__file__).resolve().parents[1] / "build/Release/fused_color_test.dll"
+    try:
+        kernel = ct.CDLL(str(path)).reconstruct
+    except (OSError, AttributeError) as error:
+        raise RuntimeError("Build the Release fused_color_test target in build/ before using --fused-color.") from error
+    kernel.argtypes = [ct.c_void_p]*5 + [ct.c_int]
+    return kernel
+
+
+FUSED_SIZES = ((640, 360), (960, 540))
+TAIL = 16
+
+
+class Fused:
+    preprocess = image.OptimizedBuffers.preprocess
+
+    def __init__(self, frame):
+        h, w, channels = frame.shape
+        if (w, h) not in FUSED_SIZES or channels != 3 or frame.dtype != np.uint8 or not frame.flags.c_contiguous:
+            raise ValueError("Expected packed BGR8 at a production size")
+        self.kernel = load_fused_kernel()
+        self.image = frame
+        self.size = (2*w, 2*h)
+        self.input_tensor = ov.Tensor(ov.Type.f32, (1, 1, h, w))
+        self.output_tensor = ov.Tensor(ov.Type.f32, (1, 1, 2*h, 2*w))
+        self.bgr_float = np.empty(frame.shape, np.float32)
+        self.low_ycc = np.empty_like(self.bgr_float)
+        self.low_chroma = self.bgr_float.ravel()[:2*w*h].reshape(h, w, 2)
+        self.high_chroma = np.empty((2*h, 2*w, 2), np.float32)
+        self.pixels = np.empty((2*h, 2*w, 3), np.uint8)
+        self.y = self.output_tensor.data[0, 0]
+        self.planes = (self.y, self.high_chroma, NORMALIZED_LUMA, image.YCBCR_TO_BGR, self.pixels)
+        if not all(a.flags.c_contiguous and a.flags.aligned for a in self.planes):
+            raise RuntimeError("Fused color requires contiguous, naturally aligned planes.")
+        self.args = [a.ctypes.data for a in self.planes] + [self.y.size - TAIL]
+        # Preserve OpenCV's scalar tail using disjoint, expired low-resolution scratch.
+        scratch = self.low_ycc.reshape(-1, 3)
+        self.tail_input = self.y[-1:, -TAIL:]
+        self.codes = scratch[:TAIL, :].view(np.uint8).reshape(-1)[:TAIL].reshape(1, TAIL)
+        self.norm = scratch[TAIL:2*TAIL].reshape(-1)[:TAIL].reshape(1, TAIL)
+        self.channels = [self.norm, self.high_chroma[-1:, -TAIL:]]
+        self.ycc = scratch[2*TAIL:3*TAIL].reshape(1, TAIL, 3)
+        self.bgr = scratch[3*TAIL:4*TAIL].reshape(1, TAIL, 3)
+        self.dst = self.pixels[-1:, -TAIL:]
+
+    def memory_bytes(self):
+        arrays = (self.input_tensor.data, self.y, self.bgr_float, self.low_ycc, self.high_chroma, self.pixels)
+        return dict(retained_workspace_including_tensors=sum(a.nbytes for a in arrays),
+                    input_image=self.image.nbytes, explicit_resize_output_temporary_per_frame=0)
+
+    def postprocess(self):
+        cv2.resize(self.low_chroma, self.size, dst=self.high_chroma, interpolation=cv2.INTER_CUBIC)
+        if not self.kernel(*self.args):
+            raise RuntimeError("Unsupported rounding mode or vector length")
+        cv2.multiply(self.tail_input, 255., dst=self.codes, dtype=cv2.CV_8U)
+        cv2.LUT(self.codes, self.planes[2], dst=self.norm)
+        cv2.merge(self.channels, dst=self.ycc)
+        cv2.transform(self.ycc, self.planes[3], dst=self.bgr)
+        cv2.add(self.bgr, (0., 0., 0., 0.), dst=self.dst, dtype=cv2.CV_8U)
+
+
 def live_postprocess(b):
     """Reuse the exact float32 normalization for all 256 rounded luma codes."""
+    if isinstance(b, Fused):
+        return b.postprocess()
     cv2.resize(b.low_chroma, b.size, dst=b.high_chroma, interpolation=cv2.INTER_CUBIC)
     cv2.multiply(b.output_tensor.data[0, 0], 255., dst=b.quantized_luma, dtype=cv2.CV_8U)
     cv2.LUT(b.quantized_luma, NORMALIZED_LUMA, dst=b.high_luma)
@@ -618,6 +686,9 @@ class Pipeline:
         if not self.reference_ids:
             raise RuntimeError("No reference frames were retained.")
         slot = self.slots[0]
+        # The candidate must never serve as its own correctness oracle.
+        reference = (image.OptimizedBuffers(slot.buffers.image)
+                     if isinstance(slot.buffers, Fused) else slot.buffers)
         verified = []
         for marker, (source, live) in zip(self.reference_ids, self.references):
             guard.read()
@@ -631,14 +702,21 @@ class Pipeline:
             offline.submit(slot)
             wait_request(slot, STARTUP_TIMEOUT_NS, guard.check)
             image.validate_luma(slot.buffers.output_tensor.data)
-            slot.buffers.postprocess()
+            if reference is not slot.buffers:
+                reference.preprocess()
+                np.copyto(reference.output_tensor.data, slot.buffers.output_tensor.data)
+            reference.postprocess()
             guard.read()
             guard.check()
-            if not np.array_equal(live, slot.buffers.pixels):
+            if not np.array_equal(live, reference.pixels):
                 raise RuntimeError(f"Live and sequential ESPCN output differ at source marker {marker}.")
             verified.append({"source_marker": marker, "output_resolution_wh": list(slot.buffers.size),
                              "bgr_sha256": hashlib.sha256(live).hexdigest(), "max_abs_pixel_difference": 0})
         return verified
+
+
+def allocate_live(width, height, depth, fused):
+    return offline.allocate(width, height, depth, True, Fused if fused else image.OptimizedBuffers)
 
 
 def execute(args, directory, stop, result):
@@ -659,6 +737,10 @@ def execute(args, directory, stop, result):
     else:
         width, height = WIDTH, HEIGHT
     result.update(resolution_wh=[width, height], output_resolution_wh=[width * 2, height * 2] if depth else None)
+    if args.fused_color:
+        if (width, height) not in FUSED_SIZES:
+            raise ValueError("--fused-color supports only 640x360 and 960x540.")
+        load_fused_kernel()
     result["clock_verification"] = verify_clock()
     with ExitStack() as stack:
         guard = stack.enter_context(Guard({}, sample_cpu=bool(depth)))
@@ -675,7 +757,7 @@ def execute(args, directory, stop, result):
         passive_gate(guard, result["initial_safety_samples"], stop)
         slots = []
         if depth:
-            slots, meta, luids = offline.allocate(width, height, depth, True)
+            slots, meta, luids = allocate_live(width, height, depth, args.fused_color)
             stack.callback(settle_cancelled, slots, result)
             result.update(meta)
             guard.engine_prefixes[NPU] = engine_prefix(luids.get("NPU", ""))
@@ -905,6 +987,7 @@ def main():
     parser.add_argument("--recheck-expired-deadline", action="store_true", help="Retry once on pacing expiry.")
     parser.add_argument("--adaptive", action="store_true", help="Adapt admissions within two NPU slots and a 60 FPS or lower ceiling.")
     parser.add_argument("--early-admission", action="store_true", help="Request readback only when ready for input.")
+    parser.add_argument("--fused-color", action="store_true", help="Experimental AVX2/FMA3 BGR reconstruction.")
     parser.add_argument("--direct-bgr", action="store_true", help="Use the BGR24-v1 mailbox with a matching capture build.")
     parser.add_argument("--fps", choices=(30, 60), type=int)
     parser.add_argument("--seconds", type=int)
@@ -924,6 +1007,8 @@ def main():
     args = parser.parse_args()
     if args.adaptive and (args.mode != "npu" or args.queue_depth != 2):
         parser.error("--adaptive requires NPU mode and --queue-depth 2.")
+    if args.fused_color and args.mode != "npu":
+        parser.error("--fused-color requires NPU mode.")
     if args.direct_bgr and args.mode == "capture":
         parser.error("Direct BGR requires a live mailbox.")
     if args.early_admission and args.mode != "npu":
@@ -969,7 +1054,7 @@ def main():
               "source_kind": "selected_window" if general else "controlled_fixture",
               "queue_depth": args.queue_depth if args.mode == "npu" else None,
               "continuous": args.continuous, "borderless": args.borderless,
-              "processing_cap": args.processing_cap, "postprocessing": "lut_merge_add" if args.mode == "npu" else None,
+              "processing_cap": args.processing_cap, "postprocessing": "fused_color" if args.fused_color else "lut_merge_add" if args.mode == "npu" else None,
               "statistics_scope": {"counts_and_rates": "session", "latest_per_stage": HISTORY,
                                    "latest_python_resource_samples": 1024, "latest_native_resource_samples": 128,
                                    "queue_edge_samples": 120},

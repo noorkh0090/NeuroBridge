@@ -53,7 +53,7 @@ class ContinuousTest(unittest.TestCase):
 
     def test_single_arm_and_affected_stop(self):
         stability = import_module("validate_stability")
-        for arm in ("control", "direct-bgr", "early-admission"):
+        for arm in ("control", "direct-bgr", "early-admission", "fused-color", "direct-bgr+fused-color"):
             with (TemporaryDirectory() as folder, patch.object(stability, "cooled"),
                   patch.object(stability, "sleep") as wait,
                   patch.object(stability.subprocess, "call") as launch):
