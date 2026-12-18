@@ -137,3 +137,32 @@ The source moves between 30, 60 and 120 Hz. Early demand can miss a tick
 because the source runs first. Tick quantization and idealized overlap
 limit extrapolation. [Results and decision](../docs/BENCHMARKS.md#adaptive-scheduling-and-thermal-guard)
 retain fixed scheduling. No GPU utilization signal drives admission.
+
+### Phase 29 — Three ownership modes
+
+For a separately authorized safe campaign run
+`python -B research/experiments/tensor_ownership.py --remote-host`.
+Without the flag the original A0/A1 comparison remains available.
+A2 binds both FP32 tensors from the NPU default context. Unsupported
+allocation, access or binding ends the experiment without substitution.
+A0, A1, A2 then reverse order at Q1 precede the same Q2 sequence.
+Each case has a new gate and at least 25 seconds between cases.
+
+Logical input and output occupy 921,600 and 3,686,400 bytes per slot.
+The test checks natural alignment, strides, writability and disjoint storage
+and reports 64-byte and 4096-byte alignment without storing addresses.
+Setup separates context, request, pair allocation or retrieval, and binding.
+A1 retrieval may allocate lazily. Driver allocations remain unknown.
+
+Ten checked warm-ups rotate five changing images through each slot.
+Compare normalized Y, output Y and final BGR with a separate blocking
+A0 request, sharing preprocessing. An intentional pixel flip must fail.
+Two untimed copies precede ten timed host probes per case using preallocated
+arrays. These measure view access and optional NumPy staging, outside the
+direct preprocessing and reconstruction path. Inference latency runs from
+submission to callback. Useful throughput counts 96 ordered output-ready
+frames over the full batch including drain. Final slot values are checked
+after timing. Intermediate timed frames are not individually compared.
+Process CPU is normalized to one core. Working sets include reference
+storage and runtime overhead. Short cases may lack in-window telemetry.
+See [validation](../docs/BENCHMARKS.md#phase-29--npu-remote-host-memory).

@@ -60,3 +60,30 @@ O `G/docs/graph_optimization_passes.md` 13–20 describes layout selection, remo
 `G/src/kernel_selector/kernel_selector.cpp` 71–111 separates candidate selection from execution. `cl_kernels/reorder_data.cl` under that directory specializes data types and surface layouts. The [kernel guide evidence](EXPERIMENTS_AND_BENCHMARKS.md) explains how SIMD width, access coalescing, register pressure and barriers interact. A streaming pixel transform needs pitch-safe loads, exact rounding and tail checks. A new kernel that saves host work can increase graphics queue time and package contention.
 
 `D/npu-device.rst` 134–148 and 250–259 identifies priority, tiles and a turbo hint with sustained power costs. Keep system settings unchanged. Z `zes_api.h` 6463, 6571, 8109 and `zet_api.h` 1430 define power-domain enumeration, energy, temperature and metric streaming. They establish no local availability or sample freshness. Compare energy per useful submission only with valid synchronized measurements and explicit package scope. L's compiler, userspace driver and IVPU firmware illustrate the Linux boundary. Their dependencies, file descriptors and extension strings provide no Windows driver guarantee.
+
+### Phase 29 — NPU remote host memory
+
+The installed Python 2026.5.1 binding exposes `Core.get_default_context("NPU")`
+and `RemoteContext.create_host_tensor(Type.f32, Shape(...))`. It returns an
+ordinary host-accessible Tensor. The bundled implementation calls this
+`ZeroHostTensor`. There is no need to assume a public RemoteHostTensor class.
+The previous native interop probe used a different interface,
+`create_l0_host_tensor` with explicit staging for one input.
+
+In snapshot N, `src/plugin/src/remote_context.cpp` 114–122 and
+`src/utils/src/zero/zero_host_tensor.cpp` 11–30 wrap L0_INTERNAL_BUF
+and expose original memory. The matching `zero_remote_tensor.cpp` branch
+requests standard-page alignment. `zero_mem.cpp` 16–31 rounds allocation
+size for zeMemAllocHost. Its separate standard-allocation import checks
+both size and address. Do not impose that import contract on ordinary
+host views. Intel's functional batched_run.cpp exercises context host
+inputs. This does not establish support for ESPCN outputs on this driver.
+
+A2 uses the same Core as explicit NPU compilation and checks the context
+device. Python does not expose CompiledModel.get_context here.
+`src/backend/src/zero_infer_request.cpp` 846–869 attempts compatible
+rebinding, 1367–1419 and 1447–1493 allow copies around pipeline work.
+The snapshot may differ from the wheel. A2 retains the context, views,
+tensors and requests through callback and terminal wait, including
+interruption. Binding success and stable addresses cannot exclude staging.
+[Experiment and evidence](EXPERIMENTS_AND_BENCHMARKS.md#phase-29--three-ownership-modes).

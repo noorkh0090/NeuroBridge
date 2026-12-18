@@ -1205,3 +1205,21 @@ Release capture rebuilt with `cmake --build build --config Release --target nati
 Software regressions passed with `python -B -m unittest discover -s experiments/tests`
 (37) and `python -B -m unittest discover -s research/experiments` (17).
 The six replay summaries matched exactly. Live quality and stability remain unverified.
+
+### Phase 29 — NPU remote host memory
+
+The [only preflight](../results/native_runtime/remote_host_20261218T065920.577526Z.json)
+stopped before A0 Q1. HWiNFO SM2 returned WinError 2. ACPI 62.05 C alone
+cannot satisfy safety requirements. No NPU compilation, remote allocation,
+latency, throughput or workload resource measurements were obtained.
+
+[Software checks](../results/native_runtime/remote_host_software_20261218T070030.973803Z.json)
+verified the pinned model hash and static FP32 ports without compilation.
+Six focused tests used simulated requests and context with real host
+tensors. They cover changing inputs, wrong outputs, mixed-device rejection,
+aliasing, alignment, Q1/Q2 reuse and interrupted cleanup. Regression runs
+passed 23 research and 37 experiment tests via
+`python -B -m unittest discover -s research/experiments` and
+`python -B -m unittest discover -s experiments/tests`.
+Keep A0. Device correctness, staging and performance remain unresolved.
+[Commands and measurement boundaries](../research/EXPERIMENTS_AND_BENCHMARKS.md#phase-29--three-ownership-modes).
