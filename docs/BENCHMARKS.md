@@ -1467,3 +1467,42 @@ This isolates arithmetic drift from overload.
 **Decision:** retain A. All 340 strict comparisons matched. Recovery B fails
 the spacing contract. No runtime flag or production change is justified.
 The software suites passed 51 and 37 tests. Native code was unchanged.
+
+## Phase 37 expired wait comparison
+
+[Virtual results](../results/native_runtime/admission_waits_20261218T121431.658868Z.json)
+reuse the [Phase 36 model](#phase-36-virtual-admission) and production
+wait decision. Each group has 126 paired four-second cases at 30/60/120 Hz,
+caps 0/30/45, depths 1/2 and all seven scenarios. A uniform assumed
+decision cost of 0, 5 or 50 microseconds follows each failed attempt,
+including non-pacing blocks. These are sensitivity inputs. Shared periodic
+clocks can align within a nanosecond and exaggerate crossings. No occurrence
+probability is inferred. Forced tests separately exercise the one-nanosecond
+boundary and mock timeout or event return. An expired fallback counts a
+potentially avoidable request even if genuine blocking would follow.
+
+| Gap µs / mode | Fallbacks | Requested / actual fallback ms | All waits ms | Retries | Useful/s | Wakes/s | Attempts/s | Misses |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 both | 0 | 0 / 0 | 366106 | 0 | 26.260 | 130.76 | 161.29 | 1882 |
+| 5 control | 1156 | 11560 / 9819 | 367246 | 0 | 25.302 | 128.72 | 158.82 | 2160 |
+| 5 retry | 0 | 0 / 0 | 365736 | 350 | 26.292 | 130.74 | 161.96 | 1871 |
+| 50 control | 1164 | 11640 / 9822 | 364333 | 0 | 25.224 | 128.82 | 158.93 | 2196 |
+| 50 retry | 0 | 0 / 0 | 362755 | 364 | 26.228 | 130.74 | 162.00 | 1903 |
+
+Counts and times are totals. Rates and these p50/p95/p99 triplets in ms
+are equal-weight case averages. Attempts/s is a CPU activity proxy only.
+Wakeups include immediate signals. After a different admission, later
+event sequences can diverge. Retry and fallback totals need not match.
+
+| Gap µs / mode | Mailbox residence | Software age |
+|---|---|---|
+| 0 both | 4.51 / 12.00 / 12.50 | 36.30 / 46.59 / 47.83 |
+| 5 control | 5.07 / 11.95 / 12.31 | 36.80 / 46.33 / 47.37 |
+| 5 retry | 4.25 / 11.87 / 12.43 | 36.11 / 46.46 / 47.65 |
+| 50 control | 5.22 / 11.92 / 12.37 | 36.95 / 46.38 / 47.53 |
+| 50 retry | 4.33 / 11.85 / 12.46 | 36.18 / 46.46 / 47.70 |
+
+All 378 pairs had zero spacing violations. The synthetic median and useful
+rate justify retaining an opt-in experiment. Slightly higher age tails and
+wake counts, plus unknown incidence, rule out changing the default.
+No live gain was measured.

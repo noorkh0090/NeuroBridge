@@ -746,3 +746,32 @@ service overlap and FIFO retirement can all contribute. Their individual
 shares of the recorded delay remain unknown. No evidence establishes that
 Windows missed wakeups or selected a stale surface. See the
 [virtual comparisons](BENCHMARKS.md#phase-36-virtual-admission).
+
+## Phase 37 admission waits
+
+The [Phase 36 audit](#phase-36-admission-audit) still applies. A concrete
+boundary test denies acquisition one nanosecond before the deadline.
+At the next clock read the remaining delay is zero, so the control requests
+10 ms. A pending input signal or callback may end this wait early. Actual
+incidence is unknown. Phase 35 recorded no reason for each wake.
+
+Experiment 08 now distinguishes physical slot exhaustion, adaptive depth,
+pacing, adaptive pacing, presenter mutex contention, outstanding acknowledgement,
+input mutex contention and empty input. Stale or forecast-rejected input
+is consumed and discarded without advancing the pacing clock or waiting.
+The opt-in candidate returns once to the checked outer loop when a pacing
+denial crosses eligibility. The loop rechecks process exit, shutdown,
+guard, presenter, FIFO retirement and effective cap before another attempt.
+A new adaptive restriction must expire too. A failed retry waits normally.
+Early demand withdrawal remains before the wait decision. The auto-reset
+event is read only by the original wait. Its signal cannot distinguish
+publication from a callback or multiple coalesced events.
+
+Optional diagnostics retain 2048 decisions in a deque. Each records the
+monotonic start, signed remaining deadline ns at wait entry, cap, free slots,
+last accepted ID, presenter readiness when checked, reason, timeout and
+elapsed time. A null timeout denotes a retry without an OS wait. The next
+attempt annotates the record with admission outcome and consumed ID.
+Loop exit leaves admission unknown. See the top-level status and stop reason
+for measurement completion or shutdown. No extra mutex, thread or hot-path
+file write was added.

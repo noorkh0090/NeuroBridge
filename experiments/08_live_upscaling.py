@@ -27,7 +27,7 @@ import openvino as ov
 from windows_telemetry import GPU, NPU, TEMP, bind, engine_prefix
 import window_selection
 from thermal_guard import Guard, passive_gate
-from adaptive import Adaptive
+from adaptive import Adaptive, wait_timeout
 from latency_report import FIELDS, breakdown, stats
 
 offline = import_module("07_async_upscaling")
@@ -107,6 +107,7 @@ class Mailbox:
             self.requested = wanted
 
     def read(self, destination):
+        self.read_block = "input_mutex"
         result = wait_one(self.mutex, 0)
         if result == 258:
             return None
@@ -117,6 +118,7 @@ class Mailbox:
         try:
             sequence, acknowledged, marker, paint, dequeue, copied, deadline = HEADER.unpack_from(self.mapping)
             if sequence == acknowledged:
+                self.read_block = "no_input"
                 self.request_frame(True)
                 return None
             self.request_frame(False)
@@ -234,6 +236,7 @@ class Presenter:
         self.attempts.append((perf_counter_ns() - start) / 1e6)
 
     def available(self):
+        self.block = "presenter_mutex"
         status = wait_one(self.lock, 0)
         if status == 258:
             return False
@@ -243,6 +246,7 @@ class Presenter:
             raise RuntimeError("Output mailbox mutex was lost.")
         try:
             sequence, acknowledged = struct.unpack_from("<QQ", self.mapping)
+            self.block = "unacknowledged"
             return sequence == acknowledged
         finally:
             release_mutex(self.lock)
@@ -412,6 +416,8 @@ class Pipeline:
         self.scheduler = None
         self.acknowledged_outputs = 0
         self.last_admission = None
+        self.retried = False
+        self.waits = self.pending_wait = None
         self.presenter = presenter
         self.sink = None if slots else np.empty((height, width, 3), dtype=np.uint8)
         self.accepted = rolling()
@@ -459,30 +465,45 @@ class Pipeline:
         return max(0, min(10, (remaining + 999_999) // 1_000_000))
 
     def accept(self, cap=0, check=lambda: None):
+        self.presenter_available = None
         if self.depth and (not self.free or self.scheduler and len(self.active) >= self.scheduler.depth):
+            self.reason = "depth" if self.free else "full"
             return False
         if cap and self.delay_ms(cap):
+            self.reason = "pacing"
             return False
-        blocked = bool(cap and self.presenter and not self.presenter.available())
+        if cap and self.presenter:
+            self.presenter_available = self.presenter.available()
+        blocked = self.presenter_available is False
         if self.scheduler:
             if self.presenter and not blocked:
                 self.acknowledged_outputs = self.presenter.published - self.presenter.replaced
             self.scheduler.check(perf_counter_ns(), blocked,
                                  self.acknowledged_outputs if self.presenter else self.finished)
-            if len(self.active) >= self.scheduler.depth or self.delay_ms(self.scheduler.cap):
+            if len(self.active) >= self.scheduler.depth:
+                self.reason = "depth"
+                return False
+            if self.delay_ms(self.scheduler.cap):
+                # A newly lowered adaptive cap can still be pending after the old deadline.
+                self.reason = self.presenter.block if blocked else "adaptive_pacing"
                 return False
         if blocked:
+            self.reason = self.presenter.block
             return False
         slot = self.free[0] if self.depth else None
         frame = self.mailbox.read(slot.buffers.image if slot else self.sink)
         if frame is None:
+            self.reason = getattr(self.mailbox, "read_block", "no_input")
             return False
         marker, paint, dequeue, copied, deadline, acquired, transfer, stale = frame
+        self.last_marker = marker
         if stale or (self.scheduler and not self.scheduler.frame(marker, dequeue, perf_counter_ns())):
+            self.reason = "stale"
             self.stale += 1
             return True
         if self.accepted and marker <= self.accepted[-1]:
             raise RuntimeError("Mailbox accepted a duplicate or reversed source marker.")
+        self.reason = "accepted"
         self.accepted.append(marker)
         self.last_admission = acquired
         self.admitted += 1
@@ -506,6 +527,43 @@ class Pipeline:
         self.active.append((self.free.popleft(), marker, paint, dequeue, deadline, acquired,
                             copied, start, prepared, returned, len(self.active) + 1))
         return True
+
+    def admission_step(self, cap, check, early, recheck):
+        handled = self.accept(cap, check)
+        if self.pending_wait is not None:
+            self.pending_wait.update(next_result=self.reason, admitted=self.reason == "accepted",
+                                     next_marker=self.last_marker if handled else None)
+            self.pending_wait = None
+        if handled:
+            self.retried = False
+            return
+        if early and (not self.free or self.delay_ms(cap) or
+                      self.scheduler and len(self.active) >= self.scheduler.depth):
+            self.mailbox.request_frame(False)
+        delay = self.delay_ms(cap)
+        pacing = self.reason == "pacing"
+        if self.reason == "adaptive_pacing":
+            cap = min(cap, self.scheduler.cap) if cap else self.scheduler.cap
+            pacing = self.delay_ms(cap) == 0
+        timeout = wait_timeout(pacing, delay, recheck, self.retried)
+        self.retried = timeout is None
+        if self.waits is not None:
+            start = perf_counter_ns()
+        if timeout is not None:
+            code = wait_one(self.mailbox.ready, timeout)
+            if code == 0xFFFFFFFF:
+                raise ct.WinError(ct.get_last_error())
+        if self.waits is not None:
+            elapsed = perf_counter_ns() - start if timeout else 0
+            slack = (self.last_admission + (10**9 + cap - 1) // cap - start
+                     if cap and self.last_admission is not None else None)
+            self.pending_wait = dict(ns=start, reason="expired" if pacing and not delay else self.reason,
+                                     timeout_ms=timeout, elapsed_ns=elapsed, cap=cap, slack_ns=slack,
+                                     free=len(self.free), presenter_available=self.presenter_available,
+                                     last_id=self.accepted[-1] if self.accepted else None,
+                                     wake="recheck" if timeout is None else "event" if code == 0 else "timeout",
+                                     next_result="loop_exit", admitted=None, next_marker=None)
+            self.waits.append(self.pending_wait)
 
     def finish(self, marker, paint, dequeue, deadline, ready):
         if self.completed and marker <= self.completed[-1]:
@@ -667,6 +725,9 @@ def execute(args, directory, stop, result):
         if presenter:
             guard.presenter_pid = presenter.process.pid
         pipeline = Pipeline(slots, mailbox, depth, presenter, (width, height)) if mailbox else None
+        result["recheck_expired_deadline"] = args.recheck_expired_deadline
+        if args.wait_diagnostics and pipeline:
+            pipeline.waits = deque(maxlen=2048)
         if args.adaptive:
             pipeline.scheduler = Adaptive(args.processing_cap or 60)
         if pipeline:
@@ -695,12 +756,7 @@ def execute(args, directory, stop, result):
                         cap = pipeline.scheduler.cap if pipeline.scheduler else args.processing_cap
                         if depth:
                             cap = guard.admission_cap(cap)
-                        if not pipeline.accept(cap, guard.check):
-                            if early and (not pipeline.free or pipeline.delay_ms(cap) or
-                                          pipeline.scheduler and len(pipeline.active) >= pipeline.scheduler.depth):
-                                mailbox.request_frame(False)
-                            if wait_one(mailbox.ready, pipeline.delay_ms(cap) or 10) == 0xFFFFFFFF:
-                                raise ct.WinError(ct.get_last_error())
+                        pipeline.admission_step(cap, guard.check, early, args.recheck_expired_deadline)
                     else:
                         sleep(0.05)
                 if process.returncode != 0 and not (general and process.returncode in (5, 6, 7)):
@@ -724,6 +780,8 @@ def execute(args, directory, stop, result):
                         finally:
                             settle_cancelled(slots, result)
                 window.deadline_ns = end if end > start else perf_counter_ns()
+                if pipeline and pipeline.waits is not None:
+                    result["admission_waits"] = list(pipeline.waits)
                 if pipeline and pipeline.scheduler:
                     result["adaptive"] = pipeline.scheduler.report()
                 if end == start:
@@ -843,6 +901,8 @@ def main():
     parser.add_argument("--capture-exe", required=True, type=Path)
     parser.add_argument("--mode", choices=("capture", "bridge", "npu"), default="npu")
     parser.add_argument("--queue-depth", choices=(1, 2), default=1, type=int)
+    parser.add_argument("--wait-diagnostics", action="store_true", help="Retain latest 2048 admission waits.")
+    parser.add_argument("--recheck-expired-deadline", action="store_true", help="Retry once on pacing expiry.")
     parser.add_argument("--adaptive", action="store_true", help="Adapt admissions within two NPU slots and a 60 FPS or lower ceiling.")
     parser.add_argument("--early-admission", action="store_true", help="Request readback only when ready for input.")
     parser.add_argument("--direct-bgr", action="store_true", help="Use the BGR24-v1 mailbox with a matching capture build.")

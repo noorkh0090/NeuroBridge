@@ -5,6 +5,13 @@ BUDGET = 50_000_000
 WINDOW = 500_000_000
 
 
+def wait_timeout(pacing, delay, recheck, retried):
+    """None means one trip through the checked outer loop, never a zero-time wait."""
+    if pacing and not delay and recheck and not retried:
+        return None
+    return delay or 10
+
+
 class Adaptive:
     def __init__(self, ceiling=60):
         self.ceiling = ceiling

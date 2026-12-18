@@ -604,3 +604,16 @@ each populated new distribution. For even counts the median averages
 the middle pair while p50 takes the lower one. Empty distributions are
 null. Older aggregates lack some fields. Review run status and thermal
 coverage before interpretation. See [boundaries](ARCHITECTURE.md#frame-latency-instrumentation).
+
+## Admission wait diagnostics
+
+Experiment 08 accepts two independent options, both off by default.
+Use `--wait-diagnostics` to include the latest 2048 decisions in
+`admission_waits` in metrics.json. Use `--recheck-expired-deadline` only
+for the experimental arm of a capped comparison. Uncapped operation has
+no pacing deadline. Keep diagnostics identical across arms and follow
+the existing qualification gates.
+
+For [offline comparisons](BENCHMARKS.md#phase-37-expired-wait-comparison)
+run `python -B research/experiments/admission_waits.py` from the root.
+This creates timestamped synthetic JSON without opening devices.

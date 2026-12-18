@@ -8,7 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "experiments"))
-from adaptive import BUDGET
+from adaptive import BUDGET, wait_timeout
 from latency_report import stats
 
 NS, MS = 10**9, 10**6
@@ -91,7 +91,7 @@ def percentiles(values):
     return [round(result[k] / MS, 6) for k in ("p50", "p95", "p99")] if result else None
 
 
-def simulate(hz, cap, depth, scene, mode):
+def simulate(hz, cap, depth, scene, mode, *, probe=None):
     clock = Pacer(mode)
     source = arrivals(hz, scene)
     upcoming = next(source, None)
@@ -104,7 +104,7 @@ def simulate(hz, cap, depth, scene, mode):
     recovery = None
     stall_end = 1600 * MS
     service_free = 0
-    wake = False
+    wake = retried = False
 
     def advance(target):
         # External producers run even while the consumer is processing.
@@ -149,9 +149,12 @@ def simulate(hz, cap, depth, scene, mode):
             continue
         effective = 15 if scene == "reduced" and NS <= now < 3*NS else cap
         clock.configure(effective)
+        if probe is not None:
+            probe["attempts"] += 1
         eligible = len(queue) < depth and now >= clock.due
         denied = eligible and effective and output is not None
         if eligible and not denied and pending:
+            retried = False
             published, marker = pending
             pending = None
             born = published - 2 * MS
@@ -174,10 +177,25 @@ def simulate(hz, cap, depth, scene, mode):
             continue
 
         # An auto-reset signal can coalesce. Output acknowledgement does not signal input.
+        pacing = len(queue) < depth and now < clock.due
+        if probe is not None:
+            advance(min(END, now + probe["gap_ns"]))
+            if now >= END:
+                continue
+        delay = clock.delay_ms(now)
+        requested = wait_timeout(pacing, delay, probe and probe["enabled"], retried)
+        retried = requested is None
+        if retried:
+            probe["retries"] += 1
+            continue
+        expired_wait = pacing and not delay
+        if probe is not None:
+            probe["wakeups"] += 1
+            probe["fallbacks"] += int(expired_wait)
         if wake:
             wake = False
             continue
-        timeout = now + (clock.delay_ms(now) or 10) * MS
+        timeout = now + requested * MS
         signal = min((cb for cb, *_ in queue if cb > now), default=END)
         if upcoming:
             signal = min(signal, upcoming[0])
@@ -186,7 +204,11 @@ def simulate(hz, cap, depth, scene, mode):
             target += (0, 600_000, 2*MS, 4*MS)[checks % 4]
         checks += 1
         target = min(target, END)
-        if denied:
+        if probe is not None:
+            probe["wait_ns"] += target - now
+            if expired_wait:
+                probe["fallback_ns"] += target - now
+        if denied and output:
             blocked += min(target, output[0]) - now
         advance(target)
         wake = False

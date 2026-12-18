@@ -284,3 +284,18 @@ and verify the change offline. Keep timeout fallback on genuine blocking.
 Use the same 60 Hz fixture and matched alternating runs. Require exact
 pixels, zero spacing violations, no spin, stable useful submissions and
 lower paired mailbox and software-age tails. Preserve all existing gates.
+
+## Phase 37 — Expired wait recheck
+
+The [wait audit](../docs/ARCHITECTURE.md#phase-37-admission-waits) and
+[offline comparisons](../docs/BENCHMARKS.md#phase-37-expired-wait-comparison)
+support keeping a single optional retry. The baseline stays unchanged.
+The two unittest discovery commands above passed 58 and 37 tests.
+Native components did not change. No hardware runs were performed.
+
+When independently authorized and safe, first count expired waits and
+their actual duration on the controlled 720p fixed RGB24 Q1 cap-30 baseline.
+If material, alternate baseline and retry with identical diagnostics,
+60 Hz source, 10-second windows, gates and cooldowns. Check exact pixels,
+ordered completion, no short spacing, CPU and wake rates, useful submissions
+and tail age. Reject activation if the edge is rare or tail costs persist.
