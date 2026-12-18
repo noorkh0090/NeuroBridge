@@ -1319,3 +1319,12 @@ NPU correctness, compile time, working set, throughput and latency changes
 remain unmeasured. Keep the original model. Regression commands
 `python -B -m unittest discover -s research/experiments` and
 `python -B -m unittest discover -s experiments/tests` passed 31 and 37 tests.
+
+## Passive SM2 follow-up
+
+After HWiNFO startup, automatic review blocked the combined qualification
+command before execution. A [single read-only observation](../results/native_runtime/hwinfo_observation_20261218T101355.920393Z.json)
+returned a core mean of 90.43 C, Core Max and CPU Package of 102 C and
+current throttling. This exceeds the 95 C emergency threshold. The timestamp
+records transcription of the returned fields. No sustained duration can
+be inferred. Neither RGB24 nor Direct BGR ran.

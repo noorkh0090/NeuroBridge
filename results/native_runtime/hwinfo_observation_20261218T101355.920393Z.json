@@ -1,0 +1,14 @@
+{
+  "recorded_utc": "2026-12-18T10:13:55.920393+00:00",
+  "mode": "single passive SM2 observation after automatic review blocked qualification",
+  "workload_started": false,
+  "qualification_gate_run": false,
+  "core_average_c": 90.42857142857143,
+  "cpu_package_c": 102.0,
+  "core_max_c": 102.0,
+  "thermal_throttling": true,
+  "throttle_ambiguous": false,
+  "throttle_known": true,
+  "decision": "stop",
+  "reason": "CPU emergency threshold exceeded and current throttling"
+}
