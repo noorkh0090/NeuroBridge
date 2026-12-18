@@ -329,3 +329,11 @@ host tensors and simulated completions. [Results](../docs/BENCHMARKS.md#phase-39
 support controlled testing only. The four [Release targets](../docs/USAGE.md#phase-39-qualification-commands)
 built and the Phase 38 unittest commands passed 58 and 41 tests.
 No timing retry, hardware qualification or game was launched.
+
+## Phase 40 — Controlled comparison blocked
+
+One passive readiness check using the live Guard and passive_gate stopped
+on missing CPU telemetry. [Recorded findings](../docs/BENCHMARKS.md#phase-40-controlled-ab-qualification).
+No retry or simulation. Restore readable HWiNFO Sensors shared memory in
+the test session before a newly authorized [A/B sequence](../docs/USAGE.md#phase-39-qualification-commands).
+Begin with A and require clear coverage and correctness before B or BA.

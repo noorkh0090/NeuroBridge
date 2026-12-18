@@ -1,0 +1,66 @@
+{
+  "utc": "2026-12-18T12:49:04.588470+00:00",
+  "phase": 40,
+  "revision": "4c5ba0eb4d86bbe123aa33d6dbb6837b49a0ed0f",
+  "python": "3.14.7",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "5.1.0",
+  "release": {
+    "native_window_capture.exe": "ba2b14adbbd740538d2ed57fcc165ed6b530266d94d3244ea186b847f2c1bc52",
+    "native_window_present.exe": "0495bb380a42365dc1262faf0b97c7372d32ef204ecab41b5daeabd856369aef",
+    "fused_color_test.dll": "4bc332d3630102ebaebbd79079af484d40c98d2b3a9537c7cb23d4e83aec7e90"
+  },
+  "passive": [
+    {
+      "system_ram_used_bytes": 13734764544,
+      "process_working_set_bytes": 114769920,
+      "system_cpu_utilization_percent": 40.0,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 0.0,
+      "thermal_zone_max_celsius": 66.05000000000001,
+      "safety_valid": false,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0,
+      "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+      "fan_rpm": null,
+      "safety_max_c": 66.05000000000001,
+      "thermal_state": "excluded"
+    }
+  ],
+  "workload_started": false,
+  "configuration": {
+    "input_wh": [
+      640,
+      360
+    ],
+    "output_wh": [
+      1280,
+      720
+    ],
+    "source_hz": 60,
+    "cap": 30,
+    "depth": 1,
+    "seconds": 10,
+    "device": "NPU",
+    "mailbox": "RGB24",
+    "scheduler": "fixed"
+  },
+  "decision": "BLOCKED",
+  "control": null,
+  "fused_color": null,
+  "percent_change": null,
+  "features": {
+    "AVX2": true,
+    "FMA3": true
+  },
+  "dll_export_loaded": true,
+  "model_sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044",
+  "devices": [
+    "CPU",
+    "GPU",
+    "NPU"
+  ],
+  "npu": "Intel(R) AI Boost",
+  "reason": "Thermal safety unavailable: HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support."
+}

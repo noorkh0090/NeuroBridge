@@ -1549,3 +1549,21 @@ and luma hashes. No archived real ESPCN NPU luma tensors were found.
 Allocated storage bytes exclude shared mappings, validation scratch and
 driver storage. No device throughput, timing or process memory benefit
 was measured.
+
+## Phase 40 controlled A/B qualification
+
+**BLOCKED before A.** The [readiness record](../results/native_runtime/qualification_40_20261218T124904.588470Z.json)
+at 4c5ba0e contains the three x64 Release file hashes. AVX2 and FMA3
+were available, the DLL export loaded and the ESPCN digest matched
+provenance. OpenVINO discovered Intel AI Boost. No model was compiled.
+
+The first passive sample reported ACPI 66.05 C. HWiNFO SM2 was unavailable
+(WinError 2), leaving CPU temperature and current throttling unknown.
+The required monitoring hold persists. Passive system CPU was 40% and
+the probe working set was 114,769,920 bytes. Raw zero package power
+was unverified. These readings describe the probe alone.
+
+Neither arm ran. Useful submissions, postprocessing distributions,
+software age, mailbox residence, request latency, pacing, drops, CPU,
+working set under load, live pixel equality and percentage changes are
+unavailable. Keep original RGB24 and OpenCV reconstruction.
