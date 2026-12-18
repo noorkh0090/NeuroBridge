@@ -1,4 +1,26 @@
-# Elden Ring manual comparison
+# Elden Ring quick start
+
+**Wait before playing.** The last check reached 102°C. Resume only after
+the emergency clears and the controlled 720p tests pass. Game support is unverified.
+
+1. Open the game offline in **Windowed** mode at **640×360**. If unavailable, stop.
+2. In PowerShell at the project root, list the window titles.
+
+   ```powershell
+   python -B experiments/08_live_upscaling.py --list-windows
+   ```
+
+3. Replace `ELDEN RING` with the exact listed title. Run this 10-second preview.
+
+   ```powershell
+   python -B experiments/08_live_upscaling.py --window-title "ELDEN RING" --input-resolution 640x360 --processing-cap 30 --seconds 10 --stats
+   ```
+
+Expect a borderless **1280×720** preview. If the captured size differs, stop.
+**Exit early with Ctrl+Alt+F10** or Ctrl+C in PowerShell.
+
+<details>
+<summary>Optional details, build instructions and comparison protocol</summary>
 
 **Status — no-go.** The [passive check for 640x360 to 1280x720 at 30 FPS,
 depth 1](BENCHMARKS.md#720p-at-30-fps-and-depth-1) detected throttling and
@@ -135,3 +157,5 @@ Report medians and ranges across rounds. Reject gaming readiness on
 thermal stops, persistent stalls, lost input, accumulating delay, orphaned
 workers or failed correctness checks. Higher submission rates alone do
 not establish smoother gameplay.
+
+</details>
