@@ -166,3 +166,35 @@ after timing. Intermediate timed frames are not individually compared.
 Process CPU is normalized to one core. Working sets include reference
 storage and runtime overhead. Short cases may lack in-window telemetry.
 See [validation](../docs/BENCHMARKS.md#phase-29--npu-remote-host-memory).
+
+### Shared heap feasibility protocol
+
+Use the [native setup](../docs/USAGE.md) to set `$openvinoCmake`, then run
+from the repository root in PowerShell.
+
+```powershell
+cmake -S experiments/native/cpp -B build/heap -G "Visual Studio 18 2026" -A x64 "-DOpenVINO_DIR=$openvinoCmake"
+cmake --build build/heap --config Release --target native_interop_probe
+python -B research/experiments/cross_adapter.py --blocked-by results/native_runtime/remote_host_20261218T070304.951907Z.json
+```
+
+Without arguments the launcher only runs the native software controls.
+The recorded command links the prior stop without reading sensors.
+For a future independently cleared run only, use
+`python -B research/experiments/cross_adapter.py --hardware`.
+The parent requires fresh passive gates before each case, waits 25 seconds
+between cases and checks the live guard before granting work over stdin.
+Reduction, failed telemetry, interruption or a failed control ends the pair.
+Closing input prevents further grants. An outstanding synchronous call
+must return before cleanup. A wedged driver can therefore delay shutdown.
+
+A0 uses GPU remote output → host staging → NPU host-visible input. A1
+binds the same heap handle to GPU output and NPU input. Both use LATENCY
+and the same FP16 [1,32768] add-one graph twice. Change the signed integer
+pattern on every iteration. Compare every output with the analytical
+input plus two, exactly representable in FP16. A0 also checks the intermediate
+plus one. Two warm-ups and six samples reuse one allocation. Timing covers
+each blocking inference and A0's combined copies separately. It excludes
+gate messages, setup, pattern generation and verification. This is a
+feasibility probe, insufficient for an adoption decision on performance.
+See [results](../docs/BENCHMARKS.md#cross-adapter-heap-feasibility).

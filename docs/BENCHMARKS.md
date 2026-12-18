@@ -1228,3 +1228,26 @@ passed 23 research and 37 experiment tests via
 `python -B -m unittest discover -s experiments/tests`.
 Keep A0. Device correctness, staging and performance remain unresolved.
 [Commands and measurement boundaries](../research/EXPERIMENTS_AND_BENCHMARKS.md#phase-29--three-ownership-modes).
+
+### Cross-adapter heap feasibility
+
+[Historical resource-handle import](../results/native_interop_20261211T141230.777173Z.json)
+succeeded on GPU but NPU zeMemAllocHost returned
+`ZE_RESULT_ERROR_INVALID_ARGUMENT` (0x78000004). This does not identify
+the cause or establish whether the heap variant works.
+
+[Software result](../results/native_runtime/cross_adapter_20261218T081918.416328Z.json)
+passed with OpenVINO 2026.5.1, MSVC 19.52 and Windows SDK 10.0.26100.0
+in Release. Windows driver inventory reported Intel Arc 32.0.101.9261
+and AI Boost 32.0.100.5600. The self-test exercised eight changing host
+patterns, stale and corrupt values, invalid sizes, flags, offset and alignment,
+and NT handle cleanup after simulated failure. Python regression discovery
+passed 37 tests in experiments/tests and 27 in research/experiments.
+
+The [previous safety stop](../results/native_runtime/remote_host_20261218T070304.951907Z.json)
+recorded 95.05 C ACPI and unavailable HWiNFO. No new preflight or device
+work was performed. Adapter matching, heap creation, both imports, device
+visibility and timing remain unverified. A1 omits explicit intermediate
+application copies by design. Physical zero-copy remains unproven.
+Keep staged A0. No ESPCN or live integration was attempted.
+[Build and protocol](../research/EXPERIMENTS_AND_BENCHMARKS.md#shared-heap-feasibility-protocol).

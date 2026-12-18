@@ -87,3 +87,37 @@ The snapshot may differ from the wheel. A2 retains the context, views,
 tensors and requests through callback and terminal wait, including
 interruption. Binding success and stable addresses cannot exclude staging.
 [Experiment and evidence](EXPERIMENTS_AND_BENCHMARKS.md#phase-29--three-ownership-modes).
+
+### D3D12 cross-adapter heap candidate
+
+The old [probe](../results/native_interop_20261211T141230.777173Z.json)
+exported an ID3D12Resource. Intel's snapshot O tests export an ID3D12Heap.
+See `src/plugins/intel_npu/tests/functional/behavior/remote_tensor_tests/dx12_remote_run.cpp`
+47–85 and `src/plugins/intel_gpu/tests/functional/remote_tensor_tests/dx12_remote_run.cpp`
+44–105. The GPU test has an OpenCL 3.0 prerequisite. Separate plugin tests
+cannot demonstrate a working producer-consumer pair.
+
+A1 uses CUSTOM, CPU_PAGE_PROPERTY_NOT_AVAILABLE, MEMORY_POOL_L0,
+SHARED and SHARED_CROSS_ADAPTER. The sole row-major buffer allows cross-adapter
+and unordered access. The allocation query and created descriptors must agree
+on 65,536 bytes and 65,536-byte alignment. Placement is at zero because neither
+import in this probe communicates a suballocation offset. D3D12 pool L0 is a
+memory pool designation. No direct Level Zero commands are issued.
+
+The GPU default context selects a DXGI adapter via DEVICE_LUID. Its D3D12
+device must report that same nonzero LUID. The NPU has a separate context.
+Both models must report only their requested device family. Installed headers
+expose GPU BUFFER_FROM_HANDLE with OS_HANDLE and NPU SHARED_BUF with INPUT.
+Snapshot G `src/plugin/remote_context.cpp` 268 and `src/runtime/ocl/ocl_engine.cpp`
+109–123 lead to OpenCL external memory import. N `src/utils/src/zero/zero_mem.cpp`
+77–100 passes an opaque Win32 import descriptor to zeMemAllocHost.
+The OpenVINO wheel and driver can differ from these sources.
+
+The [harness](../experiments/native/cpp/interop_probe.cpp) keeps one slot.
+Blocking GPU inference finishes before NPU inference starts. The CPU waits
+but never maps the intermediate heap. No D3D12 command queue writes the
+resource. The final CPU-visible NPU output is checked before GPU reuse.
+Requests and imported tensors unwind before the owned NT handle closes,
+then the placed buffer, heap and device release. The same ordering applies
+on exceptions. No independent cross-API cache-coherence guarantee or
+driver-internal copy trace is available.
