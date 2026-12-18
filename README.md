@@ -1,5 +1,10 @@
 # NeuroBridge
 
+**Windows launcher** — run `nb` in the activated project environment or
+`.\nb.cmd` from the repository root. Start with `nb check` and `nb list`.
+See [setup and shortcuts](docs/USAGE.md#terminal-launcher) and the
+[qualification checklist](docs/GAMING_TESTS.md#first-manual-trial) before capture.
+
 NeuroBridge measures standalone and concurrent Intel GPU and NPU inference
 with synthetic OpenVINO workloads. The project uses these experiments to study
 hardware behavior. The Windows ESPCN prototype captures an explicitly

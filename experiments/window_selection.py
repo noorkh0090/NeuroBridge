@@ -48,7 +48,10 @@ def visible_windows():
         return True
 
     if not enum_windows(collect, 0):
-        raise ct.WinError(ct.get_last_error())
+        error = ct.get_last_error()
+        if error:
+            raise ct.WinError(error)
+        raise RuntimeError("Cannot enumerate windows. Run from an interactive Windows desktop.")
     if not windows:
         raise RuntimeError("No eligible titled windows are visible on this desktop.")
     return windows

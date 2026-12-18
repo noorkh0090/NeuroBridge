@@ -183,7 +183,7 @@ class Presenter:
             command += [str(width * 2), str(height * 2)]
             if args.borderless:
                 command.append("borderless")
-                if getattr(args, "window_title", None):
+                if getattr(args, "game_mode", False):
                     command.append(str(args.window_handle))
         self.process = subprocess.Popen(command,
                                         creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
@@ -737,6 +737,8 @@ def execute(args, directory, stop, result):
                 signal.signal(signal.SIGINT, saved_handler)
         else:
             target = args.window_handle, window_selection.identity(args.window_handle)
+            if args.selected_owner is not None and target[1] != args.selected_owner:
+                raise ValueError("Window owner changed. Refresh the list.")
         width, height = checked_size(window_selection.source_size(args.capture_exe, *target), args.size)
         print(f"Selected {width}x{height} WGC content -> {2*width}x{2*height}. Validating static ESPCN on NPU.", flush=True)
     else:
@@ -782,7 +784,7 @@ def execute(args, directory, stop, result):
             result["warmup_ms"] = (perf_counter_ns() - started) / 1e6
         command = [str(args.capture_exe.resolve()), "--seconds", str(args.seconds),
                    "--output-dir", str(directory.resolve())]
-        if args.window_title:
+        if args.game_mode:
             command.append("--exit-hotkey")
             print("Ctrl+Alt+F10 exits after capture starts. Ctrl+C interrupts.", flush=True)
         if target:
@@ -1000,7 +1002,7 @@ def session_stats(result):
                       for k, v in metrics.items())
 
 
-def main():
+def main(argv=None, *, selected_owner=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture-exe", type=Path)
     parser.add_argument("--mode", choices=("capture", "bridge", "npu"), default="npu")
@@ -1030,7 +1032,11 @@ def main():
     parser.add_argument("--size", "--input-resolution", metavar="WIDTHxHEIGHT", help="Require this exact WGC content size.")
     parser.add_argument("--continuous", action="store_true")
     parser.add_argument("--borderless", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    args.selected_owner = selected_owner
+    args.game_mode = args.window_title is not None or selected_owner is not None
+    if selected_owner is not None and args.window_handle is None:
+        parser.error("A selected owner requires a window handle.")
     if args.list_windows:
         try:
             for _, _, title in window_selection.visible_windows():
@@ -1038,8 +1044,8 @@ def main():
         except (OSError, RuntimeError) as error:
             parser.error(str(error))
         return 0
-    if args.window_title is not None:
-        if not args.window_title.strip() or args.sample_image or args.simulate_present_stall:
+    if args.game_mode:
+        if (args.window_title is not None and not args.window_title.strip()) or args.sample_image or args.simulate_present_stall:
             parser.error("Game mode requires a title and excludes fixture options.")
         release = Path(__file__).resolve().parents[1] / "build" / "Release"
         args.capture_exe = args.capture_exe or release / "native_window_capture.exe"
@@ -1147,6 +1153,9 @@ def main():
     print(f"Live result: {directory / 'metrics.json'}", flush=True)
     if args.stats:
         print(session_stats(result))
+    elif selected_owner is not None:
+        print(f"{result['status']} | Processed {result.get('processed', 'n/a')} | "
+              f"Submitted {result.get('presentation', {}).get('submitted', 'n/a')}")
     return code
 
 

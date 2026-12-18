@@ -376,6 +376,39 @@ The mock request and presenter-timeout tests require no device
 work. Run them with
 `python -m unittest discover -s experiments/tests -p test_live_request_shutdown.py`.
 
+## Terminal launcher
+
+From PowerShell at the repository root, run `.\nb.cmd`. For bare `nb`,
+activate the existing project environment with `.\.venv\Scripts\Activate.ps1`.
+If scripts are restricted, use the local wrapper directly. No profile or
+system PATH changes are needed. For a new or recreated environment, add
+the local shortcut once before activation:
+
+~~~powershell
+if (!(Test-Path .venv\Scripts\nb.cmd)) { Set-Content -Encoding ascii .venv\Scripts\nb.cmd '@call "%~dp0..\..\nb.cmd" %*' }
+~~~
+
+| Command | Action |
+| --- | --- |
+| `nb help` | Show shortcuts |
+| `nb build` | Configure if necessary and build Release capture, presentation and fused color with x64 Visual Studio and CMake |
+| `nb check` | Import dependencies, check executable presence, model digest, SIMD and fused DLL. No inference. |
+| `nb list` | Show local titles, handles, client sizes and estimated outputs without capture |
+| `nb` | Select a numbered window, or press R to refresh or Q to quit |
+
+Only start after [controlled qualification](GAMING_TESTS.md#first-manual-trial).
+The selected window's actual WGC size determines support. Borders can make
+the client estimate inaccurate. Check the displayed dimensions and title.
+The launcher passes the handle and checks its owner again. Duplicate titles
+are allowed. Keep the terminal private. Titles stay out of the session arguments.
+
+Enter selects Standard, 30 FPS, Q1, 10 seconds and detailed stats.
+Options 2–4 enable experimental Fused Color, Direct BGR or both.
+Confirm with Y. Ctrl+Alt+F10 ends capture and returns to the menu.
+Ctrl+C cancels. With detailed stats off, the launcher prints counts only.
+The runtime still saves its usual JSON. Allow 25 seconds between trials.
+An emergency or failed session exits the launcher.
+
 ## External game mode
 
 This opt-in mode uses the existing live launcher. No game or live NPU trial
