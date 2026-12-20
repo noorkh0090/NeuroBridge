@@ -87,6 +87,8 @@ class Mailbox:
         self.mutex = self.handle(stack, create_mutex(None, False, self.name + ".mutex"))
         self.demand = self.handle(stack, create_event(None, True, False, self.name + ".demand")) if early else None
         self.requested = False
+        self.deduplicate = self.has_source = False
+        self.duplicates = 0
         # Release the exported ndarray before closing its backing map.
         self.rgb = np.ndarray((height, width, 3), dtype=np.uint8, buffer=self.mapping, offset=HEADER.size)
         stack.callback(delattr, self, "rgb")
@@ -131,7 +133,15 @@ class Mailbox:
             transfer = 0
             if not stale:
                 started = perf_counter_ns()
+                # Detail mode owns one immutable BGR source until Q1 retirement.
+                # Compare under the existing mutex before copying or requesting inference.
+                if self.deduplicate and self.has_source and same_pixels(self.rgb, destination):
+                    self.duplicates += 1
+                    struct.pack_into("<Q", self.mapping, 8, sequence)
+                    self.read_block = "duplicate"
+                    return None
                 copy_pixels(self.rgb, destination, self.direct_bgr)
+                self.has_source = True
                 transfer = perf_counter_ns() - started
             struct.pack_into("<Q", self.mapping, 8, sequence)
             return marker, round(paint * 1e9), dequeue_ns, round(copied * 1e9), round(deadline * 1e9), now, transfer, stale
@@ -157,6 +167,17 @@ def copy_pixels(source, destination, direct_bgr):
         cv2.cvtColor(source, cv2.COLOR_RGB2BGR, dst=destination)
 
 
+_memcmp = ct.CDLL("msvcrt").memcmp
+_memcmp.argtypes = (ct.c_void_p, ct.c_void_p, ct.c_size_t)
+_memcmp.restype = ct.c_int
+
+
+def same_pixels(a, b):
+    if a.shape != b.shape or a.dtype != b.dtype or not (a.flags.c_contiguous and b.flags.c_contiguous):
+        raise ValueError("Expected matching packed frames.")
+    return _memcmp(a.ctypes.data, b.ctypes.data, a.nbytes) == 0
+
+
 class Presenter:
     """One output mailbox and a separately stoppable native DXGI process."""
 
@@ -165,14 +186,16 @@ class Presenter:
     def __init__(self, stack, args, directory, guard, stop, size=(WIDTH, HEIGHT), general=False):
         width, height = size
         self.name = f"Local\\NeuroBridgeOutput-{uuid4().hex}"
+        if not getattr(args, "detail", False):
+            width, height = width * 2, height * 2
         self.path = directory / "presentation.json"
-        self.mapping = stack.enter_context(mmap.mmap(-1, self.HEADER.size + height * width * 12,
+        self.mapping = stack.enter_context(mmap.mmap(-1, self.HEADER.size + height * width * 3,
                                                      tagname=self.name + ".out-pixels"))
         self.lock = Mailbox.handle(stack, create_mutex(None, False, self.name + ".out-lock"))
         self.ready = Mailbox.handle(stack, create_event(None, False, False, self.name + ".out-ready"))
         self.stop = Mailbox.handle(stack, create_event(None, True, False, self.name + ".out-stop"))
         started = Mailbox.handle(stack, create_event(None, True, False, self.name + ".out-started"))
-        self.frame = np.ndarray((height * 2, width * 2, 3), np.uint8, buffer=self.mapping, offset=self.HEADER.size)
+        self.frame = np.ndarray((height, width, 3), np.uint8, buffer=self.mapping, offset=self.HEADER.size)
         stack.callback(delattr, self, "frame")
         self.published = self.replaced = self.busy = 0
         self.copies = rolling()
@@ -180,7 +203,7 @@ class Presenter:
         command = [str(args.presenter_exe.resolve()), self.name, str(self.path.resolve()),
                    str(int(args.sample_image)), str(int(args.simulate_present_stall))]
         if general:
-            command += [str(width * 2), str(height * 2)]
+            command += [str(width), str(height)]
             if args.borderless:
                 command.append("borderless")
                 if getattr(args, "game_mode", False):
@@ -416,6 +439,52 @@ FUSED_SIZES = ((640, 360), (960, 540), (1280, 720), (1600, 900))
 TAIL = 16
 
 
+class Detail:
+    """Use the trained x2 network as a bounded detail filter at source resolution."""
+    def __init__(self, low):
+        h, w = low.shape[:2]
+        self.low = low
+        self.size = (2*w, 2*h)
+        self.image = np.empty((2*h, 2*w, 3), np.uint8)
+        self.input_tensor = ov.Tensor(ov.Type.f32, (1, 1, h, w))
+        self.output_tensor = ov.Tensor(ov.Type.f32, (1, 1, 2*h, 2*w))
+        self.low_float = np.empty(low.shape, np.float32)
+        self.base = np.empty((2*h, 2*w), np.float32)
+        self.codes = np.empty(self.base.shape, np.uint8)
+        self.pixels = np.empty_like(self.image)
+
+    def memory_bytes(self):
+        arrays = (self.low, self.low_float, self.base, self.codes, self.pixels,
+                  self.input_tensor.data, self.output_tensor.data)
+        return dict(retained_workspace_including_tensors=sum(a.nbytes for a in arrays),
+                    input_image=self.image.nbytes)
+
+    def preprocess(self):
+        cv2.resize(self.image, self.low.shape[1::-1], dst=self.low, interpolation=cv2.INTER_AREA)
+        np.copyto(self.low_float, self.low)
+        cv2.transform(self.low_float, image.BGR_TO_YCBCR[:1], dst=self.input_tensor.data[0, 0])
+
+    def postprocess(self):
+        cv2.resize(self.input_tensor.data[0, 0], self.size, dst=self.base, interpolation=cv2.INTER_LINEAR)
+        # Studio-range Y to full-range delta, quarter gain, at most six BGR codes.
+        cv2.subtract(self.output_tensor.data[0, 0], self.base, dst=self.base)
+        np.multiply(self.base, np.float32(255*255/(219*4)), out=self.base)
+        np.rint(self.base, out=self.base)
+        cv2.add(self.base, 128., dst=self.codes, dtype=cv2.CV_8U)
+        np.clip(self.codes, 122, 134, out=self.codes)
+        cv2.cvtColor(self.codes, cv2.COLOR_GRAY2BGR, dst=self.pixels)
+        cv2.addWeighted(self.image, 1., self.pixels, 1., -128., dst=self.pixels)
+
+
+def detail_reference(source, prediction):
+    h, w = source.shape[:2]
+    small = cv2.resize(source, (w//2, h//2), interpolation=cv2.INTER_AREA)
+    y = cv2.transform(small.astype(np.float32), image.BGR_TO_YCBCR[:1])
+    base = cv2.resize(y, (w, h), interpolation=cv2.INTER_LINEAR)
+    delta = np.rint((prediction - base) * np.float32(255*255/(219*4)))
+    return np.clip(source.astype(np.int16) + np.clip(delta, -6, 6)[:, :, None], 0, 255).astype(np.uint8)
+
+
 class Fused:
     preprocess = image.OptimizedBuffers.preprocess
 
@@ -466,7 +535,7 @@ class Fused:
 
 def live_postprocess(b):
     """Reuse the exact float32 normalization for all 256 rounded luma codes."""
-    if isinstance(b, Fused):
+    if isinstance(b, (Fused, Detail)):
         return b.postprocess()
     cv2.resize(b.low_chroma, b.size, dst=b.high_chroma, interpolation=cv2.INTER_CUBIC)
     cv2.multiply(b.output_tensor.data[0, 0], 255., dst=b.quantized_luma, dtype=cv2.CV_8U)
@@ -503,8 +572,9 @@ class Pipeline:
                                             "host_reformat_copy", "dequeue_to_admission", "preprocessing",
                                             "inference", "ordered_retirement_wait", "postprocessing",
                                             "capture_to_output_ready", "frame_age_at_output_ready")}
+        scale = 1 if slots and isinstance(slots[0].buffers, Detail) else 2
         self.references = [
-            (np.empty((height, width, 3), np.uint8), np.empty((height*2, width*2, 3), np.uint8))
+            (np.empty((height, width, 3), np.uint8), np.empty((height*scale, width*scale, 3), np.uint8))
             for _ in range(2)
         ] if slots else []
         self.reference_ids = []
@@ -565,6 +635,10 @@ class Pipeline:
         frame = self.mailbox.read(slot.buffers.image if slot else self.sink)
         if frame is None:
             self.reason = getattr(self.mailbox, "read_block", "no_input")
+            if self.reason == "duplicate":
+                # Charge the readback to this cap interval, without counting an inference.
+                self.last_admission = perf_counter_ns()
+                return True
             return False
         marker, paint, dequeue, copied, deadline, acquired, transfer, stale = frame
         self.last_marker = marker
@@ -708,7 +782,10 @@ class Pipeline:
             if reference is not slot.buffers:
                 reference.preprocess()
                 np.copyto(reference.output_tensor.data, slot.buffers.output_tensor.data)
-            reference.postprocess()
+            if isinstance(reference, Detail):
+                reference.pixels[:] = detail_reference(source, reference.output_tensor.data[0, 0])
+            else:
+                reference.postprocess()
             guard.read()
             guard.check()
             if not np.array_equal(live, reference.pixels):
@@ -747,11 +824,15 @@ def execute(args, directory, stop, result):
             width, height = actual
         else:
             width, height = checked_size(actual, args.size)
-        if depth:
+        if args.detail:
+            print("NPU detail: 1280x720 source, 640x360 inference, 1280x720 residual blend, DXGI stretch.")
+        elif depth:
             print(f"Selected {width}x{height} client -> {2*width}x{2*height}. Validating static ESPCN on NPU.", flush=True)
     else:
         width, height = WIDTH, HEIGHT
     result.update(resolution_wh=[width, height], output_resolution_wh=[width * 2, height * 2] if depth else None)
+    if args.detail:
+        result.update(inference_wh=[640, 360], output_resolution_wh=[width, height])
     if args.fused_color:
         if (width, height) not in FUSED_SIZES:
             raise ValueError("--fused-color requires a supported game resolution.")
@@ -772,7 +853,8 @@ def execute(args, directory, stop, result):
         passive_gate(guard, result["initial_safety_samples"], stop)
         slots = []
         if depth:
-            slots, meta, luids = allocate_live(width, height, depth, args.fused_color)
+            slots, meta, luids = (offline.allocate(640, 360, depth, True, Detail) if args.detail
+                                  else allocate_live(width, height, depth, args.fused_color))
             stack.callback(settle_cancelled, slots, result)
             result.update(meta)
             guard.engine_prefixes[NPU] = engine_prefix(luids.get("NPU", ""))
@@ -807,6 +889,7 @@ def execute(args, directory, stop, result):
         direct = getattr(args, "direct_bgr", False)
         mailbox = None if args.mode == "capture" else Mailbox(stack, (width, height), general, early, direct)
         if mailbox:
+            mailbox.deduplicate = args.detail
             command += ["--live-mailbox", mailbox.name]
             if direct:
                 command.append("--direct-bgr")
@@ -839,6 +922,8 @@ def execute(args, directory, stop, result):
         start = perf_counter_ns()
         end = start
         def save_partial():
+            if args.detail and mailbox:
+                result["duplicate_frames"] = mailbox.duplicates
             if pipeline and "completed" not in result:
                 result["partial_pipeline"] = dict(accepted=pipeline.admitted, completed=pipeline.finished,
                     expired=pipeline.stale, latency_ms={k: stats(v) for k,v in pipeline.samples.items()})
@@ -949,16 +1034,16 @@ def execute(args, directory, stop, result):
                                       or pub["read_back"] != pub["converted"]
                                       or pub["published"] > pub["converted"]):
                 raise RuntimeError("Native capture accounting did not balance.")
-            pending = pub["published"] - pipeline.admitted - pipeline.stale - pub["replaced"]
+            pending = pub["published"] - pipeline.admitted - pipeline.stale - mailbox.duplicates - pub["replaced"]
             if pending not in (0, 1) or pipeline.admitted != pipeline.finished or pipeline.accepted != pipeline.completed:
                 raise RuntimeError("Frame ownership accounting did not balance.")
             result.update(
                 accepted=pipeline.admitted, processed=pipeline.processed,
                 completed=pipeline.finished, completed_in_window=pipeline.in_window,
                 unique_output_ready_fps=pipeline.in_window / interval if interval else None,
-                dropped_before_accept=rejected + pub["replaced"] + pub["writer_busy_drops"] + pending + pipeline.stale,
+                dropped_before_accept=rejected + pub["replaced"] + pub["writer_busy_drops"] + pending + pipeline.stale + mailbox.duplicates,
                 drop_breakdown={"before_readback": rejected, "overwritten": pub["replaced"], "writer_busy": pub["writer_busy_drops"],
-                                "expired": pipeline.stale, "pending_at_shutdown": pending},
+                                "expired": pipeline.stale, "duplicate": mailbox.duplicates, "pending_at_shutdown": pending},
                 accepted_markers=list(pipeline.accepted), completed_markers=list(pipeline.completed),
                 history_limit=HISTORY, physical_display_fps=None,
                 queue_first_ms=stats(pipeline.first_queue),
@@ -1042,6 +1127,7 @@ def main(argv=None, *, selected_owner=None):
     selected.add_argument("--window-title", help="Exact title for borderless game mode, ignoring case.")
     selected.add_argument("--select-window", action="store_true", help="Choose a visible window from a local list.")
     selected.add_argument("--window-handle", type=lambda value: int(value, 0), help="Explicit HWND for a known source.")
+    parser.add_argument("--detail", action="store_true", help="Experimental 720p NPU detail plus DXGI stretch.")
     parser.add_argument("--spatial", action="store_true", help="External D3D11/DXGI scaling without inference.")
     parser.add_argument("--stats", action="store_true", help="Print a session summary on exit.")
     parser.add_argument("--output-resolution", help="Require the exact 2x game output.")
@@ -1060,6 +1146,11 @@ def main(argv=None, *, selected_owner=None):
         except (OSError, RuntimeError) as error:
             parser.error(str(error))
         return 0
+    if args.detail:
+        if (not args.game_mode or args.mode != "npu" or args.size != "1280x720" or args.queue_depth != 1
+                or args.processing_cap not in (30, 45) or args.output_resolution or args.spatial or args.fused_color):
+            parser.error("Detail requires a 1280x720 game, Q1, cap 30 or 45 and automatic display size.")
+        args.early_admission = args.direct_bgr = True
     if args.spatial:
         if (not args.game_mode or args.mode != "npu" or args.queue_depth != 1 or args.presenter_exe
                 or args.output_resolution or args.fused_color or args.direct_bgr or args.early_admission
@@ -1142,6 +1233,8 @@ def main(argv=None, *, selected_owner=None):
               "opencv": cv2.__version__, "presentation_enabled": bool(args.presenter_exe)}
     if args.spatial:
         result.update(mode="spatial", queue_depth=1, presentation_enabled=True, scaling="DXGI stretch")
+    elif args.detail:
+        result.update(scaling="npu_detail_dxgi", postprocessing="bounded_luma_residual")
     elif args.game_mode:
         print("Legacy research: fixed 2x ESPCN reconstruction, display capped at 1080p.")
         result["scaling"] = "legacy_espcn_x2"

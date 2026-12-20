@@ -908,9 +908,9 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 capture.resize(size);
                 break;
             }
-            if (config.early && measured && !mailbox->wanted()) {
+            if (config.early && ((!measured && config.target) || (measured && !mailbox->wanted()))) {
                 frame.Close();
-                ++run.rejected;
+                if (measured) ++run.rejected;
                 continue;
             }
             const auto stamp = frame.SystemRelativeTime().count() * 1e-7;

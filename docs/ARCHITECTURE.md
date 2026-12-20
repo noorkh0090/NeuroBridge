@@ -505,6 +505,34 @@ the game output budget. Changing the input shape cannot select a fractional
 scale. Advanced explicitly exposes the original oversized reconstruction
 for research only. No fractional AI path is qualified.
 
+### Experimental 720p NPU Detail
+
+Only the prediction branch uses an area-reduced 640x360 copy. The original
+1280x720 BGR frame stays in its Q1 slot. BT.601 studio-range Y feeds the
+pinned LATENCY request on NPU. At terminal completion subtract linearly
+expanded input Y from the 1280x720 prediction. Convert the normalized
+residual to full-range codes at quarter gain, round to nearest even, clamp
+to ±6 and add to the original three channels with saturation. This aims to
+retain source edges while limiting halos. Clipping can change chroma near
+saturation. It is an approximation, with no learned fractional scale.
+Fused Color reconstructs full chroma for legacy ESPCN and would do redundant
+work here. DXGI handles the final stretch. The host still reads back BGR,
+blends and sends 720p to the native uploader. Moving that blend to a shader
+would require synchronizing original GPU surfaces with later luma results.
+
+Detail enables the existing one-grant early mailbox and direct BGR.
+The consumer requests a surface only after Q1, pacing and presenter checks.
+External early capture discards setup frames and drains obsolete surfaces
+before checking the grant. The writer clears demand at publication under
+the mutex. The reader compares the packed payload with the retired slot
+before copying. An exact repeat consumes the cap interval and acknowledges
+the publication without inference. Comparison requires readback and detects
+only consecutive identical submitted inputs. A repeated image after a
+dropped presentation can remain absent until content changes. Frame IDs
+may skip. No active slot is overwritten. The two verification snapshots
+are source-sized. Sequential replay checks the blend against a NumPy oracle
+after measurement. It shares the pinned inference implementation.
+
 ### Shared selection and legacy NPU pipeline
 
 The interactive launcher lists eligible, visible titled windows. It

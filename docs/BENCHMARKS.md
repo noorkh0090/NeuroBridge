@@ -1,5 +1,38 @@
 # Benchmarks
 
+## NPU Detail feasibility
+
+Rechecking the two [raw Q1](../results/external_window_20261218T154148.231750Z_1f4684/)
+and [Q2](../results/external_window_20261218T154413.737365Z_06544d/) sessions
+confirmed 723/971 (74.46%) and 509/876 (58.11%) replacements. Total
+submissions divided by capture duration give 13.73 and 18.76/s. See
+[recovery](#silksong-recovery) for the stricter in-window rates.
+
+The pinned graph costs 1,600 + 18,432 + 1,152 convolution MACs per input
+pixel. The middle layer accounts for 87%. Reducing just the prediction
+branch from 720p to 360p changes the estimate from 19.523 to 4.881 GMAC.
+The output BGR payload falls from 11,059,200 to 2,764,800 bytes.
+Detail explicitly retains 15,436,800 bytes plus a 2,764,800-byte source
+per slot, excluding IPC, snapshots, library scratch and device storage.
+These are logical sizes, not measured bandwidth or speedups.
+
+Run `python -B research/experiments/detail_quality.py` for the
+[offline quality check](../results/native_runtime/detail_quality_20261220T105502.653692Z.json).
+Five 144x96 center crops were reduced to 96x64. The Phase 31 software
+evaluator ran the trained weights at 48x32. Both variants used OpenCV
+linear resize as a display proxy. Mean BGR PSNR rose from 28.497 to
+29.110 dB and mean SSIM from 0.85684 to 0.86436. Both increased on all
+five crops. Zero pixels differed from the blend oracle. This small sample
+cannot establish temporal quality, DXGI filtering or gameplay benefit.
+
+All targets remain unverified on hardware. For each completed comparison
+inspect mean request time below 15 ms, postprocessing below 5 ms, dequeue
+to Present return below 40 ms and replacements below 15% of readbacks.
+Also examine tail latency, unused readbacks, CPU, memory, power and useful
+submissions. Spatial has no inference or readback denominator. The two
+paths differ in multiple stages and order is fixed. No causal timing or
+energy conclusion follows from one pair. Keep Spatial as the menu default.
+
 ## Silksong recovery
 
 [Recovered session summaries](../results/native_runtime/silksong_recovery_20261220T101737Z.json)

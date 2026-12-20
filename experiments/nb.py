@@ -1,6 +1,7 @@
 """Terminal front end for the existing Windows live runtime."""
 import ctypes as ct
 from ctypes import wintypes as wt
+from datetime import UTC, datetime
 import hashlib
 from importlib import import_module
 import json
@@ -8,7 +9,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from time import monotonic
+from time import monotonic, sleep
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -21,6 +22,7 @@ PRESETS = {
     "Combined": ("--fused-color", "--direct-bgr"),
 }
 HELP = """nb         Select a visible window and start a session
+nb benchmark  Compare Spatial and experimental NPU Detail on one 720p window
 nb list    List windows without capture
 nb check   Check runtime dependencies and Release files
 nb build   Configure and build Release targets
@@ -161,25 +163,114 @@ def game(live, row):
     if final[0] <= size[0] or final[1] <= size[1]:
         mode = "1"
     else:
-        print("1 Native / Bypass   2 Spatial GPU   3 NPU AI (unavailable)   4 Advanced")
+        print("1 Native / Bypass   2 Spatial GPU   3 NPU Detail (experimental, 720p only)   4 Advanced")
         mode = choose("Mode", ("2", "1", "3", "4"))
     if mode == "1":
         print(f"Native {dims(size)} | No capture, scaling, queue, cap or presentation.")
         return None
-    if mode == "3":
-        raise ValueError("ESPCN only scales 2x. No fractional NPU model is qualified. No fallback.")
+    if mode == "3" and size != (1280, 720):
+        raise ValueError("NPU Detail requires 1280x720. No native fractional NPU model or fallback.")
     if mode == "4" and size not in live.FUSED_SIZES:
         raise ValueError("Legacy research in nb supports only 1280x720 and 1600x900.")
     inspect_source(live, row)
     if mode == "4":
         print(f"Legacy inference {dims(size)} | reconstruction {dims(size, 2)} | display {dims(final)}")
         return configure(hwnd, size)
-    print(f"D3D11/DXGI stretch | GPU copy {dims(size)} | inference none | reconstruction none | "
-          f"display {dims(final)} | Q1")
+    if mode == "3":
+        print("Experimental NPU detail | inference 640x360 | blend 1280x720 | DXGI", dims(final), "| Q1")
+    else:
+        print(f"D3D11/DXGI stretch | GPU copy {dims(size)} | inference none | reconstruction none | "
+              f"display {dims(final)} | Q1")
     cap = choose("Cap 30/45", ("30", "45"))
     duration = choose("Seconds 10/30/60/c (continuous)", ("10", "30", "60", "c"))
-    return ["--window-handle", str(hwnd), "--input-resolution", dims(size), "--spatial",
+    return trial_args(row, "detail" if mode == "3" else "spatial", cap, duration)
+
+
+def trial_args(row, mode, cap="30", duration="10"):
+    return ["--window-handle", str(row[0]), "--input-resolution", dims(row[3]), "--" + mode,
             "--processing-cap", cap, "--stats"] + (["--continuous"] if duration == "c" else ["--seconds", duration])
+
+
+def benchmark(live, root=ROOT / "results"):
+    rows = listing(live.window_selection)
+    if not rows:
+        raise ValueError("No visible sources.")
+    value = input("720p window number (q cancels) > ").strip()
+    if value.lower() == "q":
+        return 130
+    if not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= len(rows):
+        raise ValueError("Invalid window number.")
+    row = rows[int(value)-1]
+    if row[3] != (1280, 720):
+        raise ValueError("Matched comparison requires a 1280x720 client.")
+    monitor = client_size(row[0], monitor=True)
+    if not monitor or output_size(row[3], monitor) != (1920, 1080):
+        raise ValueError("Comparison requires a monitor supporting 1920x1080 output.")
+    binaries(False)
+    print("Spatial then experimental NPU Detail | 720p -> 1080p | Q1 cap 30 | 10s each")
+    print("Keep the same scene active. Ctrl+Alt+F10 exits capture. Ctrl+C cancels.")
+    if choose("Start after qualification? n/y", ("n", "y")) != "y":
+        return 130
+    now = datetime.now(UTC)
+    folder = root / f"comparison_{now:%Y%m%dT%H%M%S.%fZ}"
+    folder.mkdir(parents=True)
+    path = folder / "comparison.json"
+    report = dict(started_utc=now.isoformat(), source_wh=row[3], display_wh=[1920, 1080],
+                  cap=30, queue_depth=1, seconds=10, status="incomplete", cases=[])
+
+    def save():
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf8")
+        tmp.replace(path)
+
+    print("Comparison:", path)
+    try:
+        for mode in ("spatial", "detail"):
+            if report["cases"]:
+                print("25 second cooldown. Keep the source active.", flush=True)
+                sleep(25)
+            inspect_source(live, row)
+            if client_size(row[0], monitor=True) != monitor:
+                raise ValueError("Monitor changed. Comparison stopped.")
+            dest = folder / mode
+            case = dict(mode=mode, status="incomplete")
+            report["cases"].append(case)
+            save()
+            try:
+                code = live.main(trial_args(row, mode) + ["--output-dir", str(dest)], selected_owner=row[1])
+                case["exit_code"] = code
+            finally:
+                files = list(dest.glob("external_window_*/metrics.json"))
+                try:
+                    data = json.loads(files[0].read_text(encoding="utf8")) if len(files) == 1 else None
+                except (OSError, ValueError):
+                    data = None
+                if isinstance(data, dict):
+                    case["record"] = files[0].relative_to(folder).as_posix()
+                    for key in ("status", "thermal_screen", "session", "execution_devices", "verification",
+                                "scaling", "postprocessing", "compilation_ms", "warmup_ms", "presentation",
+                                "model_sha256", "processing_cap", "drop_breakdown", "error"):
+                        if key in data:
+                            case[key] = data[key]
+                else:
+                    from session_report import recover
+                    children = list(dest.glob("external_window_*"))
+                    if len(children) == 1:
+                        case["session"] = recover(children[0], {"mode": mode})
+                save()
+            session = case.get("session", {})
+            if (code or case["status"] != "completed" or not session.get("useful_fps")
+                    or session.get("display_wh") != report["display_wh"]
+                    or (mode == "detail" and not case.get("verification"))):
+                print("Comparison incomplete. Inspect the saved case before continuing.")
+                return code or 1
+        report["status"] = "completed"
+        return 0
+    except KeyboardInterrupt:
+        report["status"] = "interrupted"
+        raise
+    finally:
+        save()
 
 
 def menu(live):
@@ -222,6 +313,8 @@ def main(argv):
             print(HELP)
         elif argv == ["build"]:
             build()
+        elif argv == ["benchmark"]:
+            return benchmark(import_module("08_live_upscaling"))
         elif argv == ["list"]:
             listing(import_module("window_selection"))
         elif argv == ["check"]:

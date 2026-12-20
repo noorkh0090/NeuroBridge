@@ -105,7 +105,14 @@ All performance and interoperability claims must be validated experimentally.
 
 ## 9. Git and Repository Hygiene
 - Check repository status before editing; do not discard unrelated changes.
-- Do not commit, push, switch branches, or rewrite history without permission.
+- For user-requested development phases, after completion and validation, inspect
+  git status and git diff. Stage only relevant project changes and review the staged diff.
+  Exclude credentials, private data, build artifacts and unrelated local files.
+  Commit with a descriptive message and automatically push to origin/research/native-runtime
+  from research/native-runtime unless the user directs otherwise. Never force push.
+  Verify the remote branch SHA equals local HEAD and report the pushed hash and
+  GitHub URL. Report the exact reason for any failure. Do not claim an unverified push.
+- Do not switch branches or rewrite history without permission.
 - Keep virtual environments, caches, large models, binaries, and raw benchmark logs
   out of version control unless explicitly selected for publication.
 - Preserve existing repository conventions; add directories only when needed.

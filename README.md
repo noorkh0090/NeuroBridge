@@ -7,8 +7,10 @@ See [setup and shortcuts](docs/USAGE.md#terminal-launcher) and the
 
 NeuroBridge targets better game frame times, responsiveness and energy efficiency.
 The launcher compares native bypass with a GPU spatial reference capped at the
-monitor or 1080p. Hardware utilization alone is not a benefit. Fixed 2x NPU
-inference is a legacy experiment. See the [recovered sessions](docs/BENCHMARKS.md#silksong-recovery).
+monitor or 1080p. Experimental NPU Detail enhances the original 720p frame
+before GPU scaling. After controlled qualification, use [nb benchmark](docs/USAGE.md#external-game-mode)
+to compare both paths. Hardware utilization alone is not a benefit. Full-input
+2x ESPCN remains a legacy experiment. See the [recovered sessions](docs/BENCHMARKS.md#silksong-recovery).
 No new mode has passed live qualification.
 
 - [Usage](docs/USAGE.md) covers environment checks, commands, options, and troubleshooting.

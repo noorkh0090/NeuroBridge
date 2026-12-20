@@ -1,5 +1,25 @@
 # Optimization audit and qualification
 
+## Follow-up at 5098e22
+
+The [Detail candidate](../docs/ARCHITECTURE.md#experimental-720p-npu-detail)
+is opt-in for controlled comparison with Spatial. The only local trained
+SR checkpoint identified was ESPCN. Intel's OpenVINO
+`src/plugins/intel_npu/tests/functional/behavior/dynamic_host_pipeline/espcn_x2_model.hpp`
+generates weights. It is unsuitable for restoration. The bundled
+`src/common/low_precision_transformations/src/depth_to_space.cpp` matches
+a Multiply input for quantization handling. It does not calibrate the
+FP32 checkpoint. Retain FP32 ports and avoid assuming the compiler's
+internal precision. FP16 ports would add host conversion and rounding,
+and calibrated INT8 needs representative data and verified device lowering.
+The [previous analysis](INTEL_ARCHITECTURE.md) and clamp results below
+offer no evidence that these would remove the dominant convolution work.
+Channel pruning would require new quality evidence. The reduced-area branch
+keeps the weights and source pixels while avoiding oversized reconstruction.
+See [results and open targets](../docs/BENCHMARKS.md#npu-detail-feasibility).
+
+## Historical audit
+
 Reviewed through 81d039c on research/native-runtime. The engineering workflow
 (phase 24, 8ee34fb) requires an independent reference and a measured benefit.
 **Keep the production control. No candidate from phases 24–31 has a qualified

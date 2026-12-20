@@ -407,7 +407,10 @@ bypass automatically. Unsupported clients are rejected without resizing.
 2. Spatial defaults to 30/s, depth one and 10 seconds. Choose 45/s or a
    different duration if qualified. D3D11 copies the client on GPU and
    DXGI scales for presentation. No NPU or host image readback.
-3. NPU AI reports unavailable for fractional scaling. No automatic fallback.
+3. Experimental NPU Detail requires a 1280x720 client. It predicts luma
+   from a 640x360 copy and blends a limited correction into the original
+   720p image. DXGI performs the final stretch. Q1, 30 or 45/s, early
+   admission and direct BGR are fixed constraints. No inference fallback.
 4. Advanced retains legacy NPU research on 1280x720 or 1600x900 only.
    Confirm the full internal 2x workspace before proceeding. Standard, fused
    color, direct BGR and combined remain selectable. Early admission is opt-in.
@@ -424,9 +427,20 @@ Use the menu above. Equivalent spatial command for the running controlled source
 python -B experiments/08_live_upscaling.py --window-title "NeuroBridge capture test" --input-resolution 1280x720 --spatial --processing-cap 30 --seconds 10 --stats
 ~~~
 
+For NPU Detail replace `--spatial` above with `--detail`. For both paths use
+`.\nb.cmd benchmark` and select one 1280x720 source on a monitor supporting
+1920x1080. Confirm with Y. The launcher runs Spatial then Detail at Q1,
+cap 30, ten seconds each with a 25-second cooldown. Keep the scene and
+foreground window stable. It checks geometry and owner again before each
+case and stops on cancellation, failed checks or incomplete runs.
+`results/comparison_*/comparison.json` retains each available session and
+links to local raw records. Inspect status, sample coverage, thermal labels,
+display dimensions and verification before comparing. No automatic retries.
+Native bypass has no instrumented pipeline. Measure game frame times independently.
+
 ### Legacy ESPCN research flags
 
-Without `--spatial` the research script keeps the old fixed 2x path.
+Without `--spatial` or `--detail` the research script keeps the old fixed 2x path.
 The output-resolution assertion refers only to the internal reconstruction.
 The game presenter caps display independently.
 

@@ -22,6 +22,12 @@ the native record for nonzero useful submissions, no staging or readbacks,
 sensible drops and no watchdog failure. In a separate cooled trial verify
 Ctrl+Alt+F10 exits. Do not proceed if any check fails.
 
+Before any Detail game trial repeat controlled qualification with a fresh
+fixture using `--seconds 90` on the source and `.\nb.cmd benchmark` in the
+second terminal. Require both cases to complete with matching geometry,
+NPU-only execution for Detail, exact verification and no emergency.
+Watch moving text and edges for halos and flicker. Respect the same cooldown.
+
 ### Manual Silksong
 
 Only after qualification, manually open an allowed windowed offline scene.

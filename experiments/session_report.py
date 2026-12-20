@@ -48,7 +48,7 @@ def recover(directory, result):
     stages = dict(pipe.get("latency_ms", {}))
     stages.update((capture if spatial else presenter).get("latency_ms", {}))
     return dict(display_wh=capture.get("display_wh") if spatial else presenter.get("initial_client_wh"),
-                inference_wh=None if spatial else result.get("resolution_wh"),
+                inference_wh=None if spatial else result.get("inference_wh", result.get("resolution_wh")),
                 reconstruction_wh=None if spatial else result.get("output_resolution_wh"),
                 status=result.get("status"), termination=result.get("error") or result.get("stop_reason")
                 or result.get("status"), capture_status=capture.get("status"), presenter_status=presenter.get("status"),
@@ -58,7 +58,11 @@ def recover(directory, result):
                 submitted_fps=rate(submitted), useful_fps=rate(window_count),
                 input_drops=difference(captured, processed if spatial else accepted),
                 output_drops=difference(processed, submitted), unused_readbacks=difference(readback, accepted),
-                unfinished=difference(accepted, processed), replaced=mailbox.get("replaced"), latency_ms=stages,
+                duplicates=result.get("duplicate_frames"), unfinished=difference(accepted, processed),
+                rejected_before_readback=mailbox.get("rejected_before_readback"),
+                replaced=mailbox.get("replaced"),
+                replaced_percent=(100 * mailbox["replaced"] / readback
+                                  if readback and mailbox.get("replaced") is not None else None), latency_ms=stages,
                 request_mean_ms=(stages.get("inference") or {}).get("mean"),
                 software_age_mean_ms=(stages.get("dequeue_to_present_return") or {}).get("mean"),
                 cpu_percent=aggregate(host, "system_cpu_utilization_percent"),

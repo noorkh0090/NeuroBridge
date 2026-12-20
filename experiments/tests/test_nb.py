@@ -1,5 +1,6 @@
 """Offline launcher contracts. No desktop capture or device execution."""
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
+import numpy as np
 from importlib import import_module
 from io import StringIO
 from pathlib import Path
@@ -112,7 +113,7 @@ class LauncherTests(unittest.TestCase):
                         self.assertEqual(parsed.mode, "capture")
             self.assertEqual(inspect.call_count, 5)
             with patch("builtins.input", return_value="3"), self.assertRaisesRegex(ValueError, "fractional"):
-                nb.game(live, (1, 2, "Fixture", (1280, 720)))
+                nb.game(live, (1, 2, "Fixture", (1600, 900)))
             for removed in [(640,360), (960,540)]:
                 with self.assertRaises(ValueError):
                     nb.game(live, (1, 2, "Fixture", removed))
@@ -137,6 +138,95 @@ class LauncherTests(unittest.TestCase):
             report = recover(folder, dict(mode="spatial"))
             self.assertEqual((report["readbacks"],report["input_drops"],report["output_drops"]), (0,2,1))
             self.assertIsNone(report["request_mean_ms"])
+
+    def test_detail_contract(self):
+        row = (1, 2, "Private", (1280, 720))
+        with patch.object(nb, "client_size", return_value=(1920,1080)), patch.object(nb, "inspect_source"), \
+                patch("builtins.input", side_effect=["3", "", ""]):
+            args = nb.game(live, row)
+        self.assertEqual(args, nb.trial_args(row, "detail"))
+        with TemporaryDirectory() as tmp, patch.object(live, "execute") as execute, patch.object(Path, "is_file", return_value=True):
+            execute.side_effect = lambda a,d,s,r: r.update(status="completed")
+            self.assertEqual(live.main(args + ["--output-dir", tmp], selected_owner=2), 0)
+            parsed = execute.call_args.args[0]
+            self.assertTrue(parsed.early_admission and parsed.direct_bgr and parsed.detail)
+            self.assertEqual((parsed.mode, parsed.queue_depth, parsed.size), ("npu", 1, (1280,720)))
+            for bad in (["--queue-depth","2"], ["--spatial"], ["--fused-color"], ["--processing-cap","0"]):
+                with self.assertRaises(SystemExit):
+                    live.main(args + bad, selected_owner=2)
+
+    def test_duplicate_acknowledgement(self):
+        with ExitStack() as stack:
+            mailbox = live.Mailbox(stack, (16, 16), True, True, True)
+            mailbox.deduplicate = True
+            frame = np.zeros_like(mailbox.rgb)
+            mailbox.rgb.fill(0)
+            for seq in (1, 2, 3):
+                if seq == 3:
+                    mailbox.rgb[-1, -1, 1] = 1
+                t = live.perf_counter_ns()/1e9
+                live.HEADER.pack_into(mailbox.mapping, 0, seq, seq-1, seq, 0, t, t, t+1)
+                result = mailbox.read(frame)
+                self.assertEqual(result is None, seq == 2)
+                self.assertEqual(live.HEADER.unpack_from(mailbox.mapping)[1], seq)
+                self.assertFalse(mailbox.requested)
+                if seq == 2:
+                    self.assertIsNone(mailbox.read(frame))
+                    self.assertTrue(mailbox.requested)
+            self.assertEqual(mailbox.duplicates, 1)
+            self.assertEqual(frame[-1, -1, 1], 1)
+
+    def test_detail_reuse_and_oracle(self):
+        rng = np.random.default_rng(42)
+        b = live.Detail(np.empty((360,640,3), np.uint8))
+        self.assertEqual(b.pixels.shape, (720,1280,3))
+        self.assertFalse(np.shares_memory(b.image, b.pixels))
+        storage = b.pixels.ctypes.data
+        for _ in range(3):
+            source = rng.integers(0,256,b.image.shape,dtype=np.uint8)
+            b.image[:] = source
+            b.preprocess()
+            expected = live.image.OptimizedBuffers(b.low)
+            expected.preprocess()
+            np.testing.assert_allclose(b.input_tensor.data, expected.input_tensor.data, atol=2e-7)
+            y = rng.random((720,1280),dtype=np.float32)
+            b.output_tensor.data[0,0] = y
+            live.live_postprocess(b)
+            self.assertEqual(storage, b.pixels.ctypes.data)
+            self.assertTrue(live.same_pixels(source,b.image))
+            self.assertTrue(live.same_pixels(y,b.output_tensor.data[0,0]))
+            oracle = live.detail_reference(source,y)
+            self.assertTrue(live.same_pixels(b.pixels,oracle))
+            self.assertLessEqual(live.cv2.norm(b.pixels,source,live.cv2.NORM_INF),6)
+            oracle[0,0,0] ^= 1
+            self.assertFalse(live.same_pixels(b.pixels,oracle))
+
+    def test_comparison_and_partial_stop(self):
+        row = (7, 9, "Private", (1280, 720))
+        for status in ("completed", "thermal_stop", "manual_exit"):
+            def run(args, selected_owner):
+                self.assertEqual(selected_owner,9)
+                dest = Path(args[-1]) / "external_window_test"
+                dest.mkdir(parents=True)
+                data = dict(status=status, session=dict(display_wh=[1920,1080], useful_fps=12), verification=[{}])
+                (dest/"metrics.json").write_text(json.dumps(data))
+                return 4 if status == "thermal_stop" else 0
+
+            with TemporaryDirectory() as tmp, patch.object(nb, "listing", return_value=[row]), \
+                    patch.object(nb, "client_size", return_value=(1920,1080)), patch.object(nb,"inspect_source"), \
+                    patch.object(nb,"binaries"), patch.object(nb,"sleep") as delay, \
+                    patch("builtins.input", side_effect=["1","y"]), patch.object(live,"main",side_effect=run):
+                self.assertEqual(nb.benchmark(live, Path(tmp)) == 0, status == "completed")
+                raw = next(Path(tmp).glob("*/comparison.json")).read_text()
+                self.assertNotIn("Private", raw)
+                cases = json.loads(raw)["cases"]
+                self.assertEqual(cases[0]["session"]["useful_fps"], 12)
+                if status == "completed":
+                    delay.assert_called_once_with(25)
+                    self.assertEqual([c["mode"] for c in cases], ["spatial","detail"])
+                else:
+                    self.assertEqual(len(cases), 1)
+                    delay.assert_not_called()
 
     def test_missing_binaries(self):
         with TemporaryDirectory() as tmp, patch.object(nb, "RELEASE", Path(tmp)):
