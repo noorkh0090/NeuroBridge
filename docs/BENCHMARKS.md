@@ -1,5 +1,51 @@
 # Benchmarks
 
+## Phase 49 throughput audit
+
+Run `python -B research/experiments/audit_pacing.py` from the root to
+recompute the [audit](../results/native_runtime/pacing_audit_20261220T112150.599502Z.json)
+from the [uploaded records](../results/comparison_20261220T111349.386741Z/).
+Both strict-cap sessions completed. Historical measurements only.
+
+| Ten-second measurement | Spatial | Detail |
+|---|---:|---:|
+| Dequeues / useful returns per second | 54.4 / 22.6 | 53.4 / 18.2 |
+| Skipped before GPU copy or readback | 318 | 351 |
+| Mean software age ms | 0.908 | 30.307 |
+| System CPU % | 5.63 | 11.19 |
+
+Spatial has 544 dequeues and 226 submissions but no per-return trace.
+Its age is the native aggregate. Detail joins all 183 markers to the
+presenter's QPC dequeues. One return missed the measurement end. Of 182
+in-window returns, 177 took at most 33.33 ms. All returns give a mean
+interval of 54.645 ms (population SD 8.937). Mean submission-to-callback
+was 17.025 ms and postprocessing 3.096 ms. The busiest process NPU
+engine averaged 25.94%. All 183 readbacks reached inference with zero
+replacements. Neither submission counts nor age measure game FPS or scanout.
+The Detail thermal screen reports insufficient coverage.
+
+**Confirmed timing loss.** Strict Detail starts its 33.333334 ms period
+at host acquisition, already 5.741 ms after dequeue on average. It requests
+the next readback only after expiry. Across 182 transitions the next chosen
+dequeue arrived another 15.676 ms after this gate on average. This accounts
+for about 54.75 ms between selected dequeues. Mean acquisition-to-ready
+was 21.878 ms. All 182 predecessors were ready within one period of
+dequeue and 181 had even returned from Present before the acquisition gate.
+Q2 cannot advance that gate. Preparing another frame earlier could overlap
+readback but risks older frames and invalidates the single retired-buffer
+duplicate check. Retain Q1 until new traces show a capacity problem.
+
+**Unresolved attribution.** Successive Detail dequeue IDs advanced by
+two 39 times, three 117 times and four 26 times. At perfect 60 Hz the
+second tick precedes Detail's delayed gate. Spatial's strict gate starts
+at dequeue, so a slightly early second tick also fails. Neither archive
+contains rejected timestamps. IDs count WGC dequeues, not source paints.
+Median intervals were 16.761/16.785 ms and p95 about 33 ms, inconsistent
+with assuming uninterrupted 60 Hz. Exact missed ticks, coalescing, cap
+rounding, focus, presenter and scheduler wake delays cannot be separated.
+No improvement is established. Test [the four cases](USAGE.md#phase-pacing)
+before considering adoption.
+
 ## NPU Detail feasibility
 
 Rechecking the two [raw Q1](../results/external_window_20261218T154148.231750Z_1f4684/)

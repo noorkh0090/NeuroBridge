@@ -505,6 +505,30 @@ the game output budget. Changing the input shape cannot select a fractional
 scale. Advanced explicitly exposes the original oversized reconstruction
 for research only. No fractional AI path is qualified.
 
+### Phase pacing candidate
+
+Default Spatial enforces minimum spacing from the previous admitted
+dequeue. Detail rounds the minimum period up to nanoseconds and waits
+in whole milliseconds, at most 10 ms per wait. The input event combines
+capture and callback notifications. Rechecking the mailbox and request
+state protects ownership even when notifications coalesce. Native capture
+drains at most two surfaces, releasing the older one before admission.
+
+With `--phase-pacing`, native QPC dequeue times rounded to nanoseconds
+relative to measurement start define 30 absolute bins per second.
+Allow one attempt per bin and at least half a period between attempts.
+Missed bins expire. The first eligible newest surface wins. Empty attempts
+never create a backlog. This average limit permits intervals below 33.33 ms.
+It governs attempts, not spacing between presentation returns.
+
+Detail removes the second host pacing delay only in this mode. Demand
+can be armed as soon as the Q1 slot is free and the presenter acknowledges
+its mailbox copy. Capture checks both phase and demand before readback.
+The acknowledgement does not signal the input event, so in this blocked
+state the consumer waits on the event for up to 1 ms instead of 10 ms.
+Other waits and cancellation remain unchanged. No predictive grant while
+inference owns the slot. Spatial still checks foreground and DXGI capacity.
+
 ### Experimental 720p NPU Detail
 
 Only the prediction branch uses an area-reduced 640x360 copy. The original

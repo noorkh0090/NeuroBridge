@@ -381,6 +381,16 @@ Crop geometry(HWND hwnd, SizeInt32 surface, RECT client) {
 
 #include "output_window.hpp"
 
+// One admission per absolute 30 Hz bin. Empty bins expire, never accrue credit.
+constexpr bool phase_due(int64_t ns, int64_t last) {
+    constexpr int64_t second = 1000000000;
+    return last < 0 || ((ns - last) * 60 >= second &&
+        (ns / second != last / second || ns % second * 30 / second > last % second * 30 / second));
+}
+static_assert(phase_due(0, -1) && !phase_due(33333333, 0) && phase_due(33333334, 0));
+static_assert(!phase_due(34000000, 33000000) && phase_due(51000000, 33000000));
+static_assert(phase_due(1000000000, 900000000) && !phase_due(1020000000, 1000000000));
+
 class Capture {
 public:
     winrt::com_ptr<ID3D11Device> device;
@@ -426,20 +436,21 @@ public:
         capacity.attach(swap->GetFrameLatencyWaitableObject());
         require(bool(capacity), "Missing spatial capacity event.");
     }
-    bool admit(HWND source, int cap, double now) {
+    const char* blocked(HWND source, int cap, double now, bool due) {
         const bool show = GetForegroundWindow() == source;
         if (show != bool(IsWindowVisible(output->hwnd)))
             ShowWindow(output->hwnd, show ? SW_SHOWNOACTIVATE : SW_HIDE);
-        if (!show || now < next) return false;
+        if (!show) return "background";
+        if (!due || (cap && now < next)) return "pacing";
         if (!available) {
             const auto state = WaitForSingleObject(capacity.get(), 0);
             require(state != WAIT_FAILED, "Spatial capacity wait failed.");
             available = state == WAIT_OBJECT_0;
         }
-        if (!available) return false;
+        if (!available) return "capacity";
         available = false;
-        next = now + 1.0 / cap;
-        return true;
+        if (cap) next = now + 1.0 / cap;
+        return nullptr;
     }
     bool dxgi_output1{};
     int recreations{};
@@ -571,6 +582,7 @@ struct Settings {
     int width{640}, height{360}, fps{30}, seconds{3};
     HWND target{};
     int spatial{};
+    bool phase{};
     DWORD target_pid{};
     bool enabled{}, thermal_only{}, lifecycle{}, info{}, fixture_source{}, exit_hotkey{};
 };
@@ -609,6 +621,7 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--lifecycle") s.lifecycle = true;
         else if (option == L"--width") s.width = integer();
         else if (option == L"--height") s.height = integer();
+        else if (option == L"--phase-pacing") s.phase = true;
         else if (option == L"--spatial-cap") s.spatial = integer();
         else if (option == L"--fps") s.fps = integer();
         else if (option == L"--seconds") s.seconds = integer();
@@ -619,6 +632,8 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--stop-event") s.stop_event = next();
         else throw std::runtime_error("Unknown argument.");
     }
+    require(!s.phase || (s.target && (s.spatial == 30 || (!s.spatial && s.early && s.bgr))),
+            "Phase pacing requires Spatial 30 or demand-driven Detail.");
     require(!s.spatial || (s.target && s.mailbox.empty() && (s.spatial == 30 || s.spatial == 45)),
             "Spatial mode requires external capture at 30 or 45.");
     require(!s.early || !s.mailbox.empty(), "Early admission requires a live mailbox.");
@@ -638,7 +653,7 @@ Settings arguments(int argc, wchar_t** argv) {
                 (!s.fixture_source || (s.width >= 400 && s.height >= 160)),
                 "Unsupported static resolution.");
     require(s.fps == 30 || s.fps == 60, "Select 30 or 60 FPS.");
-    require((s.target && s.seconds == 0) || (s.seconds >= 2 && s.seconds <= (s.fixture_source ? 90 : s.target ? 60 : 6)), "Duration is outside this mode's bounds.");
+    require((s.target && s.seconds == 0) || (s.seconds >= 2 && s.seconds <= (s.fixture_source ? 180 : s.target ? 60 : 6)), "Duration is outside this mode's bounds.");
     require(s.mailbox.empty() || s.target || (s.enabled && !s.lifecycle && s.width == 640 && s.height == 360),
             "The live mailbox requires the fixed 640x360 test window.");
     return s;
@@ -758,6 +773,13 @@ public:
 };
 
 struct Run {
+    struct Opportunity { uint64_t id; int64_t ns; const char* decision; int64_t returned{}; };
+    std::vector<Opportunity> opportunities;
+    Opportunity* record(int64_t ns, const char* decision) {
+        if (opportunities.size() >= 4096) return nullptr;
+        opportunities.push_back({received, ns, decision});
+        return &opportunities.back();
+    }
     uint64_t received{}, rejected{}, read_back{}, converted{};
     std::array<double, 512> drawn{};
     std::array<bool, 512> seen{};
@@ -779,6 +801,9 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                  HANDLE stop_event) {
     unsigned id = 0;
     if (fixture) fixture->draw(id);
+    int64_t last = -1;
+    const bool trace = config.target && config.seconds && (config.spatial || config.early);
+    if (trace) run.opportunities.reserve(4096);
     const double setup = qpc_seconds();
     const double begin = setup + 0.50;
     run.begin = begin;
@@ -870,6 +895,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 if (auto newer = capture.pool.TryGetNextFrame()) {
                     if (dequeued >= begin && dequeued < deadline) {
                         ++run.received;
+                        if (trace) run.record(std::llround((dequeued-begin)*1e9), "coalesced");
                         ++run.rejected;
                         if (run.previous_arrival) run.interval.add((dequeued - run.previous_arrival) * 1000);
                         run.previous_arrival = dequeued;
@@ -908,7 +934,10 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 capture.resize(size);
                 break;
             }
-            if (config.early && ((!measured && config.target) || (measured && !mailbox->wanted()))) {
+            const auto ns = std::llround((dequeued-begin)*1e9);
+            const bool due = !config.phase || phase_due(ns, last);
+            if (config.early && ((!measured && config.target) || (measured && (!due || !mailbox->wanted())))) {
+                if (trace && measured) run.record(ns, due ? "no_demand" : "pacing");
                 frame.Close();
                 if (measured) ++run.rejected;
                 continue;
@@ -917,21 +946,34 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             double submit{}, map{}, convert{};
             if (config.spatial) {
                 // No staging texture, host mailbox, or queue of pending surfaces.
-                if (!measured || !capture.admit(config.target, config.spatial, dequeued)) {
+                const auto reason = measured ? capture.blocked(config.target, config.phase ? 0 : config.spatial,
+                                                               dequeued, due) : "setup";
+                if (reason) {
+                    if (measured && trace) run.record(ns, reason);
                     if (measured) ++run.rejected;
                     frame.Close();
                     continue;
                 }
+                last = ns;
+                auto* entry = trace ? run.record(ns, "not_submitted") : nullptr;
                 ++run.frames;
                 run.last_width = capture.crop.width;
                 run.last_height = capture.crop.height;
                 if (capture.transfer(frame, submit, map, convert, nullptr, false)) {
                     const double returned = qpc_seconds();
                     if (returned < deadline) ++run.distinct;
+                    if (entry) {
+                        entry->decision = returned < deadline ? "submitted" : "late";
+                        entry->returned = std::llround((returned-begin)*1e9);
+                    }
                     run.spatial_age.add((returned - dequeued)*1000);
                 }
                 frame.Close();
                 continue;
+            }
+            if (measured && config.early) {
+                last = ns;
+                if (trace) run.record(ns, "readback");
             }
             capture.transfer(frame, submit, map, convert, measured ? &run.read_back : nullptr, config.bgr);
             if (measured) ++run.converted;
@@ -1143,6 +1185,16 @@ int execute(const Settings& config) {
         << ",\"measurement_start_qpc_seconds\":" << run.begin
         << ",\"captured_frames\":" << ((config.early || config.spatial) ? run.received : run.frames) << ",\"captured_fps\":";
     number(out, run.elapsed ? std::optional<double>{((config.early || config.spatial) ? run.received : run.frames) / run.elapsed} : std::nullopt);
+    if (!run.opportunities.empty()) {
+        out << ",\"phase_pacing\":" << config.phase << ",\"opportunities\":[";
+        bool first = true;
+        for (const auto& e : run.opportunities) {
+            if (!first) out << ',';
+            first = false;
+            out << '[' << e.id << ',' << e.ns << ",\"" << e.decision << "\"," << e.returned << ']';
+        }
+        out << ']';
+    }
     if (config.spatial && c && c->output)
         out << ",\"display_wh\":[" << c->display.right << ',' << c->display.bottom << ']';
     if (config.spatial)

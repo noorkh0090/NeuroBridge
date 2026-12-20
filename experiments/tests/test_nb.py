@@ -201,11 +201,32 @@ class LauncherTests(unittest.TestCase):
             oracle[0,0,0] ^= 1
             self.assertFalse(live.same_pixels(b.pixels,oracle))
 
+    def test_phase_parser_and_timing(self):
+        from session_report import pacing_metrics
+        row = (7, 9, "Fixture", (1280, 720))
+        with TemporaryDirectory() as tmp, patch.object(live, "execute") as execute, patch.object(Path, "is_file", return_value=True):
+            execute.side_effect = lambda a,d,s,r: r.update(status="completed")
+            for mode in ("detail", "spatial"):
+                args = nb.trial_args(row, mode) + ["--phase-pacing", "--output-dir", tmp]
+                self.assertEqual(live.main(args, selected_owner=9), 0)
+                self.assertTrue(execute.call_args.args[0].phase_pacing)
+                with self.assertRaises(SystemExit):
+                    live.main(args + ["--processing-cap", "45"], selected_owner=9)
+        capture = dict(capture_sequence_count=4, opportunities=[
+            [1,0,"submitted",1000000], [2,17000000,"pacing",0],
+            [3,34000000,"capacity",0], [4,68000000,"submitted",69000000]])
+        stats = pacing_metrics(capture, [], True)
+        self.assertEqual(stats["mean_interval_ms"], 68)
+        self.assertEqual(stats["occupied_30hz_bins_without_attempt"], 1)
+        capture["capture_sequence_count"] += 1
+        self.assertIsNone(pacing_metrics(capture, [], True)["mean_interval_ms"])
+
     def test_comparison_and_partial_stop(self):
         row = (7, 9, "Private", (1280, 720))
-        for status in ("completed", "thermal_stop", "manual_exit"):
+        for status, pacing in (("completed", False), ("completed", True), ("thermal_stop", True), ("manual_exit", False)):
             def run(args, selected_owner):
                 self.assertEqual(selected_owner,9)
+                self.assertEqual("--phase-pacing" in args, args[-1].endswith("_phase"))
                 dest = Path(args[-1]) / "external_window_test"
                 dest.mkdir(parents=True)
                 data = dict(status=status, session=dict(display_wh=[1920,1080], useful_fps=12), verification=[{}])
@@ -216,14 +237,16 @@ class LauncherTests(unittest.TestCase):
                     patch.object(nb, "client_size", return_value=(1920,1080)), patch.object(nb,"inspect_source"), \
                     patch.object(nb,"binaries"), patch.object(nb,"sleep") as delay, \
                     patch("builtins.input", side_effect=["1","y"]), patch.object(live,"main",side_effect=run):
-                self.assertEqual(nb.benchmark(live, Path(tmp)) == 0, status == "completed")
+                self.assertEqual(nb.benchmark(live, Path(tmp), pacing) == 0, status == "completed")
                 raw = next(Path(tmp).glob("*/comparison.json")).read_text()
                 self.assertNotIn("Private", raw)
                 cases = json.loads(raw)["cases"]
                 self.assertEqual(cases[0]["session"]["useful_fps"], 12)
                 if status == "completed":
-                    delay.assert_called_once_with(25)
-                    self.assertEqual([c["mode"] for c in cases], ["spatial","detail"])
+                    policies = ["strict","phase"] if pacing else ["strict"]
+                    self.assertEqual([(c["mode"], c["policy"]) for c in cases],
+                                     [(m,p) for m in ("spatial","detail") for p in policies])
+                    self.assertEqual([c.args for c in delay.call_args_list], [(25,)]*(len(cases)-1))
                 else:
                     self.assertEqual(len(cases), 1)
                     delay.assert_not_called()

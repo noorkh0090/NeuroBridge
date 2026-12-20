@@ -438,6 +438,33 @@ links to local raw records. Inspect status, sample coverage, thermal labels,
 display dimensions and verification before comparing. No automatic retries.
 Native bypass has no instrumented pipeline. Measure game frame times independently.
 
+### Phase pacing
+
+After rebuilding Release, select the same active 720p controlled source
+on a 1080p-capable desktop with one command:
+
+~~~powershell
+.\nb.cmd benchmark --pacing
+~~~
+
+Run Spatial strict then phase, followed by Detail strict then phase.
+Each uses 10 seconds, Q1 and cap 30, with 25 seconds between cases.
+For the [controlled source](GAMING_TESTS.md#controlled-qualification)
+use `--seconds 180` instead of 45 to cover setup and cooldown. The source
+watchdog stays active. The launcher never starts a game. Keep the scene
+moving and comparable. Ctrl+C cancels. Normal benchmark keeps strict spacing.
+
+Review each case in comparison.json. Session pacing uses in-window Present
+returns for mean intervals and population SD jitter. For timed captures,
+the native opportunities array holds up to 4096 rows of dequeue ID,
+relative ns, decision and Spatial return ns (zero when unavailable).
+The loss counter counts 30 Hz bins with dequeues but no attempt, excluding
+bins with no observed input. Decisions describe the first blocking check.
+Incomplete traces cannot establish loss totals. Compare useful rate,
+age tails, system CPU, busiest NPU engine, readback efficiency and drops.
+Require at least 28 useful/s plus repeatable acceptable latency and resource
+costs before adoption. A single fixed-order comparison is exploratory.
+
 ### Legacy ESPCN research flags
 
 Without `--spatial` or `--detail` the research script keeps the old fixed 2x path.

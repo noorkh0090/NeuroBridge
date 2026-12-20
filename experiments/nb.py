@@ -23,6 +23,7 @@ PRESETS = {
 }
 HELP = """nb         Select a visible window and start a session
 nb benchmark  Compare Spatial and experimental NPU Detail on one 720p window
+nb benchmark --pacing  Compare strict and average cap 30 for each mode
 nb list    List windows without capture
 nb check   Check runtime dependencies and Release files
 nb build   Configure and build Release targets
@@ -191,7 +192,7 @@ def trial_args(row, mode, cap="30", duration="10"):
             "--processing-cap", cap, "--stats"] + (["--continuous"] if duration == "c" else ["--seconds", duration])
 
 
-def benchmark(live, root=ROOT / "results"):
+def benchmark(live, root=ROOT / "results", pacing=False):
     rows = listing(live.window_selection)
     if not rows:
         raise ValueError("No visible sources.")
@@ -208,6 +209,8 @@ def benchmark(live, root=ROOT / "results"):
         raise ValueError("Comparison requires a monitor supporting 1920x1080 output.")
     binaries(False)
     print("Spatial then experimental NPU Detail | 720p -> 1080p | Q1 cap 30 | 10s each")
+    if pacing:
+        print("Four cases: strict then average cap for each mode. Average allows shorter intervals.")
     print("Keep the same scene active. Ctrl+Alt+F10 exits capture. Ctrl+C cancels.")
     if choose("Start after qualification? n/y", ("n", "y")) != "y":
         return 130
@@ -225,19 +228,21 @@ def benchmark(live, root=ROOT / "results"):
 
     print("Comparison:", path)
     try:
-        for mode in ("spatial", "detail"):
+        policies = ("strict", "phase") if pacing else ("strict",)
+        for mode, policy in ((m, p) for m in ("spatial", "detail") for p in policies):
             if report["cases"]:
                 print("25 second cooldown. Keep the source active.", flush=True)
                 sleep(25)
             inspect_source(live, row)
             if client_size(row[0], monitor=True) != monitor:
                 raise ValueError("Monitor changed. Comparison stopped.")
-            dest = folder / mode
-            case = dict(mode=mode, status="incomplete")
+            dest = folder / (f"{mode}_{policy}" if pacing else mode)
+            options = ["--phase-pacing"] if policy == "phase" else []
+            case = dict(mode=mode, policy=policy, status="incomplete")
             report["cases"].append(case)
             save()
             try:
-                code = live.main(trial_args(row, mode) + ["--output-dir", str(dest)], selected_owner=row[1])
+                code = live.main(trial_args(row, mode) + options + ["--output-dir", str(dest)], selected_owner=row[1])
                 case["exit_code"] = code
             finally:
                 files = list(dest.glob("external_window_*/metrics.json"))
@@ -313,8 +318,8 @@ def main(argv):
             print(HELP)
         elif argv == ["build"]:
             build()
-        elif argv == ["benchmark"]:
-            return benchmark(import_module("08_live_upscaling"))
+        elif argv in (["benchmark"], ["benchmark", "--pacing"]):
+            return benchmark(import_module("08_live_upscaling"), pacing=len(argv) == 2)
         elif argv == ["list"]:
             listing(import_module("window_selection"))
         elif argv == ["check"]:

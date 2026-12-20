@@ -556,6 +556,7 @@ class Pipeline:
         self.scheduler = None
         self.acknowledged_outputs = 0
         self.last_admission = None
+        self.phase = False
         self.retried = False
         self.waits = self.pending_wait = None
         self.presenter = presenter
@@ -600,7 +601,7 @@ class Pipeline:
         self.samples[stage].append(nanoseconds / 1e6)
 
     def delay_ms(self, cap):
-        if not cap or self.last_admission is None:
+        if self.phase or not cap or self.last_admission is None:
             return 0
         remaining = self.last_admission + (10**9 + cap - 1) // cap - perf_counter_ns()
         return max(0, min(10, (remaining + 999_999) // 1_000_000))
@@ -691,6 +692,9 @@ class Pipeline:
             cap = min(cap, self.scheduler.cap) if cap else self.scheduler.cap
             pacing = self.delay_ms(cap) == 0
         timeout = wait_timeout(pacing, delay, recheck, self.retried)
+        # The presenter acknowledges under its mutex without signaling the input event.
+        if self.phase and self.presenter_available is False:
+            timeout = 1
         self.retried = timeout is None
         if self.waits is not None:
             start = perf_counter_ns()
@@ -874,6 +878,8 @@ def execute(args, directory, stop, result):
             result["warmup_ms"] = (perf_counter_ns() - started) / 1e6
         command = [str(args.capture_exe.resolve()), "--seconds", str(args.seconds),
                    "--output-dir", str(directory.resolve())]
+        if args.phase_pacing:
+            command.append("--phase-pacing")
         if args.spatial:
             command += ["--spatial-cap", str(args.processing_cap)]
         if args.game_mode:
@@ -910,6 +916,8 @@ def execute(args, directory, stop, result):
         if presenter:
             guard.presenter_pid = presenter.process.pid
         pipeline = Pipeline(slots, mailbox, depth, presenter, (width, height)) if mailbox else None
+        if pipeline:
+            pipeline.phase = args.phase_pacing
         result["recheck_expired_deadline"] = args.recheck_expired_deadline
         if args.wait_diagnostics and pipeline:
             pipeline.waits = deque(maxlen=2048)
@@ -1127,6 +1135,7 @@ def main(argv=None, *, selected_owner=None):
     selected.add_argument("--window-title", help="Exact title for borderless game mode, ignoring case.")
     selected.add_argument("--select-window", action="store_true", help="Choose a visible window from a local list.")
     selected.add_argument("--window-handle", type=lambda value: int(value, 0), help="Explicit HWND for a known source.")
+    parser.add_argument("--phase-pacing", action="store_true", help="Average 30/s at native dequeue, not strict spacing.")
     parser.add_argument("--detail", action="store_true", help="Experimental 720p NPU detail plus DXGI stretch.")
     parser.add_argument("--spatial", action="store_true", help="External D3D11/DXGI scaling without inference.")
     parser.add_argument("--stats", action="store_true", help="Print a session summary on exit.")
@@ -1146,6 +1155,8 @@ def main(argv=None, *, selected_owner=None):
         except (OSError, RuntimeError) as error:
             parser.error(str(error))
         return 0
+    if args.phase_pacing and (not (args.detail or args.spatial) or args.processing_cap != 30):
+        parser.error("Phase pacing requires Spatial or Detail at cap 30.")
     if args.detail:
         if (not args.game_mode or args.mode != "npu" or args.size != "1280x720" or args.queue_depth != 1
                 or args.processing_cap not in (30, 45) or args.output_resolution or args.spatial or args.fused_color):
@@ -1231,6 +1242,7 @@ def main(argv=None, *, selected_owner=None):
                                    "queue_edge_samples": 120},
               "seconds": args.seconds, "python": platform.python_version(), "openvino": ov.__version__,
               "opencv": cv2.__version__, "presentation_enabled": bool(args.presenter_exe)}
+    result["pacing_policy"] = "phase" if args.phase_pacing else "strict"
     if args.spatial:
         result.update(mode="spatial", queue_depth=1, presentation_enabled=True, scaling="DXGI stretch")
     elif args.detail:

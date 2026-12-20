@@ -1,0 +1,47 @@
+{
+  "utc": "2026-12-20T11:21:50.599502+00:00",
+  "source": "comparison_20261220T111349.386741Z",
+  "limitations": "No rejected timestamps or Spatial frame trace. Spatial age is the native aggregate. IDs count dequeues.",
+  "spatial": {
+    "capture_fps": 54.4,
+    "useful_fps": 22.6,
+    "skipped": 318,
+    "age_ms": {
+      "samples": 226,
+      "mean": 0.907502,
+      "p50": 0.7036,
+      "p95": 1.3616,
+      "p99": 4.1685,
+      "median": 0.7041,
+      "max": 23.1268
+    },
+    "cpu_percent": 5.634811872859336
+  },
+  "detail": {
+    "capture_fps": 53.4,
+    "useful_fps": 18.2,
+    "in_window": 182,
+    "all_returns": 183,
+    "within_budget": 177,
+    "replaced": 0,
+    "rejected": 351,
+    "mean_inference_ms": 17.025350273224042,
+    "mean_post_ms": 3.095818579234973,
+    "mean_age_ms": 30.306704918070203,
+    "mean_interval_ms": 54.64539450549437,
+    "jitter_ms": 8.937119906441366,
+    "mean_dequeue_to_admission_ms": 5.740950273224044,
+    "mean_admission_to_ready_ms": 21.87785136612022,
+    "ready_before_next_strict_gate": 182,
+    "ready_within_dequeue_period": 182,
+    "returned_before_strict_gate": 181,
+    "mean_next_dequeue_after_strict_gate_ms": 15.676388095238094,
+    "id_gaps": {
+      "4": 26,
+      "2": 39,
+      "3": 117
+    },
+    "cpu_percent": 11.1866155497977,
+    "npu_percent": 25.94065778401879
+  }
+}
