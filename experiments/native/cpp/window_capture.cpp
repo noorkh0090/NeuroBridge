@@ -193,6 +193,10 @@ Reading sample(CounterQuery& pdh) {
     return r;
 }
 
+#ifdef NB_TRACE59
+struct Paint59 { double due, start, submit, returned; };
+std::vector<Paint59> trace59;
+#endif
 class Fixture {
     HWND hwnd_{};
     HBRUSH background_brush_{CreateSolidBrush(background)};
@@ -286,6 +290,9 @@ public:
         }
         auto dc = GetDC(hwnd_);
         require(dc != nullptr, "Could not paint the test window.");
+#ifdef NB_TRACE59
+        if(id) trace59.back().submit=qpc_seconds();
+#endif
         const auto painted = BitBlt(dc, 0, 0, width_, height_, backing_, 0, 0, SRCCOPY);
         GdiFlush();
         ReleaseDC(hwnd_, dc);
@@ -1070,6 +1077,9 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
     auto next = qpc_seconds();
     auto thermal = next + 1;
     unsigned frame = 0;
+#ifdef NB_TRACE59
+    trace59.reserve(config.fps*config.seconds+2);
+#endif
     std::vector<double> paints;
     winrt::handle tick;
     if (config.paint_log || config.fps == 120) {
@@ -1089,7 +1099,13 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
             thermal = now + 1;
         }
         if (now >= next) {
+#ifdef NB_TRACE59
+            trace59.push_back({next,qpc_seconds(),0,0});
+#endif
             fixture.draw(++frame);
+#ifdef NB_TRACE59
+            trace59.back().returned=qpc_seconds();
+#endif
             if (config.paint_log) paints.push_back(qpc_seconds());
             next += (std::floor((now - next) * config.fps) + 1) / config.fps;
         }
@@ -1105,6 +1121,10 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
             MsgWaitForMultipleObjectsEx(0, nullptr, 2, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         }
     }
+#ifdef NB_TRACE59
+    std::cout<<std::fixed<<std::setprecision(6);
+    for(auto p:trace59) std::cout<<1000*p.due<<' '<<1000*p.start<<' '<<1000*p.submit<<' '<<1000*p.returned<<'\n';
+#else
     if (config.paint_log) {
         std::ostringstream out;
         out << std::fixed << std::setprecision(9) << "{\"paint_return_qpc_s\":[";
@@ -1112,6 +1132,7 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
         out << "]}\n";
         write_result(config, out.str());
     }
+#endif
     if (emergency) return 4;
     return interrupted ? 130 : 0;
 }

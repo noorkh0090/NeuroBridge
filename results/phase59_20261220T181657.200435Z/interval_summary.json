@@ -1,0 +1,565 @@
+[
+ {
+  "precise": true,
+  "mode": "drain",
+  "interval": [
+   16.0,
+   16.0
+  ],
+  "paints": 90,
+  "paint_ids": [
+   23,
+   112
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66611,
+   16.6577,
+   17.4941,
+   20.8948
+  ],
+  "captured": 76,
+  "missing": [
+   23,
+   25,
+   28,
+   33,
+   38,
+   45,
+   57,
+   63,
+   65,
+   76,
+   97,
+   100,
+   108,
+   112
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.85827,
+   17.627,
+   19.655,
+   19.9938
+  ],
+  "event_wait": [
+   0.02343,
+   0.0194,
+   0.0415,
+   0.1013
+  ],
+  "copy": [
+   0.69368,
+   0.7002,
+   1.0287,
+   1.7704
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null
+ },
+ {
+  "precise": true,
+  "mode": "drain",
+  "interval": [
+   16.0,
+   4.0
+  ],
+  "paints": 90,
+  "paint_ids": [
+   141,
+   230
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.67652,
+   16.7012,
+   17.3396,
+   19.9947
+  ],
+  "captured": 90,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.01154,
+   16.9592,
+   18.1116,
+   18.405
+  ],
+  "event_wait": [
+   0.02679,
+   0.0199,
+   0.0597,
+   0.2036
+  ],
+  "copy": [
+   0.67817,
+   0.6695,
+   1.0497,
+   1.2935
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null
+ },
+ {
+  "precise": true,
+  "mode": "hybrid",
+  "interval": [
+   16.0,
+   16.0
+  ],
+  "paints": 90,
+  "paint_ids": [
+   261,
+   350
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66338,
+   16.673,
+   17.5166,
+   19.9582
+  ],
+  "captured": 85,
+  "missing": [
+   303,
+   314,
+   321,
+   328,
+   337
+  ],
+  "duplicates": 5,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 90,
+  "useful": 85,
+  "in_window": 90,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   18.70403,
+   16.6555,
+   32.9063,
+   33.6691
+  ],
+  "event_wait": [
+   0.02243,
+   0.0158,
+   0.0681,
+   0.1366
+  ],
+  "copy": [
+   0.7345,
+   0.7142,
+   0.9547,
+   1.9036
+  ],
+  "request": [
+   2.67974,
+   2.6481,
+   2.8069,
+   3.5555
+  ],
+  "dequeue_age": [
+   6.07966,
+   5.9541,
+   7.0112,
+   8.2616
+  ],
+  "paint_age": [
+   24.80612,
+   22.6442,
+   38.988,
+   40.6422
+  ],
+  "present": [
+   0.39238,
+   0.3972,
+   0.538,
+   0.6418
+  ],
+  "period": [
+   16.65964,
+   16.6773,
+   17.7392,
+   18.5415
+  ]
+ },
+ {
+  "precise": true,
+  "mode": "hybrid",
+  "interval": [
+   16.0,
+   4.0
+  ],
+  "paints": 90,
+  "paint_ids": [
+   380,
+   469
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66585,
+   16.6719,
+   17.6117,
+   20.6336
+  ],
+  "captured": 85,
+  "missing": [
+   401,
+   412,
+   418,
+   439,
+   443
+  ],
+  "duplicates": 4,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 89,
+  "useful": 85,
+  "in_window": 89,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   18.03216,
+   17.2276,
+   32.7181,
+   35.4209
+  ],
+  "event_wait": [
+   0.49047,
+   0.2284,
+   1.1916,
+   2.1493
+  ],
+  "copy": [
+   0.75783,
+   0.7608,
+   0.9575,
+   1.5613
+  ],
+  "request": [
+   2.87785,
+   2.648,
+   3.7124,
+   3.9412
+  ],
+  "dequeue_age": [
+   15.88895,
+   16.605,
+   17.7216,
+   19.5569
+  ],
+  "paint_age": [
+   34.41159,
+   34.2237,
+   51.093,
+   51.8681
+  ],
+  "present": [
+   0.45107,
+   0.4051,
+   0.6421,
+   3.4119
+  ],
+  "period": [
+   16.86786,
+   16.653,
+   17.9319,
+   22.9469
+  ]
+ },
+ {
+  "precise": true,
+  "mode": "hybrid",
+  "interval": [
+   16.0,
+   4.0
+  ],
+  "paints": 90,
+  "paint_ids": [
+   501,
+   590
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.67079,
+   16.7146,
+   17.5902,
+   18.6858
+  ],
+  "captured": 89,
+  "missing": [
+   545
+  ],
+  "duplicates": 1,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 90,
+  "useful": 89,
+  "in_window": 90,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.28252,
+   17.1034,
+   18.1793,
+   34.2379
+  ],
+  "event_wait": [
+   0.68327,
+   0.864,
+   1.3295,
+   1.7076
+  ],
+  "copy": [
+   0.78042,
+   0.7655,
+   0.9857,
+   1.3978
+  ],
+  "request": [
+   2.90425,
+   2.6633,
+   3.6336,
+   3.6984
+  ],
+  "dequeue_age": [
+   16.62757,
+   16.6584,
+   17.7047,
+   18.3855
+  ],
+  "paint_age": [
+   34.59336,
+   34.3603,
+   35.3722,
+   51.6683
+  ],
+  "present": [
+   0.42876,
+   0.4302,
+   0.6616,
+   0.8267
+  ],
+  "period": [
+   16.66652,
+   16.7406,
+   17.88,
+   18.3872
+  ]
+ },
+ {
+  "precise": true,
+  "mode": "hybrid",
+  "interval": [
+   16.0,
+   16.0
+  ],
+  "paints": 90,
+  "paint_ids": [
+   621,
+   710
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66193,
+   16.6284,
+   17.643,
+   21.0608
+  ],
+  "captured": 87,
+  "missing": [
+   632,
+   664,
+   689
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 87,
+  "useful": 87,
+  "in_window": 87,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   16.88201,
+   16.8684,
+   17.5802,
+   20.3594
+  ],
+  "event_wait": [
+   0.02408,
+   0.0177,
+   0.0684,
+   0.1078
+  ],
+  "copy": [
+   0.76872,
+   0.7618,
+   0.9919,
+   2.5604
+  ],
+  "request": [
+   2.72485,
+   2.6515,
+   3.4378,
+   3.6272
+  ],
+  "dequeue_age": [
+   6.21733,
+   6.1351,
+   7.1779,
+   8.2583
+  ],
+  "paint_age": [
+   23.12342,
+   23.0546,
+   24.4851,
+   27.1417
+  ],
+  "present": [
+   0.40024,
+   0.4049,
+   0.5571,
+   0.6567
+  ],
+  "period": [
+   17.24412,
+   16.5913,
+   19.2977,
+   32.8629
+  ]
+ },
+ {
+  "precise": true,
+  "mode": "drain",
+  "interval": [
+   16.0,
+   4.0
+  ],
+  "paints": 90,
+  "paint_ids": [
+   739,
+   828
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66852,
+   16.6563,
+   17.2738,
+   20.3424
+  ],
+  "captured": 90,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.15949,
+   17.1629,
+   18.1162,
+   18.5196
+  ],
+  "event_wait": [
+   0.02488,
+   0.0225,
+   0.0475,
+   0.1288
+  ],
+  "copy": [
+   0.7982,
+   0.7827,
+   1.0892,
+   1.302
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null
+ },
+ {
+  "precise": true,
+  "mode": "drain",
+  "interval": [
+   16.0,
+   16.0
+  ],
+  "paints": 90,
+  "paint_ids": [
+   856,
+   945
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66752,
+   16.6618,
+   17.5093,
+   22.0371
+  ],
+  "captured": 85,
+  "missing": [
+   857,
+   873,
+   901,
+   906,
+   920
+  ],
+  "duplicates": 1,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.08721,
+   17.2581,
+   18.1467,
+   19.3691
+  ],
+  "event_wait": [
+   0.02844,
+   0.0196,
+   0.0659,
+   0.3913
+  ],
+  "copy": [
+   0.67811,
+   0.6598,
+   1.0438,
+   1.5933
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null
+ }
+]
