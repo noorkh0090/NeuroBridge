@@ -1,0 +1,153 @@
+{
+  "started_utc": "2026-12-20T12:01:01.257489+00:00",
+  "source_wh": [
+    1280,
+    720
+  ],
+  "display_wh": [
+    1920,
+    1080
+  ],
+  "cap": 30,
+  "queue_depth": null,
+  "seconds": 10,
+  "status": "completed",
+  "cases": [
+    {
+      "mode": "spatial",
+      "policy": "phase",
+      "queue_depth": 1,
+      "overlap_demand": false,
+      "status": "completed",
+      "exit_code": 0,
+      "record": "session/external_window_20261220T120101.354255Z_e06a6e/metrics.json",
+      "thermal_screen": "insufficient_coverage",
+      "session": {
+        "demand": null,
+        "estimated_submissions_per_joule": 2.5724625143801267,
+        "estimated_package_j_per_submission": 0.38873258382191234,
+        "power_window_samples": 10,
+        "python_working_set_change_bytes": 4096,
+        "software_age_p95_ms": 5.6301,
+        "pacing": {
+          "trace_complete": true,
+          "recorded": 429,
+          "decisions": {
+            "submitted": 291,
+            "pacing": 138
+          },
+          "bin_rate_hz": 30,
+          "occupied_bins_without_attempt": 7,
+          "interval_count": 290,
+          "mean_interval_ms": 34.360628965517236,
+          "jitter_std_ms": 11.086630200125443,
+          "intervals_over_50ms": 43
+        },
+        "accepted_per_readback": null,
+        "display_wh": [
+          1920,
+          1080
+        ],
+        "inference_wh": null,
+        "reconstruction_wh": null,
+        "status": "completed",
+        "termination": "completed",
+        "capture_status": "completed",
+        "presenter_status": null,
+        "elapsed_s": 10.0,
+        "captured": 429,
+        "readbacks": 0,
+        "accepted": null,
+        "processed": 291,
+        "submitted": 291,
+        "submitted_in_window": 291,
+        "capture_fps": 42.9,
+        "readback_fps": 0.0,
+        "processed_fps": 29.1,
+        "submitted_fps": 29.1,
+        "useful_fps": 29.1,
+        "input_drops": 138,
+        "output_drops": 0,
+        "unused_readbacks": null,
+        "duplicates": null,
+        "unfinished": null,
+        "rejected_before_readback": null,
+        "replaced": null,
+        "replaced_percent": null,
+        "latency_ms": {
+          "surface_timestamp_to_dequeue": null,
+          "dequeue_to_present_return": {
+            "samples": 291,
+            "mean": 1.126658,
+            "p50": 0.7116,
+            "p95": 5.6301,
+            "p99": 7.2117,
+            "median": 0.7116,
+            "max": 16.763
+          },
+          "future_surface_lead_at_dequeue": null,
+          "dequeue_interval": {
+            "samples": 428,
+            "mean": 23.289069,
+            "p50": 17.718,
+            "p95": 33.5844,
+            "p99": 34.7645,
+            "median": 17.72125,
+            "max": 49.7125
+          },
+          "source_paint_interval": null,
+          "first_observation_from_paint": null,
+          "d3d_copy_submit": null,
+          "staging_map_wait": null,
+          "bgra_to_rgb": null
+        },
+        "request_mean_ms": null,
+        "software_age_mean_ms": 1.126658,
+        "cpu_percent": 6.1011313287421665,
+        "npu_engine_percent": null,
+        "python_gpu_engine_percent": null,
+        "capture_gpu_engine_percent": 2.4572431,
+        "presenter_gpu_engine_percent": null,
+        "python_peak_sample_bytes": 799961088,
+        "capture_peak_bytes": 66412544.0,
+        "presenter_peak_bytes": null,
+        "ram_peak_sample_bytes": 12833013760,
+        "acpi_peak_c": 57.05,
+        "core_average_c": null,
+        "cpu_peak_c": null,
+        "throttling": null,
+        "package_w": 11.31211818921765,
+        "capture_latency_ms": {
+          "surface_timestamp_to_dequeue": null,
+          "dequeue_to_present_return": {
+            "samples": 291,
+            "mean": 1.126658,
+            "p50": 0.7116,
+            "p95": 5.6301,
+            "p99": 7.2117,
+            "median": 0.7116,
+            "max": 16.763
+          },
+          "future_surface_lead_at_dequeue": null,
+          "dequeue_interval": {
+            "samples": 428,
+            "mean": 23.289069,
+            "p50": 17.718,
+            "p95": 33.5844,
+            "p99": 34.7645,
+            "median": 17.72125,
+            "max": 49.7125
+          },
+          "source_paint_interval": null,
+          "first_observation_from_paint": null,
+          "d3d_copy_submit": null,
+          "staging_map_wait": null,
+          "bgra_to_rgb": null
+        }
+      },
+      "scaling": "DXGI stretch",
+      "postprocessing": null,
+      "processing_cap": 30
+    }
+  ]
+}
