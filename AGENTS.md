@@ -6,7 +6,10 @@ Compare against native bypass and the strongest practical GPU-only alternative u
 matched conditions. Measure responsiveness, frame pacing, quality and energy per useful
 frame. Identify rendering work removed or replaced and include transfer and contention
 costs. Utilization alone is not success. Prefer GPU alone when the NPU adds no net value.
-Research may challenge any architecture, including upscaling and external capture.
+Deploy independently through capturable game windows. Require no source changes,
+game plugins, injection, process modification, game-specific support, built-in
+DLSS/FSR/XeSS, engine motion vectors or depth. Use owned renderers for experiments
+only. Research alternatives within this external deployment boundary.
 Preserve current runtime contracts unless explicitly changing them within scope.
 The current game launcher caps output at the smaller of the monitor and 1920x1080
 and treats fixed 2x ESPCN as legacy research. Declare processing sizes and method.
@@ -91,7 +94,7 @@ All performance and interoperability claims must be validated experimentally.
 - Do not modify BIOS, registry, drivers, power limits, firmware, or system settings.
 - Do not bypass hardware protections, thermal limits, or anti-cheat mechanisms.
 - Prefer controlled scenes in an owned renderer or authorized offline test environments.
-- Do not inject into game processes unless explicitly authorized and appropriate.
+- Do not inject into or modify game processes.
 - Make stress tests bounded, configurable, and interruptible with Ctrl+C.
 - Release resources and stop workers cleanly on interruption or failure.
 - Do not install system-wide software, request elevation, or expose secrets.
