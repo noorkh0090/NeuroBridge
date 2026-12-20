@@ -1,0 +1,520 @@
+{
+  "tensor64": {
+    "GN1": {
+      "staged": {
+        "mean_ms": 0.6968,
+        "verified_per_s": 1412.27
+      },
+      "shared": {
+        "mean_ms": 0.592,
+        "verified_per_s": 1648.28
+      },
+      "paired_savings_ms": [
+        0.11485,
+        0.09476
+      ]
+    },
+    "NG1": {
+      "staged": {
+        "mean_ms": 0.66851,
+        "verified_per_s": 1480.48
+      },
+      "shared": {
+        "mean_ms": 0.67491,
+        "verified_per_s": 1465.99
+      },
+      "paired_savings_ms": [
+        0.01859,
+        -0.03138
+      ]
+    },
+    "GNG1": {
+      "staged": {
+        "mean_ms": 0.98518,
+        "verified_per_s": 1006.7
+      },
+      "shared": {
+        "mean_ms": 0.97105,
+        "verified_per_s": 1012.9
+      },
+      "paired_savings_ms": [
+        -0.12019,
+        0.14844
+      ]
+    },
+    "GNG2": {
+      "staged": {
+        "mean_ms": 1.10475,
+        "verified_per_s": 1776.62
+      },
+      "shared": {
+        "mean_ms": 0.87138,
+        "verified_per_s": 2247.59
+      },
+      "paired_savings_ms": [
+        0.13188,
+        0.33487
+      ]
+    },
+    "GNG3": {
+      "staged": {
+        "mean_ms": 1.19175,
+        "verified_per_s": 2330.75
+      },
+      "shared": {
+        "mean_ms": 0.84268,
+        "verified_per_s": 3316.66
+      },
+      "paired_savings_ms": [
+        0.34619,
+        0.35194
+      ]
+    }
+  },
+  "render": {
+    "alone": {
+      "gpu_ms": 0.53759,
+      "wall_ms": 0.7572433333333334,
+      "pacing_ms": 0.7759733333333333,
+      "npu_completed": 0
+    },
+    "joint": {
+      "gpu_ms": 0.5716366666666667,
+      "wall_ms": 0.90877,
+      "pacing_ms": 0.9285666666666667,
+      "npu_completed": 63
+    }
+  },
+  "guide8": {
+    "GN1": {
+      "staged": {
+        "mean_ms": 0.7007,
+        "verified_per_s": 1420.08
+      },
+      "shared": {
+        "mean_ms": 0.61093,
+        "verified_per_s": 1627.55
+      },
+      "paired_savings_ms": [
+        0.14958,
+        0.02996
+      ]
+    },
+    "NG1": {
+      "staged": {
+        "mean_ms": 0.65278,
+        "verified_per_s": 1525.6
+      },
+      "shared": {
+        "mean_ms": 0.61788,
+        "verified_per_s": 1611.54
+      },
+      "paired_savings_ms": [
+        0.05399,
+        0.01582
+      ]
+    },
+    "GNG1": {
+      "staged": {
+        "mean_ms": 0.66729,
+        "verified_per_s": 1492.84
+      },
+      "shared": {
+        "mean_ms": 0.66451,
+        "verified_per_s": 1496.7
+      },
+      "paired_savings_ms": [
+        0.00541,
+        0.00014
+      ]
+    },
+    "GNG2": {
+      "staged": {
+        "mean_ms": 0.70413,
+        "verified_per_s": 2811.39
+      },
+      "shared": {
+        "mean_ms": 0.69212,
+        "verified_per_s": 2855.1
+      },
+      "paired_savings_ms": [
+        -0.02181,
+        0.04583
+      ]
+    },
+    "GNG3": {
+      "staged": {
+        "mean_ms": 0.94763,
+        "verified_per_s": 3051.73
+      },
+      "shared": {
+        "mean_ms": 0.54701,
+        "verified_per_s": 5093.49
+      },
+      "paired_savings_ms": [
+        0.63896,
+        0.16228
+      ]
+    }
+  },
+  "features128": {
+    "GN1": {
+      "staged": {
+        "mean_ms": 1.15133,
+        "verified_per_s": 832.63
+      },
+      "shared": {
+        "mean_ms": 0.99983,
+        "verified_per_s": 947.41
+      },
+      "paired_savings_ms": [
+        0.03174,
+        0.27126
+      ]
+    },
+    "NG1": {
+      "staged": {
+        "mean_ms": 0.9389,
+        "verified_per_s": 1028.24
+      },
+      "shared": {
+        "mean_ms": 0.83973,
+        "verified_per_s": 1150.2
+      },
+      "paired_savings_ms": [
+        0.13513,
+        0.06322
+      ]
+    },
+    "GNG1": {
+      "staged": {
+        "mean_ms": 1.32736,
+        "verified_per_s": 732.17
+      },
+      "shared": {
+        "mean_ms": 0.97148,
+        "verified_per_s": 997.03
+      },
+      "paired_savings_ms": [
+        0.36129,
+        0.35047
+      ]
+    },
+    "GNG2": {
+      "staged": {
+        "mean_ms": 1.29852,
+        "verified_per_s": 1449.35
+      },
+      "shared": {
+        "mean_ms": 1.29795,
+        "verified_per_s": 1448.39
+      },
+      "paired_savings_ms": [
+        -0.1155,
+        0.11663
+      ]
+    },
+    "GNG3": {
+      "staged": {
+        "mean_ms": 1.49469,
+        "verified_per_s": 1895.72
+      },
+      "shared": {
+        "mean_ms": 1.18664,
+        "verified_per_s": 2353.33
+      },
+      "paired_savings_ms": [
+        0.2097,
+        0.40639
+      ]
+    }
+  },
+  "y360": {
+    "GN1": {
+      "staged": {
+        "mean_ms": 0.91603,
+        "verified_per_s": 1020.53
+      },
+      "shared": {
+        "mean_ms": 0.7829,
+        "verified_per_s": 1193.35
+      },
+      "paired_savings_ms": [
+        0.17459,
+        0.09167
+      ]
+    },
+    "NG1": {
+      "staged": {
+        "mean_ms": 0.94432,
+        "verified_per_s": 995.75
+      },
+      "shared": {
+        "mean_ms": 0.79787,
+        "verified_per_s": 1165.47
+      },
+      "paired_savings_ms": [
+        0.14055,
+        0.15235
+      ]
+    },
+    "GNG1": {
+      "staged": {
+        "mean_ms": 1.29379,
+        "verified_per_s": 724.05
+      },
+      "shared": {
+        "mean_ms": 0.9847,
+        "verified_per_s": 961.52
+      },
+      "paired_savings_ms": [
+        0.23065,
+        0.38752
+      ]
+    },
+    "GNG2": {
+      "staged": {
+        "mean_ms": 1.8293,
+        "verified_per_s": 1047.82
+      },
+      "shared": {
+        "mean_ms": 1.09692,
+        "verified_per_s": 1699.21
+      },
+      "paired_savings_ms": [
+        0.60942,
+        0.85533
+      ]
+    },
+    "GNG3": {
+      "staged": {
+        "mean_ms": 1.65734,
+        "verified_per_s": 1600.11
+      },
+      "shared": {
+        "mean_ms": 1.21583,
+        "verified_per_s": 2231.52
+      },
+      "paired_savings_ms": [
+        0.45806,
+        0.42496
+      ]
+    }
+  },
+  "y720": {
+    "GN1": {
+      "staged": {
+        "mean_ms": 1.88752,
+        "verified_per_s": 456.15
+      },
+      "shared": {
+        "mean_ms": 1.33415,
+        "verified_per_s": 624.62
+      },
+      "paired_savings_ms": [
+        0.18129,
+        0.92544
+      ]
+    },
+    "NG1": {
+      "staged": {
+        "mean_ms": 1.80814,
+        "verified_per_s": 466.05
+      },
+      "shared": {
+        "mean_ms": 1.80395,
+        "verified_per_s": 439.06
+      },
+      "paired_savings_ms": [
+        -0.30673,
+        0.3151
+      ]
+    },
+    "GNG1": {
+      "staged": {
+        "mean_ms": 2.4288,
+        "verified_per_s": 362.66
+      },
+      "shared": {
+        "mean_ms": 1.64802,
+        "verified_per_s": 501.5
+      },
+      "paired_savings_ms": [
+        0.7823,
+        0.77927
+      ]
+    },
+    "GNG2": {
+      "staged": {
+        "mean_ms": 3.45493,
+        "verified_per_s": 526.77
+      },
+      "shared": {
+        "mean_ms": 1.81678,
+        "verified_per_s": 919.23
+      },
+      "paired_savings_ms": [
+        1.13711,
+        2.13918
+      ]
+    },
+    "GNG3": {
+      "staged": {
+        "mean_ms": 3.7405,
+        "verified_per_s": 696.21
+      },
+      "shared": {
+        "mean_ms": 2.18192,
+        "verified_per_s": 1075.93
+      },
+      "paired_savings_ms": [
+        1.48399,
+        1.63317
+      ]
+    }
+  },
+  "rgb720": {
+    "GN1": {
+      "staged": {
+        "mean_ms": 4.21875,
+        "verified_per_s": 192.46
+      },
+      "shared": {
+        "mean_ms": 2.91243,
+        "verified_per_s": 255.04
+      },
+      "paired_savings_ms": [
+        1.2272,
+        1.38542
+      ]
+    },
+    "NG1": {
+      "staged": {
+        "mean_ms": 3.82449,
+        "verified_per_s": 216.0
+      },
+      "shared": {
+        "mean_ms": 2.77235,
+        "verified_per_s": 277.79
+      },
+      "paired_savings_ms": [
+        1.36339,
+        0.74089
+      ]
+    },
+    "GNG1": {
+      "staged": {
+        "mean_ms": 6.05927,
+        "verified_per_s": 143.04
+      },
+      "shared": {
+        "mean_ms": 3.6096,
+        "verified_per_s": 215.38
+      },
+      "paired_savings_ms": [
+        2.74005,
+        2.1593
+      ]
+    },
+    "GNG2": {
+      "staged": {
+        "mean_ms": 7.67849,
+        "verified_per_s": 220.69
+      },
+      "shared": {
+        "mean_ms": 4.74679,
+        "verified_per_s": 322.85
+      },
+      "paired_savings_ms": [
+        2.19582,
+        3.6676
+      ]
+    },
+    "GNG3": {
+      "staged": {
+        "mean_ms": 10.5984,
+        "verified_per_s": 240.61
+      },
+      "shared": {
+        "mean_ms": 6.4894,
+        "verified_per_s": 348.5
+      },
+      "paired_savings_ms": [
+        3.84139,
+        4.37663
+      ]
+    }
+  },
+  "rgb1080": {
+    "GN1": {
+      "staged": {
+        "mean_ms": 7.31525,
+        "verified_per_s": 106.34
+      },
+      "shared": {
+        "mean_ms": 5.48477,
+        "verified_per_s": 124.6
+      },
+      "paired_savings_ms": [
+        1.16935,
+        2.4916
+      ]
+    },
+    "NG1": {
+      "staged": {
+        "mean_ms": 8.73436,
+        "verified_per_s": 88.68
+      },
+      "shared": {
+        "mean_ms": 5.39196,
+        "verified_per_s": 123.01
+      },
+      "paired_savings_ms": [
+        2.83963,
+        3.84516
+      ]
+    },
+    "GNG1": {
+      "staged": {
+        "mean_ms": 12.41764,
+        "verified_per_s": 66.5
+      },
+      "shared": {
+        "mean_ms": 6.46279,
+        "verified_per_s": 111.64
+      },
+      "paired_savings_ms": [
+        5.51934,
+        6.39035
+      ]
+    },
+    "GNG2": {
+      "staged": {
+        "mean_ms": 16.35317,
+        "verified_per_s": 97.14
+      },
+      "shared": {
+        "mean_ms": 8.56564,
+        "verified_per_s": 159.01
+      },
+      "paired_savings_ms": [
+        7.69599,
+        7.87908
+      ]
+    },
+    "GNG3": {
+      "staged": {
+        "mean_ms": 20.60912,
+        "verified_per_s": 116.39
+      },
+      "shared": {
+        "mean_ms": 13.13139,
+        "verified_per_s": 155.49
+      },
+      "paired_savings_ms": [
+        6.44166,
+        8.51379
+      ]
+    }
+  }
+}
