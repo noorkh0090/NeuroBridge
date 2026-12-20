@@ -5,7 +5,7 @@ from collections import Counter
 from statistics import fmean, pstdev
 
 
-def pacing_metrics(capture, submissions, spatial):
+def pacing_metrics(capture, submissions, spatial, cap=30):
     """Report actual in-window returns. Never infer rejected timestamps from ID gaps."""
     rows = capture.get("opportunities", [])
     complete = bool(rows) and len(rows) == capture.get("capture_sequence_count")
@@ -16,10 +16,10 @@ def pacing_metrics(capture, submissions, spatial):
     intervals = [b-a for a,b in zip(times, times[1:])]
     bins = {}
     for _, ns, decision, _ in rows:
-        bins.setdefault(ns*30//10**9, set()).add(decision)
+        bins.setdefault(ns*cap//10**9, set()).add(decision)
     used = {"readback", "submitted", "late", "not_submitted"}
     return dict(trace_complete=complete, recorded=len(rows), decisions=dict(Counter(r[2] for r in rows)),
-                occupied_30hz_bins_without_attempt=sum(not bool(v & used) for v in bins.values()) if complete else None,
+                bin_rate_hz=cap or None, occupied_bins_without_attempt=sum(not bool(v & used) for v in bins.values()) if complete and cap else None,
                 interval_count=len(intervals), mean_interval_ms=fmean(intervals) if intervals else None,
                 jitter_std_ms=pstdev(intervals) if len(intervals)>1 else None,
                 intervals_over_50ms=sum(t > 50 for t in intervals) if intervals else None)
@@ -119,10 +119,11 @@ def recover(directory, result):
     energy = (fmean(watts)*seconds/window_count if window_count and len(watts)>=2
               and all(w is not None and w>0 for w in watts) else None)
     return dict(demand=demand_metrics(capture, result, submissions) if not spatial else None,
+                estimated_submissions_per_joule=1/energy if energy else None,
                 estimated_package_j_per_submission=energy, power_window_samples=len(watts),
                 python_working_set_change_bytes=memory[-1]-memory[0] if len(memory)>=2 else None,
                 software_age_p95_ms=(stages.get("dequeue_to_present_return") or {}).get("p95"),
-                pacing=pacing_metrics(capture, submissions, spatial),
+                pacing=pacing_metrics(capture, submissions, spatial, result.get("processing_cap", 30)),
                 accepted_per_readback=accepted / readback if readback and accepted is not None else None,
                 display_wh=capture.get("display_wh") if spatial else presenter.get("initial_client_wh"),
                 inference_wh=None if spatial else result.get("inference_wh", result.get("resolution_wh")),

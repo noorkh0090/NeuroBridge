@@ -515,10 +515,12 @@ state protects ownership even when notifications coalesce. Native capture
 drains at most two surfaces, releasing the older one before admission.
 
 With `--phase-pacing`, native QPC dequeue times rounded to nanoseconds
-relative to measurement start define 30 absolute bins per second.
+relative to measurement start define 30, 45 or 60 absolute bins per second.
 Allow one attempt per bin and at least half a period between attempts.
 Missed bins expire. The first eligible newest surface wins. Empty attempts
-never create a backlog. This average limit permits intervals below 33.33 ms.
+never create a backlog. This average limit permits intervals below the nominal
+33.33, 22.22 or 16.67 ms respectively. Explicit zero removes the timer gate.
+Demand, bounded slots and presentation backpressure remain active in overlap mode.
 It governs attempts, not spacing between presentation returns.
 
 Detail removes the second host pacing delay only in this mode. Demand
@@ -528,6 +530,21 @@ The acknowledgement does not signal the input event, so in this blocked
 state the consumer waits on the event for up to 1 ms instead of 10 ms.
 Other waits and cancellation remain unchanged. No predictive grant while
 inference owns the slot. Spatial still checks foreground and DXGI capacity.
+
+### Phase 51 freshness
+
+The menu and performance matrix add `--fresh-input` to Detail overlap.
+While holding the input mutex, compare monotonic acquisition time with native
+dequeue. Acknowledge and discard frames older than 20 ms before copying into
+a free slot. Preserve the last accepted pixels for duplicate comparison.
+This leaves roughly 25 ms of the 45 ms target for remaining work. The gate
+does not cancel submitted requests or change retirement order. It can discard
+usable inputs. Recheck useful throughput and readback efficiency.
+
+For the performance matrix the owned fixture uses a high-resolution waitable
+timer and skips missed ticks. It records QPC after each successful GDI paint
+and flush, then writes its bounded trace on shutdown. Count paint returns
+inside the native measurement window independently of WGC and Present.
 
 ### Phase 50 demand overlap
 
@@ -563,7 +580,7 @@ opportunity time is dequeue, slightly earlier than the demand check.
 ### Experimental 720p NPU Detail
 
 Only the prediction branch uses an area-reduced 640x360 copy. The original
-1280x720 BGR frame stays in its Q1 slot. BT.601 studio-range Y feeds the
+1280x720 BGR frame stays in its own slot. BT.601 studio-range Y feeds the
 pinned LATENCY request on NPU. At terminal completion subtract linearly
 expanded input Y from the 1280x720 prediction. Convert the normalized
 residual to full-range codes at quarter gain, round to nearest even, clamp
@@ -576,7 +593,7 @@ blends and sends 720p to the native uploader. Moving that blend to a shader
 would require synchronizing original GPU surfaces with later luma results.
 
 Detail enables the existing one-grant early mailbox and direct BGR.
-The consumer requests a surface only after Q1, pacing and presenter checks.
+The original Q1 consumer requests a surface after pacing and presenter checks.
 External early capture discards setup frames and drains obsolete surfaces
 before checking the grant. The writer clears demand at publication under
 the mutex. The reader compares the packed payload with the retired slot

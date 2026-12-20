@@ -11,7 +11,10 @@ monitor or 1080p. Experimental NPU Detail enhances the original 720p frame
 before GPU scaling. After controlled qualification, use [nb benchmark](docs/USAGE.md#external-game-mode)
 to compare both paths. Hardware utilization alone is not a benefit. Full-input
 2x ESPCN remains a legacy experiment. See the [recovered sessions](docs/BENCHMARKS.md#silksong-recovery).
-No new mode has passed live qualification.
+Choose **3 Balanced Q1** or **4 Performance Q2** for Detail. Run
+`nb benchmark --performance` for the [controlled seven-case comparison](docs/USAGE.md#performance-matrix).
+The previous Q2 recorded 29.2 useful submissions/s at cap 30 in one
+controlled trial. The new freshness policy and higher rates await measurement.
 
 - [Usage](docs/USAGE.md) covers environment checks, commands, options, and troubleshooting.
 - [Architecture](docs/ARCHITECTURE.md) explains the CNN, inference queues, and timing.
@@ -19,7 +22,7 @@ No new mode has passed live qualification.
 - [Engineering audit](docs/CODE_AUDIT.md) records confirmed defects, regressions, and open issues.
 
 Start with the [selected-window usage instructions](docs/USAGE.md#upscale-a-selected-window).
-The [spatial launcher](docs/USAGE.md#external-game-mode) has passed offline checks only.
+Controlled results do not establish a benefit in games.
 See the [first manual trial checklist](docs/GAMING_TESTS.md#first-manual-trial) before use.
 
 Timestamped JSON files in [results/](results/) are tracked in Git for external review.

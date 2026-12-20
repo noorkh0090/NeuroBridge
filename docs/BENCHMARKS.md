@@ -1,5 +1,42 @@
 # Benchmarks
 
+## Phase 51 tail latency
+
+The [Phase 50 comparison](../results/comparison_20261220T114636.629766Z/)
+preceded the new freshness check. The [tail analysis](../results/native_runtime/detail_tail_20261220T115504.501200Z.json)
+joins submitted markers and matching QPC dequeues, including drain for age
+and only in-window returns for useful rate. Percentiles use nearest rank.
+
+| Detail cap 30 | Useful/s | Mean / p95 age ms | Input mailbox p95 ms |
+|---|---:|---:|---:|
+| Reference Q1 | 20.9 | 29.56 / 32.21 | 0.15 |
+| Overlap Q1 | 23.8 | 28.98 / 31.46 | 0.14 |
+| Overlap Q2 | 29.2 | 30.54 / 44.37 | 12.82 |
+
+Q2 had 38 submissions with two occupied slots. The slowest 15 averaged
+14.52 ms waiting for input acquisition and 3.65 ms from ready to output
+acknowledgement. Across Q2, request p95 was 17.28 ms, callback-to-retirement
+p95 1.06 ms and GPU staging Map p95 1.64 ms. Map is aggregate only.
+Queue residence dominates the observed tail difference. The trace cannot
+assign all waiting to presenter contention. Of 13 returns over 45 ms, nine
+were already over 20 ms old at acquisition. Twelve inputs crossed that
+threshold, including three within budget. Median acquisition-to-return
+was 22.87 ms. The new gate trades possible drops for avoiding late work.
+
+Q2 averaged 15.58 ms request time, 12.79% system CPU, 37.94% busiest
+process NPU engine and 2.33/2.39% capture/presenter GPU engines. Sampled
+Python peak was 471,420,928 bytes. Interval SD was 10.73 ms. Admission used
+292 of 296 readbacks with no replacements. Both samples matched exactly.
+Session package power averaged 15.27 W. Matched-window estimates were
+0.528 J/submission or 1.89 submissions/s per watt. These counters cannot
+establish available compute capacity or isolate inference energy.
+
+The [new matrix](USAGE.md#performance-matrix) has no live results yet.
+Targets are 28/40/50 useful submissions/s at caps 30/45/60 respectively,
+mean age below 35 ms, p95 below 45 ms, replacements below 5% and exact
+sampled pixels. Compare against source delivery, jitter, energy and memory.
+Uncapped is exploratory. One fixed-order run cannot establish repeatability.
+
 ## Phase 50 demand audit
 
 Reprocessing the [four Phase 49 cases](../results/comparison_20261220T113227.722849Z/)

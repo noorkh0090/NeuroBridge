@@ -25,6 +25,7 @@ HELP = """nb         Select a visible window and start a session
 nb benchmark  Compare Spatial and experimental NPU Detail on one 720p window
 nb benchmark --pacing  Compare strict and average cap 30 for each mode
 nb benchmark --overlap  Owned 720p fixture, Detail Phase Q1 vs earlier demand Q1/Q2
+nb benchmark --performance  Controlled 120 Hz throughput and 60 Hz practical comparison
 nb list    List windows without capture
 nb check   Check runtime dependencies and Release files
 nb build   Configure and build Release targets
@@ -137,7 +138,7 @@ def configure(hwnd, size):
     print("Legacy research only | ESPCN fixed 2x | NPU")
     print("1 Standard   Experimental: 2 Fused Color  3 Direct BGR  4 Combined")
     preset = list(PRESETS)[int(choose("Mode", ("1", "2", "3", "4"))) - 1]
-    cap = choose("FPS 30/45/0 (uncapped)", ("30", "45", "0"))
+    cap = choose("FPS 30/45/60/0 (uncapped)", ("30", "45", "60", "0"))
     depth = choose("Queue 1/2", ("1", "2"))
     duration = choose("Seconds 10/30/60/c (continuous)", ("10", "30", "60", "c"))
     stats = choose("Detailed stats y/n", ("y", "n"))
@@ -165,27 +166,34 @@ def game(live, row):
     if final[0] <= size[0] or final[1] <= size[1]:
         mode = "1"
     else:
-        print("1 Native / Bypass   2 Spatial GPU   3 NPU Detail (experimental, 720p only)   4 Advanced")
-        mode = choose("Mode", ("2", "1", "3", "4"))
+        print("1 Native / Bypass   2 Spatial GPU   3 NPU Detail Balanced Q1   4 NPU Detail Performance Q2   5 Advanced")
+        mode = choose("Mode", ("2", "1", "3", "4", "5"))
     if mode == "1":
         print(f"Native {dims(size)} | No capture, scaling, queue, cap or presentation.")
         return None
-    if mode == "3" and size != (1280, 720):
+    if mode in ("3", "4") and size != (1280, 720):
         raise ValueError("NPU Detail requires 1280x720. No native fractional NPU model or fallback.")
-    if mode == "4" and size not in live.FUSED_SIZES:
+    if mode == "5" and size not in live.FUSED_SIZES:
         raise ValueError("Legacy research in nb supports only 1280x720 and 1600x900.")
     inspect_source(live, row)
-    if mode == "4":
+    if mode == "5":
         print(f"Legacy inference {dims(size)} | reconstruction {dims(size, 2)} | display {dims(final)}")
         return configure(hwnd, size)
-    if mode == "3":
-        print("Experimental NPU detail | inference 640x360 | blend 1280x720 | DXGI", dims(final), "| Q1")
+    depth = 2 if mode == "4" else 1
+    if mode in ("3", "4"):
+        print("NPU Detail | inference 640x360 | blend 1280x720 | DXGI", dims(final), f"| Q{depth}")
     else:
         print(f"D3D11/DXGI stretch | GPU copy {dims(size)} | inference none | reconstruction none | "
               f"display {dims(final)} | Q1")
-    cap = choose("Cap 30/45", ("30", "45"))
+    cap = choose("Cap 30/45/60/0 (uncapped research)", ("30", "45", "60", "0"))
     duration = choose("Seconds 10/30/60/c (continuous)", ("10", "30", "60", "c"))
-    return trial_args(row, "detail" if mode == "3" else "spatial", cap, duration)
+    if mode == "2":
+        return trial_args(row, "spatial", cap, duration)
+    return trial_args(row, "detail", cap, duration) + detail_options(depth)
+
+
+def detail_options(depth):
+    return ["--phase-pacing", "--overlap-demand", "--queue-depth", str(depth), "--fresh-input"]
 
 
 def trial_args(row, mode, cap="30", duration="10"):
@@ -193,10 +201,12 @@ def trial_args(row, mode, cap="30", duration="10"):
             "--processing-cap", cap, "--stats"] + (["--continuous"] if duration == "c" else ["--seconds", duration])
 
 
-def overlap_benchmark(live, root=ROOT / "results"):
+def overlap_benchmark(live, root=ROOT / "results", trial=None):
     binaries(False)
+    source_rate = trial["source_hz"] if trial else 60
+    logging = ["--paint-log", "--output-dir", str(root / "source")] if trial else []
     source = subprocess.Popen([str(RELEASE / "native_window_capture.exe"), "--fixture-source",
-                               "--width", "1280", "--height", "720", "--fps", "60", "--seconds", "150"])
+                               "--width", "1280", "--height", "720", "--fps", str(source_rate), "--seconds", "90" if trial else "150", *logging])
     hwnd = None
     try:
         deadline = monotonic() + 12
@@ -205,7 +215,7 @@ def overlap_benchmark(live, root=ROOT / "results"):
                 if pid == source.pid and title == "NeuroBridge capture test":
                     hwnd = handle
                     row = (hwnd, pid, title, client_size(hwnd))
-                    return compare(live, root, row, fixture=source)
+                    return compare(live, root, row, fixture=source, trial=trial)
             sleep(0.1)
         raise RuntimeError(f"Controlled fixture unavailable (exit {source.poll()}).")
     finally:
@@ -220,6 +230,8 @@ def overlap_benchmark(live, root=ROOT / "results"):
             except subprocess.TimeoutExpired:
                 source.terminate()
                 source.wait(timeout=3)
+        if trial and source.returncode and sys.exc_info()[0] is None:
+            raise RuntimeError(f"Controlled source stopped with exit {source.returncode}.")
 
 
 def benchmark(live, root=ROOT / "results", pacing=False):
@@ -234,14 +246,17 @@ def benchmark(live, root=ROOT / "results", pacing=False):
     return compare(live, root, rows[int(value)-1], pacing)
 
 
-def compare(live, root, row, pacing=False, fixture=None):
+def compare(live, root, row, pacing=False, fixture=None, trial=None):
     if row[3] != (1280, 720):
         raise ValueError("Matched comparison requires a 1280x720 client.")
     monitor = client_size(row[0], monitor=True)
     if not monitor or output_size(row[3], monitor) != (1920, 1080):
         raise ValueError("Comparison requires a monitor supporting 1920x1080 output.")
     binaries(False)
-    if fixture:
+    cap = trial["cap"] if trial else 30
+    if trial:
+        print("Controlled", trial)
+    elif fixture:
         print("Controlled Detail Phase | baseline Q1 then overlap Q1 and Q2 | 30/s | 10s each")
     else:
         print("Spatial then experimental NPU Detail | 720p -> 1080p | Q1 cap 30 | 10s each")
@@ -255,7 +270,7 @@ def compare(live, root, row, pacing=False, fixture=None):
     folder.mkdir(parents=True)
     path = folder / "comparison.json"
     report = dict(started_utc=now.isoformat(), source_wh=row[3], display_wh=[1920, 1080],
-                  cap=30, queue_depth=None if fixture else 1, seconds=10, status="incomplete", cases=[])
+                  cap=cap, queue_depth=None if fixture else 1, seconds=10, status="incomplete", cases=[])
 
     def save():
         tmp = path.with_suffix(".tmp")
@@ -268,6 +283,8 @@ def compare(live, root, row, pacing=False, fixture=None):
         cases = [(m, p, 1, False) for m in ("spatial", "detail") for p in policies]
         if fixture:
             cases = [("detail", "phase", 1, False), ("detail", "phase", 1, True), ("detail", "phase", 2, True)]
+        if trial:
+            cases = [(trial["mode"], "phase" if cap else "uncapped", trial["depth"], trial["mode"]=="detail")]
         for mode, policy, depth, overlap in cases:
             if report["cases"]:
                 print("25 second cooldown. Keep the source active.", flush=True)
@@ -290,11 +307,14 @@ def compare(live, root, row, pacing=False, fixture=None):
                 options += ["--queue-depth", str(depth)]
                 if overlap:
                     options.append("--overlap-demand")
+            if trial:
+                dest = folder / "session"
+                options = detail_options(depth) if overlap else ["--phase-pacing"]
             case = dict(mode=mode, policy=policy, queue_depth=depth, overlap_demand=overlap, status="incomplete")
             report["cases"].append(case)
             save()
             try:
-                code = live.main(trial_args(row, mode) + options + ["--output-dir", str(dest)], selected_owner=row[1])
+                code = live.main(trial_args(row, mode, str(cap)) + options + ["--output-dir", str(dest)], selected_owner=row[1])
                 case["exit_code"] = code
             finally:
                 files = list(dest.glob("external_window_*/metrics.json"))
@@ -306,7 +326,7 @@ def compare(live, root, row, pacing=False, fixture=None):
                     case["record"] = files[0].relative_to(folder).as_posix()
                     for key in ("status", "thermal_screen", "session", "execution_devices", "verification",
                                 "scaling", "postprocessing", "compilation_ms", "warmup_ms", "presentation",
-                                "model_sha256", "processing_cap", "drop_breakdown", "error"):
+                                "model_sha256", "processing_cap", "input_age_limit_ms", "drop_breakdown", "error"):
                         if key in data:
                             case[key] = data[key]
                 else:
@@ -325,6 +345,78 @@ def compare(live, root, row, pacing=False, fixture=None):
         return 0
     except KeyboardInterrupt:
         report["status"] = "interrupted"
+        raise
+    finally:
+        save()
+
+
+def performance_plan():
+    for cap in (30, 45, 60, 0):
+        yield dict(category="throughput", source_hz=120, mode="detail", depth=2, cap=cap)
+    for mode, depth in (("spatial", 1), ("detail", 1), ("detail", 2)):
+        yield dict(category="practical", source_hz=60, mode=mode, depth=depth, cap=30)
+
+
+def collect_case(folder, trial):
+    reports = list(folder.glob("comparison_*/comparison.json"))
+    if not reports:
+        return
+    record = json.loads(reports[0].read_text(encoding="utf8"))
+    if not record["cases"]:
+        return
+    trial.update(record["cases"][0])
+    session = trial.get("session") or {}
+    trial["wgc_fps"] = session.get("capture_fps")
+    trial["paint_fps"] = None
+    if "record" not in trial:
+        return
+    raw = reports[0].parent / trial["record"]
+    trial["record"] = raw.relative_to(folder.parent).as_posix()
+    logs = list((folder/"source").glob("window_capture_*.json"))
+    captures = list(raw.parent.glob("window_capture_*.json"))
+    if len(logs) == len(captures) == 1 and session.get("elapsed_s"):
+        paints = json.loads(logs[0].read_text())["paint_return_qpc_s"]
+        start = json.loads(captures[0].read_text())["measurement_start_qpc_seconds"]
+        seconds = session["elapsed_s"]
+        trial["paint_fps"] = sum(start <= t < start+seconds for t in paints)/seconds
+
+
+def performance(live, root=ROOT / "results"):
+    now = datetime.now(UTC)
+    folder = root / f"performance_{now:%Y%m%dT%H%M%S.%fZ}"
+    folder.mkdir(parents=True)
+    path = folder / "comparison.json"
+    report = dict(status="incomplete", started_utc=now.isoformat(), seconds=10,
+                  source_wh=[1280,720], display_wh=[1920,1080], cases=[])
+    print("Performance report:", path, flush=True)
+
+    def save():
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(report, indent=2, allow_nan=False)+"\n", encoding="utf8")
+        tmp.replace(path)
+
+    try:
+        for index, trial in enumerate(performance_plan()):
+            if index:
+                print("25 second cooldown. Ctrl+C cancels.", flush=True)
+                sleep(25)
+            dest = folder / f"{index+1}_{trial['category']}"
+            report["cases"].append(trial)
+            save()
+            try:
+                code = overlap_benchmark(live, dest, trial)
+            finally:
+                collect_case(dest, trial)
+                save()
+            if code or trial.get("status") != "completed" or not trial.get("paint_fps"):
+                return code or 1
+        report["status"] = "completed"
+        return 0
+    except KeyboardInterrupt:
+        report["status"] = "interrupted"
+        raise
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        report["error"] = str(error)
         raise
     finally:
         save()
@@ -370,6 +462,8 @@ def main(argv):
             print(HELP)
         elif argv == ["build"]:
             build()
+        elif argv == ["benchmark", "--performance"]:
+            return performance(import_module("08_live_upscaling"))
         elif argv == ["benchmark", "--overlap"]:
             return overlap_benchmark(import_module("08_live_upscaling"))
         elif argv in (["benchmark"], ["benchmark", "--pacing"]):

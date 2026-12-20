@@ -404,14 +404,16 @@ comparing. The launcher does not change display settings. Native-size clients
 bypass automatically. Unsupported clients are rejected without resizing.
 
 1. Native exits without opening capture, inference or a presenter.
-2. Spatial defaults to 30/s, depth one and 10 seconds. Choose 45/s or a
-   different duration if qualified. D3D11 copies the client on GPU and
+2. Spatial defaults to 30/s, depth one and 10 seconds. D3D11 copies the client on GPU and
    DXGI scales for presentation. No NPU or host image readback.
-3. Experimental NPU Detail requires a 1280x720 client. It predicts luma
+3. NPU Detail Balanced Q1 requires a 1280x720 client. It predicts luma
    from a 640x360 copy and blends a limited correction into the original
-   720p image. DXGI performs the final stretch. Menu Q1, 30 or 45/s, early
-   admission and direct BGR are fixed constraints. No inference fallback.
-4. Advanced retains legacy NPU research on 1280x720 or 1600x900 only.
+   720p image. DXGI performs the final stretch.
+4. Performance Q2 overlaps two independent requests. Both Detail choices use
+   phase pacing, early demand, direct BGR and the experimental 20 ms freshness
+   check. Neither permits inference fallback. Choose 30, 45, 60 or explicit
+   0 for uncapped research. Spatial offers the same rates with strict spacing.
+5. Advanced retains legacy NPU research on 1280x720 or 1600x900 only.
    Confirm the full internal 2x workspace before proceeding. Standard, fused
    color, direct BGR and combined remain selectable. Early admission is opt-in.
 
@@ -438,6 +440,29 @@ links to local raw records. Inspect status, sample coverage, thermal labels,
 display dimensions and verification before comparing. No automatic retries.
 Native bypass has no instrumented pipeline. Measure game frame times independently.
 
+### Performance matrix
+
+With the Release build current, run one command from the repository root.
+
+~~~powershell
+.\nb.cmd benchmark --performance
+~~~
+
+Keep a 1080p-capable primary monitor and the automatically created fixture
+in focus. The launcher closes each source before the 25-second cooldown.
+Budget at least 220 seconds plus setup. Ctrl+Alt+F10 stops capture and
+Ctrl+C cancels the sequence. Failures stop the run without retries.
+
+* Throughput requests a 120 Hz fixture, with Q2 at 30, 45, 60 and uncapped.
+* Practical requests 60 Hz with Spatial, Balanced and Performance all
+  phase-paced at cap 30. All cases use 720p input, 1080p presentation
+  and ten seconds of measurement. No game is launched.
+
+Inspect `results/performance_*/comparison.json`. Compare requested Hz,
+successful fixture paint returns per second and WGC dequeues per second
+separately. A source or compositor shortfall can hide runtime capacity.
+Use the linked per-case records for verification and incomplete cases.
+
 ### Controlled overlap benchmark
 
 Build with `.\nb.cmd build` after updating. From the repository root run
@@ -457,7 +482,8 @@ failed verification or incomplete case ends the comparison without retry.
 Read `results/comparison_*/comparison.json` and linked session records.
 The experimental runtime flags are `--detail --phase-pacing --processing-cap 30
 --overlap-demand --queue-depth 2`. Omit the last option and value for Q1.
-Existing menu, Strict and Phase benchmark defaults are unchanged.
+This historical comparison retains the 50 ms input limit. Add `--fresh-input`
+to a standalone overlap command to reproduce the new menu limit.
 
 ### Phase pacing
 
@@ -497,7 +523,7 @@ The game presenter caps display independently.
 | `--window-title` | Unique case-insensitive title from the list. No substring selection. Enables the separate borderless output and Release paths. |
 | `--input-resolution` | Required client size, 640x360, 960x540, 1280x720 or 1600x900. Alias for `--size`. |
 | `--output-resolution` | Optional assertion of 1280x720, 1920x1080, 2560x1440 or 3200x1800 respectively. Never changes the model scale. |
-| `--processing-cap` | 0 (default uncapped), 30 or 45 NPU admissions/s. |
+| `--processing-cap` | 0 (legacy default uncapped), 30, 45 or 60. Spatial and Detail require an explicit rate. |
 | `--queue-depth` | 1 by default, or 2. |
 | `--seconds` | 2 to 60. Omit for continuous operation. |
 | `--fused-color` | Opt in to the AVX2/FMA3 reconstruction DLL. |

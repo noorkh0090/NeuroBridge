@@ -28,7 +28,7 @@ class LauncherTests(unittest.TestCase):
         selection.identity.return_value = 10
         selection.source_geometry.return_value = (1280, 720), (1282, 759), (1, 38, 1280, 720)
         runtime.main.return_value = 0
-        answers = ["r", "0", "invalid", "2", "5", "", "", "", "y", "q"]
+        answers = ["r", "0", "invalid", "2", "6", "", "", "", "y", "q"]
         with patch.object(nb, "client_size", side_effect=lambda h, monitor=False: (1920,1080) if monitor else (1280,720)), patch.object(nb, "binaries"), \
                 patch("builtins.input", side_effect=answers):
             self.assertEqual(nb.menu(runtime), 0)
@@ -144,14 +144,14 @@ class LauncherTests(unittest.TestCase):
         with patch.object(nb, "client_size", return_value=(1920,1080)), patch.object(nb, "inspect_source"), \
                 patch("builtins.input", side_effect=["3", "", ""]):
             args = nb.game(live, row)
-        self.assertEqual(args, nb.trial_args(row, "detail"))
+        self.assertEqual(args, nb.trial_args(row, "detail") + nb.detail_options(1))
         with TemporaryDirectory() as tmp, patch.object(live, "execute") as execute, patch.object(Path, "is_file", return_value=True):
             execute.side_effect = lambda a,d,s,r: r.update(status="completed")
             self.assertEqual(live.main(args + ["--output-dir", tmp], selected_owner=2), 0)
             parsed = execute.call_args.args[0]
             self.assertTrue(parsed.early_admission and parsed.direct_bgr and parsed.detail)
             self.assertEqual((parsed.mode, parsed.queue_depth, parsed.size), ("npu", 1, (1280,720)))
-            for bad in (["--queue-depth","2"], ["--spatial"], ["--fused-color"], ["--processing-cap","0"]):
+            for bad in (["--queue-depth","3"], ["--spatial"], ["--fused-color"], ["--processing-cap","50"]):
                 with self.assertRaises(SystemExit):
                     live.main(args + bad, selected_owner=2)
 
@@ -211,13 +211,13 @@ class LauncherTests(unittest.TestCase):
                 self.assertEqual(live.main(args, selected_owner=9), 0)
                 self.assertTrue(execute.call_args.args[0].phase_pacing)
                 with self.assertRaises(SystemExit):
-                    live.main(args + ["--processing-cap", "45"], selected_owner=9)
+                    live.main(args + ["--processing-cap", "46"], selected_owner=9)
         capture = dict(capture_sequence_count=4, opportunities=[
             [1,0,"submitted",1000000], [2,17000000,"pacing",0],
             [3,34000000,"capacity",0], [4,68000000,"submitted",69000000]])
         stats = pacing_metrics(capture, [], True)
         self.assertEqual(stats["mean_interval_ms"], 68)
-        self.assertEqual(stats["occupied_30hz_bins_without_attempt"], 1)
+        self.assertEqual(stats["occupied_bins_without_attempt"], 1)
         capture["capture_sequence_count"] += 1
         self.assertIsNone(pacing_metrics(capture, [], True)["mean_interval_ms"])
 
@@ -314,6 +314,87 @@ class LauncherTests(unittest.TestCase):
             execute.side_effect = lambda a,d,s,r: r.update(status="completed")
             self.assertEqual(live.main(commands[-1][:-2]+["--output-dir",tmp], selected_owner=9),0)
             self.assertEqual(execute.call_args.args[0].queue_depth,2)
+
+    def test_performance_matrix(self):
+        fixture = Mock(returncode=0)
+        fixture.poll.return_value = None
+        def run(args,selected_owner):
+            raw = Path(args[-1])/"external_window_test"
+            raw.mkdir(parents=True)
+            (raw/"window_capture_test.json").write_text(json.dumps(dict(measurement_start_qpc_seconds=1)))
+            (raw/"metrics.json").write_text(json.dumps(dict(status="completed",verification=[{}],
+                session=dict(display_wh=[1920,1080],useful_fps=10,capture_fps=15,elapsed_s=10))))
+            return 0
+        with TemporaryDirectory() as tmp, patch.object(nb,"binaries"), patch.object(nb,"inspect_source"), \
+                patch.object(nb,"client_size",return_value=(1920,1080)), patch.object(nb,"sleep") as wait, \
+                patch.object(live,"main",side_effect=run) as launch:
+            def run_fixture(runtime,dest,trial):
+                (dest/"source").mkdir(parents=True)
+                (dest/"source/window_capture_test.json").write_text(json.dumps(dict(paint_return_qpc_s=[1,2,11])))
+                return nb.compare(runtime,dest,(1,2,"Test",(1280,720)),fixture=fixture,trial=trial)
+            with patch.object(nb,"overlap_benchmark",side_effect=run_fixture):
+                self.assertEqual(nb.performance(live,Path(tmp)),0)
+            self.assertEqual([c.args for c in wait.call_args_list], [(25,)]*6)
+            report=json.loads(next(Path(tmp).glob("performance_*/comparison.json")).read_text())
+            self.assertEqual(report["status"],"completed")
+            self.assertEqual(len(report["cases"]),7)
+            for call,trial in zip(launch.call_args_list,nb.performance_plan()):
+                args=call.args[0]
+                self.assertIn("--"+trial["mode"],args)
+                self.assertEqual(int(args[args.index("--processing-cap")+1]),trial["cap"])
+                if trial["mode"]=="detail":
+                    self.assertEqual(int(args[args.index("--queue-depth")+1]),trial["depth"])
+
+    def test_performance_rates(self):
+        row = (7,9,"Fixture",(1280,720))
+        with TemporaryDirectory() as tmp, patch.object(live,"execute") as execute, patch.object(Path,"is_file",return_value=True), \
+                patch.object(nb,"client_size",return_value=(1920,1080)), patch.object(nb,"inspect_source"):
+            execute.side_effect = lambda a,d,s,r: r.update(status="completed")
+            for mode in ("2","3","4"):
+                for rate in ("0","30","45","60"):
+                    with patch("builtins.input",side_effect=[mode,rate,"10"]):
+                        args = nb.game(live,row)
+                    self.assertEqual(live.main(args+["--output-dir",tmp],selected_owner=9),0)
+                    parsed = execute.call_args.args[0]
+                    self.assertEqual(parsed.processing_cap,int(rate))
+                    self.assertEqual(parsed.queue_depth,2 if mode=="4" else 1)
+                    if mode!="2":
+                        self.assertTrue(parsed.direct_bgr and parsed.early_admission and parsed.overlap_demand
+                                        and parsed.phase_pacing and parsed.fresh_input)
+
+    def test_freshness_before_copy(self):
+        with ExitStack() as stack:
+            mailbox = live.Mailbox(stack,(16,16),True,True,True)
+            mailbox.max_pending_ns = 20_000_000
+            t = live.perf_counter_ns()/1e9
+            live.HEADER.pack_into(mailbox.mapping,0,1,0,1,0,t-.021,t-.002,t+1)
+            with patch.object(live,"copy_pixels") as copy:
+                self.assertTrue(mailbox.read(np.empty_like(mailbox.rgb))[-1])
+                copy.assert_not_called()
+            self.assertEqual(live.HEADER.unpack_from(mailbox.mapping)[1],1)
+
+    def test_performance_partial_and_delivery(self):
+        plan = list(nb.performance_plan())
+        self.assertEqual([r["cap"] for r in plan],[30,45,60,0,30,30,30])
+        self.assertEqual([r["source_hz"] for r in plan],[120]*4+[60]*3)
+        def run(runtime,dest,trial):
+            folder = dest/"comparison_test"
+            raw = folder/"session"
+            raw.mkdir(parents=True)
+            (dest/"source").mkdir()
+            (dest/"source/window_capture_test.json").write_text(json.dumps({"paint_return_qpc_s":[1,2,3,4]}))
+            (raw/"window_capture_test.json").write_text(json.dumps({"measurement_start_qpc_seconds":2}))
+            case = dict(status="completed",record="session/metrics.json",session=dict(elapsed_s=2,capture_fps=0.5))
+            (folder/"comparison.json").write_text(json.dumps(dict(cases=[case])))
+            return 0
+        with TemporaryDirectory() as tmp, patch.object(nb,"overlap_benchmark",side_effect=run), \
+                patch.object(nb,"sleep",side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                nb.performance(live, Path(tmp))
+            report = json.loads(next(Path(tmp).glob("*/comparison.json")).read_text())
+            self.assertEqual(report["status"],"interrupted")
+            self.assertEqual(report["cases"][0]["paint_fps"],1)
+            self.assertEqual(report["cases"][0]["wgc_fps"],0.5)
 
     def test_missing_binaries(self):
         with TemporaryDirectory() as tmp, patch.object(nb, "RELEASE", Path(tmp)):

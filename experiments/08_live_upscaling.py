@@ -91,6 +91,7 @@ class Mailbox:
         self.previous_source = None
         self.grants = rolling()
         self.duplicates = 0
+        self.max_pending_ns = MAX_PENDING_NS
         # Release the exported ndarray before closing its backing map.
         self.rgb = np.ndarray((height, width, 3), dtype=np.uint8, buffer=self.mapping, offset=HEADER.size)
         stack.callback(delattr, self, "rgb")
@@ -133,7 +134,7 @@ class Mailbox:
             valid_paint = paint == 0 if self.general else 0 < paint <= dequeue
             if not valid_paint or not 0 < dequeue <= copied <= now / 1e9:
                 raise RuntimeError("Native frame timestamps are inconsistent with the consumer clock.")
-            stale = now - dequeue_ns > MAX_PENDING_NS or now >= round(deadline * 1e9)
+            stale = now - dequeue_ns > self.max_pending_ns or now >= round(deadline * 1e9)
             transfer = 0
             if not stale:
                 started = perf_counter_ns()
@@ -620,7 +621,7 @@ class Pipeline:
         if cap and self.delay_ms(cap):
             self.reason = "pacing"
             return False
-        if cap and self.presenter:
+        if (cap or self.overlap) and self.presenter:
             self.presenter_available = self.presenter.available()
         blocked = self.presenter_available is False
         if self.scheduler:
@@ -891,7 +892,7 @@ def execute(args, directory, stop, result):
         command = [str(args.capture_exe.resolve()), "--seconds", str(args.seconds),
                    "--output-dir", str(directory.resolve())]
         if args.phase_pacing:
-            command.append("--phase-pacing")
+            command += ["--phase-rate", str(args.processing_cap)]
         if args.spatial:
             command += ["--spatial-cap", str(args.processing_cap)]
         if args.game_mode:
@@ -908,6 +909,9 @@ def execute(args, directory, stop, result):
         mailbox = None if args.mode == "capture" else Mailbox(stack, (width, height), general, early, direct)
         if mailbox:
             mailbox.deduplicate = args.detail
+            if args.fresh_input:
+                mailbox.max_pending_ns = 20_000_000
+            result["input_age_limit_ms"] = mailbox.max_pending_ns / 1e6
             command += ["--live-mailbox", mailbox.name]
             if direct:
                 command.append("--direct-bgr")
@@ -1140,7 +1144,7 @@ def main(argv=None, *, selected_owner=None):
     parser.add_argument("--direct-bgr", action="store_true", help="Use the BGR24-v1 mailbox with a matching capture build.")
     parser.add_argument("--fps", choices=(30, 60), type=int)
     parser.add_argument("--seconds", type=int)
-    parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45), default=0,
+    parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45, 60), default=None,
                         help="Maximum NPU admissions/s (0 for uncapped). Thermal limits always apply.")
     parser.add_argument("--output-dir", type=Path, default=Path("results"))
     parser.add_argument("--presenter-exe", type=Path, help="Enable the native DXGI output window.")
@@ -1152,8 +1156,9 @@ def main(argv=None, *, selected_owner=None):
     selected.add_argument("--window-title", help="Exact title for borderless game mode, ignoring case.")
     selected.add_argument("--select-window", action="store_true", help="Choose a visible window from a local list.")
     selected.add_argument("--window-handle", type=lambda value: int(value, 0), help="Explicit HWND for a known source.")
+    parser.add_argument("--fresh-input", action="store_true", help="Reject Detail inputs over 20 ms old before copying.")
     parser.add_argument("--overlap-demand", action="store_true", help="Pre-grant Detail capture after terminal confirmation.")
-    parser.add_argument("--phase-pacing", action="store_true", help="Average 30/s at native dequeue, not strict spacing.")
+    parser.add_argument("--phase-pacing", action="store_true", help="Average cap at native dequeue. Explicit zero disables pacing.")
     parser.add_argument("--detail", action="store_true", help="Experimental 720p NPU detail plus DXGI stretch.")
     parser.add_argument("--spatial", action="store_true", help="External D3D11/DXGI scaling without inference.")
     parser.add_argument("--stats", action="store_true", help="Print a session summary on exit.")
@@ -1173,20 +1178,26 @@ def main(argv=None, *, selected_owner=None):
         except (OSError, RuntimeError) as error:
             parser.error(str(error))
         return 0
+    if args.processing_cap is None:
+        if args.detail or args.spatial:
+            parser.error("Specify --processing-cap 30, 45, 60 or explicit 0 for uncapped research.")
+        args.processing_cap = 0
+    if args.fresh_input and not args.overlap_demand:
+        parser.error("Fresh input requires overlap demand.")
     if args.overlap_demand and (args.adaptive or not (args.detail and args.phase_pacing)):
         parser.error("Overlap demand requires Detail and phase pacing.")
-    if args.phase_pacing and (not (args.detail or args.spatial) or args.processing_cap != 30):
-        parser.error("Phase pacing requires Spatial or Detail at cap 30.")
+    if args.phase_pacing and not (args.detail or args.spatial):
+        parser.error("Phase pacing requires Spatial or Detail.")
     if args.detail:
         if (not args.game_mode or args.mode != "npu" or args.size != "1280x720" or (args.queue_depth != 1 and not args.overlap_demand)
-                or args.processing_cap not in (30, 45) or args.output_resolution or args.spatial or args.fused_color):
-            parser.error("Detail requires a 1280x720 game, Q1 or experimental overlap Q2, cap 30 or 45 and automatic display size.")
+                or (not args.processing_cap and not args.overlap_demand) or args.output_resolution or args.spatial or args.fused_color):
+            parser.error("Detail requires a 1280x720 game, Q1 or experimental overlap Q2, automatic display size and overlap for uncapped.")
         args.early_admission = args.direct_bgr = True
     if args.spatial:
         if (not args.game_mode or args.mode != "npu" or args.queue_depth != 1 or args.presenter_exe
                 or args.output_resolution or args.fused_color or args.direct_bgr or args.early_admission
-                or args.adaptive or args.processing_cap not in (30, 45)):
-            parser.error("Spatial requires a selected game, Q1, cap 30 or 45 and no inference options.")
+                or args.adaptive):
+            parser.error("Spatial requires a selected game, Q1 and no inference options.")
         args.mode = "capture"
     if args.game_mode:
         if (args.window_title is not None and not args.window_title.strip()) or args.sample_image or args.simulate_present_stall:
@@ -1263,7 +1274,7 @@ def main(argv=None, *, selected_owner=None):
               "seconds": args.seconds, "python": platform.python_version(), "openvino": ov.__version__,
               "opencv": cv2.__version__, "presentation_enabled": bool(args.presenter_exe)}
     result["overlap_demand"] = args.overlap_demand
-    result["pacing_policy"] = "phase" if args.phase_pacing else "strict"
+    result["pacing_policy"] = "uncapped" if not args.processing_cap else "phase" if args.phase_pacing else "strict"
     if args.spatial:
         result.update(mode="spatial", queue_depth=1, presentation_enabled=True, scaling="DXGI stretch")
     elif args.detail:

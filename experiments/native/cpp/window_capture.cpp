@@ -381,15 +381,19 @@ Crop geometry(HWND hwnd, SizeInt32 surface, RECT client) {
 
 #include "output_window.hpp"
 
-// One admission per absolute 30 Hz bin. Empty bins expire, never accrue credit.
-constexpr bool phase_due(int64_t ns, int64_t last) {
+// One admission per absolute rate bin. Empty bins expire, never accrue credit.
+constexpr bool phase_due(int64_t ns, int64_t last, int rate = 30) {
     constexpr int64_t second = 1000000000;
-    return last < 0 || ((ns - last) * 60 >= second &&
-        (ns / second != last / second || ns % second * 30 / second > last % second * 30 / second));
+    return !rate || last < 0 || ((ns - last) * (2 * rate) >= second &&
+        (ns / second != last / second || ns % second * rate / second > last % second * rate / second));
 }
 static_assert(phase_due(0, -1) && !phase_due(33333333, 0) && phase_due(33333334, 0));
 static_assert(!phase_due(34000000, 33000000) && phase_due(51000000, 33000000));
 static_assert(phase_due(1000000000, 900000000) && !phase_due(1020000000, 1000000000));
+
+static_assert(!phase_due(22222222, 0, 45) && phase_due(22222223, 0, 45));
+static_assert(!phase_due(16666666, 0, 60) && phase_due(16666667, 0, 60));
+static_assert(phase_due(1, 0, 0) && !phase_due(1000000001, 999999999, 60));
 
 class Capture {
 public:
@@ -581,7 +585,8 @@ struct Settings {
     bool bgr{};
     int width{640}, height{360}, fps{30}, seconds{3};
     HWND target{};
-    int spatial{};
+    bool spatial{}, paint_log{};
+    int spatial_rate{30}, phase_rate{30};
     bool phase{};
     DWORD target_pid{};
     bool enabled{}, thermal_only{}, lifecycle{}, info{}, fixture_source{}, exit_hotkey{};
@@ -622,7 +627,9 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--width") s.width = integer();
         else if (option == L"--height") s.height = integer();
         else if (option == L"--phase-pacing") s.phase = true;
-        else if (option == L"--spatial-cap") s.spatial = integer();
+        else if (option == L"--spatial-cap") { s.spatial = true; s.spatial_rate = integer(); }
+        else if (option == L"--phase-rate") { s.phase = true; s.phase_rate = integer(); }
+        else if (option == L"--paint-log") s.paint_log = true;
         else if (option == L"--fps") s.fps = integer();
         else if (option == L"--seconds") s.seconds = integer();
         else if (option == L"--output-dir") s.root = next();
@@ -632,10 +639,13 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--stop-event") s.stop_event = next();
         else throw std::runtime_error("Unknown argument.");
     }
-    require(!s.phase || (s.target && (s.spatial == 30 || (!s.spatial && s.early && s.bgr))),
-            "Phase pacing requires Spatial 30 or demand-driven Detail.");
-    require(!s.spatial || (s.target && s.mailbox.empty() && (s.spatial == 30 || s.spatial == 45)),
-            "Spatial mode requires external capture at 30 or 45.");
+    const auto valid = [](int n) { return n == 0 || n == 30 || n == 45 || n == 60; };
+    require(!s.phase || (s.target && valid(s.phase_rate) &&
+            (s.spatial ? s.spatial_rate == s.phase_rate : s.early && s.bgr)),
+            "Phase rate must match Spatial or use demand-driven Detail.");
+    require(!s.spatial || (s.target && s.mailbox.empty() && valid(s.spatial_rate)),
+            "Spatial requires an external client and rate 0, 30, 45 or 60.");
+    require(!s.paint_log || s.fixture_source, "Paint log requires the controlled fixture.");
     require(!s.early || !s.mailbox.empty(), "Early admission requires a live mailbox.");
     require(!s.bgr || !s.mailbox.empty(), "BGR24 v1 requires a live mailbox.");
     require(!s.exit_hotkey || s.target, "Exit hotkey requires an external source.");
@@ -652,7 +662,7 @@ Settings arguments(int argc, wchar_t** argv) {
                 (s.spatial || s.width * s.height <= 1024 * 1024 || (s.width == 1600 && s.height == 900)) &&
                 (!s.fixture_source || (s.width >= 400 && s.height >= 160)),
                 "Unsupported static resolution.");
-    require(s.fps == 30 || s.fps == 60, "Select 30 or 60 FPS.");
+    require(s.fps == 30 || s.fps == 60 || (s.fixture_source && s.fps == 120), "Select 30/60 FPS or 120 for the fixture source.");
     require((s.target && s.seconds == 0) || (s.seconds >= 2 && s.seconds <= (s.fixture_source ? 180 : s.target ? 60 : 6)), "Duration is outside this mode's bounds.");
     require(s.mailbox.empty() || s.target || (s.enabled && !s.lifecycle && s.width == 640 && s.height == 360),
             "The live mailbox requires the fixed 640x360 test window.");
@@ -935,7 +945,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
                 break;
             }
             const auto ns = std::llround((dequeued-begin)*1e9);
-            const bool due = !config.phase || phase_due(ns, last);
+            const bool due = !config.phase || phase_due(ns, last, config.phase_rate);
             if (config.early && ((!measured && config.target) || (measured && (!due || !mailbox->wanted())))) {
                 if (trace && measured) run.record(ns, due ? "no_demand" : "pacing");
                 frame.Close();
@@ -946,7 +956,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             double submit{}, map{}, convert{};
             if (config.spatial) {
                 // No staging texture, host mailbox, or queue of pending surfaces.
-                const auto reason = measured ? capture.blocked(config.target, config.phase ? 0 : config.spatial,
+                const auto reason = measured ? capture.blocked(config.target, config.phase ? 0 : config.spatial_rate,
                                                                dequeued, due) : "setup";
                 if (reason) {
                     if (measured && trace) run.record(ns, reason);
@@ -1060,21 +1070,49 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
     auto next = qpc_seconds();
     auto thermal = next + 1;
     unsigned frame = 0;
+    std::vector<double> paints;
+    winrt::handle tick;
+    if (config.paint_log || config.fps == 120) {
+        tick.attach(CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                          TIMER_MODIFY_STATE | SYNCHRONIZE));
+        require(bool(tick), "Could not create fixture pacing timer.");
+    }
+    if (config.paint_log) paints.reserve(config.fps * config.seconds + 1);
+    bool emergency = false;
     while (!interrupted && IsWindow(fixture.hwnd()) && qpc_seconds() < deadline) {
         MSG message{};
         while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&message);
         const auto now = qpc_seconds();
         if (!IsWindow(fixture.hwnd())) break;
         if (now >= thermal) {
-            if (!sample(pdh).safe()) return 4;
+            if (!sample(pdh).safe()) { emergency = true; break; }
             thermal = now + 1;
         }
         if (now >= next) {
             fixture.draw(++frame);
+            if (config.paint_log) paints.push_back(qpc_seconds());
             next += (std::floor((now - next) * config.fps) + 1) / config.fps;
         }
-        MsgWaitForMultipleObjectsEx(0, nullptr, 2, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+        if (tick) {
+            const auto handle = tick.get();
+            LARGE_INTEGER delay{};
+            delay.QuadPart = -std::max(1LL, std::llround((next - qpc_seconds()) * 1e7));
+            require(SetWaitableTimer(handle, &delay, 0, nullptr, nullptr, FALSE) != 0,
+                    "Could not arm fixture timer.");
+            require(MsgWaitForMultipleObjectsEx(1, &handle, 100, QS_ALLINPUT, MWMO_INPUTAVAILABLE)
+                    != WAIT_FAILED, "Fixture timer wait failed.");
+        } else {
+            MsgWaitForMultipleObjectsEx(0, nullptr, 2, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
+        }
     }
+    if (config.paint_log) {
+        std::ostringstream out;
+        out << std::fixed << std::setprecision(9) << "{\"paint_return_qpc_s\":[";
+        for (size_t i = 0; i < paints.size(); ++i) out << (i ? "," : "") << paints[i];
+        out << "]}\n";
+        write_result(config, out.str());
+    }
+    if (emergency) return 4;
     return interrupted ? 130 : 0;
 }
 
