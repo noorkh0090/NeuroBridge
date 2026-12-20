@@ -84,7 +84,7 @@ struct Mailbox {
 
     enum class Read { busy, empty, frame };
 
-    Read read(Header& header, std::vector<uint8_t>& bgr, double& copied_ms) {
+    Read read(Header& header, std::vector<uint8_t>& bgr, double& copied_ms, double& ack) {
         const auto state = WaitForSingleObject(lock.value, 0);
         if (state == WAIT_TIMEOUT) return Read::busy;
         if (state == WAIT_ABANDONED) ReleaseMutex(lock.value);
@@ -97,6 +97,7 @@ struct Mailbox {
             copied_ms = (qpc() - start) * 1000;
             header.acknowledged = header.sequence;
             std::memcpy(view, &header, sizeof(header));
+            ack = qpc();
         }
         ReleaseMutex(lock.value);
         return fresh ? Read::frame : Read::empty;
@@ -160,7 +161,7 @@ bool marker_valid(const std::vector<uint8_t>& pixels, uint64_t marker) {
 struct Sample {
     uint64_t marker;
     double start, end, deadline, dequeue;
-    double copy, queue, wait, convert, upload, call, output_to_submit, capture_to_submit, age;
+    double copy, queue, wait, convert, upload, call, output_to_submit, capture_to_submit, age, ack, published;
 };
 
 void stats(std::ostream& out, const std::deque<Sample>& samples, double Sample::*member) {
@@ -283,8 +284,8 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
         }
         if (pending && capacity && !IsIconic(window.hwnd) && qpc() >= simulated_until) {
             Header h{};
-            double copied = 0;
-            const auto read = mailbox.read(h, bgr, copied);
+            double copied = 0, ack = 0;
+            const auto read = mailbox.read(h, bgr, copied, ack);
             if (read == Mailbox::Read::empty) pending = false;
             if (read == Mailbox::Read::frame) {
                 pending = false;
@@ -319,7 +320,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                     (copied_at - h.published) * 1000, capacity_ms, (converted - copied_at) * 1000,
                     (submit_start - converted) * 1000, (submit_end - present_start) * 1000,
                     (submit_end - h.output_ready) * 1000, (submit_end - h.dequeue) * 1000,
-                    general ? std::numeric_limits<double>::quiet_NaN() : (submit_end - h.paint) * 1000});
+                    general ? std::numeric_limits<double>::quiet_NaN() : (submit_end - h.paint) * 1000, ack, h.published});
                 if (general && !first_sequence) {
                     first_sequence = h.sequence;
                     first_marker = h.marker;
@@ -428,6 +429,7 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
     for (const auto& s : samples) {
         if (comma) out << ',';
         out << std::setprecision(9) << "{\"marker\":" << s.marker << ",\"dequeue_qpc_s\":" << s.dequeue
+            << ",\"published_qpc_s\":" << s.published << ",\"ack_qpc_s\":" << s.ack
             << ",\"start_qpc_s\":" << s.start
             << ",\"return_qpc_s\":" << s.end << ",\"in_window\":"
             << (s.end < s.deadline ? "true" : "false") << '}';

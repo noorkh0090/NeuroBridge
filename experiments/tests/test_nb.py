@@ -166,7 +166,7 @@ class LauncherTests(unittest.TestCase):
                     mailbox.rgb[-1, -1, 1] = 1
                 t = live.perf_counter_ns()/1e9
                 live.HEADER.pack_into(mailbox.mapping, 0, seq, seq-1, seq, 0, t, t, t+1)
-                result = mailbox.read(frame)
+                result = mailbox.read(np.ones_like(frame) if seq == 2 else frame)
                 self.assertEqual(result is None, seq == 2)
                 self.assertEqual(live.HEADER.unpack_from(mailbox.mapping)[1], seq)
                 self.assertFalse(mailbox.requested)
@@ -250,6 +250,70 @@ class LauncherTests(unittest.TestCase):
                 else:
                     self.assertEqual(len(cases), 1)
                     delay.assert_not_called()
+
+    def test_overlap_retirement(self):
+        slots = [Mock(buffers=live.Detail(np.empty((16,16,3), np.uint8))) for _ in range(2)]
+        mailbox = Mock()
+        pipeline = live.Pipeline(slots, mailbox, 2, size=(32,32))
+        pipeline.overlap = pipeline.phase = True
+        now = live.perf_counter_ns()
+        for i, slot in enumerate(slots):
+            slot.submitted_ns = now
+            slot.completion.ready.is_set.return_value = bool(i)
+            pipeline.active.append((pipeline.free.popleft(), i+1, 0, now, now+10**9, now, now, now, now, now, i+1))
+            slot.buffers.image.fill(i)
+        pipeline.retire()
+        self.assertFalse(pipeline.free)
+        mailbox.request_frame.assert_not_called()
+        slots[0].completion.ready.is_set.return_value = True
+        with patch.object(live, "wait_request", side_effect=[now+2,now+1]), \
+                patch.object(live, "live_postprocess") as post:
+            pipeline.retire()
+            self.assertEqual(post.call_count,2)
+        self.assertEqual(list(pipeline.completed),[1,2])
+        self.assertEqual(list(pipeline.free),slots)
+        self.assertEqual([r[0] for r in pipeline.released],[1,2])
+        self.assertFalse(np.shares_memory(slots[0].buffers.image,slots[1].buffers.image))
+        self.assertFalse(np.shares_memory(slots[0].buffers.output_tensor.data,slots[1].buffers.output_tensor.data))
+        mailbox.request_frame.assert_called_with(True)
+
+    def test_saved_demand(self):
+        from session_report import demand_metrics
+        folder = nb.ROOT / "results/comparison_20261220T113227.722849Z/detail_phase"
+        def read(pattern):
+            return json.loads(next(folder.glob("*/"+pattern)).read_text())
+        report = demand_metrics(read("window_capture*"), read("metrics.json"), read("presentation.json")["submissions"])
+        self.assertEqual(report["matched_readbacks"],205)
+        self.assertEqual(report["no_demand"]["after_ready"],61)
+        self.assertEqual(report["no_demand"]["after_return"],55)
+        self.assertIsNone(report["next_grant_minus_ready_mean_ms"])
+
+    def test_overlap_fixture(self):
+        source = Mock(pid=9)
+        source.poll.return_value = None
+        source.wait.side_effect = [nb.subprocess.TimeoutExpired("fixture",25)]*2 + [0]
+        def run(args, selected_owner):
+            self.assertEqual(selected_owner,9)
+            dest = Path(args[-1])/"external_window_test"
+            dest.mkdir(parents=True)
+            (dest/"metrics.json").write_text(json.dumps(dict(status="completed",verification=[{}],
+                session=dict(display_wh=[1920,1080],useful_fps=10))))
+            return 0
+        with TemporaryDirectory() as tmp, patch.object(nb.subprocess,"Popen",return_value=source), \
+                patch.object(nb,"binaries"), patch.object(nb,"inspect_source"), \
+                patch.object(nb,"client_size",side_effect=lambda h,monitor=False:(1920,1080) if monitor else (1280,720)), \
+                patch.object(live.window_selection,"visible_windows",return_value=[(8,1,"Other"),(2,9,"NeuroBridge capture test")]), \
+                patch.object(live.window_selection,"identity",return_value=9), patch.object(nb.ct,"WinDLL") as user, \
+                patch.object(live,"main",side_effect=run) as main:
+            self.assertEqual(nb.overlap_benchmark(live,Path(tmp)),0)
+            user.return_value.PostMessageW.assert_called_once()
+            commands = [c.args[0] for c in main.call_args_list]
+            self.assertEqual([("--overlap-demand" in c,c[c.index("--queue-depth")+1]) for c in commands],
+                             [(False,"1"),(True,"1"),(True,"2")])
+        with TemporaryDirectory() as tmp, patch.object(live,"execute") as execute, patch.object(Path,"is_file",return_value=True):
+            execute.side_effect = lambda a,d,s,r: r.update(status="completed")
+            self.assertEqual(live.main(commands[-1][:-2]+["--output-dir",tmp], selected_owner=9),0)
+            self.assertEqual(execute.call_args.args[0].queue_depth,2)
 
     def test_missing_binaries(self):
         with TemporaryDirectory() as tmp, patch.object(nb, "RELEASE", Path(tmp)):

@@ -1,5 +1,40 @@
 # Benchmarks
 
+## Phase 50 demand audit
+
+Reprocessing the [four Phase 49 cases](../results/comparison_20261220T113227.722849Z/)
+with `session_report.recover` produced this [offline audit](../results/native_runtime/overlap_audit_20261220T114256.395958Z.json).
+Spatial Strict and Phase delivered 20.9 and 28.8 useful submissions/s.
+Detail Strict and Phase delivered 17.2 and 20.4/s. These are single cases.
+
+Detail Phase recorded 426 dequeues, 98 pacing skips, 123 missing grants
+and 205 readbacks with no replacements. All 205 readback IDs yielded the
+same QPC origin after subtracting native relative time from Python dequeue.
+For each missing grant, compare its dequeue with the preceding readback's
+callback, ready and Present timestamps. 62 preceded callback. **61 were
+after ready**, including three before Present, three within the call and
+55 after return. At least 58 had passed the presenter's copy acknowledgement
+by program order. Waiting for that copy alone cannot explain these losses.
+The archive lacks actual grant, acknowledgement and release timestamps.
+Delayed consumer wakeup, publication and scheduling shares remain unknown.
+Rejected opportunities are not guaranteed additional useful frames.
+
+Detail Phase mean request was 16.940 ms. Mean/p95 software age was
+30.170/32.827 ms, interval population SD 9.679 ms and busiest process NPU
+engine 29.24%. The new [controlled comparison](USAGE.md#controlled-overlap-benchmark)
+is unmeasured. Compare A/B for grant timing and B/C for concurrency.
+Require at least 28 useful submissions/s, mean age below 35 ms, p95 below
+45 ms, fewer than 5% replaced readbacks and exact sampled verification.
+Check output drops, jitter and resource costs too. A single ordered run
+cannot establish repeatability.
+
+Package joules per useful submission estimate mean sampled in-window
+package watts times elapsed seconds divided by useful returns. Require
+at least two readings and positive power throughout the sampled window.
+This is a package proxy subject to counter and sampling error. It cannot
+isolate NPU energy. Working set growth compares first and last in-window
+Python samples. GPU/NPU values are process engine counters, CPU is system-wide.
+
 ## Phase 49 throughput audit
 
 Run `python -B research/experiments/audit_pacing.py` from the root to

@@ -87,7 +87,9 @@ class Mailbox:
         self.mutex = self.handle(stack, create_mutex(None, False, self.name + ".mutex"))
         self.demand = self.handle(stack, create_event(None, True, False, self.name + ".demand")) if early else None
         self.requested = False
-        self.deduplicate = self.has_source = False
+        self.deduplicate = False
+        self.previous_source = None
+        self.grants = rolling()
         self.duplicates = 0
         # Release the exported ndarray before closing its backing map.
         self.rgb = np.ndarray((height, width, 3), dtype=np.uint8, buffer=self.mapping, offset=HEADER.size)
@@ -107,6 +109,8 @@ class Mailbox:
             if not (set_event if wanted else reset_event)(self.demand):
                 raise ct.WinError(ct.get_last_error())
             self.requested = wanted
+            if wanted and self.deduplicate:
+                self.grants.append(perf_counter_ns())
 
     def read(self, destination):
         self.read_block = "input_mutex"
@@ -133,15 +137,16 @@ class Mailbox:
             transfer = 0
             if not stale:
                 started = perf_counter_ns()
-                # Detail mode owns one immutable BGR source until Q1 retirement.
+                # Compare with the last admitted source even when alternating slots.
                 # Compare under the existing mutex before copying or requesting inference.
-                if self.deduplicate and self.has_source and same_pixels(self.rgb, destination):
+                if self.deduplicate and self.previous_source is not None and same_pixels(self.rgb, self.previous_source):
                     self.duplicates += 1
                     struct.pack_into("<Q", self.mapping, 8, sequence)
                     self.read_block = "duplicate"
                     return None
                 copy_pixels(self.rgb, destination, self.direct_bgr)
-                self.has_source = True
+                if self.deduplicate:
+                    self.previous_source = destination
                 transfer = perf_counter_ns() - started
             struct.pack_into("<Q", self.mapping, 8, sequence)
             return marker, round(paint * 1e9), dequeue_ns, round(copied * 1e9), round(deadline * 1e9), now, transfer, stale
@@ -556,7 +561,8 @@ class Pipeline:
         self.scheduler = None
         self.acknowledged_outputs = 0
         self.last_admission = None
-        self.phase = False
+        self.phase = self.overlap = False
+        self.released = rolling()
         self.retried = False
         self.waits = self.pending_wait = None
         self.presenter = presenter
@@ -733,6 +739,10 @@ class Pipeline:
             (slot, marker, paint, dequeue, deadline, acquired,
              copied, pre, prepared, returned, occupied) = self.active.popleft()
             inference_done = wait_request(slot, INFERENCE_TIMEOUT_NS, check)
+            if self.overlap and not drain:
+                # One capture grant into independent input IPC. Slot remains owned
+                # until postprocessing, publication and verification snapshots finish.
+                self.mailbox.request_frame(True)
             self.processed += 1
             self.callback_order.append((inference_done, marker))
             start = perf_counter_ns()
@@ -754,6 +764,8 @@ class Pipeline:
                 np.copyto(output, slot.buffers.pixels)
                 self.reference_ids.append(marker)
             self.free.append(slot)
+            if self.phase:
+                self.released.append((marker, perf_counter_ns()))
 
     def retained_trace(self):
         if self.finished <= HISTORY:
@@ -918,6 +930,7 @@ def execute(args, directory, stop, result):
         pipeline = Pipeline(slots, mailbox, depth, presenter, (width, height)) if mailbox else None
         if pipeline:
             pipeline.phase = args.phase_pacing
+            pipeline.overlap = args.overlap_demand
         result["recheck_expired_deadline"] = args.recheck_expired_deadline
         if args.wait_diagnostics and pipeline:
             pipeline.waits = deque(maxlen=2048)
@@ -932,6 +945,10 @@ def execute(args, directory, stop, result):
         def save_partial():
             if args.detail and mailbox:
                 result["duplicate_frames"] = mailbox.duplicates
+                result["demand_ns"] = list(mailbox.grants)
+                result["slot_release_ns"] = list(pipeline.released)
+                if "frame_trace_ns" not in result:
+                    result.update(frame_trace_fields=FIELDS, frame_trace_ns=pipeline.retained_trace())
             if pipeline and "completed" not in result:
                 result["partial_pipeline"] = dict(accepted=pipeline.admitted, completed=pipeline.finished,
                     expired=pipeline.stale, latency_ms={k: stats(v) for k,v in pipeline.samples.items()})
@@ -1135,6 +1152,7 @@ def main(argv=None, *, selected_owner=None):
     selected.add_argument("--window-title", help="Exact title for borderless game mode, ignoring case.")
     selected.add_argument("--select-window", action="store_true", help="Choose a visible window from a local list.")
     selected.add_argument("--window-handle", type=lambda value: int(value, 0), help="Explicit HWND for a known source.")
+    parser.add_argument("--overlap-demand", action="store_true", help="Pre-grant Detail capture after terminal confirmation.")
     parser.add_argument("--phase-pacing", action="store_true", help="Average 30/s at native dequeue, not strict spacing.")
     parser.add_argument("--detail", action="store_true", help="Experimental 720p NPU detail plus DXGI stretch.")
     parser.add_argument("--spatial", action="store_true", help="External D3D11/DXGI scaling without inference.")
@@ -1155,12 +1173,14 @@ def main(argv=None, *, selected_owner=None):
         except (OSError, RuntimeError) as error:
             parser.error(str(error))
         return 0
+    if args.overlap_demand and (args.adaptive or not (args.detail and args.phase_pacing)):
+        parser.error("Overlap demand requires Detail and phase pacing.")
     if args.phase_pacing and (not (args.detail or args.spatial) or args.processing_cap != 30):
         parser.error("Phase pacing requires Spatial or Detail at cap 30.")
     if args.detail:
-        if (not args.game_mode or args.mode != "npu" or args.size != "1280x720" or args.queue_depth != 1
+        if (not args.game_mode or args.mode != "npu" or args.size != "1280x720" or (args.queue_depth != 1 and not args.overlap_demand)
                 or args.processing_cap not in (30, 45) or args.output_resolution or args.spatial or args.fused_color):
-            parser.error("Detail requires a 1280x720 game, Q1, cap 30 or 45 and automatic display size.")
+            parser.error("Detail requires a 1280x720 game, Q1 or experimental overlap Q2, cap 30 or 45 and automatic display size.")
         args.early_admission = args.direct_bgr = True
     if args.spatial:
         if (not args.game_mode or args.mode != "npu" or args.queue_depth != 1 or args.presenter_exe
@@ -1242,6 +1262,7 @@ def main(argv=None, *, selected_owner=None):
                                    "queue_edge_samples": 120},
               "seconds": args.seconds, "python": platform.python_version(), "openvino": ov.__version__,
               "opencv": cv2.__version__, "presentation_enabled": bool(args.presenter_exe)}
+    result["overlap_demand"] = args.overlap_demand
     result["pacing_policy"] = "phase" if args.phase_pacing else "strict"
     if args.spatial:
         result.update(mode="spatial", queue_depth=1, presentation_enabled=True, scaling="DXGI stretch")

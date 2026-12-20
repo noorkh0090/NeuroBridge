@@ -24,6 +24,7 @@ PRESETS = {
 HELP = """nb         Select a visible window and start a session
 nb benchmark  Compare Spatial and experimental NPU Detail on one 720p window
 nb benchmark --pacing  Compare strict and average cap 30 for each mode
+nb benchmark --overlap  Owned 720p fixture, Detail Phase Q1 vs earlier demand Q1/Q2
 nb list    List windows without capture
 nb check   Check runtime dependencies and Release files
 nb build   Configure and build Release targets
@@ -192,6 +193,35 @@ def trial_args(row, mode, cap="30", duration="10"):
             "--processing-cap", cap, "--stats"] + (["--continuous"] if duration == "c" else ["--seconds", duration])
 
 
+def overlap_benchmark(live, root=ROOT / "results"):
+    binaries(False)
+    source = subprocess.Popen([str(RELEASE / "native_window_capture.exe"), "--fixture-source",
+                               "--width", "1280", "--height", "720", "--fps", "60", "--seconds", "150"])
+    hwnd = None
+    try:
+        deadline = monotonic() + 12
+        while monotonic() < deadline and source.poll() is None:
+            for handle, pid, title in live.window_selection.visible_windows():
+                if pid == source.pid and title == "NeuroBridge capture test":
+                    hwnd = handle
+                    row = (hwnd, pid, title, client_size(hwnd))
+                    return compare(live, root, row, fixture=source)
+            sleep(0.1)
+        raise RuntimeError(f"Controlled fixture unavailable (exit {source.poll()}).")
+    finally:
+        if source.poll() is None:
+            try:
+                if hwnd and live.window_selection.identity(hwnd) == source.pid:
+                    ct.WinDLL("user32").PostMessageW(wt.HWND(hwnd), 0x0010, 0, 0)  # WM_CLOSE
+            except (ValueError, OSError):
+                pass  # Already closing. Wait for the owned process below.
+            try:
+                source.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                source.terminate()
+                source.wait(timeout=3)
+
+
 def benchmark(live, root=ROOT / "results", pacing=False):
     rows = listing(live.window_selection)
     if not rows:
@@ -201,25 +231,31 @@ def benchmark(live, root=ROOT / "results", pacing=False):
         return 130
     if not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= len(rows):
         raise ValueError("Invalid window number.")
-    row = rows[int(value)-1]
+    return compare(live, root, rows[int(value)-1], pacing)
+
+
+def compare(live, root, row, pacing=False, fixture=None):
     if row[3] != (1280, 720):
         raise ValueError("Matched comparison requires a 1280x720 client.")
     monitor = client_size(row[0], monitor=True)
     if not monitor or output_size(row[3], monitor) != (1920, 1080):
         raise ValueError("Comparison requires a monitor supporting 1920x1080 output.")
     binaries(False)
-    print("Spatial then experimental NPU Detail | 720p -> 1080p | Q1 cap 30 | 10s each")
+    if fixture:
+        print("Controlled Detail Phase | baseline Q1 then overlap Q1 and Q2 | 30/s | 10s each")
+    else:
+        print("Spatial then experimental NPU Detail | 720p -> 1080p | Q1 cap 30 | 10s each")
     if pacing:
         print("Four cases: strict then average cap for each mode. Average allows shorter intervals.")
     print("Keep the same scene active. Ctrl+Alt+F10 exits capture. Ctrl+C cancels.")
-    if choose("Start after qualification? n/y", ("n", "y")) != "y":
+    if not fixture and choose("Start after qualification? n/y", ("n", "y")) != "y":
         return 130
     now = datetime.now(UTC)
     folder = root / f"comparison_{now:%Y%m%dT%H%M%S.%fZ}"
     folder.mkdir(parents=True)
     path = folder / "comparison.json"
     report = dict(started_utc=now.isoformat(), source_wh=row[3], display_wh=[1920, 1080],
-                  cap=30, queue_depth=1, seconds=10, status="incomplete", cases=[])
+                  cap=30, queue_depth=None if fixture else 1, seconds=10, status="incomplete", cases=[])
 
     def save():
         tmp = path.with_suffix(".tmp")
@@ -229,16 +265,32 @@ def benchmark(live, root=ROOT / "results", pacing=False):
     print("Comparison:", path)
     try:
         policies = ("strict", "phase") if pacing else ("strict",)
-        for mode, policy in ((m, p) for m in ("spatial", "detail") for p in policies):
+        cases = [(m, p, 1, False) for m in ("spatial", "detail") for p in policies]
+        if fixture:
+            cases = [("detail", "phase", 1, False), ("detail", "phase", 1, True), ("detail", "phase", 2, True)]
+        for mode, policy, depth, overlap in cases:
             if report["cases"]:
                 print("25 second cooldown. Keep the source active.", flush=True)
-                sleep(25)
+                if fixture:
+                    try:
+                        fixture.wait(timeout=25)
+                    except subprocess.TimeoutExpired:
+                        pass  # Successful cooldown with the fixture still running.
+                    else:
+                        raise RuntimeError(f"Fixture stopped during cooldown (exit {fixture.returncode}).")
+                else:
+                    sleep(25)
             inspect_source(live, row)
             if client_size(row[0], monitor=True) != monitor:
                 raise ValueError("Monitor changed. Comparison stopped.")
             dest = folder / (f"{mode}_{policy}" if pacing else mode)
             options = ["--phase-pacing"] if policy == "phase" else []
-            case = dict(mode=mode, policy=policy, status="incomplete")
+            if fixture:
+                dest = folder / (f"overlap_q{depth}" if overlap else "baseline_q1")
+                options += ["--queue-depth", str(depth)]
+                if overlap:
+                    options.append("--overlap-demand")
+            case = dict(mode=mode, policy=policy, queue_depth=depth, overlap_demand=overlap, status="incomplete")
             report["cases"].append(case)
             save()
             try:
@@ -264,7 +316,7 @@ def benchmark(live, root=ROOT / "results", pacing=False):
                         case["session"] = recover(children[0], {"mode": mode})
                 save()
             session = case.get("session", {})
-            if (code or case["status"] != "completed" or not session.get("useful_fps")
+            if (code or (fixture and fixture.poll() is not None) or case["status"] != "completed" or not session.get("useful_fps")
                     or session.get("display_wh") != report["display_wh"]
                     or (mode == "detail" and not case.get("verification"))):
                 print("Comparison incomplete. Inspect the saved case before continuing.")
@@ -318,6 +370,8 @@ def main(argv):
             print(HELP)
         elif argv == ["build"]:
             build()
+        elif argv == ["benchmark", "--overlap"]:
+            return overlap_benchmark(import_module("08_live_upscaling"))
         elif argv in (["benchmark"], ["benchmark", "--pacing"]):
             return benchmark(import_module("08_live_upscaling"), pacing=len(argv) == 2)
         elif argv == ["list"]:

@@ -1,5 +1,6 @@
 """Join bounded runtime records after shutdown, including interrupted sessions."""
 import json
+from bisect import bisect_right
 from collections import Counter
 from statistics import fmean, pstdev
 
@@ -22,6 +23,50 @@ def pacing_metrics(capture, submissions, spatial):
                 interval_count=len(intervals), mean_interval_ms=fmean(intervals) if intervals else None,
                 jitter_std_ms=pstdev(intervals) if len(intervals)>1 else None,
                 intervals_over_50ms=sum(t > 50 for t in intervals) if intervals else None)
+
+
+def demand_metrics(capture, result, submissions):
+    rows = {r[0]: dict(zip(result["frame_trace_fields"], r)) for r in result.get("frame_trace_ns", [])}
+    events = capture.get("opportunities", [])
+    presented = {r["marker"]: r for r in submissions if "marker" in r}
+    grants = result.get("demand_ns", [])
+    releases = dict(result.get("slot_release_ns", []))
+    offsets = {rows[i]["dequeue"]-ns for i, ns, action, _ in events if action == "readback" and i in rows}
+    if len(offsets) != 1:
+        return None
+    origin = offsets.pop()
+    counts = Counter()
+    previous = None
+    delays = []
+    for marker, ns, action, _ in events:
+        t = origin + ns
+        if action == "readback":
+            previous = rows.get(marker)
+            index = bisect_right(grants, t)
+            if previous and index < len(grants):
+                delays.append((grants[index]-previous["ready"])/1e6)
+        elif action == "no_demand":
+            counts["total"] += 1
+            if not previous:
+                counts["unknown"] += 1
+                continue
+            if t < previous["callback"]:
+                counts["before_callback"] += 1
+            elif t < previous["ready"]:
+                counts["callback_to_ready"] += 1
+            else:
+                counts["after_ready"] += 1
+                key = previous["marker"]
+                ret = presented.get(key, {})
+                for field, label in (("start_qpc_s","after_present_start"), ("return_qpc_s","after_return"),
+                                     ("ack_qpc_s","after_ack")):
+                    if field in ret and t >= round(ret[field]*1e9):
+                        counts[label] += 1
+                if key in releases and t >= releases[key]:
+                    counts["after_slot_release"] += 1
+    return dict(no_demand=dict(counts), matched_readbacks=len(rows.keys() & {r[0] for r in events if r[2]=="readback"}),
+                ack_recorded=any("ack_qpc_s" in r for r in submissions), releases_recorded=bool(releases),
+                next_grant_minus_ready_mean_ms=fmean(delays) if delays else None, grant_pairs=len(delays))
 
 
 def recover(directory, result):
@@ -68,7 +113,16 @@ def recover(directory, result):
 
     stages = dict(pipe.get("latency_ms", {}))
     stages.update((capture if spatial else presenter).get("latency_ms", {}))
-    return dict(pacing=pacing_metrics(capture, submissions, spatial),
+    window = [r["values"] for r in samples if end and start <= r.get("monotonic_ns", -1)/1e9 < end]
+    watts = [v.get("package_power_watts") for v in window]
+    memory = [v["process_working_set_bytes"] for v in window if v.get("process_working_set_bytes") is not None]
+    energy = (fmean(watts)*seconds/window_count if window_count and len(watts)>=2
+              and all(w is not None and w>0 for w in watts) else None)
+    return dict(demand=demand_metrics(capture, result, submissions) if not spatial else None,
+                estimated_package_j_per_submission=energy, power_window_samples=len(watts),
+                python_working_set_change_bytes=memory[-1]-memory[0] if len(memory)>=2 else None,
+                software_age_p95_ms=(stages.get("dequeue_to_present_return") or {}).get("p95"),
+                pacing=pacing_metrics(capture, submissions, spatial),
                 accepted_per_readback=accepted / readback if readback and accepted is not None else None,
                 display_wh=capture.get("display_wh") if spatial else presenter.get("initial_client_wh"),
                 inference_wh=None if spatial else result.get("inference_wh", result.get("resolution_wh")),

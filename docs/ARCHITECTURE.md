@@ -529,6 +529,37 @@ state the consumer waits on the event for up to 1 ms instead of 10 ms.
 Other waits and cancellation remain unchanged. No predictive grant while
 inference owns the slot. Spatial still checks foreground and DXGI capacity.
 
+### Phase 50 demand overlap
+
+The original Q1 path sets demand when the consumer finds the input mailbox
+empty after slot and presenter checks. Output readiness precedes publication,
+optional verification copies and slot release. The presenter acknowledges
+after copying to its own storage, before conversion and Present. A missed
+availability check waits on an input event that acknowledgements do not wake.
+
+With `--overlap-demand` the ordered retirement loop grants capture immediately
+after terminal confirmation, before blending or publication. Only the input
+mailbox changes ownership. A manual-reset event represents at most one grant.
+Native publication consumes it under the input mutex. Python keeps its local
+request flag until the publication is consumed, preventing a second grant.
+Admission still checks presenter availability and rejects expired frames.
+The presenter can stall without creating an unbounded input backlog.
+
+Q2 also allows the normal admission loop to request another frame while
+the first request runs. Each request owns separate input, prediction,
+blend and completion storage. Callbacks mark readiness independently.
+Retirement, snapshots and slot release remain ordered. Duplicate comparison
+uses the most recently admitted immutable source across both slots. The
+existing output mailbox keeps the latest publication under contention.
+Check for increased output replacements and retirement waits before adoption.
+
+Timed traces link capture and Python records by marker and QPC dequeue.
+The demand event timestamp is sampled after SetEvent. A negative next-grant
+minus ready interval indicates overlap. Slot release is sampled after recycling.
+For submitted frames the native presenter records publication and the header
+acknowledgement inside its lock. This precedes mutex release. The native
+opportunity time is dequeue, slightly earlier than the demand check.
+
 ### Experimental 720p NPU Detail
 
 Only the prediction branch uses an area-reduced 640x360 copy. The original

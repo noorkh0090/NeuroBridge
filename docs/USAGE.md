@@ -409,7 +409,7 @@ bypass automatically. Unsupported clients are rejected without resizing.
    DXGI scales for presentation. No NPU or host image readback.
 3. Experimental NPU Detail requires a 1280x720 client. It predicts luma
    from a 640x360 copy and blends a limited correction into the original
-   720p image. DXGI performs the final stretch. Q1, 30 or 45/s, early
+   720p image. DXGI performs the final stretch. Menu Q1, 30 or 45/s, early
    admission and direct BGR are fixed constraints. No inference fallback.
 4. Advanced retains legacy NPU research on 1280x720 or 1600x900 only.
    Confirm the full internal 2x workspace before proceeding. Standard, fused
@@ -437,6 +437,27 @@ case and stops on cancellation, failed checks or incomplete runs.
 links to local raw records. Inspect status, sample coverage, thermal labels,
 display dimensions and verification before comparing. No automatic retries.
 Native bypass has no instrumented pipeline. Measure game frame times independently.
+
+### Controlled overlap benchmark
+
+Build with `.\nb.cmd build` after updating. From the repository root run
+
+~~~powershell
+.\nb.cmd benchmark --overlap
+~~~
+
+This starts only the owned 60 Hz fixture, selects its window by PID and
+title, then cleans it up. Use a 1080p-capable primary display and keep
+the source active. Detail Phase runs 720p to 1080p at cap 30 for ten
+seconds per case, with 25 seconds between cases. A uses existing Q1,
+B uses early demand Q1, C uses early demand Q2. Ctrl+Alt+F10 exits
+capture. Ctrl+C cancels including cooldown. A source exit, emergency,
+failed verification or incomplete case ends the comparison without retry.
+
+Read `results/comparison_*/comparison.json` and linked session records.
+The experimental runtime flags are `--detail --phase-pacing --processing-cap 30
+--overlap-demand --queue-depth 2`. Omit the last option and value for Q1.
+Existing menu, Strict and Phase benchmark defaults are unchanged.
 
 ### Phase pacing
 
