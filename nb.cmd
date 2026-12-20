@@ -1,6 +1,10 @@
 @echo off
 setlocal
 pushd "%~dp0" || exit /b 1
+if /i "%~1"=="research56" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase56\suite56.py
+    goto finish
+)
 if /i "%~1"=="research55" (
     ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase55\suite55.py
     goto finish
