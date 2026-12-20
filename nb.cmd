@@ -1,11 +1,16 @@
 @echo off
 setlocal
 pushd "%~dp0" || exit /b 1
+if /i "%~1"=="research54" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase54\suite.py
+    goto finish
+)
 if exist ".venv\Scripts\python.exe" (
     ".venv\Scripts\python.exe" -X utf8 -B experiments\nb.py %*
 ) else (
     python -X utf8 -B experiments\nb.py %*
 )
+:finish
 set "rc=%errorlevel%"
 popd
 exit /b %rc%
