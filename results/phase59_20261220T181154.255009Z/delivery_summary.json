@@ -1,0 +1,18 @@
+[
+ {
+  "precise": false,
+  "mode": "bypass",
+  "paints": 90,
+  "paint_ids": [
+   16,
+   105
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.69092,
+   16.7172,
+   18.9603,
+   33.6668
+  ]
+ }
+]
