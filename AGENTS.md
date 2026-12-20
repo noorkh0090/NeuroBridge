@@ -1,10 +1,11 @@
 # NeuroBridge — Agent Instructions
 
 ## 1. Project Mission
-NeuroBridge is an experimental heterogeneous computing project for practical
-AI acceleration across CPU, GPU, and NPU, initially targeting real-time frame
-interpolation and super-resolution without requiring native game integration.
-Judge success by useful output, image quality, latency, efficiency, reliability and maintenance cost.
+Prioritize net gaming benefit, responsiveness, image quality and energy per useful frame.
+Compare against native bypass under matched conditions. Reduce unnecessary memory traffic
+and avoid saturation. Utilization alone is not success. Cap game display at the smaller
+of the monitor and 1920x1080. Declare all processing sizes and distinguish spatial
+scaling from inference. Keep fixed 2x ESPCN as explicit legacy research.
 All performance and interoperability claims must be validated experimentally.
 
 ## 2. Target Environment

@@ -393,36 +393,42 @@ if (!(Test-Path .venv\Scripts\nb.cmd)) { Set-Content -Encoding ascii .venv\Scrip
 | `nb help` | Show shortcuts |
 | `nb build` | Configure if necessary and build Release capture, presentation and fused color with x64 Visual Studio and CMake |
 | `nb check` | Import dependencies, check executable presence, model digest, SIMD and fused DLL. No inference. |
-| `nb list` | Show local titles, handles, client sizes and estimated outputs without capture |
+| `nb list` | Show local titles, handles, client sizes without capture |
 | `nb` | Select a numbered window, or press R to refresh or Q to quit |
 
 Only start after [controlled qualification](GAMING_TESTS.md#first-manual-trial).
-The client size determines support. Run `nb build` after updating. A decorated
-window can show `Client: 1280x720 | WGC: 1282x759 | Crop: 1280x720 | Output: 2560x1440`.
-If Windows cannot establish the crop, restore the window or use borderless mode.
-The launcher passes the handle and checks its owner again. Duplicate titles
-are allowed. Keep the terminal private. Titles stay out of the session arguments.
+Supported clients are 1024x576, 1280x720, 1360x768, 1366x768, 1600x900 and
+1920x1080. The display fits the current monitor mode within 1920x1080 with
+nearest-pixel aspect rounding. Match the desktop mode to the panel before
+comparing. The launcher does not change display settings. Native-size clients
+bypass automatically. Unsupported clients are rejected without resizing.
 
-Enter selects Standard, 30 FPS, Q1, 10 seconds and detailed stats.
-Options 2–4 enable experimental Fused Color, Direct BGR or both.
-Confirm with Y. Ctrl+Alt+F10 ends capture and returns to the menu.
-Ctrl+C cancels. With detailed stats off, the launcher prints counts only.
-The runtime still saves its usual JSON. Allow 25 seconds between trials.
-An emergency or failed session exits the launcher.
+1. Native exits without opening capture, inference or a presenter.
+2. Spatial defaults to 30/s, depth one and 10 seconds. Choose 45/s or a
+   different duration if qualified. D3D11 copies the client on GPU and
+   DXGI scales for presentation. No NPU or host image readback.
+3. NPU AI reports unavailable for fractional scaling. No automatic fallback.
+4. Advanced retains legacy NPU research on 1280x720 or 1600x900 only.
+   Confirm the full internal 2x workspace before proceeding. Standard, fused
+   color, direct BGR and combined remain selectable. Early admission is opt-in.
+
+Confirm with Y. Ctrl+Alt+F10 ends capture. Ctrl+C interrupts. Allow 25 seconds
+between cases. Window titles stay local. Review the session section of metrics.json
+even on interruption. See [qualification](GAMING_TESTS.md#first-manual-trial).
 
 ## External game mode
 
-This opt-in mode uses the existing live launcher. No game or live NPU trial
-has qualified. Read the [manual prerequisites](GAMING_TESTS.md#first-manual-trial)
-before starting capture. From the repository root with the configured build tree:
+Use the menu above. Equivalent spatial command for the running controlled source:
 
 ~~~powershell
-cmake --build build --config Release --target native_window_capture native_window_present fused_color_test capture_color_test
-python -B experiments/08_live_upscaling.py --list-windows
+python -B experiments/08_live_upscaling.py --window-title "NeuroBridge capture test" --input-resolution 1280x720 --spatial --processing-cap 30 --seconds 10 --stats
 ~~~
 
-Listing only prints local titles. Keep that output private. Use the single
-[trial command](GAMING_TESTS.md#first-manual-trial) with the exact title.
+### Legacy ESPCN research flags
+
+Without `--spatial` the research script keeps the old fixed 2x path.
+The output-resolution assertion refers only to the internal reconstruction.
+The game presenter caps display independently.
 
 | Option | Contract |
 | --- | --- |

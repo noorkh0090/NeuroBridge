@@ -478,6 +478,35 @@ independent of NPU requests.
 
 ## Selected-window prototype
 
+### Game paths
+
+`nb` compares the selected client with its monitor's current pixel mode,
+capped at 1920x1080. Native exits before WGC or device setup. Spatial
+uses a single D3D11 device in the capture worker. It drains at most the
+two WGC pool entries, closes superseded surfaces, checks the cap and
+nonblocking Q1 swap-chain availability, then copies the client box into
+a source-sized BGRA back buffer. DXGI stretch scales to the centered
+output rectangle. Present uses DO_NOT_WAIT. No application host readback,
+color conversion, pixel IPC or inference is required. This still costs
+GPU bandwidth and composition work. Filter quality and net savings require
+live validation. The Python supervisor retains cancellation and monitoring.
+
+The opt-in legacy early-admission path similarly coalesces the bounded
+batch before readback. Its consumer demand signal can race with subsequent
+work, so it cannot guarantee every publication is used. Standard legacy
+capture still reads back before mailbox replacement. Neither changes the
+inference slot ownership contract.
+
+The pinned luminance graph has three convolutions (64, 32, 4 channels),
+two Tanh activations, block-2 DepthToSpace and clipping. Offline OpenVINO
+reshape of the six game inputs in ascending order yielded 2048x1152,
+2560x1440, 2720x1536, 2732x1536, 3200x1800 and 3840x2160. None fits
+the game output budget. Changing the input shape cannot select a fractional
+scale. Advanced explicitly exposes the original oversized reconstruction
+for research only. No fractional AI path is qualified.
+
+### Shared selection and legacy NPU pipeline
+
 The interactive launcher lists eligible, visible titled windows. It
 waits for an explicit choice before opening a graphics capture item.
 The launcher probes the selected HWND's client and WGC dimensions. The
@@ -530,8 +559,9 @@ through experiment 07. Input size is checked before model allocation.
 Only title mode passes a source HWND to the presenter. The nonactivating
 topmost popup follows source foreground visibility. It uses Windows
 [layered window hit testing](https://learn.microsoft.com/en-us/windows/win32/winmsg/window-features#layered-windows)
-without hooks or input forwarding. The rectangle fits whole 16-by-9 units
-on the source monitor at startup. DXGI stretches the fixed 2x backbuffer to
+without hooks or input forwarding. The rectangle fits the source aspect
+to the nearest pixel inside the monitor and 1080p limits at startup.
+In the legacy path DXGI stretches the fixed 2x backbuffer to
 that rectangle. The monitor may therefore rescale the image. Verify actual
 layered flip-chain visibility and focus on hardware before use.
 

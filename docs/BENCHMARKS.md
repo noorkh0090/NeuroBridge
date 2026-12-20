@@ -1,5 +1,49 @@
 # Benchmarks
 
+## Silksong recovery
+
+[Recovered session summaries](../results/native_runtime/silksong_recovery_20261220T101737Z.json)
+from December 18, 2026. Both used 1280x720 RGB24, NPU.0 ESPCN,
+2560x1440 reconstruction and 1920x1080 presentation. Both stopped on
+emergencies. Different caps and depths preclude isolating either effect.
+
+| Observed metric | 15:41:48 UTC Q1 uncapped | 15:44:13 UTC Q2 cap 30 |
+|---|---:|---:|
+| Capture seconds | 17.991 | 19.511 |
+| Captured, read back and published (each) | 971 | 876 |
+| Capture and readback rate (each/s) | 53.97 | 44.90 |
+| Unused readbacks (replaced) | 724 (723) | 509 (509) |
+| Accepted / completed / submitted | 247 / 247 / 247 | 367 / 366 / 366 |
+| Completed per capture second including drain | 13.73 | 18.76 |
+| In-window submissions (per second) | 246 (13.67) | 365 (18.71) |
+| Mean mailbox / preprocessing ms | 8.69 / 7.62 | 7.66 / 6.26 |
+| Request mean / p95 ms | 41.46 / 48.78 | 41.03 / 48.66 |
+| Mean postprocessing ms | 21.95 | 23.32 |
+| Mean dequeue to ready ms | 85.24 | 84.79 |
+| Dequeue to Present return mean / p95 ms | 93.05 / 106.94 | 93.53 / 113.28 |
+| System CPU / process busiest NPU engine % | 27.74 / 50.27 | 30.23 / 66.73 |
+| Capture / presenter busiest GPU engine % | 4.00 / 1.96 | 3.58 / 2.80 |
+| Peak sampled Python working set bytes | 526807040 | 867815424 |
+| PDH package W / peak ACPI zone °C | 37.23 / 95.05 | 38.46 / 98.05 |
+
+Q1 recorded both Python emergency and native thermal stop. Their order
+is unknown. Q2 recorded native thermal stop (exit 4), with one unfinished
+request and terminal confirmation after unsupported cancellation. Both
+presenters finished. Each returned once after the capture window. Only
+returns within the half-open QPC interval count toward useful rate.
+Completion timestamps were insufficient to filter processed totals.
+Request time includes submission through callback. Overlapping stages
+cannot be summed. No game render rate, physical display latency, whole-GPU
+load, core temperature, throttling state or attributable energy is established.
+Historical CPU topology is unknown. The user reports HT now disabled.
+
+Request time exceeded the 33.33 ms frame budget on average. Reconstruction
+and unused readbacks also cost work. Spatial removes these application
+steps by design. Its actual benefit remains [untested](GAMING_TESTS.md).
+On orderly interruption the supervisor retains bounded samples and joins
+available child records in metrics.json. Missing data remains null. A hard
+process kill can still prevent final writes.
+
 ## Phase 43 sensor identity
 
 **BLOCKED**. Automatic approval review declined A pending evidence that the

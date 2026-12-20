@@ -5,11 +5,11 @@
 See [setup and shortcuts](docs/USAGE.md#terminal-launcher) and the
 [qualification checklist](docs/GAMING_TESTS.md#first-manual-trial) before capture.
 
-NeuroBridge measures standalone and concurrent Intel GPU and NPU inference
-with synthetic OpenVINO workloads. The project uses these experiments to study
-hardware behavior. The Windows ESPCN prototype captures an explicitly
-selected window, upscales it on the Intel NPU, and presents the result
-in a separate Direct3D window.
+NeuroBridge targets better game frame times, responsiveness and energy efficiency.
+The launcher compares native bypass with a GPU spatial reference capped at the
+monitor or 1080p. Hardware utilization alone is not a benefit. Fixed 2x NPU
+inference is a legacy experiment. See the [recovered sessions](docs/BENCHMARKS.md#silksong-recovery).
+No new mode has passed live qualification.
 
 - [Usage](docs/USAGE.md) covers environment checks, commands, options, and troubleshooting.
 - [Architecture](docs/ARCHITECTURE.md) explains the CNN, inference queues, and timing.
@@ -17,7 +17,7 @@ in a separate Direct3D window.
 - [Engineering audit](docs/CODE_AUDIT.md) records confirmed defects, regressions, and open issues.
 
 Start with the [selected-window usage instructions](docs/USAGE.md#upscale-a-selected-window).
-The [external game launcher](docs/USAGE.md#external-game-mode) has passed offline checks only.
+The [spatial launcher](docs/USAGE.md#external-game-mode) has passed offline checks only.
 See the [first manual trial checklist](docs/GAMING_TESTS.md#first-manual-trial) before use.
 
 Timestamped JSON files in [results/](results/) are tracked in Git for external review.
@@ -26,7 +26,7 @@ Timestamped JSON files in [results/](results/) are tracked in Git for external r
 
 Rebuild both native targets before using the updated Python launcher.
 See [continuous operation](docs/USAGE.md#continuous-operation) and the
-[manual Elden Ring protocol](docs/GAMING_TESTS.md). Live NPU runs require
+[manual Silksong protocol](docs/GAMING_TESTS.md). Live NPU runs require
 [valid ACPI watchdog readings](docs/USAGE.md#practical-qualification). HWiNFO is optional.
 The [optimization audit and regression procedure](research/OPTIMIZATION_SUMMARY.md)
 keeps RGB24, application-owned tensors and fixed scheduling as controls.

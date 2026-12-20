@@ -5,7 +5,7 @@
 #include <psapi.h>
 #include <d3d11.h>
 #include <dwmapi.h>
-#include <dxgi1_2.h>
+#include <dxgi1_3.h>
 #include <windows.graphics.capture.interop.h>
 #include <windows.graphics.directx.direct3d11.interop.h>
 #include <winrt/Windows.Foundation.h>
@@ -353,6 +353,8 @@ constexpr bool check_dpi(int dpi) {
     return check_boxes(1280, 720, (dpi + 48) / 96, (30*dpi + 48) / 96);
 }
 static_assert(check_dpi(96) && check_dpi(120) && check_dpi(144) && check_dpi(192));
+static_assert(check_boxes(1024,576,1,38) && check_boxes(1360,768,2,32));
+static_assert(check_boxes(1366,768,2,45) && check_boxes(1920,1080,0,0));
 static_assert(check_boxes(640,360,1,30) && check_boxes(960,540,2,45));
 static_assert(check_boxes(1280,720,1,38) && check_boxes(1600,900,3,60));
 static_assert(!client_box({-1,0,9,10}, {0,0,10,10}, {}, 10,10).width);
@@ -377,6 +379,8 @@ Crop geometry(HWND hwnd, SizeInt32 surface, RECT client) {
     return crop;
 }
 
+#include "output_window.hpp"
+
 class Capture {
 public:
     winrt::com_ptr<ID3D11Device> device;
@@ -390,6 +394,53 @@ public:
     std::vector<unsigned char> rgb;
     SizeInt32 size{};
     Crop crop{};
+    std::unique_ptr<Window> output;
+    winrt::com_ptr<IDXGISwapChain2> swap;
+    winrt::handle capacity;
+    RECT display{};
+    bool available{};
+    double next{};
+    void spatial_output(HWND source) {
+        output = std::make_unique<Window>(crop, true, true, source);
+        require(GetClientRect(output->hwnd, &display) && display.right > crop.width && display.bottom > crop.height,
+                "Spatial scaling would not enlarge the client. Use native bypass.");
+        winrt::com_ptr<IDXGIAdapter> adapter;
+        winrt::check_hresult(device.as<IDXGIDevice>()->GetAdapter(adapter.put()));
+        winrt::com_ptr<IDXGIFactory2> factory;
+        winrt::check_hresult(adapter->GetParent(__uuidof(IDXGIFactory2), factory.put_void()));
+        DXGI_SWAP_CHAIN_DESC1 desc{};
+        desc.Width = crop.width;
+        desc.Height = crop.height;
+        desc.Format = format;
+        desc.SampleDesc.Count = 1;
+        desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+        desc.BufferCount = 2;
+        desc.Scaling = DXGI_SCALING_STRETCH;
+        desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+        desc.Flags = DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
+        winrt::com_ptr<IDXGISwapChain1> chain;
+        winrt::check_hresult(factory->CreateSwapChainForHwnd(device.get(), output->hwnd, &desc,
+                                                           nullptr, nullptr, chain.put()));
+        swap = chain.as<IDXGISwapChain2>();
+        winrt::check_hresult(swap->SetMaximumFrameLatency(1));
+        capacity.attach(swap->GetFrameLatencyWaitableObject());
+        require(bool(capacity), "Missing spatial capacity event.");
+    }
+    bool admit(HWND source, int cap, double now) {
+        const bool show = GetForegroundWindow() == source;
+        if (show != bool(IsWindowVisible(output->hwnd)))
+            ShowWindow(output->hwnd, show ? SW_SHOWNOACTIVATE : SW_HIDE);
+        if (!show || now < next) return false;
+        if (!available) {
+            const auto state = WaitForSingleObject(capacity.get(), 0);
+            require(state != WAIT_FAILED, "Spatial capacity wait failed.");
+            available = state == WAIT_OBJECT_0;
+        }
+        if (!available) return false;
+        available = false;
+        next = now + 1.0 / cap;
+        return true;
+    }
     bool dxgi_output1{};
     int recreations{};
     int adapter_vendor{}, adapter_device{};
@@ -398,7 +449,7 @@ public:
     wgc::GraphicsCaptureItem::Closed_revoker on_closed;
     wgc::Direct3D11CaptureFramePool::FrameArrived_revoker on_frame;
 
-    explicit Capture(wgc::GraphicsCaptureItem target, SizeInt32 expected = {}, Crop region = {}) : item(std::move(target)) {
+    explicit Capture(wgc::GraphicsCaptureItem target, SizeInt32 expected = {}, Crop region = {}, HWND spatial = nullptr) : item(std::move(target)) {
         require(bool(signals->frame) && bool(signals->closed), "Could not allocate capture events.");
         require(wgc::GraphicsCaptureSession::IsSupported(), "Windows Graphics Capture is unsupported.");
         winrt::check_hresult(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr,
@@ -423,7 +474,11 @@ public:
         const auto initial = item.Size();
         require(!expected.Width || (initial.Width == expected.Width && initial.Height == expected.Height),
                 "Selected source size changed before capture could start.");
-        allocate(initial, region);
+        if (spatial) {
+            size = initial;
+            crop = region;
+            spatial_output(spatial);
+        } else allocate(initial, region);
         pool = wgc::Direct3D11CaptureFramePool::CreateFreeThreaded(projected, pool_format, pool_depth, size);
         session = pool.CreateCaptureSession(item);
         session.IsCursorCaptureEnabled(false);
@@ -463,7 +518,7 @@ public:
         ++recreations;
     }
 
-    void readback(const wgc::Direct3D11CaptureFrame& frame, double& submit_ms, double& map_ms, double& convert_ms,
+    bool transfer(const wgc::Direct3D11CaptureFrame& frame, double& submit_ms, double& map_ms, double& convert_ms,
                   uint64_t* mapped_count, bool bgr) {
         auto access = frame.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
         winrt::com_ptr<ID3D11Texture2D> surface;
@@ -474,6 +529,15 @@ public:
                 "Unexpected WGC texture format or dimensions.");
         const auto copy_start = qpc_seconds();
         D3D11_BOX box{UINT(crop.x), UINT(crop.y), 0, UINT(crop.x+crop.width), UINT(crop.y+crop.height), 1};
+        if (swap) {
+            winrt::com_ptr<ID3D11Texture2D> target;
+            winrt::check_hresult(swap->GetBuffer(0, __uuidof(ID3D11Texture2D), target.put_void()));
+            context->CopySubresourceRegion(target.get(), 0, 0, 0, 0, surface.get(), 0, &box);
+            const auto hr = swap->Present(1, DXGI_PRESENT_DO_NOT_WAIT);
+            if (hr == DXGI_ERROR_WAS_STILL_DRAWING || hr == DXGI_STATUS_OCCLUDED) return false;
+            winrt::check_hresult(hr);
+            return hr == S_OK;
+        }
         context->CopySubresourceRegion(staging.get(), 0, 0, 0, 0, surface.get(), 0, &box);
         const auto copy_end = qpc_seconds();
         D3D11_MAPPED_SUBRESOURCE mapped{};
@@ -494,6 +558,7 @@ public:
         submit_ms = (copy_end - copy_start) * 1000;
         map_ms = (map_end - copy_end) * 1000;
         convert_ms = (conversion_end - map_end) * 1000;
+        return true;
     }
 
 };
@@ -505,6 +570,7 @@ struct Settings {
     bool bgr{};
     int width{640}, height{360}, fps{30}, seconds{3};
     HWND target{};
+    int spatial{};
     DWORD target_pid{};
     bool enabled{}, thermal_only{}, lifecycle{}, info{}, fixture_source{}, exit_hotkey{};
 };
@@ -543,6 +609,7 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--lifecycle") s.lifecycle = true;
         else if (option == L"--width") s.width = integer();
         else if (option == L"--height") s.height = integer();
+        else if (option == L"--spatial-cap") s.spatial = integer();
         else if (option == L"--fps") s.fps = integer();
         else if (option == L"--seconds") s.seconds = integer();
         else if (option == L"--output-dir") s.root = next();
@@ -552,20 +619,22 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--stop-event") s.stop_event = next();
         else throw std::runtime_error("Unknown argument.");
     }
+    require(!s.spatial || (s.target && s.mailbox.empty() && (s.spatial == 30 || s.spatial == 45)),
+            "Spatial mode requires external capture at 30 or 45.");
     require(!s.early || !s.mailbox.empty(), "Early admission requires a live mailbox.");
     require(!s.bgr || !s.mailbox.empty(), "BGR24 v1 requires a live mailbox.");
     require(!s.exit_hotkey || s.target, "Exit hotkey requires an external source.");
     require(int(s.enabled) + int(s.thermal_only) + int(s.fixture_source) + int(!!s.target) == 1,
             "Select exactly one capture, fixture, or thermal mode.");
     require(!s.info || s.target, "Window info requires an explicitly selected HWND.");
-    require(!s.target || (s.target_pid && !s.lifecycle && (s.info || !s.mailbox.empty())),
+    require(!s.target || (s.target_pid && !s.lifecycle && (s.info || s.spatial || !s.mailbox.empty())),
             "External capture requires the selected process ID and a fixed-size live mailbox.");
     if (s.enabled || s.thermal_only)
         require((s.width == 640 && s.height == 360) || (s.width == 1280 && s.height == 720),
                 "Select 640x360 or 1280x720.");
     else
         require(s.width >= 16 && s.height >= 16 && s.width <= 1920 && s.height <= 1080 &&
-                (s.width * s.height <= 1024 * 1024 || (s.width == 1600 && s.height == 900)) &&
+                (s.spatial || s.width * s.height <= 1024 * 1024 || (s.width == 1600 && s.height == 900)) &&
                 (!s.fixture_source || (s.width >= 400 && s.height >= 160)),
                 "Unsupported static resolution.");
     require(s.fps == 30 || s.fps == 60, "Select 30 or 60 FPS.");
@@ -702,7 +771,7 @@ struct Run {
     double elapsed{}, begin{}, previous_arrival{}, previous_draw{}, last_surface{};
     std::set<std::pair<int, int>> verified_sizes;
     Timing age, interval, source_interval, repaint_latency, submit, map, conversion;
-    Timing surface_lead;
+    Timing surface_lead, spatial_age;
 };
 
 void run_capture(const Settings& config, Fixture* fixture, Capture& capture, CounterQuery& pdh,
@@ -739,7 +808,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
         MSG msg{};
         bool manual_exit = false;
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
-            if (exit_key.registered && msg.message == WM_HOTKEY && msg.wParam == 1) manual_exit = true;
+            if ((config.spatial && msg.message == WM_QUIT) || (exit_key.registered && msg.message == WM_HOTKEY && msg.wParam == 1)) manual_exit = true;
             else DispatchMessageW(&msg);
         }
         if (manual_exit) { status = "manual_exit"; break; }
@@ -796,7 +865,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             if (!frame) break;
             auto dequeued = qpc_seconds();
             // Coalesce only the current pool batch. Never retain a surface across waits.
-            if (config.early && i == 0 && frame.ContentSize().Width == capture.size.Width &&
+            if ((config.early || config.spatial) && i == 0 && frame.ContentSize().Width == capture.size.Width &&
                 frame.ContentSize().Height == capture.size.Height) {
                 if (auto newer = capture.pool.TryGetNextFrame()) {
                     if (dequeued >= begin && dequeued < deadline) {
@@ -815,7 +884,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             if (measured) {
                 ++run.received;
                 run.last_surface = dequeued;
-                if (config.early) {
+                if (config.early || config.spatial) {
                     if (run.previous_arrival) run.interval.add((dequeued - run.previous_arrival) * 1000);
                     run.previous_arrival = dequeued;
                 }
@@ -846,7 +915,25 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             }
             const auto stamp = frame.SystemRelativeTime().count() * 1e-7;
             double submit{}, map{}, convert{};
-            capture.readback(frame, submit, map, convert, measured ? &run.read_back : nullptr, config.bgr);
+            if (config.spatial) {
+                // No staging texture, host mailbox, or queue of pending surfaces.
+                if (!measured || !capture.admit(config.target, config.spatial, dequeued)) {
+                    if (measured) ++run.rejected;
+                    frame.Close();
+                    continue;
+                }
+                ++run.frames;
+                run.last_width = capture.crop.width;
+                run.last_height = capture.crop.height;
+                if (capture.transfer(frame, submit, map, convert, nullptr, false)) {
+                    const double returned = qpc_seconds();
+                    if (returned < deadline) ++run.distinct;
+                    run.spatial_age.add((returned - dequeued)*1000);
+                }
+                frame.Close();
+                continue;
+            }
+            capture.transfer(frame, submit, map, convert, measured ? &run.read_back : nullptr, config.bgr);
             if (measured) ++run.converted;
             const auto marker = fixture ? capture_color::marker(capture.rgb.data(), size.Width, config.bgr,
                                                                  swatch, background) : std::optional<unsigned>{};
@@ -878,7 +965,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             if (!fixture) {
                 if (in_window) {
                     ++run.distinct;
-                    mailbox->publish(capture.rgb, config.early ? run.received : run.distinct, 0, dequeued, deadline);
+                    mailbox->publish(capture.rgb, (config.early || config.spatial) ? run.received : run.distinct, 0, dequeued, deadline);
                 }
                 continue;
             }
@@ -1001,7 +1088,7 @@ int execute(const Settings& config) {
                 if (crop.width != config.width || crop.height != config.height) {
                     run.changed_size = {crop.width, crop.height};
                     status = "source_resized";
-                } else capture = std::make_unique<Capture>(std::move(item), size, crop);
+                } else capture = std::make_unique<Capture>(std::move(item), size, crop, config.spatial ? config.target : nullptr);
             } else {
                 fixture = std::make_unique<Fixture>(config.width, config.height);
                 capture = std::make_unique<Capture>(window_item(fixture->hwnd()));
@@ -1027,6 +1114,9 @@ int execute(const Settings& config) {
         }
     }
 
+    if (run.begin && !run.elapsed && (std::string_view(status) == "capture_error" ||
+                                       std::string_view(status) == "capture_api_error"))
+        run.elapsed = std::max(0.0, qpc_seconds() - run.begin);
     const auto* c = capture.get();
     std::ostringstream out;
     out << std::boolalpha << std::fixed;
@@ -1035,7 +1125,7 @@ int execute(const Settings& config) {
         << (config.thermal_only ? "thermal_only" : config.target ? "external_window_capture" :
             config.lifecycle ? "window_lifecycle" : "window_capture")
         << "\",\"target\":\"" << (config.target ? "selected_external_window" : "owned_explicit_test_window")
-        << "\",\"readback_path\":\"WGC_D3D11_BGRA_to_staging_Map_to_CPU_RGB\","
+        << "\",\"readback_path\":\"" << (config.spatial ? "DXGI_stretch_no_host_readback" : "WGC_D3D11_BGRA_to_staging_Map_to_CPU_RGB") << "\","
         << "\n\"source_resolution_wh\":[" << config.width << ',' << config.height << "],\"changed_source_wh\":";
     if (run.changed_size.Width || run.changed_size.Height)
         out << '[' << run.changed_size.Width << ',' << run.changed_size.Height << ']';
@@ -1051,10 +1141,15 @@ int execute(const Settings& config) {
     out << ",\"duration_requested_s\":" << config.seconds << ",\"measurement_elapsed_s\":" << run.elapsed
         << ",\"warmup_seconds\":0.5,\"marker_drain_seconds\":" << (config.target ? 0 : 0.15)
         << ",\"measurement_start_qpc_seconds\":" << run.begin
-        << ",\"captured_frames\":" << (config.early ? run.received : run.frames) << ",\"captured_fps\":";
-    number(out, run.elapsed ? std::optional<double>{(config.early ? run.received : run.frames) / run.elapsed} : std::nullopt);
+        << ",\"captured_frames\":" << ((config.early || config.spatial) ? run.received : run.frames) << ",\"captured_fps\":";
+    number(out, run.elapsed ? std::optional<double>{((config.early || config.spatial) ? run.received : run.frames) / run.elapsed} : std::nullopt);
+    if (config.spatial && c && c->output)
+        out << ",\"display_wh\":[" << c->display.right << ',' << c->display.bottom << ']';
+    if (config.spatial)
+        out << ",\"spatial_processed\":" << run.frames << ",\"spatial_submitted\":" << run.distinct
+            << ",\"spatial_skipped\":" << run.rejected;
     if (config.target)
-        out << ",\"capture_sequence_count\":" << (config.early ? run.received : run.distinct)
+        out << ",\"capture_sequence_count\":" << ((config.early || config.spatial) ? run.received : run.distinct)
             << ",\"source_submissions\":null,\"source_submitted_fps\":null,\"distinct_measured_markers\":null"
             << ",\"source_timer_ticks_skipped\":null,\"submitted_markers_not_observed\":null"
             << ",\"duplicate_measured_markers\":null,\"integrity_failures\":null,\"unknown_markers\":null,\"out_of_order_markers\":null";
@@ -1087,7 +1182,7 @@ int execute(const Settings& config) {
     out << ",\"adapter_device_id\":";
     if (c) out << c->adapter_device;
     else out << "null";
-    out << "},\"resources\":{\"wgc_pool_depth\":" << pool_depth << ",\"staging_textures\":1,\"pool_recreations\":";
+    out << "},\"resources\":{\"wgc_pool_depth\":" << pool_depth << ",\"staging_textures\":" << (config.spatial ? 0 : 1) << ",\"pool_recreations\":";
     number(out, c ? std::optional<double>{double(c->recreations)} : std::nullopt);
     out << ",\"max_mapped_staging_footprint_bytes\":";
     number(out, c ? std::optional<double>{double(c->max_staging_bytes)} : std::nullopt);
@@ -1134,6 +1229,7 @@ int execute(const Settings& config) {
         timing.write(out);
     };
     print("surface_timestamp_to_dequeue", run.age, true);
+    if (config.spatial) print("dequeue_to_present_return", run.spatial_age);
     print("future_surface_lead_at_dequeue", run.surface_lead);
     print("dequeue_interval", run.interval);
     print("source_paint_interval", run.source_interval);

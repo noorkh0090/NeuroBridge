@@ -56,10 +56,20 @@ def check(live):
         raise RuntimeError("Restore the pinned ESPCN model. SHA-256 mismatch.")
     live.load_fused_kernel()
     print("Release executables present | ESPCN hash OK | Fused DLL and SIMD OK")
-    print("NPU execution and watchdog are checked at session start.")
+    print("Device execution is not tested here. Live sessions check the watchdog.")
 
 
-def client_size(hwnd):
+def output_size(source, monitor):
+    w, h = source
+    mw, mh = min(1920, monitor[0]), min(1080, monitor[1])
+    return min(mw, (mh*w+h//2)//h), min(mh, (mw*h+w//2)//w)
+
+
+class Monitor(ct.Structure):
+    _fields_ = [("size", wt.DWORD), ("rect", wt.RECT), ("work", wt.RECT), ("flags", wt.DWORD)]
+
+
+def client_size(hwnd, *, monitor=False):
     user = ct.WinDLL("user32", use_last_error=True)
     dpi = user.SetThreadDpiAwarenessContext
     dpi.argtypes, dpi.restype = [wt.HANDLE], wt.HANDLE
@@ -67,6 +77,14 @@ def client_size(hwnd):
     if not previous:
         return None
     try:
+        if monitor:
+            nearest = user.MonitorFromWindow
+            nearest.restype = wt.HANDLE
+            handle = nearest(wt.HWND(hwnd), 0)
+            info = Monitor(ct.sizeof(Monitor))
+            if not handle or not user.GetMonitorInfoW(wt.HANDLE(handle), ct.byref(info)):
+                raise ValueError("Cannot determine source monitor.")
+            return info.rect.right - info.rect.left, info.rect.bottom - info.rect.top
         rect = wt.RECT()
         if user.GetClientRect(wt.HWND(hwnd), ct.byref(rect)) and rect.right > 0 and rect.bottom > 0:
             return rect.right, rect.bottom
@@ -81,9 +99,9 @@ def dims(size, scale=1):
 
 def listing(selection):
     rows = [(hwnd, pid, title, client_size(hwnd)) for hwnd, pid, title in selection.visible_windows()]
-    print("\n  #  Client       2x estimate   Title")
+    print("\n  #  Client       Title")
     for n, (hwnd, _, title, size) in enumerate(rows, 1):
-        print(f"{n:3}  {dims(size):12} {dims(size, 2):13} {title} [{hwnd:#x}]")
+        print(f"{n:3}  {dims(size):12} {title} [{hwnd:#x}]")
     return rows
 
 
@@ -95,9 +113,9 @@ def inspect_source(live, row):
     size, surface, crop = selection.source_geometry(RELEASE / "native_window_capture.exe", hwnd, pid)
     if size != client:
         raise ValueError("Client changed during selection. Refresh the list.")
-    print(f"Client: {dims(client)} | WGC: {dims(surface)} | Crop: {dims(crop[2:])} | Output: {dims(size, 2)}")
-    if client not in live.FUSED_SIZES:
-        raise ValueError("Unsupported client size. Choose " + ", ".join(map(dims, live.FUSED_SIZES)))
+    print(f"Client: {dims(client)} | WGC: {dims(surface)} | Crop: {dims(crop[2:])}")
+    if client not in live.GAME_SIZES:
+        raise ValueError("Unsupported client size. Choose " + ", ".join(map(dims, live.GAME_SIZES)))
     return client
 
 
@@ -112,6 +130,7 @@ def choose(prompt, options):
 
 
 def configure(hwnd, size):
+    print("Legacy research only | ESPCN fixed 2x | NPU")
     print("1 Standard   Experimental: 2 Fused Color  3 Direct BGR  4 Combined")
     preset = list(PRESETS)[int(choose("Mode", ("1", "2", "3", "4"))) - 1]
     cap = choose("FPS 30/45/0 (uncapped)", ("30", "45", "0"))
@@ -125,13 +144,47 @@ def configure(hwnd, size):
     args += ["--continuous"] if duration == "c" else ["--seconds", duration]
     if stats == "y":
         args.append("--stats")
+    if choose("Experimental early admission y/n", ("n", "y")) == "y":
+        args.append("--early-admission")
     return args
 
 
+def game(live, row):
+    hwnd, pid, _, size = row
+    if size not in live.GAME_SIZES:
+        raise ValueError("Unsupported client. Choose " + ", ".join(map(dims, live.GAME_SIZES)))
+    display = client_size(hwnd, monitor=True)
+    if not display:
+        raise ValueError("Cannot inspect monitor DPI.")
+    final = output_size(size, display)
+    print(f"Source {dims(size)} | Monitor {dims(display)} | Display limit {dims(final)}")
+    if final[0] <= size[0] or final[1] <= size[1]:
+        mode = "1"
+    else:
+        print("1 Native / Bypass   2 Spatial GPU   3 NPU AI (unavailable)   4 Advanced")
+        mode = choose("Mode", ("2", "1", "3", "4"))
+    if mode == "1":
+        print(f"Native {dims(size)} | No capture, scaling, queue, cap or presentation.")
+        return None
+    if mode == "3":
+        raise ValueError("ESPCN only scales 2x. No fractional NPU model is qualified. No fallback.")
+    if mode == "4" and size not in live.FUSED_SIZES:
+        raise ValueError("Legacy research in nb supports only 1280x720 and 1600x900.")
+    inspect_source(live, row)
+    if mode == "4":
+        print(f"Legacy inference {dims(size)} | reconstruction {dims(size, 2)} | display {dims(final)}")
+        return configure(hwnd, size)
+    print(f"D3D11/DXGI stretch | GPU copy {dims(size)} | inference none | reconstruction none | "
+          f"display {dims(final)} | Q1")
+    cap = choose("Cap 30/45", ("30", "45"))
+    duration = choose("Seconds 10/30/60/c (continuous)", ("10", "30", "60", "c"))
+    return ["--window-handle", str(hwnd), "--input-resolution", dims(size), "--spatial",
+            "--processing-cap", cap, "--stats"] + (["--continuous"] if duration == "c" else ["--seconds", duration])
+
+
 def menu(live):
-    binaries(False)
     next_start = 0
-    print("NeuroBridge | Intel NPU | Ctrl+Alt+F10 exits capture | q quits")
+    print("NeuroBridge | Max 1080p | Ctrl+Alt+F10 exits capture | q quits")
     while True:
         rows = listing(live.window_selection)
         value = input("Window number / r refresh / q quit > ").strip().lower()
@@ -144,12 +197,14 @@ def menu(live):
             continue
         row = rows[int(value)-1]
         try:
-            size = inspect_source(live, row)
+            args = game(live, row)
+            if args is None:
+                return 0
         except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired) as error:
             print(error)
             continue
-        args = configure(row[0], size)
-        binaries("--fused-color" in args)
+        if "--spatial" not in args:
+            binaries("--fused-color" in args)
         if monotonic() < next_start:
             print("Wait for the 25-second cooldown before another trial.")
             continue

@@ -411,6 +411,7 @@ def load_fused_kernel():
     return kernel
 
 
+GAME_SIZES = ((1024, 576), (1280, 720), (1360, 768), (1366, 768), (1600, 900), (1920, 1080))
 FUSED_SIZES = ((640, 360), (960, 540), (1280, 720), (1600, 900))
 TAIL = 16
 
@@ -739,8 +740,15 @@ def execute(args, directory, stop, result):
             target = args.window_handle, window_selection.identity(args.window_handle)
             if args.selected_owner is not None and target[1] != args.selected_owner:
                 raise ValueError("Window owner changed. Refresh the list.")
-        width, height = checked_size(window_selection.source_size(args.capture_exe, *target), args.size)
-        print(f"Selected {width}x{height} client -> {2*width}x{2*height}. Validating static ESPCN on NPU.", flush=True)
+        actual = window_selection.source_size(args.capture_exe, *target)
+        if args.spatial:
+            if actual != args.size or actual not in GAME_SIZES:
+                raise ValueError("Spatial client size changed or unsupported.")
+            width, height = actual
+        else:
+            width, height = checked_size(actual, args.size)
+        if depth:
+            print(f"Selected {width}x{height} client -> {2*width}x{2*height}. Validating static ESPCN on NPU.", flush=True)
     else:
         width, height = WIDTH, HEIGHT
     result.update(resolution_wh=[width, height], output_resolution_wh=[width * 2, height * 2] if depth else None)
@@ -750,7 +758,7 @@ def execute(args, directory, stop, result):
         load_fused_kernel()
     result["clock_verification"] = verify_clock()
     with ExitStack() as stack:
-        guard = stack.enter_context(Guard({}, sample_cpu=bool(depth)))
+        guard = stack.enter_context(Guard({}, sample_cpu=bool(depth or args.spatial)))
         def save_warning():
             if guard.failed.is_set() or result.get("status") == "thermal_stop":
                 result["thermal_screen"] = "excluded"
@@ -784,6 +792,8 @@ def execute(args, directory, stop, result):
             result["warmup_ms"] = (perf_counter_ns() - started) / 1e6
         command = [str(args.capture_exe.resolve()), "--seconds", str(args.seconds),
                    "--output-dir", str(directory.resolve())]
+        if args.spatial:
+            command += ["--spatial-cap", str(args.processing_cap)]
         if args.game_mode:
             command.append("--exit-hotkey")
             print("Ctrl+Alt+F10 exits after capture starts. Ctrl+C interrupts.", flush=True)
@@ -828,8 +838,15 @@ def execute(args, directory, stop, result):
         guard.check()
         start = perf_counter_ns()
         end = start
+        def save_partial():
+            if pipeline and "completed" not in result:
+                result["partial_pipeline"] = dict(accepted=pipeline.admitted, completed=pipeline.finished,
+                    expired=pipeline.stale, latency_ms={k: stats(v) for k,v in pipeline.samples.items()})
+            if "python_resource_usage" not in result:
+                result["partial_resource_samples"] = list(window.samples)
         process = None
         with guard.capture() as window:
+            stack.callback(save_partial)
             window.samples = deque(maxlen=1024)
             window.begin(start, 2**63 - 1)
             try:
@@ -874,11 +891,6 @@ def execute(args, directory, stop, result):
                     result["admission_waits"] = list(pipeline.waits)
                 if pipeline and pipeline.scheduler:
                     result["adaptive"] = pipeline.scheduler.report()
-                if end == start:
-                    result["partial_resource_samples"] = list(window.samples.copy())
-                    if pipeline:
-                        result["partial_pipeline"] = dict(accepted=pipeline.admitted, completed=pipeline.finished,
-                            expired=pipeline.stale, latency_ms={k: stats(v) for k, v in pipeline.samples.items()})
                 if args.continuous and pipeline:
                     result["interactive_snapshot"] = {
                         "accepted": pipeline.admitted, "completed": pipeline.finished,
@@ -975,7 +987,7 @@ def execute(args, directory, stop, result):
             }
         else:
             result["latency_ms"] = native["latency_ms"]
-        if general:
+        if general and depth:
             result["processing_fps"] = result["unique_output_ready_fps"]
             result["dxgi_submissions_per_second"] = result["presentation"]["unique_submission_fps"]
         if depth:
@@ -986,6 +998,9 @@ def execute(args, directory, stop, result):
 
 
 def session_stats(result):
+    if "session" in result:
+        return " | ".join(f"{k} {v:.2f}" if isinstance(v, float) else f"{k} {v if v is not None else 'n/a'}"
+                          for k, v in result["session"].items() if k.endswith(("_fps","_mean_ms","_percent","_drops")))
     stages = result.get("latency_breakdown", {}).get("stage_ms", {})
     resources = result.get("python_resource_usage", {}).get("summary", {})
     metrics = {
@@ -1027,6 +1042,7 @@ def main(argv=None, *, selected_owner=None):
     selected.add_argument("--window-title", help="Exact title for borderless game mode, ignoring case.")
     selected.add_argument("--select-window", action="store_true", help="Choose a visible window from a local list.")
     selected.add_argument("--window-handle", type=lambda value: int(value, 0), help="Explicit HWND for a known source.")
+    parser.add_argument("--spatial", action="store_true", help="External D3D11/DXGI scaling without inference.")
     parser.add_argument("--stats", action="store_true", help="Print a session summary on exit.")
     parser.add_argument("--output-resolution", help="Require the exact 2x game output.")
     parser.add_argument("--size", "--input-resolution", metavar="WIDTHxHEIGHT", help="Require this exact client size.")
@@ -1044,16 +1060,23 @@ def main(argv=None, *, selected_owner=None):
         except (OSError, RuntimeError) as error:
             parser.error(str(error))
         return 0
+    if args.spatial:
+        if (not args.game_mode or args.mode != "npu" or args.queue_depth != 1 or args.presenter_exe
+                or args.output_resolution or args.fused_color or args.direct_bgr or args.early_admission
+                or args.adaptive or args.processing_cap not in (30, 45)):
+            parser.error("Spatial requires a selected game, Q1, cap 30 or 45 and no inference options.")
+        args.mode = "capture"
     if args.game_mode:
         if (args.window_title is not None and not args.window_title.strip()) or args.sample_image or args.simulate_present_stall:
             parser.error("Game mode requires a title and excludes fixture options.")
         release = Path(__file__).resolve().parents[1] / "build" / "Release"
         args.capture_exe = args.capture_exe or release / "native_window_capture.exe"
-        args.presenter_exe = args.presenter_exe or release / "native_window_present.exe"
+        if not args.spatial:
+            args.presenter_exe = args.presenter_exe or release / "native_window_present.exe"
         args.borderless = True
         if args.seconds is None:
             args.continuous = True
-        outputs = {f"{w}x{h}": f"{2*w}x{2*h}" for w, h in FUSED_SIZES}
+        outputs = {f"{w}x{h}": f"{2*w}x{2*h}" for w, h in (GAME_SIZES if args.spatial else FUSED_SIZES)}
         if not args.size or args.size.lower() not in outputs:
             parser.error("Game input must be one of " + ", ".join(outputs))
         if args.output_resolution is not None and args.output_resolution.lower() != outputs[args.size.lower()]:
@@ -1070,10 +1093,10 @@ def main(argv=None, *, selected_owner=None):
         parser.error("Direct BGR requires a live mailbox.")
     if args.early_admission and args.mode != "npu":
         parser.error("Early admission requires NPU mode.")
-    if args.processing_cap and args.mode != "npu":
+    if args.processing_cap and args.mode != "npu" and not args.spatial:
         parser.error("Processing caps require NPU mode.")
     general = args.select_window or args.window_handle is not None or args.window_title is not None
-    if general and (not args.presenter_exe or args.mode != "npu" or args.fps is not None):
+    if general and (args.fps is not None or (not args.spatial and (not args.presenter_exe or args.mode != "npu"))):
         parser.error("External windows require the NPU presenter and use their own source pacing.")
     if not general and (args.fps is None or args.size is not None):
         parser.error("Fixture mode requires --fps. --size applies only to external capture.")
@@ -1082,7 +1105,7 @@ def main(argv=None, *, selected_owner=None):
     if args.size is not None:
         try:
             width, height = (int(part) for part in args.size.lower().split("x"))
-            args.size = checked_size((width, height))
+            args.size = (width, height) if args.spatial else checked_size((width, height))
         except ValueError as error:
             parser.error(f"Invalid --size: {error}")
     if (args.continuous or args.borderless) and not general:
@@ -1117,6 +1140,11 @@ def main(argv=None, *, selected_owner=None):
                                    "queue_edge_samples": 120},
               "seconds": args.seconds, "python": platform.python_version(), "openvino": ov.__version__,
               "opencv": cv2.__version__, "presentation_enabled": bool(args.presenter_exe)}
+    if args.spatial:
+        result.update(mode="spatial", queue_depth=1, presentation_enabled=True, scaling="DXGI stretch")
+    elif args.game_mode:
+        print("Legacy research: fixed 2x ESPCN reconstruction, display capped at 1080p.")
+        result["scaling"] = "legacy_espcn_x2"
     code = 0
     try:
         execute(args, directory, stop, result)
@@ -1147,6 +1175,10 @@ def main(argv=None, *, selected_owner=None):
         if code and "thermal_screen" in result:
             result["thermal_screen"] = "excluded"
         signal.signal(signal.SIGINT, previous)
+        if general:
+            from session_report import recover
+            result["session"] = recover(directory, result)
+            result["display_wh"] = result["session"]["display_wh"]
         with (directory / "metrics.json").open("x", encoding="utf-8") as stream:
             json.dump(result, stream, indent=2, allow_nan=False)
             stream.write("\n")

@@ -1,35 +1,40 @@
-# Elden Ring quick start
+# Silksong manual comparison
 
-**Wait before playing.** The last check reached 102°C. Resume only after
-the emergency clears and the controlled 720p tests pass. Game support is unverified.
+## First manual trial
 
-1. Open the game offline in **Windowed** mode at a size below. Use the matching input in step 3.
-2. In PowerShell at the project root, list the window titles.
+**Deferred until controlled qualification passes.** No game starts automatically.
+Keep all watchdogs and protections enabled. Stop on emergency, failed monitoring,
+lost focus, stalls or incorrect output. Allow 25 seconds between cases.
 
-   ```powershell
-   python -B experiments/08_live_upscaling.py --list-windows
-   ```
+### Controlled qualification
 
-3. Replace `ELDEN RING` with the exact listed title. Run this 10-second preview.
+Run `.\nb.cmd build` and `.\nb.cmd check`. On a display larger than 1280x720,
+after current safety checks pass, run the owned source in one PowerShell terminal:
 
-   ```powershell
-   python -B experiments/08_live_upscaling.py --window-title "ELDEN RING" --input-resolution 640x360 --processing-cap 30 --seconds 10 --stats
-   ```
+~~~powershell
+.\build\Release\native_window_capture.exe --fixture-source --width 1280 --height 720 --fps 60 --seconds 45
+~~~
 
-| Input | 2x output |
-| --- | --- |
-| 640x360 | 1280x720 |
-| 960x540 | 1920x1080 |
-| 1280x720 | 2560x1440 |
-| 1600x900 | 3200x1800 |
+In a second terminal run `.\nb.cmd`. Choose **NeuroBridge capture test**,
+Spatial, 30, 10 seconds and Y. Verify the crop, moving markers, aspect,
+foreground input, no recursion and clean child exit. Inspect metrics.json and
+the native record for nonzero useful submissions, no staging or readbacks,
+sensible drops and no watchdog failure. In a separate cooled trial verify
+Ctrl+Alt+F10 exits. Do not proceed if any check fails.
 
-Change only `--input-resolution 640x360` to match your window.
-Larger sizes need more memory and separate NPU validation.
-Expect a borderless preview. Check that Crop matches Client. WGC may include borders.
-**Exit early with Ctrl+Alt+F10** or Ctrl+C in PowerShell.
+### Manual Silksong
+
+Only after qualification, manually open an allowed windowed offline scene.
+Compare the same route and settings in native 1080p, unscaled 1280x720
+and 1280x720 Spatial. For bypass select 1 or simply leave NeuroBridge off.
+For Spatial use `.\nb.cmd`, select the actual source, then 2, 30, 10 and Y.
+Use a controller. Reverse order on a second pass. Record game frame times
+with an existing permitted counter, perceived input response, image quality
+and matched energy where available. Log HT disabled as user-reported.
+NeuroBridge submissions are not game FPS. Exit on any capture restriction.
 
 <details>
-<summary>Optional details, build instructions and comparison protocol</summary>
+<summary>Historical Elden Ring research protocol, superseded for game use</summary>
 
 **Status — no-go.** The [passive check for 640x360 to 1280x720 at 30 FPS,
 depth 1](BENCHMARKS.md#720p-at-30-fps-and-depth-1) detected throttling and
@@ -47,7 +52,7 @@ with the manual comparison under these conditions. Complete the controlled
 first. Stop if any stage fails, required thermal counters are unavailable,
 or capture is disallowed. This protocol launches nothing.
 
-## First manual trial
+## Historical first manual trial
 
 Offline checks on the launcher passed 62 experiment tests and 42 research
 tests. Both larger sizes passed offline shape and Q1 color equivalence checks. Release capture, presenter and both color targets built. Compile-time
