@@ -1,11 +1,15 @@
 # NeuroBridge — Agent Instructions
 
 ## 1. Project Mission
-Prioritize net gaming benefit, responsiveness, image quality and energy per useful frame.
-Compare against native bypass under matched conditions. Reduce unnecessary memory traffic
-and avoid saturation. Utilization alone is not success. Cap game display at the smaller
-of the monitor and 1920x1080. Declare all processing sizes and distinguish spatial
-scaling from inference. Keep fixed 2x ESPCN as explicit legacy research.
+GPU + NPU must deliver a better gaming experience than GPU alone.
+Compare against native bypass and the strongest practical GPU-only alternative under
+matched conditions. Measure responsiveness, frame pacing, quality and energy per useful
+frame. Identify rendering work removed or replaced and include transfer and contention
+costs. Utilization alone is not success. Prefer GPU alone when the NPU adds no net value.
+Research may challenge any architecture, including upscaling and external capture.
+Preserve current runtime contracts unless explicitly changing them within scope.
+The current game launcher caps output at the smaller of the monitor and 1920x1080
+and treats fixed 2x ESPCN as legacy research. Declare processing sizes and method.
 All performance and interoperability claims must be validated experimentally.
 
 ## 2. Target Environment
@@ -86,7 +90,7 @@ All performance and interoperability claims must be validated experimentally.
   or missing optional sensors. Prior holds never decide a new run. Check current emergencies.
 - Do not modify BIOS, registry, drivers, power limits, firmware, or system settings.
 - Do not bypass hardware protections, thermal limits, or anti-cheat mechanisms.
-- Prefer external capture and offline games for initial graphics experiments.
+- Prefer controlled scenes in an owned renderer or authorized offline test environments.
 - Do not inject into game processes unless explicitly authorized and appropriate.
 - Make stress tests bounded, configurable, and interruptible with Ctrl+C.
 - Release resources and stop workers cleanly on interruption or failure.
