@@ -71,14 +71,17 @@ struct Gpu {
         d=device;
         D3D12_COMMAND_QUEUE_DESC q{};
         HR(d->CreateCommandQueue(&q,IID_PPV_ARGS(&queue)));
+#ifndef NB_RUNTIME63
         HR(queue->GetTimestampFrequency(&freq));
         if(!freq) throw std::runtime_error("No GPU clock");
+#endif
         HR(d->CreateFence(0,D3D12_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence)));
         event.value=CreateEvent(nullptr,FALSE,FALSE,nullptr);
         if(!event.value) throw std::runtime_error("CreateEvent failed");
         HR(d->CreateCommandAllocator(q.Type,IID_PPV_ARGS(&allocator)));
         HR(d->CreateCommandList(0,q.Type,allocator.Get(),nullptr,IID_PPV_ARGS(&list)));
         HR(list->Close());
+#ifndef NB_RUNTIME63
         D3D12_QUERY_HEAP_DESC query{D3D12_QUERY_HEAP_TYPE_TIMESTAMP,4,0};
         HR(d->CreateQueryHeap(&query,IID_PPV_ARGS(&queries)));
         times=resource(32,D3D12_HEAP_TYPE_READBACK,Dst);
@@ -87,6 +90,7 @@ struct Gpu {
         upload=resource(PredBytes,D3D12_HEAP_TYPE_UPLOAD,D3D12_RESOURCE_STATE_GENERIC_READ);
         localIn=resource(Ybytes,D3D12_HEAP_TYPE_DEFAULT,UAV);
         localOut=resource(PredBytes,D3D12_HEAP_TYPE_DEFAULT,UAV);
+#endif
         D3D12_DESCRIPTOR_HEAP_DESC hd{D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
             2*TextureCount,D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE,0};
         HR(d->CreateDescriptorHeap(&hd,IID_PPV_ARGS(&heap)));
@@ -120,12 +124,14 @@ struct Gpu {
         ComPtr<ID3DBlob> blob;
         HR(D3D12SerializeRootSignature(&desc,D3D_ROOT_SIGNATURE_VERSION_1,&blob,nullptr));
         HR(d->CreateRootSignature(0,blob->GetBufferPointer(),blob->GetBufferSize(),IID_PPV_ARGS(&root)));
+#ifndef NB_RUNTIME63
         for(int i=0;i<KernelCount;i++) {
             D3D12_COMPUTE_PIPELINE_STATE_DESC pipe{};
             pipe.pRootSignature=root.Get();
             pipe.CS={code[i]->GetBufferPointer(),code[i]->GetBufferSize()};
             HR(d->CreateComputePipelineState(&pipe,IID_PPV_ARGS(&pso[i])));
         }
+#endif
     }
 
     void barrier(ID3D12Resource* r,State a,State b) {
@@ -145,7 +151,9 @@ struct Gpu {
         list->SetDescriptorHeaps(1,heap.GetAddressOf());
         UINT constants[]={big?Width:1280,big?Height:720,scene,frame};
         list->SetComputeRoot32BitConstants(0,4,constants,0);
+#ifndef NB_RUNTIME63
         stamp(0);
+#endif
     }
     void dispatch(Kernel k,Texture src,Texture dst,UINT w,UINT h) {
         bool reads=k!=Geometry && k!=Label;

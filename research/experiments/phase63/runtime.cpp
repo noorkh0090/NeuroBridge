@@ -1,0 +1,387 @@
+#include "../phase58/contention.cpp"
+#include <mutex>
+#include <cstdio>
+bool safety63();
+D3D11_BOX crop63(HWND,int,int,int,int);
+HWND open63(HWND,int,int);
+void close63();
+
+namespace {
+using Frame=cap::Direct3D11CaptureFrame;
+enum Level { Play, Monitor, Async, Blocking };
+struct Config { int w,h,ow,oh,level,policy,depth,neural,hybrid; };
+struct Arrival { Frame frame{nullptr}; double time=0; };
+struct Inbox63 {
+    winrt::handle wake{CreateEventW(nullptr,FALSE,FALSE,nullptr)};
+    std::mutex lock;
+    Arrival pending[4];
+    int head=0,size=0;
+    bool failed=false,closed=false;
+    template<Level L> void receive(cap::Direct3D11CaptureFramePool const& pool) noexcept {
+        double t=0;
+        if constexpr(L>=Async) t=now();
+        std::lock_guard<std::mutex> hold(lock);
+        if(closed) return;
+        try {
+            if(auto f=pool.TryGetNextFrame()){
+                if(size==4) failed=true;
+                else pending[(head+size++)%4]={std::move(f),t};
+            }
+        } catch(...){failed=true;}
+        SetEvent(wake.get());
+    }
+};
+struct Lane63 {
+    Resource image;
+    WindowsHandle handle;
+    ComPtr<ID3D11Texture2D> writer;
+    D3D12_GPU_DESCRIPTOR_HANDLE srv{};
+    std::unique_ptr<Fraction> net;
+    double* row=nullptr;
+};
+struct MarkerRing {
+    struct Element {
+        ComPtr<ID3D11Texture2D> texture;
+        UINT64 serial=0;
+        double* row=nullptr;
+    } pool[8];
+    int lost=0;
+    void init(ID3D11Device* dev){
+        D3D11_TEXTURE2D_DESC d{};
+        d.Width=384; d.Height=d.ArraySize=d.MipLevels=d.SampleDesc.Count=1;
+        d.Format=DXGI_FORMAT_B8G8R8A8_UNORM;
+        d.Usage=D3D11_USAGE_STAGING; d.CPUAccessFlags=D3D11_CPU_ACCESS_READ;
+        for(auto& e:pool) HR(dev->CreateTexture2D(&d,nullptr,&e.texture));
+    }
+    void retire(ID3D11DeviceContext* ctx,UINT64 done){
+        for(auto& e:pool) if(e.row&&done>=e.serial){
+            D3D11_MAPPED_SUBRESOURCE data{};
+            auto hr=ctx->Map(e.texture.Get(),0,D3D11_MAP_READ,D3D11_MAP_FLAG_DO_NOT_WAIT,&data);
+            if(hr==DXGI_ERROR_WAS_STILL_DRAWING) continue;
+            HR(hr);
+            auto p=static_cast<unsigned char*>(data.pData);
+            UINT bits=0;
+            for(int i=0;i<32;i++) bits|=UINT(p[(5+12*i)*4]>128)<<i;
+            ctx->Unmap(e.texture.Get(),0);
+            if(((bits>>16)^(bits&65535))!=65535) throw std::runtime_error("Marker corruption");
+            e.row[2]=bits&65535;
+            e.row=nullptr;
+        }
+    }
+    void issue(ID3D11DeviceContext* ctx,ID3D11Texture2D* src,UINT64 serial,double* row){
+        for(auto& e:pool) if(!e.row){
+            D3D11_BOX box{8,56,0,392,57,1};
+            ctx->CopySubresourceRegion(e.texture.Get(),0,0,0,0,src,0,&box);
+            e.row=row; e.serial=serial;
+            return;
+        }
+        ++lost;
+    }
+};
+
+// Resource retirement only. No timestamps, query resolves or maps.
+void execute(Gpu& g){
+    HR(g.list->Close());
+    ID3D12CommandList* commands[]={g.list.Get()};
+    g.queue->ExecuteCommandLists(1,commands);
+    HR(g.queue->Signal(g.fence.Get(),++g.serial));
+    HR(g.fence->SetEventOnCompletion(g.serial,g.event.value));
+    if(WaitForSingleObject(g.event.value,3000)!=WAIT_OBJECT_0)
+        throw std::runtime_error("D3D12 device timeout");
+    HR(g.d->GetDeviceRemovedReason());
+}
+std::atomic<bool> quit63{false},started63{false};
+std::atomic<unsigned long long> received63{0},submitted63{0};
+template<Level L>
+void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,double* summary){
+    constexpr bool detail=L>=Async;
+    if constexpr(!detail) {
+        if(trace||cfg.policy!=2) throw std::runtime_error("Unexpected gameplay instrumentation");
+    }
+    const int depth=cfg.depth;
+    if(depth<1||depth>2||cfg.w<1||cfg.h<1||cfg.ow>1920||cfg.oh>1080||
+       ((detail||cfg.neural)&&(cfg.w!=1280||cfg.h!=720||cfg.ow!=1920||cfg.oh!=1080)))
+        throw std::runtime_error("Unsupported configuration");
+    if(!safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
+    DWORD owner=0;
+    if(!GetWindowThreadProcessId(hwnd,&owner)||owner!=pid||!IsWindowVisible(hwnd))
+        throw std::runtime_error("Invalid source HWND");
+    auto& g=mainGpu();
+    auto factory=winrt::get_activation_factory<cap::GraphicsCaptureItem,IGraphicsCaptureItemInterop>();
+    cap::GraphicsCaptureItem item{nullptr};
+    HR(factory->CreateForWindow(hwnd,winrt::guid_of<cap::IGraphicsCaptureItem>(),winrt::put_abi(item)));
+    auto sz=item.Size();
+    auto region=crop63(hwnd,cfg.w,cfg.h,sz.Width,sz.Height);
+    ComPtr<IDXGIFactory4> dxgi;
+    HR(CreateDXGIFactory1(IID_PPV_ARGS(&dxgi)));
+    ComPtr<IDXGIAdapter> adapter;
+    HR(dxgi->EnumAdapterByLuid(g.d->GetAdapterLuid(),IID_PPV_ARGS(&adapter)));
+    ComPtr<ID3D11Device> dev;
+    ComPtr<ID3D11DeviceContext> ctx;
+    HR(D3D11CreateDevice(adapter.Get(),D3D_DRIVER_TYPE_UNKNOWN,nullptr,D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+        nullptr,0,D3D11_SDK_VERSION,&dev,nullptr,&ctx));
+    ComPtr<ID3D11Device5> bridge;
+    ComPtr<ID3D11DeviceContext4> writer;
+    HR(ctx.As(&writer));
+    ComPtr<IDXGIDevice> dx;
+    HR(dev.As(&bridge));
+    HR(dev.As(&dx));
+    winrt::com_ptr<::IInspectable> inspect;
+    HR(CreateDirect3D11DeviceFromDXGIDevice(dx.Get(),inspect.put()));
+    auto projected=inspect.as<dx58::Direct3D11::IDirect3DDevice>();
+    auto fmt=DXGI_FORMAT_B8G8R8A8_UNORM;
+    auto desc=g.tex[Color]->GetDesc();
+    desc.Width=cfg.w; desc.Height=cfg.h;
+    desc.Format=fmt;
+    desc.Flags=D3D12_RESOURCE_FLAG_ALLOW_SIMULTANEOUS_ACCESS|D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+    D3D12_HEAP_PROPERTIES props{};
+    props.Type=D3D12_HEAP_TYPE_DEFAULT;
+    props.CreationNodeMask=props.VisibleNodeMask=1;
+
+    auto box=std::make_shared<Inbox63>();
+    Lane63 lanes[2];
+    for(int k=0;k<depth;k++) {
+        auto& l=lanes[k];
+        HR(g.d->CreateCommittedResource(&props,D3D12_HEAP_FLAG_SHARED,&desc,D3D12_RESOURCE_STATE_COMMON,nullptr,IID_PPV_ARGS(&l.image)));
+        HR(g.d->CreateSharedHandle(l.image.Get(),nullptr,GENERIC_ALL,nullptr,&l.handle.value));
+        HR(bridge->OpenSharedResource1(l.handle.value,IID_PPV_ARGS(&l.writer)));
+        auto offset=(k?Second:Enhanced)*2*g.stride;
+        auto cpu=g.heap->GetCPUDescriptorHandleForHeapStart();
+        cpu.ptr+=offset;
+        l.srv.ptr=g.heap->GetGPUDescriptorHandleForHeapStart().ptr+offset;
+        g.d->CreateShaderResourceView(l.image.Get(),nullptr,cpu);
+    }
+
+    ComPtr<ID3D11Fence> fence;
+    HR(bridge->CreateFence(0,D3D11_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence)));
+    winrt::handle ready(CreateEventW(nullptr,FALSE,FALSE,nullptr));
+    MarkerRing marker;
+    if constexpr(detail) marker.init(dev.Get());
+    HWND output=open63(hwnd,cfg.w,cfg.h);
+    DXGI_SWAP_CHAIN_DESC1 sc{};
+    sc.Width=cfg.ow; sc.Height=cfg.oh; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
+    sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    sc.BufferCount=3; sc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
+    ComPtr<IDXGISwapChain1> chain;
+    ComPtr<IDXGISwapChain3> swap;
+    HR(dxgi->CreateSwapChainForHwnd(g.queue.Get(),output,&sc,nullptr,nullptr,&chain));
+    HR(chain.As(&swap));
+    Resource back[3];
+    for(int i=0;i<3;i++) HR(swap->GetBuffer(i,IID_PPV_ARGS(&back[i])));
+    for(int i=0;cfg.neural&&i<depth;i++){
+        auto& lane=lanes[i];
+        lane.net=std::make_unique<Fraction>();
+        lane.net->init(*pipe56,model,cfg.hybrid?360:90,cfg.hybrid?640:160,cfg.hybrid?9:4);
+        auto& devices=lane.net->model.devices;
+        if(devices.size()!=1||devices.front().find("NPU")!=0) throw std::runtime_error("Unexpected inference device");
+        auto* s=&lane.net->slot;
+        s->req.set_callback([s,box](std::exception_ptr ex){
+            s->completed.store(ex?-1.:1.);
+            SetEvent(box->wake.get());
+        });
+    }
+    auto pool=cap::Direct3D11CaptureFramePool::CreateFreeThreaded(projected,dx58::DirectXPixelFormat::B8G8R8A8UIntNormalized,4,sz);
+    auto session=pool.CreateCaptureSession(item);
+    if(auto interval=session.try_as<cap::IGraphicsCaptureSession5>())
+        interval.MinUpdateInterval(std::chrono::milliseconds(4));
+    session.IsCursorCaptureEnabled(false);
+    auto token=pool.FrameArrived(winrt::auto_revoke,[box](auto&& sender,auto&&){box->receive<L>(sender);});
+    auto run=[&](Lane63& lane,Pso& shader,int w,int h){
+        auto base=g.heap->GetGPUDescriptorHandleForHeapStart().ptr;
+        UINT params[]={UINT(cfg.w),UINT(cfg.h),UINT(cfg.ow),UINT(cfg.oh)};
+        g.list->SetComputeRoot32BitConstants(0,4,params,0);
+        g.list->SetComputeRootDescriptorTable(1,lane.srv);
+        g.list->SetComputeRootDescriptorTable(2,{base+(2*Final+1)*g.stride});
+        g.list->SetPipelineState(shader.Get());
+        g.list->Dispatch((w+15)/16,(h+15)/16,1);
+    };
+    int active=0,first=0,count=0;
+    double period=16.667,cost=6,prev=0;
+    UINT64 serial=0;
+    auto present=[&](Lane63& lane){
+        g.begin(0,0);
+        if(cfg.neural){
+            auto buf=lane.net->slot.out.buffer.Get();
+            g.barrier(buf,UAV,UAV);
+            g.list->SetComputeRootUnorderedAccessView(4,buf->GetGPUVirtualAddress());
+        }
+        run(lane,cfg.neural?effects.combine:effects.sharp,cfg.ow,cfg.oh);
+        auto b=back[swap->GetCurrentBackBufferIndex()].Get();
+        auto final=g.tex[Final].Get();
+        g.barrier(final,UAV,Src);
+        g.barrier(b,D3D12_RESOURCE_STATE_PRESENT,Dst);
+        D3D12_BOX area{0,0,0,UINT(cfg.ow),UINT(cfg.oh),1};
+        D3D12_TEXTURE_COPY_LOCATION dst{},src{};
+        dst.pResource=b; src.pResource=final;
+        g.list->CopyTextureRegion(&dst,0,0,0,&src,&area);
+        g.barrier(b,Dst,D3D12_RESOURCE_STATE_PRESENT);
+        g.barrier(final,Src,UAV);
+        execute(g);
+        if constexpr(L>=Async) lane.row[6]=now();
+        auto status=swap->Present(0,DXGI_PRESENT_DO_NOT_WAIT);
+        if(status!=DXGI_ERROR_WAS_STILL_DRAWING&&status!=S_OK)
+            throw std::runtime_error("Presentation failed or occluded");
+        if constexpr(L!=Play) if(status==S_OK) ++submitted63;
+        if constexpr(L>=Async){
+            lane.row[7]=now(); lane.row[8]=status==S_OK?1:2;
+            cost=.85*cost+.15*(lane.row[7]-lane.row[1]);
+        }
+    };
+    if(!RegisterHotKey(nullptr,63,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F10))
+        throw std::runtime_error("Ctrl+Alt+F10 already registered");
+    if constexpr(!detail) SetForegroundWindow(hwnd);
+    session.StartCapture();
+    started63=true;
+    auto safetyDue=GetTickCount64()+1000;
+    ULONGLONG submittedAt[2]{};
+    while(!quit63){
+        guard();
+        MSG msg{};
+        while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)){
+            if(msg.message==WM_HOTKEY||msg.message==WM_QUIT) quit63=true;
+            DispatchMessage(&msg);
+        }
+        RECT rc{};
+        if(quit63||IsIconic(hwnd)||!IsWindowVisible(hwnd)||!IsWindow(output)||
+           !GetWindowThreadProcessId(hwnd,&owner)||owner!=pid||!GetClientRect(hwnd,&rc)||
+           rc.right!=cfg.w||rc.bottom!=cfg.h) break;
+        auto tick=GetTickCount64();
+        if(tick>=safetyDue){
+            if(!safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
+            safetyDue=tick+1000;
+        }
+        if(active){
+            auto& lane=lanes[first];
+            auto& s=lane.net->slot;
+            if(s.completed.load()){
+                s.drain();
+                if constexpr(detail) lane.row[5]=now();
+                present(lane);
+                first=(first+1)%depth;
+                --active;
+                continue;
+            }
+            if(tick-submittedAt[first]>3000) throw std::runtime_error("Request timeout");
+        }
+        Arrival a;
+        int queued=0;
+        {
+            std::lock_guard<std::mutex> hold(box->lock);
+            if(box->failed) throw std::runtime_error("WGC arrival failure");
+            if(active<depth&&box->size){
+                queued=box->size--;
+                a=std::move(box->pending[box->head]);
+                box->head=(box->head+1)%4;
+            }
+        }
+        if(!a.frame){
+            HANDLE wake=box->wake.get();
+            if(MsgWaitForMultipleObjectsEx(1,&wake,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE)==WAIT_FAILED)
+                throw std::runtime_error("Capture wait failed");
+            continue;
+        }
+        if constexpr(L!=Play) ++received63;
+        bool skip=queued>1;
+        double* r=nullptr;
+        if constexpr(detail){
+            if(count>=512) throw std::runtime_error("Trace capacity");
+            r=trace+10*count++;
+            r[0]=a.time;r[1]=now();r[9]=queued;
+            if(prev&&a.time>prev) period=.8*period+.2*std::clamp(a.time-prev,4.,100.);
+            prev=a.time;
+            double limit=cfg.policy==0?1000./60:cfg.policy==1?std::clamp(.8*period,8.,32.):
+                         cfg.policy==3?std::clamp(33.33-cost,4.,30.):0;
+            if(limit&&r[1]-a.time>limit) skip=true;
+            marker.retire(ctx.Get(),fence->GetCompletedValue());
+            if(skip) r[8]=queued>1?3:4;
+        }
+        if(skip&&L!=Blocking) continue;
+        auto& f=a.frame;
+        if(f.ContentSize().Width!=sz.Width||f.ContentSize().Height!=sz.Height) break;
+        auto access=f.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
+        ComPtr<ID3D11Texture2D> surface;
+        HR(access->GetInterface(IID_PPV_ARGS(&surface)));
+        D3D11_TEXTURE2D_DESC d{};
+        surface->GetDesc(&d);
+        if(d.Width<region.right||d.Height<region.bottom||d.Format!=fmt) throw std::runtime_error("Surface mismatch");
+        ++serial;
+        if constexpr(detail) marker.issue(ctx.Get(),surface.Get(),serial,r);
+        int k=(first+active)%depth;
+        auto& lane=lanes[k];
+        if(!skip) ctx->CopySubresourceRegion(lane.writer.Get(),0,0,0,0,surface.Get(),0,&region);
+        HR(writer->Signal(fence.Get(),serial));
+        ctx->Flush();
+        HR(fence->SetEventOnCompletion(serial,ready.get()));
+        if(WaitForSingleObject(ready.get(),3000)!=WAIT_OBJECT_0) throw std::runtime_error("Capture copy timeout");
+        HR(dev->GetDeviceRemovedReason());
+        f.Close();
+        if constexpr(detail) r[3]=now();
+        if(skip) continue;
+        lane.row=r;
+        if(!cfg.neural){present(lane);continue;}
+        auto& s=lane.net->slot;
+        if(s.active) throw std::runtime_error("Slot still owned");
+        g.begin(0,0);
+        auto input=s.in.buffer.Get();
+        g.list->SetComputeRootUnorderedAccessView(3,input->GetGPUVirtualAddress());
+        run(lane,effects.pack,320,360);
+        g.barrier(input,UAV,UAV);
+        execute(g);
+        s.completed=0;
+        submittedAt[k]=GetTickCount64();
+        if constexpr(detail) r[4]=now();
+        s.req.start_async();
+        s.active=true;
+        ++active;
+    }
+    token.revoke();
+    session.Close();
+    pool.Close();
+    for(auto& l:lanes) if(l.net) l.net->slot.drain();
+    if constexpr(detail){
+        marker.retire(ctx.Get(),fence->GetCompletedValue());
+        for(auto& e:marker.pool) if(e.row) ++marker.lost;
+        summary[0]=count;summary[1]=marker.lost;
+    }
+}
+}
+
+API void stop63(){quit63=true;}
+API int state63(double* v){
+    v[0]=double(received63.load());v[1]=double(submitted63.load());
+    return started63?1:0;
+}
+API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
+                        double* trace,double* summary) try {
+    quit63=false;started63=false;received63=0;submitted63=0;
+    std::string failed;
+    std::thread worker([&]{
+        bool initialized=false;
+        try {
+            SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+            winrt::init_apartment(); initialized=true;
+            if(!safety63()) throw std::runtime_error("ACPI emergency or unavailable");
+            pipe56=std::make_unique<Pipeline>();
+            auto& p=*pipe56;
+            create_matching_device(p.core,p.core.get_default_context("GPU"),p.match);
+            p.gpu.init(p.match.device.Get());
+            if(cfg->neural){
+                effects.pack=effects.load(p.gpu,shader,cfg->hybrid?"packY":"prepare");
+                effects.combine=effects.load(p.gpu,shader,cfg->hybrid?"hybrid":"guided");
+            }else effects.sharp=effects.load(p.gpu,shader,"sharp");
+            auto fn=cfg->level==Play?loop63<Play>:cfg->level==Monitor?loop63<Monitor>:
+                    cfg->level==Async?loop63<Async>:loop63<Blocking>;
+            fn(hwnd,pid,*cfg,model,trace,summary);
+        }catch(const winrt::hresult_error& e){ failed=winrt::to_string(e.message()); }
+         catch(const std::exception& e){ failed=e.what(); }
+        UnregisterHotKey(nullptr,63);
+        close63();
+        effects=Extras{};
+        pipe56.reset();
+        if(initialized){winrt::clear_factory_cache();winrt::uninit_apartment();}
+    });
+    worker.join();
+    started63=false;
+    if(!failed.empty()) throw std::runtime_error(failed);
+    return nullptr;
+} FAIL

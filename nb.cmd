@@ -1,6 +1,10 @@
 @echo off
 setlocal
 pushd "%~dp0" || exit /b 1
+for %%m in (play monitor research63) do if /i "%~1"=="%%m" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase63\launch.py %%m
+    goto finish
+)
 if /i "%~1"=="research62" (
     ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase62\suite62.py
     goto finish

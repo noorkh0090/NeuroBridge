@@ -88,11 +88,13 @@ struct CounterQuery {
         if ((codes["open"] = PdhOpenQueryW(nullptr, 0, &query)) != ERROR_SUCCESS) return;
         high = add(L"\\Thermal Zone Information(*)\\High Precision Temperature");
         coarse = add(L"\\Thermal Zone Information(*)\\Temperature");
+#ifndef NB_RUNTIME63
         throttle = add(L"\\Thermal Zone Information(*)\\Throttle Reasons");
         passive = add(L"\\Thermal Zone Information(*)\\% Passive Limit");
         cpu = add(L"\\Processor(_Total)\\% Processor Time");
         power = add(L"\\Energy Meter(*)\\Power");
         engines = add(L"\\GPU Engine(*)\\Utilization Percentage");
+#endif
         codes["prime"] = PdhCollectQueryData(query);
     }
 
@@ -142,6 +144,7 @@ struct Reading {
 Reading sample(CounterQuery& pdh) {
     Reading r{};
     r.qpc = qpc_seconds();
+#ifndef NB_RUNTIME63
     MEMORYSTATUSEX memory{sizeof(MEMORYSTATUSEX)};
     if (GlobalMemoryStatusEx(&memory)) r.ram_used = double(memory.ullTotalPhys - memory.ullAvailPhys);
     PROCESS_MEMORY_COUNTERS process{};
@@ -149,7 +152,9 @@ Reading sample(CounterQuery& pdh) {
         r.working_set = double(process.WorkingSetSize);
         r.peak_working_set = double(process.PeakWorkingSetSize);
     }
+#endif
     if (!pdh.query || (pdh.codes["collect"] = PdhCollectQueryData(pdh.query)) != ERROR_SUCCESS) return r;
+#ifndef NB_RUNTIME63
     PDH_FMT_COUNTERVALUE cpu{};
     if (pdh.cpu && PdhGetFormattedCounterValue(pdh.cpu, PDH_FMT_DOUBLE, nullptr, &cpu) == ERROR_SUCCESS &&
         (cpu.CStatus == PDH_CSTATUS_VALID_DATA || cpu.CStatus == PDH_CSTATUS_NEW_DATA) &&
@@ -162,6 +167,7 @@ Reading sample(CounterQuery& pdh) {
     for (const auto& [name, value] : pdh.values(pdh.engines))
         if (name.compare(0, prefix.size(), prefix) == 0 && 0 <= value && value <= 100)
             r.gpu_engine = std::max(r.gpu_engine.value_or(value), value);
+#endif
     const auto high = pdh.values(pdh.high, "high");
     const auto coarse = pdh.values(pdh.coarse, "coarse");
     const auto throttle = pdh.values(pdh.throttle, "throttle");

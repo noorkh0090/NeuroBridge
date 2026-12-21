@@ -1,8 +1,20 @@
-# Silksong manual comparison
+# External gaming
+
+## Experimental Elden Ring trial
+
+1. On a 1920×1080 display, start the game yourself in **Windowed, 1280×720**. Use a controller or relative mouse input. Leave hardware protections enabled.
+2. From the repository root run `.\nb.cmd play`. Choose the game by number and **1 GPU Sharp**. Confirm the client size. Return focus to the game if Windows keeps the terminal active.
+3. **Ctrl+Alt+F10** closes processing. Minimize, close or resize the source to stop. Ctrl+C works from the terminal.
+
+Use `.\nb.cmd monitor` for two-second dequeue and submission rates. For an optional comparison select **2 Compact NPU** on the same scene. Enter recalls the last backend. Use a short first trial only after emergency conditions clear. Stop for stalls, lost focus or incorrect output. The click-through preview keeps the original desktop pointer coordinates. It cannot remap an absolute mouse cursor to the scaled UI.
+
+The Windows project venv, OpenVINO GPU plugin, CMake, x64 MSVC and Windows SDK are required. The first invocation builds Release. No game plugin, injection or prior benchmark pass. Protected capture, exclusive fullscreen, game support and performance are unverified. See [Phase 63](../research/PHASE_63_GAMING_RUNTIME.md) for the interrupted measurements. `.\nb.cmd research63` runs only the owned renderer.
+
+## Historical Silksong manual comparison
 
 ## First manual trial
 
-**Deferred until controlled qualification passes.** No game starts automatically.
+The following qualification procedure concerns the legacy launcher. No game starts automatically.
 Keep all watchdogs and protections enabled. Stop on emergency, failed monitoring,
 lost focus, stalls or incorrect output. Allow 25 seconds between cases.
 
