@@ -22,8 +22,8 @@ LABELS=dict(zip(MODES,("bypass","Sharp","dense","GPU selector","NPU selector","s
 check=base.check
 
 
-def build():
-    subprocess.run(["cmake","-S",HERE,"-B",BUILD,"-A","x64",
+def build(src=HERE):
+    subprocess.run(["cmake","-S",src,"-B",BUILD,"-A","x64",
                     f"-DOpenVINO_DIR={base.old.LIB.parent/'cmake'}"],check=True)
     subprocess.run(["cmake","--build",BUILD,"--config","Release","--target","guide61"],check=True)
     with os.add_dll_directory(str(base.old.LIB)):

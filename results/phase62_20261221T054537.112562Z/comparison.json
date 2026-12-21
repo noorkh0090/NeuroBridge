@@ -1,0 +1,12123 @@
+[
+ {
+  "stage": "heavy",
+  "label": "1080",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "A",
+  "runs": [
+   {
+    "source_fps": 58.333333333333336,
+    "source_gpu": [
+     8.45845,
+     8.25719,
+     8.96068,
+     10.08469
+    ],
+    "cpu_ms": 46.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     28.16985805734164,
+     20.324959593072688
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 0,
+    "source_frames": 105,
+    "mean_ms": null,
+    "missed_source_ticks": null,
+    "package_j_per_useful": null
+   }
+  ],
+  "counts": {
+   "paints": 105,
+   "dxgi_nonzero_samples": 105
+  },
+  "ms": {
+   "source_gpu": [
+    8.45845,
+    8.25719,
+    8.96068,
+    10.08469
+   ],
+   "source_present": [
+    16.4655,
+    15.6723,
+    33.5,
+    35.379
+   ],
+   "source_encode": [
+    0.30329,
+    0.2656,
+    0.4982,
+    0.6798
+   ],
+   "source_period": [
+    16.96239,
+    15.8844,
+    33.8815,
+    35.7697
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.4934097505555556,
+  "over_33ms": 23,
+  "low1_fps": 27.78333444529014,
+  "peak_process_bytes": 639053824
+ },
+ {
+  "stage": "heavy",
+  "label": "720",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "B",
+  "runs": [
+   {
+    "source_fps": 59.44444444444444,
+    "source_gpu": [
+     3.94571,
+     3.8337,
+     4.40062,
+     4.89328
+    ],
+    "cpu_ms": 15.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     19.50977369464926,
+     16.004491266995824
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 107,
+    "source_frames": 107,
+    "mean_ms": null,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.29871811649981844
+   }
+  ],
+  "counts": {
+   "paints": 107,
+   "dxgi_nonzero_samples": 107
+  },
+  "ms": {
+   "source_gpu": [
+    3.94571,
+    3.8337,
+    4.40062,
+    4.89328
+   ],
+   "source_present": [
+    16.32688,
+    16.3821,
+    33.3281,
+    34.3159
+   ],
+   "source_encode": [
+    0.25395,
+    0.2411,
+    0.4097,
+    0.5221
+   ],
+   "source_period": [
+    16.65748,
+    16.6429,
+    33.6329,
+    34.6228
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23455034833333333,
+  "over_33ms": 10,
+  "low1_fps": 27.639732668473755,
+  "peak_process_bytes": 639475712
+ },
+ {
+  "stage": "heavy",
+  "label": "sharp",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "F",
+  "runs": [
+   {
+    "source_fps": 55.0,
+    "source_gpu": [
+     3.94144,
+     3.80339,
+     4.3774,
+     9.88969
+    ],
+    "cpu_ms": 171.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     20.590370160636283,
+     18.38727801794247
+    ],
+    "busiest_gpu": [
+     2.7414435717565055,
+     6.72639909593148
+    ],
+    "useful": 87,
+    "source_frames": 99,
+    "mean_ms": 13.437177011422042,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.4032170501232285
+   }
+  ],
+  "counts": {
+   "paints": 99,
+   "captured": 87,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 87,
+   "submissions": 87,
+   "requests": 0,
+   "dxgi_nonzero_samples": 99,
+   "event_before_return": 85
+  },
+  "ms": {
+   "source_gpu": [
+    3.94144,
+    3.80339,
+    4.3774,
+    9.88969
+   ],
+   "source_present": [
+    17.89556,
+    16.5064,
+    49.6308,
+    50.0631
+   ],
+   "source_encode": [
+    0.16293,
+    0.1483,
+    0.278,
+    0.3954
+   ],
+   "source_submit_to_event": [
+    11.16941,
+    10.8754,
+    12.6802,
+    28.6469
+   ],
+   "event_to_consumer": [
+    0.01322,
+    0.0117,
+    0.0217,
+    0.054
+   ],
+   "copy_and_wait": [
+    0.66438,
+    0.5993,
+    0.9599,
+    2.4248
+   ],
+   "compose_gpu": [
+    0.18898,
+    0.18526,
+    0.20344,
+    0.26297
+   ],
+   "swap_copy_gpu": [
+    0.19908,
+    0.19578,
+    0.21641,
+    0.27255
+   ],
+   "dequeue_to_ready": [
+    1.86086,
+    1.6913,
+    2.6463,
+    6.7969
+   ],
+   "present": [
+    0.39368,
+    0.3919,
+    0.5669,
+    0.7354
+   ],
+   "dequeue_to_present": [
+    2.25454,
+    2.0728,
+    3.1142,
+    7.1237
+   ],
+   "source_submit_to_present": [
+    13.43718,
+    13.0111,
+    15.3569,
+    30.99
+   ],
+   "source_period": [
+    17.86923,
+    16.6614,
+    49.8611,
+    50.3291
+   ],
+   "output_period": [
+    20.72921,
+    17.0878,
+    48.1227,
+    65.4955
+   ],
+   "event_to_ready": [
+    1.87409,
+    1.7079,
+    2.6668,
+    6.812
+   ],
+   "access_to_flush": [
+    0.154,
+    0.1458,
+    0.2442,
+    0.2907
+   ],
+   "flush_to_signal_observed": [
+    0.51039,
+    0.4427,
+    0.7276,
+    2.1904
+   ],
+   "source_to_surface": [
+    11.18463,
+    10.8855,
+    12.6906,
+    28.6708
+   ],
+   "source_to_callback_delivered": [
+    11.16941,
+    10.8754,
+    12.6802,
+    28.6469
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.216779225,
+  "over_33ms": 6,
+  "low1_fps": null,
+  "peak_process_bytes": 672604160
+ },
+ {
+  "stage": "heavy",
+  "label": "steep",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "P",
+  "runs": [
+   {
+    "source_fps": 55.55555555555556,
+    "source_gpu": [
+     3.9534,
+     3.8199,
+     4.48995,
+     5.28068
+    ],
+    "cpu_ms": 250.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     19.024240458151414,
+     16.980752698351903
+    ],
+    "busiest_gpu": [
+     1.6364411789979556,
+     6.575417225710392
+    ],
+    "useful": 92,
+    "source_frames": 100,
+    "mean_ms": 13.988153260930076,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.35222275913970635
+   }
+  ],
+  "counts": {
+   "paints": 100,
+   "captured": 92,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 92,
+   "submissions": 92,
+   "requests": 0,
+   "dxgi_nonzero_samples": 100,
+   "event_before_return": 87
+  },
+  "ms": {
+   "source_gpu": [
+    3.9534,
+    3.8199,
+    4.48995,
+    5.28068
+   ],
+   "source_present": [
+    17.84529,
+    16.5189,
+    49.7697,
+    50.0229
+   ],
+   "source_encode": [
+    0.17402,
+    0.1538,
+    0.3449,
+    0.3662
+   ],
+   "source_submit_to_event": [
+    11.68184,
+    10.7533,
+    14.0551,
+    27.9238
+   ],
+   "event_to_consumer": [
+    0.01431,
+    0.0131,
+    0.0246,
+    0.0654
+   ],
+   "copy_and_wait": [
+    0.6754,
+    0.6006,
+    1.1697,
+    1.8962
+   ],
+   "compose_gpu": [
+    0.19389,
+    0.18937,
+    0.21349,
+    0.27625
+   ],
+   "swap_copy_gpu": [
+    0.20083,
+    0.19708,
+    0.22068,
+    0.27453
+   ],
+   "dequeue_to_ready": [
+    1.87511,
+    1.6978,
+    2.9516,
+    3.4344
+   ],
+   "present": [
+    0.4169,
+    0.3725,
+    0.7583,
+    0.8739
+   ],
+   "dequeue_to_present": [
+    2.29201,
+    2.0619,
+    3.6888,
+    4.2085
+   ],
+   "source_submit_to_present": [
+    13.98815,
+    12.9345,
+    17.8373,
+    30.5102
+   ],
+   "source_period": [
+    17.84944,
+    16.6759,
+    50.0457,
+    50.2931
+   ],
+   "output_period": [
+    19.75117,
+    16.9999,
+    47.9869,
+    65.3188
+   ],
+   "event_to_ready": [
+    1.88942,
+    1.7083,
+    2.9762,
+    3.4571
+   ],
+   "access_to_flush": [
+    0.16238,
+    0.1419,
+    0.2784,
+    0.3825
+   ],
+   "flush_to_signal_observed": [
+    0.51302,
+    0.4421,
+    0.8913,
+    1.6611
+   ],
+   "source_to_surface": [
+    11.69816,
+    10.7739,
+    14.082,
+    27.9358
+   ],
+   "source_to_callback_delivered": [
+    11.68184,
+    10.7533,
+    14.0551,
+    27.9238
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.21963327500000004,
+  "over_33ms": 6,
+  "low1_fps": null,
+  "peak_process_bytes": 675012608
+ },
+ {
+  "stage": "heavy",
+  "label": "gpuA",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "N",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.91242,
+     3.82307,
+     4.23083,
+     4.73339
+    ],
+    "cpu_ms": 218.75,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     19.06147165129201
+    ],
+    "busiest_gpu": [
+     8.677644793579457
+    ],
+    "useful": 99,
+    "source_frames": 108,
+    "mean_ms": 15.335778788070787,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.3465722118416729
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 99,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 99,
+   "submissions": 99,
+   "requests": 0,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 87
+  },
+  "ms": {
+   "source_gpu": [
+    3.91242,
+    3.82307,
+    4.23083,
+    4.73339
+   ],
+   "source_present": [
+    16.35973,
+    16.5171,
+    16.6675,
+    16.9606
+   ],
+   "source_encode": [
+    0.17258,
+    0.1531,
+    0.3226,
+    0.461
+   ],
+   "source_submit_to_event": [
+    12.74742,
+    11.0654,
+    26.078,
+    26.7565
+   ],
+   "event_to_consumer": [
+    0.01444,
+    0.0113,
+    0.0449,
+    0.0861
+   ],
+   "copy_and_wait": [
+    0.71112,
+    0.6935,
+    1.1227,
+    1.6316
+   ],
+   "compose_gpu": [
+    0.48567,
+    0.42891,
+    0.69849,
+    1.07854
+   ],
+   "swap_copy_gpu": [
+    0.20759,
+    0.19604,
+    0.26464,
+    0.28068
+   ],
+   "dequeue_to_ready": [
+    2.17274,
+    2.0755,
+    2.8297,
+    3.6023
+   ],
+   "present": [
+    0.40117,
+    0.3934,
+    0.6331,
+    0.7167
+   ],
+   "dequeue_to_present": [
+    2.57391,
+    2.511,
+    3.3463,
+    4.2354
+   ],
+   "source_submit_to_present": [
+    15.33578,
+    13.7098,
+    28.8738,
+    30.3698
+   ],
+   "source_period": [
+    16.66924,
+    16.6757,
+    16.8497,
+    17.1155
+   ],
+   "output_period": [
+    18.19465,
+    16.8408,
+    32.0289,
+    49.2041
+   ],
+   "event_to_ready": [
+    2.18719,
+    2.084,
+    2.893,
+    3.6472
+   ],
+   "access_to_flush": [
+    0.15764,
+    0.1536,
+    0.2216,
+    0.4405
+   ],
+   "flush_to_signal_observed": [
+    0.55348,
+    0.5396,
+    0.8966,
+    1.1911
+   ],
+   "source_to_surface": [
+    12.76367,
+    11.0791,
+    26.0874,
+    26.7637
+   ],
+   "source_to_callback_delivered": [
+    12.74742,
+    11.0654,
+    26.078,
+    26.7565
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.2347453377777778,
+  "over_33ms": 0,
+  "low1_fps": 57.036280777126855,
+  "peak_process_bytes": 675041280
+ },
+ {
+  "stage": "heavy",
+  "label": "A",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 55.0,
+    "source_gpu": [
+     4.37555,
+     4.15188,
+     5.32802,
+     10.41135
+    ],
+    "cpu_ms": 171.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     28.146057335123963,
+     28.73222164131984
+    ],
+    "busiest_gpu": [
+     6.09992719971438,
+     12.013834944518303
+    ],
+    "useful": 93,
+    "source_frames": 99,
+    "mean_ms": 17.3582053764533,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.5504349578365529
+   }
+  ],
+  "counts": {
+   "paints": 99,
+   "captured": 93,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 93,
+   "submissions": 93,
+   "requests": 93,
+   "dxgi_nonzero_samples": 99,
+   "event_before_return": 92
+  },
+  "ms": {
+   "source_gpu": [
+    4.37555,
+    4.15188,
+    5.32802,
+    10.41135
+   ],
+   "source_present": [
+    17.84206,
+    16.4683,
+    32.6148,
+    52.2958
+   ],
+   "source_encode": [
+    0.20089,
+    0.1893,
+    0.2991,
+    0.412
+   ],
+   "source_submit_to_event": [
+    11.95259,
+    11.5881,
+    13.1811,
+    28.5966
+   ],
+   "event_to_consumer": [
+    0.01571,
+    0.0143,
+    0.0263,
+    0.0321
+   ],
+   "copy_and_wait": [
+    0.74159,
+    0.7367,
+    0.9762,
+    1.0254
+   ],
+   "pack_gpu": [
+    0.10934,
+    0.10063,
+    0.15458,
+    0.2051
+   ],
+   "request": [
+    1.48835,
+    1.2233,
+    2.2336,
+    6.3985
+   ],
+   "dequeue_to_request": [
+    1.58392,
+    1.5754,
+    1.9209,
+    2.176
+   ],
+   "retire_to_ready": [
+    1.89066,
+    1.1796,
+    6.5289,
+    7.3742
+   ],
+   "compose_gpu": [
+    0.73895,
+    0.21224,
+    5.53531,
+    6.2776
+   ],
+   "swap_copy_gpu": [
+    0.21552,
+    0.20776,
+    0.24719,
+    0.30693
+   ],
+   "dequeue_to_ready": [
+    4.98334,
+    4.0315,
+    10.4309,
+    14.7215
+   ],
+   "present": [
+    0.40657,
+    0.367,
+    0.64,
+    0.8918
+   ],
+   "dequeue_to_present": [
+    5.38991,
+    4.461,
+    10.7949,
+    15.2297
+   ],
+   "source_submit_to_present": [
+    17.35821,
+    16.1649,
+    22.8721,
+    39.3135
+   ],
+   "source_period": [
+    18.21139,
+    16.6775,
+    32.9229,
+    52.5382
+   ],
+   "output_period": [
+    19.30652,
+    16.8375,
+    43.7492,
+    64.6402
+   ],
+   "event_to_ready": [
+    4.99904,
+    4.0508,
+    10.4544,
+    14.7409
+   ],
+   "access_to_flush": [
+    0.1797,
+    0.1779,
+    0.2337,
+    0.3181
+   ],
+   "flush_to_signal_observed": [
+    0.56189,
+    0.5612,
+    0.7397,
+    0.8361
+   ],
+   "callback_to_retirement": [
+    0.02041,
+    0.0173,
+    0.0427,
+    0.1302
+   ],
+   "request_submit_host": [
+    0.0329,
+    0.0322,
+    0.0419,
+    0.0451
+   ],
+   "source_to_surface": [
+    11.97091,
+    11.6144,
+    13.2154,
+    28.61
+   ],
+   "source_to_callback_delivered": [
+    11.95259,
+    11.5881,
+    13.1811,
+    28.5966
+   ],
+   "issue_to_pack_complete": [
+    1.58131,
+    1.5722,
+    1.9192,
+    2.1736
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 10713600,
+   "output": 10713600
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.24065515055555556,
+  "over_33ms": 4,
+  "low1_fps": null,
+  "peak_process_bytes": 676093952
+ },
+ {
+  "stage": "heavy",
+  "label": "B",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.91155,
+     3.86359,
+     4.40443,
+     4.56318
+    ],
+    "cpu_ms": 218.75,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     23.272248299380713,
+     17.807312922346078
+    ],
+    "busiest_gpu": [
+     3.4894305089387774,
+     10.799267430742772
+    ],
+    "useful": 102,
+    "source_frames": 108,
+    "mean_ms": 15.747735294422098,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.3624667166622953
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 102,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 102,
+   "submissions": 102,
+   "requests": 102,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 99
+  },
+  "ms": {
+   "source_gpu": [
+    3.91155,
+    3.86359,
+    4.40443,
+    4.56318
+   ],
+   "source_present": [
+    16.30424,
+    16.4812,
+    16.8582,
+    18.1016
+   ],
+   "source_encode": [
+    0.21568,
+    0.1564,
+    0.3622,
+    0.4572
+   ],
+   "source_submit_to_event": [
+    11.3195,
+    10.822,
+    12.0909,
+    25.887
+   ],
+   "event_to_consumer": [
+    0.01267,
+    0.0118,
+    0.0201,
+    0.0315
+   ],
+   "copy_and_wait": [
+    0.60929,
+    0.5868,
+    0.9001,
+    0.9268
+   ],
+   "pack_gpu": [
+    0.10552,
+    0.09391,
+    0.14563,
+    0.16495
+   ],
+   "request": [
+    1.41503,
+    1.1665,
+    2.2452,
+    2.2673
+   ],
+   "dequeue_to_request": [
+    1.34627,
+    1.2822,
+    1.7178,
+    2.4469
+   ],
+   "retire_to_ready": [
+    1.27817,
+    1.1119,
+    1.3717,
+    5.5106
+   ],
+   "compose_gpu": [
+    0.26746,
+    0.2088,
+    0.31599,
+    0.31734
+   ],
+   "swap_copy_gpu": [
+    0.21136,
+    0.20344,
+    0.26807,
+    0.28536
+   ],
+   "dequeue_to_ready": [
+    4.05829,
+    3.6753,
+    5.2235,
+    10.2224
+   ],
+   "present": [
+    0.35727,
+    0.3428,
+    0.5227,
+    0.8013
+   ],
+   "dequeue_to_present": [
+    4.41556,
+    4.0496,
+    5.607,
+    10.4553
+   ],
+   "source_submit_to_present": [
+    15.74774,
+    15.0819,
+    19.6374,
+    31.3263
+   ],
+   "source_period": [
+    16.66598,
+    16.6656,
+    17.0832,
+    18.2372
+   ],
+   "output_period": [
+    17.64702,
+    16.7568,
+    22.5599,
+    33.7154
+   ],
+   "event_to_ready": [
+    4.07096,
+    3.6886,
+    5.2395,
+    10.2405
+   ],
+   "access_to_flush": [
+    0.15611,
+    0.1469,
+    0.2197,
+    0.3144
+   ],
+   "flush_to_signal_observed": [
+    0.45318,
+    0.4388,
+    0.7122,
+    0.7907
+   ],
+   "callback_to_retirement": [
+    0.01882,
+    0.0167,
+    0.0332,
+    0.0446
+   ],
+   "request_submit_host": [
+    0.02906,
+    0.028,
+    0.0433,
+    0.0472
+   ],
+   "source_to_surface": [
+    11.33407,
+    10.8371,
+    12.1014,
+    25.9073
+   ],
+   "source_to_callback_delivered": [
+    11.3195,
+    10.822,
+    12.0909,
+    25.887
+   ],
+   "issue_to_pack_complete": [
+    1.34437,
+    1.2808,
+    1.716,
+    2.4451
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11750400,
+   "output": 11750400
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.2346930866666667,
+  "over_33ms": 0,
+  "low1_fps": 53.36036925023367,
+  "peak_process_bytes": 676175872
+ },
+ {
+  "stage": "heavy",
+  "label": "C",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.94699,
+     3.8749,
+     4.44922,
+     4.77745
+    ],
+    "cpu_ms": 281.25,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     20.782423663184662,
+     18.558227238313613
+    ],
+    "busiest_gpu": [
+     10.347621337313512,
+     11.783994012319694
+    ],
+    "useful": 107,
+    "source_frames": 108,
+    "mean_ms": 15.49769719627416,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.33090267113409766
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 107,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 107,
+   "submissions": 107,
+   "requests": 107,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 107
+  },
+  "ms": {
+   "source_gpu": [
+    3.94699,
+    3.8749,
+    4.44922,
+    4.77745
+   ],
+   "source_present": [
+    16.37906,
+    16.521,
+    16.7839,
+    16.8655
+   ],
+   "source_encode": [
+    0.16829,
+    0.1551,
+    0.2243,
+    0.4279
+   ],
+   "source_submit_to_event": [
+    10.96652,
+    10.9042,
+    12.0897,
+    12.8382
+   ],
+   "event_to_consumer": [
+    0.01357,
+    0.0114,
+    0.0206,
+    0.0591
+   ],
+   "copy_and_wait": [
+    0.61701,
+    0.5863,
+    0.8305,
+    0.9946
+   ],
+   "pack_gpu": [
+    0.10495,
+    0.0951,
+    0.14729,
+    0.1651
+   ],
+   "request": [
+    1.42075,
+    1.2045,
+    2.2787,
+    2.7093
+   ],
+   "dequeue_to_request": [
+    1.31993,
+    1.266,
+    1.6434,
+    2.067
+   ],
+   "retire_to_ready": [
+    1.3424,
+    1.133,
+    1.6433,
+    5.7779
+   ],
+   "compose_gpu": [
+    0.35597,
+    0.20969,
+    0.34385,
+    4.69026
+   ],
+   "swap_copy_gpu": [
+    0.21662,
+    0.2063,
+    0.27276,
+    0.27875
+   ],
+   "dequeue_to_ready": [
+    4.09841,
+    3.6692,
+    5.4368,
+    9.4346
+   ],
+   "present": [
+    0.4192,
+    0.3718,
+    0.7227,
+    1.0774
+   ],
+   "dequeue_to_present": [
+    4.5176,
+    4.0961,
+    6.0003,
+    9.9459
+   ],
+   "source_submit_to_present": [
+    15.4977,
+    15.2808,
+    17.2595,
+    21.6983
+   ],
+   "source_period": [
+    16.66987,
+    16.6732,
+    17.0069,
+    17.0697
+   ],
+   "output_period": [
+    16.8093,
+    16.6938,
+    19.263,
+    22.2173
+   ],
+   "event_to_ready": [
+    4.11198,
+    3.6804,
+    5.4544,
+    9.5716
+   ],
+   "access_to_flush": [
+    0.16043,
+    0.1559,
+    0.2083,
+    0.2741
+   ],
+   "flush_to_signal_observed": [
+    0.45658,
+    0.4236,
+    0.675,
+    0.8307
+   ],
+   "callback_to_retirement": [
+    0.01533,
+    0.0149,
+    0.0219,
+    0.0315
+   ],
+   "request_submit_host": [
+    0.02945,
+    0.0289,
+    0.0388,
+    0.0486
+   ],
+   "source_to_surface": [
+    10.98222,
+    10.9168,
+    12.1038,
+    12.8494
+   ],
+   "source_to_callback_delivered": [
+    10.96652,
+    10.9042,
+    12.0897,
+    12.8382
+   ],
+   "issue_to_pack_complete": [
+    1.3178,
+    1.2643,
+    1.6407,
+    2.063
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 12326400,
+   "output": 12326400
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23681962055555558,
+  "over_33ms": 0,
+  "low1_fps": 58.45833674247618,
+  "peak_process_bytes": 676786176
+ },
+ {
+  "stage": "heavy",
+  "label": "D",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.94079,
+     3.86953,
+     4.52094,
+     4.7688
+    ],
+    "cpu_ms": 156.25,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     21.49519031758299,
+     25.403608813666995
+    ],
+    "busiest_gpu": [
+     8.545070056887353,
+     10.94936691732172
+    ],
+    "useful": 97,
+    "source_frames": 108,
+    "mean_ms": 16.522541237207726,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.4351434970940721
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 97,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 97,
+   "submissions": 97,
+   "requests": 97,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 90
+  },
+  "ms": {
+   "source_gpu": [
+    3.94079,
+    3.86953,
+    4.52094,
+    4.7688
+   ],
+   "source_present": [
+    16.38632,
+    16.5011,
+    17.215,
+    33.2349
+   ],
+   "source_encode": [
+    0.16646,
+    0.1513,
+    0.2616,
+    0.342
+   ],
+   "source_submit_to_event": [
+    11.57026,
+    10.9619,
+    13.252,
+    28.3963
+   ],
+   "event_to_consumer": [
+    0.01333,
+    0.0114,
+    0.0223,
+    0.0746
+   ],
+   "copy_and_wait": [
+    0.68984,
+    0.6292,
+    1.1197,
+    2.291
+   ],
+   "pack_gpu": [
+    0.10771,
+    0.09412,
+    0.1563,
+    0.1699
+   ],
+   "request": [
+    1.53408,
+    1.2268,
+    2.4254,
+    2.6321
+   ],
+   "dequeue_to_request": [
+    1.45234,
+    1.3632,
+    2.1075,
+    3.6953
+   ],
+   "retire_to_ready": [
+    1.52945,
+    1.1513,
+    5.0986,
+    7.145
+   ],
+   "compose_gpu": [
+    0.38987,
+    0.20891,
+    0.39813,
+    5.83526
+   ],
+   "swap_copy_gpu": [
+    0.2129,
+    0.20375,
+    0.27432,
+    0.28063
+   ],
+   "dequeue_to_ready": [
+    4.53202,
+    4.0446,
+    9.9156,
+    11.2656
+   ],
+   "present": [
+    0.40693,
+    0.364,
+    0.6628,
+    2.182
+   ],
+   "dequeue_to_present": [
+    4.93895,
+    4.4033,
+    10.1445,
+    11.6997
+   ],
+   "source_submit_to_present": [
+    16.52254,
+    15.5102,
+    23.5879,
+    38.5631
+   ],
+   "source_period": [
+    16.51112,
+    16.6533,
+    17.1309,
+    33.3767
+   ],
+   "output_period": [
+    18.55376,
+    16.8749,
+    32.1097,
+    39.6334
+   ],
+   "event_to_ready": [
+    4.54535,
+    4.052,
+    9.9223,
+    11.2815
+   ],
+   "access_to_flush": [
+    0.16489,
+    0.1554,
+    0.251,
+    0.565
+   ],
+   "flush_to_signal_observed": [
+    0.52495,
+    0.4556,
+    0.868,
+    2.1489
+   ],
+   "callback_to_retirement": [
+    0.01616,
+    0.0153,
+    0.0249,
+    0.0384
+   ],
+   "request_submit_host": [
+    0.02943,
+    0.029,
+    0.04,
+    0.0636
+   ],
+   "source_to_surface": [
+    11.58566,
+    10.9715,
+    13.2709,
+    28.4216
+   ],
+   "source_to_callback_delivered": [
+    11.57026,
+    10.9619,
+    13.252,
+    28.3963
+   ],
+   "issue_to_pack_complete": [
+    1.45026,
+    1.3609,
+    2.1065,
+    3.6936
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11174400,
+   "output": 11174400
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23644721944444444,
+  "over_33ms": 3,
+  "low1_fps": 29.94648563072142,
+  "peak_process_bytes": 677130240
+ },
+ {
+  "stage": "heavy",
+  "label": "E",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     4.00281,
+     3.87031,
+     4.66708,
+     5.24526
+    ],
+    "cpu_ms": 234.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     27.243951728573727,
+     19.85140058242127
+    ],
+    "busiest_gpu": [
+     6.308550536737057,
+     10.734595173662395
+    ],
+    "useful": 98,
+    "source_frames": 108,
+    "mean_ms": 16.7561479590225,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.43250833754995405
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 98,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 93
+  },
+  "ms": {
+   "source_gpu": [
+    4.00281,
+    3.87031,
+    4.66708,
+    5.24526
+   ],
+   "source_present": [
+    16.3523,
+    16.5135,
+    16.9283,
+    17.1732
+   ],
+   "source_encode": [
+    0.18315,
+    0.1603,
+    0.3154,
+    0.4391
+   ],
+   "source_submit_to_event": [
+    11.86511,
+    10.8444,
+    26.0484,
+    29.2004
+   ],
+   "event_to_consumer": [
+    0.01268,
+    0.0106,
+    0.0246,
+    0.0777
+   ],
+   "copy_and_wait": [
+    0.63172,
+    0.5836,
+    0.953,
+    1.1335
+   ],
+   "pack_gpu": [
+    0.10319,
+    0.09594,
+    0.14573,
+    0.18182
+   ],
+   "request": [
+    1.44636,
+    1.1953,
+    2.2025,
+    2.642
+   ],
+   "dequeue_to_request": [
+    1.35367,
+    1.2594,
+    1.8536,
+    2.6604
+   ],
+   "retire_to_ready": [
+    1.68881,
+    1.1593,
+    5.8496,
+    6.4324
+   ],
+   "compose_gpu": [
+    0.46869,
+    0.2087,
+    4.29479,
+    5.17177
+   ],
+   "swap_copy_gpu": [
+    0.25986,
+    0.20359,
+    0.28521,
+    4.6549
+   ],
+   "dequeue_to_ready": [
+    4.50861,
+    3.8437,
+    9.2657,
+    10.2134
+   ],
+   "present": [
+    0.36973,
+    0.3675,
+    0.5085,
+    0.6098
+   ],
+   "dequeue_to_present": [
+    4.87835,
+    4.2788,
+    9.6867,
+    10.4159
+   ],
+   "source_submit_to_present": [
+    16.75615,
+    15.0843,
+    30.9211,
+    39.6041
+   ],
+   "source_period": [
+    16.67692,
+    16.6647,
+    17.1389,
+    17.4411
+   ],
+   "output_period": [
+    18.31936,
+    16.7554,
+    33.0731,
+    39.8544
+   ],
+   "event_to_ready": [
+    4.5213,
+    3.8585,
+    9.2887,
+    10.2242
+   ],
+   "access_to_flush": [
+    0.16301,
+    0.1541,
+    0.2438,
+    0.4455
+   ],
+   "flush_to_signal_observed": [
+    0.46871,
+    0.4375,
+    0.7079,
+    0.9031
+   ],
+   "callback_to_retirement": [
+    0.01978,
+    0.0162,
+    0.0376,
+    0.1983
+   ],
+   "request_submit_host": [
+    0.03016,
+    0.0294,
+    0.0453,
+    0.0552
+   ],
+   "source_to_surface": [
+    11.87954,
+    10.8592,
+    26.0585,
+    29.218
+   ],
+   "source_to_callback_delivered": [
+    11.86511,
+    10.8444,
+    26.0484,
+    29.2004
+   ],
+   "issue_to_pack_complete": [
+    1.35192,
+    1.2575,
+    1.8516,
+    2.6581
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11289600,
+   "output": 11289600
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.24016889333333333,
+  "over_33ms": 0,
+  "low1_fps": 56.02240896475462,
+  "peak_process_bytes": 677351424
+ },
+ {
+  "stage": "heavy",
+  "label": "E",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.90879,
+     3.83963,
+     4.42641,
+     4.9375
+    ],
+    "cpu_ms": 281.25,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     19.167489345660886
+    ],
+    "busiest_gpu": [
+     10.648461879376217
+    ],
+    "useful": 102,
+    "source_frames": 108,
+    "mean_ms": 15.608289215494604,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.3382498119822509
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 102,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 102,
+   "submissions": 102,
+   "requests": 102,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 100
+  },
+  "ms": {
+   "source_gpu": [
+    3.90879,
+    3.83963,
+    4.42641,
+    4.9375
+   ],
+   "source_present": [
+    16.30666,
+    16.4896,
+    16.8301,
+    16.9775
+   ],
+   "source_encode": [
+    0.23085,
+    0.1537,
+    0.2979,
+    0.7097
+   ],
+   "source_submit_to_event": [
+    11.17697,
+    10.7892,
+    12.3455,
+    26.6133
+   ],
+   "event_to_consumer": [
+    0.01259,
+    0.0104,
+    0.0206,
+    0.052
+   ],
+   "copy_and_wait": [
+    0.59825,
+    0.5616,
+    0.8001,
+    1.1533
+   ],
+   "pack_gpu": [
+    0.10638,
+    0.09635,
+    0.14536,
+    0.16615
+   ],
+   "request": [
+    1.36718,
+    1.1467,
+    2.2077,
+    2.239
+   ],
+   "dequeue_to_request": [
+    1.34694,
+    1.2588,
+    1.8183,
+    2.8027
+   ],
+   "retire_to_ready": [
+    1.2753,
+    1.1069,
+    1.4248,
+    5.3787
+   ],
+   "compose_gpu": [
+    0.26213,
+    0.20635,
+    0.31771,
+    0.34036
+   ],
+   "swap_copy_gpu": [
+    0.2131,
+    0.20422,
+    0.26771,
+    0.28302
+   ],
+   "dequeue_to_ready": [
+    4.03799,
+    3.6482,
+    5.1125,
+    10.392
+   ],
+   "present": [
+    0.38073,
+    0.3614,
+    0.6013,
+    0.9222
+   ],
+   "dequeue_to_present": [
+    4.41872,
+    4.0468,
+    5.4739,
+    11.0557
+   ],
+   "source_submit_to_present": [
+    15.60829,
+    15.0806,
+    17.2032,
+    31.5806
+   ],
+   "source_period": [
+    16.66865,
+    16.6565,
+    17.1046,
+    17.1703
+   ],
+   "output_period": [
+    17.48009,
+    16.9544,
+    23.3251,
+    33.0441
+   ],
+   "event_to_ready": [
+    4.05059,
+    3.6572,
+    5.1243,
+    10.4071
+   ],
+   "access_to_flush": [
+    0.15486,
+    0.1509,
+    0.2207,
+    0.2595
+   ],
+   "flush_to_signal_observed": [
+    0.44339,
+    0.4149,
+    0.6427,
+    1.0064
+   ],
+   "callback_to_retirement": [
+    0.04857,
+    0.0162,
+    0.0241,
+    0.0346
+   ],
+   "request_submit_host": [
+    0.02998,
+    0.0288,
+    0.0441,
+    0.0458
+   ],
+   "source_to_surface": [
+    11.19134,
+    10.8005,
+    12.363,
+    26.6206
+   ],
+   "source_to_callback_delivered": [
+    11.17697,
+    10.7892,
+    12.3455,
+    26.6133
+   ],
+   "issue_to_pack_complete": [
+    1.34517,
+    1.2556,
+    1.8143,
+    2.8009
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11750400,
+   "output": 11750400
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23452760444444443,
+  "over_33ms": 0,
+  "low1_fps": 58.15390430790164,
+  "peak_process_bytes": 677793792
+ },
+ {
+  "stage": "heavy",
+  "label": "D",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 55.0,
+    "source_gpu": [
+     4.0122,
+     3.95495,
+     4.66979,
+     9.45818
+    ],
+    "cpu_ms": 250.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     18.210442094277138,
+     18.736472453361237
+    ],
+    "busiest_gpu": [
+     8.430722884318778,
+     11.047802558051407
+    ],
+    "useful": 94,
+    "source_frames": 99,
+    "mean_ms": 16.27674468099437,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.35374705417951635
+   }
+  ],
+  "counts": {
+   "paints": 99,
+   "captured": 94,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 94,
+   "submissions": 94,
+   "requests": 94,
+   "dxgi_nonzero_samples": 99,
+   "event_before_return": 92
+  },
+  "ms": {
+   "source_gpu": [
+    4.0122,
+    3.95495,
+    4.66979,
+    9.45818
+   ],
+   "source_present": [
+    17.87632,
+    16.5298,
+    49.9018,
+    50.2151
+   ],
+   "source_encode": [
+    0.17222,
+    0.1535,
+    0.3,
+    0.5055
+   ],
+   "source_submit_to_event": [
+    11.42319,
+    10.7869,
+    14.449,
+    28.2309
+   ],
+   "event_to_consumer": [
+    0.01222,
+    0.0102,
+    0.0222,
+    0.0435
+   ],
+   "copy_and_wait": [
+    0.65791,
+    0.5696,
+    1.275,
+    1.9434
+   ],
+   "pack_gpu": [
+    0.10069,
+    0.09391,
+    0.13443,
+    0.15099
+   ],
+   "request": [
+    1.46448,
+    1.1908,
+    2.2977,
+    2.7776
+   ],
+   "dequeue_to_request": [
+    1.39609,
+    1.2456,
+    2.8858,
+    3.3886
+   ],
+   "retire_to_ready": [
+    1.55,
+    1.1295,
+    4.8983,
+    6.3727
+   ],
+   "compose_gpu": [
+    0.36235,
+    0.20828,
+    0.33922,
+    5.44057
+   ],
+   "swap_copy_gpu": [
+    0.20824,
+    0.20448,
+    0.23734,
+    0.26687
+   ],
+   "dequeue_to_ready": [
+    4.42804,
+    3.7263,
+    8.9079,
+    10.5976
+   ],
+   "present": [
+    0.4133,
+    0.4003,
+    0.6207,
+    0.9708
+   ],
+   "dequeue_to_present": [
+    4.84133,
+    4.093,
+    9.3434,
+    11.0857
+   ],
+   "source_submit_to_present": [
+    16.27674,
+    14.9039,
+    22.2935,
+    34.1603
+   ],
+   "source_period": [
+    18.21461,
+    16.6716,
+    50.0519,
+    50.4814
+   ],
+   "output_period": [
+    18.9828,
+    16.6799,
+    49.6453,
+    55.8931
+   ],
+   "event_to_ready": [
+    4.44026,
+    3.7382,
+    8.9181,
+    10.6165
+   ],
+   "access_to_flush": [
+    0.17401,
+    0.1533,
+    0.2983,
+    0.5421
+   ],
+   "flush_to_signal_observed": [
+    0.4839,
+    0.4157,
+    0.9779,
+    1.6063
+   ],
+   "callback_to_retirement": [
+    0.01747,
+    0.0165,
+    0.0305,
+    0.0665
+   ],
+   "request_submit_host": [
+    0.03281,
+    0.0288,
+    0.0495,
+    0.1312
+   ],
+   "source_to_surface": [
+    11.43711,
+    10.8074,
+    14.4822,
+    28.2482
+   ],
+   "source_to_callback_delivered": [
+    11.42319,
+    10.7869,
+    14.449,
+    28.2309
+   ],
+   "issue_to_pack_complete": [
+    1.39439,
+    1.2442,
+    2.8836,
+    3.3858
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 10828800,
+   "output": 10828800
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.22067123888888887,
+  "over_33ms": 6,
+  "low1_fps": null,
+  "peak_process_bytes": 678367232
+ },
+ {
+  "stage": "heavy",
+  "label": "C",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 55.0,
+    "source_gpu": [
+     4.32672,
+     4.18599,
+     5.35037,
+     10.02958
+    ],
+    "cpu_ms": 234.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     33.06618081132825,
+     26.285221930537475
+    ],
+    "busiest_gpu": [
+     5.811686475215011,
+     12.15945117769954
+    ],
+    "useful": 91,
+    "source_frames": 99,
+    "mean_ms": 16.71658131852746,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.5869918952492215
+   }
+  ],
+  "counts": {
+   "paints": 99,
+   "captured": 91,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 91,
+   "submissions": 91,
+   "requests": 91,
+   "dxgi_nonzero_samples": 99,
+   "event_before_return": 89
+  },
+  "ms": {
+   "source_gpu": [
+    4.32672,
+    4.18599,
+    5.35037,
+    10.02958
+   ],
+   "source_present": [
+    17.87409,
+    16.456,
+    49.9846,
+    50.3051
+   ],
+   "source_encode": [
+    0.20116,
+    0.1859,
+    0.3219,
+    0.5144
+   ],
+   "source_submit_to_event": [
+    11.5938,
+    11.3845,
+    13.4907,
+    27.8092
+   ],
+   "event_to_consumer": [
+    0.01525,
+    0.0124,
+    0.027,
+    0.0588
+   ],
+   "copy_and_wait": [
+    0.72729,
+    0.697,
+    0.931,
+    4.223
+   ],
+   "pack_gpu": [
+    0.10602,
+    0.09969,
+    0.1324,
+    0.19594
+   ],
+   "request": [
+    1.48388,
+    1.2825,
+    2.3751,
+    2.8268
+   ],
+   "dequeue_to_request": [
+    1.55868,
+    1.513,
+    2.0332,
+    4.977
+   ],
+   "retire_to_ready": [
+    1.62998,
+    1.1921,
+    5.2207,
+    7.2987
+   ],
+   "compose_gpu": [
+    0.41915,
+    0.21068,
+    0.43787,
+    6.24188
+   ],
+   "swap_copy_gpu": [
+    0.21394,
+    0.20615,
+    0.26078,
+    0.28719
+   ],
+   "dequeue_to_ready": [
+    4.69289,
+    4.1687,
+    10.4315,
+    11.9735
+   ],
+   "present": [
+    0.41464,
+    0.3878,
+    0.694,
+    0.7443
+   ],
+   "dequeue_to_present": [
+    5.10753,
+    4.5171,
+    10.9914,
+    12.6791
+   ],
+   "source_submit_to_present": [
+    16.71658,
+    16.133,
+    23.3331,
+    33.8375
+   ],
+   "source_period": [
+    17.87782,
+    16.6692,
+    49.9135,
+    50.5647
+   ],
+   "output_period": [
+    19.86852,
+    16.9663,
+    46.2578,
+    55.0153
+   ],
+   "event_to_ready": [
+    4.70814,
+    4.1785,
+    10.4579,
+    11.9836
+   ],
+   "access_to_flush": [
+    0.17799,
+    0.1648,
+    0.2371,
+    0.4794
+   ],
+   "flush_to_signal_observed": [
+    0.5493,
+    0.5109,
+    0.7235,
+    4.0712
+   ],
+   "callback_to_retirement": [
+    0.02035,
+    0.0188,
+    0.0395,
+    0.116
+   ],
+   "request_submit_host": [
+    0.03321,
+    0.0312,
+    0.0509,
+    0.0767
+   ],
+   "source_to_surface": [
+    11.61137,
+    11.3991,
+    13.5014,
+    27.8234
+   ],
+   "source_to_callback_delivered": [
+    11.5938,
+    11.3845,
+    13.4907,
+    27.8092
+   ],
+   "issue_to_pack_complete": [
+    1.55636,
+    1.5113,
+    2.0317,
+    4.9754
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 10483200,
+   "output": 10483200
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.2379694188888889,
+  "over_33ms": 5,
+  "low1_fps": null,
+  "peak_process_bytes": 678821888
+ },
+ {
+  "stage": "heavy",
+  "label": "B",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.89982,
+     3.87635,
+     4.20052,
+     4.28787
+    ],
+    "cpu_ms": 265.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     24.832363857922353,
+     18.906208387847855
+    ],
+    "busiest_gpu": [
+     5.243261809552919,
+     11.523132403910493
+    ],
+    "useful": 104,
+    "source_frames": 108,
+    "mean_ms": 15.91539519226465,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.3785068752037806
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 104,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 104,
+   "submissions": 104,
+   "requests": 104,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 101
+  },
+  "ms": {
+   "source_gpu": [
+    3.89982,
+    3.87635,
+    4.20052,
+    4.28787
+   ],
+   "source_present": [
+    16.36386,
+    16.4789,
+    16.7939,
+    16.9992
+   ],
+   "source_encode": [
+    0.16954,
+    0.1584,
+    0.2341,
+    0.403
+   ],
+   "source_submit_to_event": [
+    11.38541,
+    10.962,
+    12.2606,
+    26.4013
+   ],
+   "event_to_consumer": [
+    0.01463,
+    0.0115,
+    0.0246,
+    0.0659
+   ],
+   "copy_and_wait": [
+    0.61098,
+    0.5914,
+    0.8259,
+    0.9582
+   ],
+   "pack_gpu": [
+    0.10508,
+    0.09609,
+    0.14713,
+    0.15073
+   ],
+   "request": [
+    1.48136,
+    1.2207,
+    2.2082,
+    2.6164
+   ],
+   "dequeue_to_request": [
+    1.31068,
+    1.2811,
+    1.6729,
+    1.8312
+   ],
+   "retire_to_ready": [
+    1.32743,
+    1.1576,
+    1.7049,
+    5.4968
+   ],
+   "compose_gpu": [
+    0.27866,
+    0.21167,
+    0.31661,
+    0.36724
+   ],
+   "swap_copy_gpu": [
+    0.25821,
+    0.20729,
+    0.28005,
+    0.30568
+   ],
+   "dequeue_to_ready": [
+    4.14014,
+    3.8292,
+    5.3725,
+    8.9334
+   ],
+   "present": [
+    0.37521,
+    0.3698,
+    0.5836,
+    0.7177
+   ],
+   "dequeue_to_present": [
+    4.51535,
+    4.1906,
+    5.771,
+    9.3007
+   ],
+   "source_submit_to_present": [
+    15.9154,
+    15.5045,
+    21.0059,
+    30.8937
+   ],
+   "source_period": [
+    16.66329,
+    16.6539,
+    17.0026,
+    17.1648
+   ],
+   "output_period": [
+    17.31946,
+    16.6878,
+    23.9702,
+    32.2298
+   ],
+   "event_to_ready": [
+    4.15477,
+    3.8458,
+    5.3845,
+    8.9993
+   ],
+   "access_to_flush": [
+    0.15689,
+    0.1496,
+    0.2204,
+    0.2434
+   ],
+   "flush_to_signal_observed": [
+    0.45409,
+    0.4398,
+    0.637,
+    0.7486
+   ],
+   "callback_to_retirement": [
+    0.02067,
+    0.016,
+    0.0263,
+    0.1091
+   ],
+   "request_submit_host": [
+    0.02968,
+    0.0291,
+    0.0425,
+    0.0464
+   ],
+   "source_to_surface": [
+    11.40186,
+    10.972,
+    12.2737,
+    26.424
+   ],
+   "source_to_callback_delivered": [
+    11.38541,
+    10.962,
+    12.2606,
+    26.4013
+   ],
+   "issue_to_pack_complete": [
+    1.30886,
+    1.2772,
+    1.671,
+    1.8294
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11980800,
+   "output": 11980800
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.233989265,
+  "over_33ms": 0,
+  "low1_fps": 58.08702016542188,
+  "peak_process_bytes": 679358464
+ },
+ {
+  "stage": "heavy",
+  "label": "A",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 55.0,
+    "source_gpu": [
+     4.26033,
+     4.07146,
+     5.2788,
+     9.97115
+    ],
+    "cpu_ms": 171.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     20.82753488823054,
+     25.137347184894715
+    ],
+    "busiest_gpu": [
+     3.0123218946329713,
+     9.457002873529513
+    ],
+    "useful": 81,
+    "source_frames": 99,
+    "mean_ms": 17.90697530868613,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.5107209119236139
+   }
+  ],
+  "counts": {
+   "paints": 99,
+   "captured": 81,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 81,
+   "submissions": 81,
+   "requests": 81,
+   "dxgi_nonzero_samples": 99,
+   "event_before_return": 76
+  },
+  "ms": {
+   "source_gpu": [
+    4.26033,
+    4.07146,
+    5.2788,
+    9.97115
+   ],
+   "source_present": [
+    17.85228,
+    16.491,
+    49.6784,
+    50.179
+   ],
+   "source_encode": [
+    0.19485,
+    0.1781,
+    0.3479,
+    0.6052
+   ],
+   "source_submit_to_event": [
+    12.00385,
+    11.1793,
+    17.5326,
+    26.7932
+   ],
+   "event_to_consumer": [
+    0.01923,
+    0.0125,
+    0.0313,
+    0.2227
+   ],
+   "copy_and_wait": [
+    0.9107,
+    0.7087,
+    1.2427,
+    10.4621
+   ],
+   "pack_gpu": [
+    0.10926,
+    0.10057,
+    0.14963,
+    0.16953
+   ],
+   "request": [
+    1.68055,
+    1.5462,
+    2.4581,
+    3.3935
+   ],
+   "dequeue_to_request": [
+    1.76081,
+    1.5246,
+    2.5585,
+    11.5147
+   ],
+   "retire_to_ready": [
+    1.99719,
+    1.2619,
+    6.1309,
+    6.7219
+   ],
+   "compose_gpu": [
+    0.6985,
+    0.21781,
+    4.69609,
+    5.45875
+   ],
+   "swap_copy_gpu": [
+    0.22086,
+    0.20766,
+    0.27344,
+    0.40906
+   ],
+   "dequeue_to_ready": [
+    5.46036,
+    4.5727,
+    10.5524,
+    13.8341
+   ],
+   "present": [
+    0.42353,
+    0.3867,
+    0.7117,
+    0.9793
+   ],
+   "dequeue_to_present": [
+    5.8839,
+    4.9223,
+    10.9466,
+    14.1028
+   ],
+   "source_submit_to_present": [
+    17.90698,
+    16.2728,
+    30.9927,
+    38.3973
+   ],
+   "source_period": [
+    17.8596,
+    16.6807,
+    49.7763,
+    50.4004
+   ],
+   "output_period": [
+    22.21993,
+    17.7663,
+    50.7747,
+    55.6072
+   ],
+   "event_to_ready": [
+    5.47959,
+    4.5841,
+    10.5694,
+    13.846
+   ],
+   "access_to_flush": [
+    0.18125,
+    0.1705,
+    0.2685,
+    0.3778
+   ],
+   "flush_to_signal_observed": [
+    0.72945,
+    0.5401,
+    1.0354,
+    10.2045
+   ],
+   "callback_to_retirement": [
+    0.02181,
+    0.0166,
+    0.047,
+    0.1306
+   ],
+   "request_submit_host": [
+    0.04394,
+    0.0283,
+    0.0499,
+    1.1635
+   ],
+   "source_to_surface": [
+    12.02519,
+    11.1896,
+    17.5472,
+    26.8024
+   ],
+   "source_to_callback_delivered": [
+    12.00385,
+    11.1793,
+    17.5326,
+    26.7932
+   ],
+   "issue_to_pack_complete": [
+    1.7587,
+    1.5235,
+    2.5565,
+    11.512
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 9331200,
+   "output": 9331200
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23431796833333332,
+  "over_33ms": 5,
+  "low1_fps": null,
+  "peak_process_bytes": 679686144
+ },
+ {
+  "stage": "heavy",
+  "label": "gpuA",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "N",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.9244,
+     3.84787,
+     4.48109,
+     4.96964
+    ],
+    "cpu_ms": 234.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     24.73111846408469
+    ],
+    "busiest_gpu": [
+     8.555637333046285
+    ],
+    "useful": 97,
+    "source_frames": 108,
+    "mean_ms": 13.642323711406938,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.4589279714984788
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 97,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 97,
+   "submissions": 97,
+   "requests": 0,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 95
+  },
+  "ms": {
+   "source_gpu": [
+    3.9244,
+    3.84787,
+    4.48109,
+    4.96964
+   ],
+   "source_present": [
+    16.3542,
+    16.4933,
+    16.6761,
+    16.7864
+   ],
+   "source_encode": [
+    0.1684,
+    0.1536,
+    0.2542,
+    0.3196
+   ],
+   "source_submit_to_event": [
+    11.21151,
+    10.8834,
+    12.3095,
+    26.1623
+   ],
+   "event_to_consumer": [
+    0.0149,
+    0.0114,
+    0.028,
+    0.1334
+   ],
+   "copy_and_wait": [
+    0.63184,
+    0.6171,
+    0.9465,
+    1.1289
+   ],
+   "compose_gpu": [
+    0.45521,
+    0.3924,
+    0.67917,
+    0.70641
+   ],
+   "swap_copy_gpu": [
+    0.20491,
+    0.19953,
+    0.27016,
+    0.27625
+   ],
+   "dequeue_to_ready": [
+    2.03496,
+    1.9634,
+    2.5199,
+    3.3135
+   ],
+   "present": [
+    0.38096,
+    0.3596,
+    0.557,
+    1.0899
+   ],
+   "dequeue_to_present": [
+    2.41592,
+    2.3256,
+    3.0066,
+    3.9499
+   ],
+   "source_submit_to_present": [
+    13.64232,
+    13.2235,
+    15.8213,
+    28.6037
+   ],
+   "source_period": [
+    16.665,
+    16.6685,
+    16.8243,
+    16.969
+   ],
+   "output_period": [
+    18.58053,
+    17.0088,
+    33.1455,
+    48.4151
+   ],
+   "event_to_ready": [
+    2.04985,
+    1.972,
+    2.5395,
+    3.3259
+   ],
+   "access_to_flush": [
+    0.16523,
+    0.1535,
+    0.2367,
+    0.3891
+   ],
+   "flush_to_signal_observed": [
+    0.46661,
+    0.4574,
+    0.7028,
+    0.9701
+   ],
+   "source_to_surface": [
+    11.22831,
+    10.9006,
+    12.4483,
+    26.1735
+   ],
+   "source_to_callback_delivered": [
+    11.21151,
+    10.8834,
+    12.3095,
+    26.1623
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23546417833333333,
+  "over_33ms": 0,
+  "low1_fps": 58.07318963977874,
+  "peak_process_bytes": 679903232
+ },
+ {
+  "stage": "heavy",
+  "label": "steep",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "P",
+  "runs": [
+   {
+    "source_fps": 55.55555555555556,
+    "source_gpu": [
+     4.17602,
+     3.97203,
+     5.13542,
+     6.65849
+    ],
+    "cpu_ms": 156.25,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     27.895751903564744,
+     21.307083448999382
+    ],
+    "busiest_gpu": [
+     4.099588767576276,
+     7.106155339557202
+    ],
+    "useful": 90,
+    "source_frames": 100,
+    "mean_ms": 14.018337777919239,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.49202835352564117
+   }
+  ],
+  "counts": {
+   "paints": 100,
+   "captured": 90,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 90,
+   "submissions": 90,
+   "requests": 0,
+   "dxgi_nonzero_samples": 100,
+   "event_before_return": 87
+  },
+  "ms": {
+   "source_gpu": [
+    4.17602,
+    3.97203,
+    5.13542,
+    6.65849
+   ],
+   "source_present": [
+    17.87693,
+    16.5057,
+    49.7092,
+    50.1978
+   ],
+   "source_encode": [
+    0.17285,
+    0.1539,
+    0.2852,
+    0.3178
+   ],
+   "source_submit_to_event": [
+    11.70389,
+    10.9182,
+    14.0186,
+    29.2083
+   ],
+   "event_to_consumer": [
+    0.01443,
+    0.0111,
+    0.0257,
+    0.0956
+   ],
+   "copy_and_wait": [
+    0.64445,
+    0.547,
+    0.9351,
+    5.0735
+   ],
+   "compose_gpu": [
+    0.23912,
+    0.18719,
+    0.26214,
+    4.2637
+   ],
+   "swap_copy_gpu": [
+    0.20385,
+    0.19807,
+    0.23948,
+    0.27807
+   ],
+   "dequeue_to_ready": [
+    1.90152,
+    1.6505,
+    2.2754,
+    11.188
+   ],
+   "present": [
+    0.3985,
+    0.3662,
+    0.545,
+    1.2246
+   ],
+   "dequeue_to_present": [
+    2.30002,
+    2.0368,
+    2.9547,
+    11.7438
+   ],
+   "source_submit_to_present": [
+    14.01834,
+    13.0446,
+    21.8456,
+    31.6483
+   ],
+   "source_period": [
+    17.8547,
+    16.6779,
+    49.9658,
+    50.4297
+   ],
+   "output_period": [
+    20.19724,
+    17.1332,
+    40.9048,
+    48.8431
+   ],
+   "event_to_ready": [
+    1.91595,
+    1.6644,
+    2.3418,
+    11.2061
+   ],
+   "access_to_flush": [
+    0.17267,
+    0.1576,
+    0.2666,
+    0.3136
+   ],
+   "flush_to_signal_observed": [
+    0.47177,
+    0.3963,
+    0.7068,
+    4.8613
+   ],
+   "source_to_surface": [
+    11.72015,
+    10.9288,
+    14.0327,
+    29.2213
+   ],
+   "source_to_callback_delivered": [
+    11.70389,
+    10.9182,
+    14.0186,
+    29.2083
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23200116055555553,
+  "over_33ms": 5,
+  "low1_fps": null,
+  "peak_process_bytes": 679960576
+ },
+ {
+  "stage": "heavy",
+  "label": "sharp",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "F",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.87071,
+     3.81177,
+     4.27052,
+     4.45292
+    ],
+    "cpu_ms": 93.75,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     22.231010832234382,
+     17.113093558066737
+    ],
+    "busiest_gpu": [
+     3.5752332188260967,
+     4.88389444931753
+    ],
+    "useful": 74,
+    "source_frames": 108,
+    "mean_ms": 14.208156756855345,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.4785093777198785
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 74,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 74,
+   "submissions": 74,
+   "requests": 0,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 62
+  },
+  "ms": {
+   "source_gpu": [
+    3.87071,
+    3.81177,
+    4.27052,
+    4.45292
+   ],
+   "source_present": [
+    16.33346,
+    16.4394,
+    33.1707,
+    33.3012
+   ],
+   "source_encode": [
+    0.18651,
+    0.1744,
+    0.2849,
+    0.3289
+   ],
+   "source_submit_to_event": [
+    11.88644,
+    10.7275,
+    28.8904,
+    29.8024
+   ],
+   "event_to_consumer": [
+    0.01494,
+    0.0127,
+    0.0301,
+    0.0602
+   ],
+   "copy_and_wait": [
+    0.6887,
+    0.6419,
+    1.0002,
+    1.5448
+   ],
+   "compose_gpu": [
+    0.19526,
+    0.18896,
+    0.25995,
+    0.26714
+   ],
+   "swap_copy_gpu": [
+    0.20411,
+    0.19922,
+    0.26151,
+    0.27026
+   ],
+   "dequeue_to_ready": [
+    1.88973,
+    1.8046,
+    2.5108,
+    3.3005
+   ],
+   "present": [
+    0.41705,
+    0.3989,
+    0.5817,
+    0.6497
+   ],
+   "dequeue_to_present": [
+    2.30679,
+    2.2706,
+    3.0925,
+    3.8271
+   ],
+   "source_submit_to_present": [
+    14.20816,
+    12.8746,
+    31.1438,
+    32.924
+   ],
+   "source_period": [
+    16.51297,
+    16.6323,
+    33.3881,
+    33.4601
+   ],
+   "output_period": [
+    24.16814,
+    17.6377,
+    50.2632,
+    64.6699
+   ],
+   "event_to_ready": [
+    1.90467,
+    1.8273,
+    2.525,
+    3.3314
+   ],
+   "access_to_flush": [
+    0.18185,
+    0.1629,
+    0.2955,
+    0.3707
+   ],
+   "flush_to_signal_observed": [
+    0.50685,
+    0.4518,
+    0.7042,
+    1.1905
+   ],
+   "source_to_surface": [
+    11.9035,
+    10.7621,
+    28.9088,
+    29.8378
+   ],
+   "source_to_callback_delivered": [
+    11.88644,
+    10.7275,
+    28.8904,
+    29.8024
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23224256666666665,
+  "over_33ms": 12,
+  "low1_fps": 29.843842097173766,
+  "peak_process_bytes": 680095744
+ },
+ {
+  "stage": "heavy",
+  "label": "720",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "B",
+  "runs": [
+   {
+    "source_fps": 59.44444444444444,
+    "source_gpu": [
+     4.46686,
+     4.04516,
+     5.87234,
+     13.27219
+    ],
+    "cpu_ms": 0.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     25.40632539269019,
+     29.780627117859126
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 107,
+    "source_frames": 107,
+    "mean_ms": null,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.4641893201821905
+   }
+  ],
+  "counts": {
+   "paints": 107,
+   "dxgi_nonzero_samples": 107
+  },
+  "ms": {
+   "source_gpu": [
+    4.46686,
+    4.04516,
+    5.87234,
+    13.27219
+   ],
+   "source_present": [
+    16.41928,
+    16.429,
+    17.1388,
+    32.9981
+   ],
+   "source_encode": [
+    0.23033,
+    0.2249,
+    0.3396,
+    0.4941
+   ],
+   "source_period": [
+    16.64844,
+    16.6728,
+    17.29,
+    33.2641
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.26553015055555557,
+  "over_33ms": 1,
+  "low1_fps": 30.01200480165233,
+  "peak_process_bytes": 662212608
+ },
+ {
+  "stage": "heavy",
+  "label": "1080",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "A",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     8.2948,
+     8.2751,
+     8.80203,
+     8.94042
+    ],
+    "cpu_ms": 15.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     23.12745225159618,
+     21.05907472099177
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 0,
+    "source_frames": 108,
+    "mean_ms": null,
+    "missed_source_ticks": null,
+    "package_j_per_useful": null
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "dxgi_nonzero_samples": 108
+  },
+  "ms": {
+   "source_gpu": [
+    8.2948,
+    8.2751,
+    8.80203,
+    8.94042
+   ],
+   "source_present": [
+    16.36843,
+    16.3966,
+    16.7195,
+    17.2299
+   ],
+   "source_encode": [
+    0.26477,
+    0.2503,
+    0.3999,
+    0.4529
+   ],
+   "source_period": [
+    16.78907,
+    16.6728,
+    17.0171,
+    17.345
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.4976877627777777,
+  "over_33ms": 0,
+  "low1_fps": 40.70335395641538,
+  "peak_process_bytes": 662478848
+ },
+ {
+  "stage": "medium",
+  "label": "1080",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "A",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     2.99478,
+     3.0424,
+     3.44953,
+     3.68865
+    ],
+    "cpu_ms": 15.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     27.099584073555725,
+     27.24019657387112
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 0,
+    "source_frames": 108,
+    "mean_ms": null,
+    "missed_source_ticks": 0,
+    "package_j_per_useful": null
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "dxgi_nonzero_samples": 108
+  },
+  "ms": {
+   "source_gpu": [
+    2.99478,
+    3.0424,
+    3.44953,
+    3.68865
+   ],
+   "source_present": [
+    16.28959,
+    16.3755,
+    16.6327,
+    18.8626
+   ],
+   "source_encode": [
+    0.27285,
+    0.2464,
+    0.3996,
+    0.4908
+   ],
+   "source_period": [
+    16.6579,
+    16.6656,
+    16.8925,
+    19.0552
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.17968669111111116,
+  "over_33ms": 0,
+  "low1_fps": 52.06706237569438,
+  "peak_process_bytes": 662917120
+ },
+ {
+  "stage": "medium",
+  "label": "720",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "B",
+  "runs": [
+   {
+    "source_fps": 58.888888888888886,
+    "source_gpu": [
+     1.43538,
+     1.35427,
+     1.8337,
+     2.10417
+    ],
+    "cpu_ms": 0.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     17.08823750710801,
+     15.302649062315735
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 106,
+    "source_frames": 106,
+    "mean_ms": null,
+    "missed_source_ticks": 1,
+    "package_j_per_useful": 0.27501696143850346
+   }
+  ],
+  "counts": {
+   "paints": 106,
+   "dxgi_nonzero_samples": 106
+  },
+  "ms": {
+   "source_gpu": [
+    1.43538,
+    1.35427,
+    1.8337,
+    2.10417
+   ],
+   "source_present": [
+    16.42075,
+    16.4324,
+    18.2982,
+    23.5187
+   ],
+   "source_encode": [
+    0.25645,
+    0.2564,
+    0.3918,
+    0.4045
+   ],
+   "source_period": [
+    16.83465,
+    16.6768,
+    17.4798,
+    19.1427
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08452777777777779,
+  "over_33ms": 0,
+  "low1_fps": 39.327886421501915,
+  "peak_process_bytes": 663113728
+ },
+ {
+  "stage": "medium",
+  "label": "sharp",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "F",
+  "runs": [
+   {
+    "source_fps": 57.22222222222222,
+    "source_gpu": [
+     1.42174,
+     1.29042,
+     1.93255,
+     2.06786
+    ],
+    "cpu_ms": 109.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     14.599613536911237,
+     14.768605019027348
+    ],
+    "busiest_gpu": [
+     5.419927361381573,
+     7.269454973942939
+    ],
+    "useful": 101,
+    "source_frames": 103,
+    "mean_ms": 11.321517822065271,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.26169699703311605
+   }
+  ],
+  "counts": {
+   "paints": 103,
+   "captured": 101,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 101,
+   "submissions": 101,
+   "requests": 0,
+   "dxgi_nonzero_samples": 103,
+   "event_before_return": 99
+  },
+  "ms": {
+   "source_gpu": [
+    1.42174,
+    1.29042,
+    1.93255,
+    2.06786
+   ],
+   "source_present": [
+    17.46247,
+    16.5077,
+    18.4793,
+    49.5953
+   ],
+   "source_encode": [
+    0.16897,
+    0.1627,
+    0.2344,
+    0.3264
+   ],
+   "source_submit_to_event": [
+    9.15859,
+    8.4464,
+    13.3767,
+    19.4691
+   ],
+   "event_to_consumer": [
+    0.01437,
+    0.0106,
+    0.0266,
+    0.0983
+   ],
+   "copy_and_wait": [
+    0.63834,
+    0.5941,
+    0.9044,
+    1.6435
+   ],
+   "compose_gpu": [
+    0.19283,
+    0.18802,
+    0.24036,
+    0.26766
+   ],
+   "swap_copy_gpu": [
+    0.20382,
+    0.19984,
+    0.23568,
+    0.26516
+   ],
+   "dequeue_to_ready": [
+    1.76615,
+    1.6944,
+    2.1091,
+    3.045
+   ],
+   "present": [
+    0.38241,
+    0.3564,
+    0.5591,
+    0.6545
+   ],
+   "dequeue_to_present": [
+    2.14856,
+    2.0713,
+    2.6793,
+    3.2505
+   ],
+   "source_submit_to_present": [
+    11.32152,
+    10.5243,
+    16.0871,
+    21.8603
+   ],
+   "source_period": [
+    17.52869,
+    16.6829,
+    17.7118,
+    49.3867
+   ],
+   "output_period": [
+    18.132,
+    16.8261,
+    30.3032,
+    48.4563
+   ],
+   "event_to_ready": [
+    1.78052,
+    1.7079,
+    2.1221,
+    3.055
+   ],
+   "access_to_flush": [
+    0.17066,
+    0.1412,
+    0.2655,
+    0.4038
+   ],
+   "flush_to_signal_observed": [
+    0.46768,
+    0.4339,
+    0.6061,
+    1.1973
+   ],
+   "source_to_surface": [
+    9.17472,
+    8.4629,
+    13.3911,
+    19.4968
+   ],
+   "source_to_callback_delivered": [
+    9.15859,
+    8.4464,
+    13.3767,
+    19.4691
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08135509333333334,
+  "over_33ms": 2,
+  "low1_fps": 19.512785264786356,
+  "peak_process_bytes": 679493632
+ },
+ {
+  "stage": "medium",
+  "label": "steep",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "P",
+  "runs": [
+   {
+    "source_fps": 57.22222222222222,
+    "source_gpu": [
+     1.45893,
+     1.36328,
+     1.95823,
+     2.16854
+    ],
+    "cpu_ms": 109.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     14.858376644672628,
+     13.267741979866376
+    ],
+    "busiest_gpu": [
+     6.157330312019802,
+     7.352237764950595
+    ],
+    "useful": 101,
+    "source_frames": 103,
+    "mean_ms": 11.18685445525121,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.2506287798226248
+   }
+  ],
+  "counts": {
+   "paints": 103,
+   "captured": 101,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 101,
+   "submissions": 101,
+   "requests": 0,
+   "dxgi_nonzero_samples": 103,
+   "event_before_return": 99
+  },
+  "ms": {
+   "source_gpu": [
+    1.45893,
+    1.36328,
+    1.95823,
+    2.16854
+   ],
+   "source_present": [
+    17.44779,
+    16.508,
+    17.917,
+    49.8147
+   ],
+   "source_encode": [
+    0.17713,
+    0.1514,
+    0.3095,
+    0.4011
+   ],
+   "source_submit_to_event": [
+    9.05085,
+    8.4565,
+    14.4121,
+    19.6702
+   ],
+   "event_to_consumer": [
+    0.01259,
+    0.0108,
+    0.0211,
+    0.0309
+   ],
+   "copy_and_wait": [
+    0.59386,
+    0.5465,
+    0.933,
+    1.2815
+   ],
+   "compose_gpu": [
+    0.19763,
+    0.18688,
+    0.26781,
+    0.27588
+   ],
+   "swap_copy_gpu": [
+    0.20759,
+    0.19943,
+    0.26422,
+    0.27177
+   ],
+   "dequeue_to_ready": [
+    1.74029,
+    1.6289,
+    2.6282,
+    3.0628
+   ],
+   "present": [
+    0.38312,
+    0.3553,
+    0.6525,
+    0.7487
+   ],
+   "dequeue_to_present": [
+    2.12341,
+    1.9895,
+    3.2583,
+    3.8646
+   ],
+   "source_submit_to_present": [
+    11.18685,
+    10.4696,
+    17.6997,
+    21.3839
+   ],
+   "source_period": [
+    17.52266,
+    16.6665,
+    17.6433,
+    49.3397
+   ],
+   "output_period": [
+    18.12928,
+    16.7448,
+    20.6572,
+    49.5632
+   ],
+   "event_to_ready": [
+    1.75289,
+    1.6401,
+    2.6407,
+    3.0882
+   ],
+   "access_to_flush": [
+    0.1509,
+    0.1302,
+    0.2723,
+    0.3439
+   ],
+   "flush_to_signal_observed": [
+    0.44297,
+    0.4216,
+    0.7359,
+    1.0919
+   ],
+   "source_to_surface": [
+    9.06503,
+    8.4745,
+    14.4405,
+    19.6782
+   ],
+   "source_to_callback_delivered": [
+    9.05085,
+    8.4565,
+    14.4121,
+    19.6702
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08348341888888891,
+  "over_33ms": 2,
+  "low1_fps": 19.633848361105095,
+  "peak_process_bytes": 679669760
+ },
+ {
+  "stage": "medium",
+  "label": "gpuA",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "N",
+  "runs": [
+   {
+    "source_fps": 57.77777777777778,
+    "source_gpu": [
+     1.54305,
+     1.48516,
+     2.07537,
+     2.21375
+    ],
+    "cpu_ms": 203.125,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     13.84958545804041,
+     13.842039729067423
+    ],
+    "busiest_gpu": [
+     7.3278260343194805,
+     8.40329277182931
+    ],
+    "useful": 96,
+    "source_frames": 104,
+    "mean_ms": 9.953593749979822,
+    "missed_source_ticks": 8,
+    "package_j_per_useful": 0.2596089861291359
+   }
+  ],
+  "counts": {
+   "paints": 104,
+   "captured": 96,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 96,
+   "submissions": 96,
+   "requests": 0,
+   "dxgi_nonzero_samples": 104,
+   "event_before_return": 19
+  },
+  "ms": {
+   "source_gpu": [
+    1.54305,
+    1.48516,
+    2.07537,
+    2.21375
+   ],
+   "source_present": [
+    4.46349,
+    0.4971,
+    15.5186,
+    49.8134
+   ],
+   "source_encode": [
+    0.21615,
+    0.1863,
+    0.3252,
+    0.4163
+   ],
+   "source_submit_to_event": [
+    7.57114,
+    6.7226,
+    15.59,
+    22.2479
+   ],
+   "event_to_consumer": [
+    0.01213,
+    0.0112,
+    0.0207,
+    0.0283
+   ],
+   "copy_and_wait": [
+    0.60556,
+    0.5638,
+    0.8252,
+    1.3174
+   ],
+   "compose_gpu": [
+    0.47783,
+    0.39047,
+    0.68729,
+    2.40208
+   ],
+   "swap_copy_gpu": [
+    0.20167,
+    0.1962,
+    0.2612,
+    0.27979
+   ],
+   "dequeue_to_ready": [
+    2.00177,
+    1.8837,
+    2.5798,
+    4.6232
+   ],
+   "present": [
+    0.36855,
+    0.3496,
+    0.5561,
+    0.7199
+   ],
+   "dequeue_to_present": [
+    2.37032,
+    2.2667,
+    3.1359,
+    5.1144
+   ],
+   "source_submit_to_present": [
+    9.95359,
+    8.987,
+    18.7068,
+    25.3329
+   ],
+   "source_period": [
+    17.38528,
+    16.5423,
+    20.5521,
+    50.1076
+   ],
+   "output_period": [
+    18.91275,
+    16.8723,
+    33.708,
+    49.9623
+   ],
+   "event_to_ready": [
+    2.0139,
+    1.8956,
+    2.588,
+    4.6373
+   ],
+   "access_to_flush": [
+    0.14948,
+    0.1383,
+    0.2414,
+    0.4063
+   ],
+   "flush_to_signal_observed": [
+    0.45608,
+    0.424,
+    0.6257,
+    1.154
+   ],
+   "source_to_surface": [
+    7.58499,
+    6.7352,
+    15.6019,
+    22.2603
+   ],
+   "source_to_callback_delivered": [
+    7.57114,
+    6.7226,
+    15.59,
+    22.2479
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08915376388888889,
+  "over_33ms": 3,
+  "low1_fps": 19.39933828886034,
+  "peak_process_bytes": 679747584
+ },
+ {
+  "stage": "medium",
+  "label": "A",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 56.666666666666664,
+    "source_gpu": [
+     1.51604,
+     1.4763,
+     2.00412,
+     2.20083
+    ],
+    "cpu_ms": 265.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     14.529909216099787
+    ],
+    "busiest_gpu": [
+     10.624577709843376
+    ],
+    "useful": 96,
+    "source_frames": 102,
+    "mean_ms": 14.953207291352252,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.272435797801871
+   }
+  ],
+  "counts": {
+   "paints": 102,
+   "captured": 96,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 96,
+   "submissions": 96,
+   "requests": 96,
+   "dxgi_nonzero_samples": 102,
+   "event_before_return": 90
+  },
+  "ms": {
+   "source_gpu": [
+    1.51604,
+    1.4763,
+    2.00412,
+    2.20083
+   ],
+   "source_present": [
+    17.43909,
+    16.4899,
+    19.0645,
+    49.3102
+   ],
+   "source_encode": [
+    0.18535,
+    0.1687,
+    0.3151,
+    0.4683
+   ],
+   "source_submit_to_event": [
+    10.1471,
+    8.6373,
+    21.1566,
+    33.8747
+   ],
+   "event_to_consumer": [
+    0.01789,
+    0.0123,
+    0.0784,
+    0.1211
+   ],
+   "copy_and_wait": [
+    0.67201,
+    0.6271,
+    1.1765,
+    1.7607
+   ],
+   "pack_gpu": [
+    0.10559,
+    0.09651,
+    0.13818,
+    0.22297
+   ],
+   "request": [
+    1.53529,
+    1.2201,
+    2.3383,
+    3.0822
+   ],
+   "dequeue_to_request": [
+    1.45779,
+    1.3622,
+    2.4718,
+    3.264
+   ],
+   "retire_to_ready": [
+    1.34053,
+    1.1879,
+    2.1197,
+    4.8732
+   ],
+   "compose_gpu": [
+    0.27874,
+    0.21255,
+    0.43755,
+    2.83781
+   ],
+   "swap_copy_gpu": [
+    0.21688,
+    0.20635,
+    0.28823,
+    0.30917
+   ],
+   "dequeue_to_ready": [
+    4.35351,
+    4.1091,
+    6.2725,
+    10.1301
+   ],
+   "present": [
+    0.4347,
+    0.3914,
+    0.6878,
+    1.2176
+   ],
+   "dequeue_to_present": [
+    4.78821,
+    4.52,
+    7.2022,
+    10.8891
+   ],
+   "source_submit_to_present": [
+    14.95321,
+    13.2907,
+    26.1874,
+    42.2623
+   ],
+   "source_period": [
+    17.5665,
+    16.6892,
+    19.1889,
+    49.5821
+   ],
+   "output_period": [
+    18.71216,
+    16.7819,
+    32.1613,
+    52.3398
+   ],
+   "event_to_ready": [
+    4.37141,
+    4.1236,
+    6.2952,
+    10.1458
+   ],
+   "access_to_flush": [
+    0.16885,
+    0.163,
+    0.2548,
+    0.3023
+   ],
+   "flush_to_signal_observed": [
+    0.50317,
+    0.456,
+    0.885,
+    1.5294
+   ],
+   "callback_to_retirement": [
+    0.0199,
+    0.017,
+    0.0348,
+    0.098
+   ],
+   "request_submit_host": [
+    0.03479,
+    0.0337,
+    0.056,
+    0.0606
+   ],
+   "source_to_surface": [
+    10.16772,
+    8.6504,
+    21.1757,
+    33.8933
+   ],
+   "source_to_callback_delivered": [
+    10.1471,
+    8.6373,
+    21.1566,
+    33.8747
+   ],
+   "issue_to_pack_complete": [
+    1.45507,
+    1.3601,
+    2.4667,
+    3.262
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11059200,
+   "output": 11059200
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08590914388888889,
+  "over_33ms": 2,
+  "low1_fps": 19.639169537580344,
+  "peak_process_bytes": 680267776
+ },
+ {
+  "stage": "medium",
+  "label": "B",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.77777777777778,
+    "source_gpu": [
+     1.56455,
+     1.4938,
+     2.08224,
+     2.21427
+    ],
+    "cpu_ms": 250.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     23.144837226495863,
+     15.329935237103637
+    ],
+    "busiest_gpu": [
+     9.383926687320903,
+     11.158508531585857
+    ],
+    "useful": 96,
+    "source_frames": 104,
+    "mean_ms": 13.436940624883087,
+    "missed_source_ticks": 6,
+    "package_j_per_useful": 0.3607009918462453
+   }
+  ],
+  "counts": {
+   "paints": 104,
+   "captured": 96,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 96,
+   "submissions": 96,
+   "requests": 96,
+   "dxgi_nonzero_samples": 104,
+   "event_before_return": 24
+  },
+  "ms": {
+   "source_gpu": [
+    1.56455,
+    1.4938,
+    2.08224,
+    2.21427
+   ],
+   "source_present": [
+    6.89631,
+    5.7045,
+    15.7758,
+    50.1474
+   ],
+   "source_encode": [
+    0.18772,
+    0.1736,
+    0.2458,
+    0.4276
+   ],
+   "source_submit_to_event": [
+    8.87516,
+    7.7711,
+    22.9779,
+    28.6241
+   ],
+   "event_to_consumer": [
+    0.01466,
+    0.0111,
+    0.0329,
+    0.0894
+   ],
+   "copy_and_wait": [
+    0.62227,
+    0.573,
+    0.8692,
+    1.143
+   ],
+   "pack_gpu": [
+    0.10493,
+    0.09516,
+    0.14292,
+    0.18734
+   ],
+   "request": [
+    1.56999,
+    1.2525,
+    2.3317,
+    2.7412
+   ],
+   "dequeue_to_request": [
+    1.37323,
+    1.2668,
+    1.7921,
+    4.0591
+   ],
+   "retire_to_ready": [
+    1.22742,
+    1.1219,
+    1.5614,
+    3.5216
+   ],
+   "compose_gpu": [
+    0.24192,
+    0.2124,
+    0.365,
+    0.43724
+   ],
+   "swap_copy_gpu": [
+    0.21285,
+    0.20448,
+    0.25948,
+    0.28891
+   ],
+   "dequeue_to_ready": [
+    4.18592,
+    4.0864,
+    5.3453,
+    8.8587
+   ],
+   "present": [
+    0.3612,
+    0.3539,
+    0.5504,
+    0.6236
+   ],
+   "dequeue_to_present": [
+    4.54712,
+    4.491,
+    5.653,
+    9.3474
+   ],
+   "source_submit_to_present": [
+    13.43694,
+    12.1525,
+    27.6997,
+    34.5489
+   ],
+   "source_period": [
+    17.06728,
+    16.5099,
+    19.2834,
+    50.3689
+   ],
+   "output_period": [
+    18.94672,
+    16.9117,
+    32.3177,
+    66.7422
+   ],
+   "event_to_ready": [
+    4.20058,
+    4.1048,
+    5.3863,
+    8.9348
+   ],
+   "access_to_flush": [
+    0.16217,
+    0.1408,
+    0.2441,
+    1.1324
+   ],
+   "flush_to_signal_observed": [
+    0.46009,
+    0.4201,
+    0.7151,
+    0.7654
+   ],
+   "callback_to_retirement": [
+    0.01528,
+    0.0157,
+    0.0226,
+    0.0302
+   ],
+   "request_submit_host": [
+    0.02896,
+    0.0277,
+    0.0413,
+    0.0523
+   ],
+   "source_to_surface": [
+    8.8916,
+    7.7812,
+    22.9996,
+    28.6377
+   ],
+   "source_to_callback_delivered": [
+    8.87516,
+    7.7711,
+    22.9779,
+    28.6241
+   ],
+   "issue_to_pack_complete": [
+    1.37146,
+    1.2657,
+    1.7903,
+    4.0562
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11059200,
+   "output": 11059200
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.09039600611111112,
+  "over_33ms": 2,
+  "low1_fps": 19.322065992529673,
+  "peak_process_bytes": 680747008
+ },
+ {
+  "stage": "medium",
+  "label": "C",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 56.111111111111114,
+    "source_gpu": [
+     1.45029,
+     1.3626,
+     1.96635,
+     2.0999
+    ],
+    "cpu_ms": 296.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     13.529532889205097
+    ],
+    "busiest_gpu": [
+     9.823627911141921
+    ],
+    "useful": 98,
+    "source_frames": 101,
+    "mean_ms": 13.55295612222078,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.2485016244956038
+   }
+  ],
+  "counts": {
+   "paints": 101,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 98,
+   "dxgi_nonzero_samples": 101,
+   "event_before_return": 97
+  },
+  "ms": {
+   "source_gpu": [
+    1.45029,
+    1.3626,
+    1.96635,
+    2.0999
+   ],
+   "source_present": [
+    17.10418,
+    16.5034,
+    17.0465,
+    49.981
+   ],
+   "source_encode": [
+    0.17461,
+    0.1576,
+    0.2792,
+    0.3846
+   ],
+   "source_submit_to_event": [
+    9.03504,
+    8.5714,
+    11.1449,
+    34.0205
+   ],
+   "event_to_consumer": [
+    0.02764,
+    0.0106,
+    0.0312,
+    1.4425
+   ],
+   "copy_and_wait": [
+    0.62523,
+    0.5799,
+    0.9609,
+    1.5962
+   ],
+   "pack_gpu": [
+    0.11002,
+    0.09724,
+    0.14963,
+    0.16781
+   ],
+   "request": [
+    1.50628,
+    1.2462,
+    2.3277,
+    2.8399
+   ],
+   "dequeue_to_request": [
+    1.34631,
+    1.2478,
+    2.2172,
+    3.3255
+   ],
+   "retire_to_ready": [
+    1.22654,
+    1.1488,
+    1.8066,
+    1.9833
+   ],
+   "compose_gpu": [
+    0.24342,
+    0.21792,
+    0.36463,
+    0.39787
+   ],
+   "swap_copy_gpu": [
+    0.2182,
+    0.20693,
+    0.27037,
+    0.28641
+   ],
+   "dequeue_to_ready": [
+    4.09627,
+    3.8004,
+    6.0208,
+    7.3472
+   ],
+   "present": [
+    0.39401,
+    0.3763,
+    0.6798,
+    1.4222
+   ],
+   "dequeue_to_present": [
+    4.49027,
+    4.1341,
+    6.7869,
+    8.013
+   ],
+   "source_submit_to_present": [
+    13.55296,
+    12.796,
+    17.2077,
+    42.0647
+   ],
+   "source_period": [
+    17.38822,
+    16.6705,
+    17.2805,
+    50.3832
+   ],
+   "output_period": [
+    18.22188,
+    16.6712,
+    33.9137,
+    53.4479
+   ],
+   "event_to_ready": [
+    4.1239,
+    3.8096,
+    6.0322,
+    7.3784
+   ],
+   "access_to_flush": [
+    0.15208,
+    0.1354,
+    0.2299,
+    0.3524
+   ],
+   "flush_to_signal_observed": [
+    0.47314,
+    0.44,
+    0.7449,
+    1.2438
+   ],
+   "callback_to_retirement": [
+    0.01712,
+    0.0155,
+    0.0356,
+    0.056
+   ],
+   "request_submit_host": [
+    0.02878,
+    0.0269,
+    0.0454,
+    0.0564
+   ],
+   "source_to_surface": [
+    9.06464,
+    8.5814,
+    11.4975,
+    34.0546
+   ],
+   "source_to_callback_delivered": [
+    9.03504,
+    8.5714,
+    11.1449,
+    34.0205
+   ],
+   "issue_to_pack_complete": [
+    1.34436,
+    1.2457,
+    2.2143,
+    3.3224
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11289600,
+   "output": 11289600
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08137740166666664,
+  "over_33ms": 2,
+  "low1_fps": 18.65602029841393,
+  "peak_process_bytes": 681185280
+ },
+ {
+  "stage": "medium",
+  "label": "D",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 56.666666666666664,
+    "source_gpu": [
+     1.49848,
+     1.42839,
+     1.98937,
+     2.15724
+    ],
+    "cpu_ms": 187.5,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     16.181433795784443
+    ],
+    "busiest_gpu": [
+     10.059417297136571
+    ],
+    "useful": 97,
+    "source_frames": 102,
+    "mean_ms": 13.603364948528943,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.3002740292001237
+   }
+  ],
+  "counts": {
+   "paints": 102,
+   "captured": 97,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 97,
+   "submissions": 97,
+   "requests": 97,
+   "dxgi_nonzero_samples": 102,
+   "event_before_return": 96
+  },
+  "ms": {
+   "source_gpu": [
+    1.49848,
+    1.42839,
+    1.98937,
+    2.15724
+   ],
+   "source_present": [
+    17.15974,
+    16.5192,
+    17.7577,
+    49.6063
+   ],
+   "source_encode": [
+    0.16861,
+    0.1533,
+    0.2475,
+    0.3315
+   ],
+   "source_submit_to_event": [
+    9.14236,
+    8.5236,
+    13.5959,
+    31.8203
+   ],
+   "event_to_consumer": [
+    0.01426,
+    0.011,
+    0.0244,
+    0.108
+   ],
+   "copy_and_wait": [
+    0.61875,
+    0.5762,
+    0.8181,
+    1.4979
+   ],
+   "pack_gpu": [
+    0.10245,
+    0.09448,
+    0.14339,
+    0.1599
+   ],
+   "request": [
+    1.43381,
+    1.1852,
+    2.2528,
+    2.4075
+   ],
+   "dequeue_to_request": [
+    1.3551,
+    1.3073,
+    1.8138,
+    2.2417
+   ],
+   "retire_to_ready": [
+    1.26137,
+    1.125,
+    1.8872,
+    5.0666
+   ],
+   "compose_gpu": [
+    0.23598,
+    0.21016,
+    0.37729,
+    0.62193
+   ],
+   "swap_copy_gpu": [
+    0.20961,
+    0.20479,
+    0.24755,
+    0.28563
+   ],
+   "dequeue_to_ready": [
+    4.07263,
+    3.7647,
+    5.5048,
+    7.6426
+   ],
+   "present": [
+    0.37412,
+    0.3649,
+    0.5741,
+    0.7028
+   ],
+   "dequeue_to_present": [
+    4.44675,
+    4.1253,
+    6.1017,
+    7.8664
+   ],
+   "source_submit_to_present": [
+    13.60336,
+    13.0102,
+    19.0645,
+    37.6396
+   ],
+   "source_period": [
+    17.54011,
+    16.6772,
+    17.897,
+    49.7615
+   ],
+   "output_period": [
+    18.37733,
+    16.804,
+    32.476,
+    52.3418
+   ],
+   "event_to_ready": [
+    4.08689,
+    3.7778,
+    5.5356,
+    7.6525
+   ],
+   "access_to_flush": [
+    0.15112,
+    0.1432,
+    0.2418,
+    0.2996
+   ],
+   "flush_to_signal_observed": [
+    0.46762,
+    0.4371,
+    0.6398,
+    1.3526
+   ],
+   "callback_to_retirement": [
+    0.02236,
+    0.0172,
+    0.0252,
+    0.549
+   ],
+   "request_submit_host": [
+    0.02983,
+    0.0295,
+    0.0395,
+    0.0488
+   ],
+   "source_to_surface": [
+    9.15845,
+    8.535,
+    13.6193,
+    31.9316
+   ],
+   "source_to_callback_delivered": [
+    9.14236,
+    8.5236,
+    13.5959,
+    31.8203
+   ],
+   "issue_to_pack_complete": [
+    1.35326,
+    1.3059,
+    1.8062,
+    2.2402
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11174400,
+   "output": 11174400
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08491368444444444,
+  "over_33ms": 2,
+  "low1_fps": 19.46735373458521,
+  "peak_process_bytes": 681500672
+ },
+ {
+  "stage": "medium",
+  "label": "E",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.77777777777778,
+    "source_gpu": [
+     1.51225,
+     1.41818,
+     2.05948,
+     2.23724
+    ],
+    "cpu_ms": 203.125,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     21.305789310670853,
+     14.647554915610215
+    ],
+    "busiest_gpu": [
+     3.2158473037360955,
+     10.503980468718325
+    ],
+    "useful": 98,
+    "source_frames": 104,
+    "mean_ms": 13.305272448921995,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.3301837735066629
+   }
+  ],
+  "counts": {
+   "paints": 104,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 98,
+   "dxgi_nonzero_samples": 104,
+   "event_before_return": 93
+  },
+  "ms": {
+   "source_gpu": [
+    1.51225,
+    1.41818,
+    2.05948,
+    2.23724
+   ],
+   "source_present": [
+    14.2493,
+    14.2539,
+    16.6257,
+    49.5339
+   ],
+   "source_encode": [
+    0.16216,
+    0.1503,
+    0.2714,
+    0.3192
+   ],
+   "source_submit_to_event": [
+    8.90576,
+    7.9485,
+    13.8476,
+    32.7349
+   ],
+   "event_to_consumer": [
+    0.01341,
+    0.0107,
+    0.0292,
+    0.0714
+   ],
+   "copy_and_wait": [
+    0.5987,
+    0.5631,
+    0.8503,
+    1.2462
+   ],
+   "pack_gpu": [
+    0.10175,
+    0.09578,
+    0.14641,
+    0.16537
+   ],
+   "request": [
+    1.53438,
+    1.1596,
+    2.3928,
+    4.5918
+   ],
+   "dequeue_to_request": [
+    1.28476,
+    1.2141,
+    1.736,
+    2.0213
+   ],
+   "retire_to_ready": [
+    1.16968,
+    1.1094,
+    1.5017,
+    1.9799
+   ],
+   "compose_gpu": [
+    0.23432,
+    0.20672,
+    0.37557,
+    0.4375
+   ],
+   "swap_copy_gpu": [
+    0.21246,
+    0.20563,
+    0.26745,
+    0.2888
+   ],
+   "dequeue_to_ready": [
+    4.00592,
+    3.7626,
+    5.3549,
+    7.0652
+   ],
+   "present": [
+    0.38018,
+    0.3441,
+    0.6449,
+    1.691
+   ],
+   "dequeue_to_present": [
+    4.3861,
+    4.1272,
+    5.6692,
+    7.9039
+   ],
+   "source_submit_to_present": [
+    13.30527,
+    12.3244,
+    18.697,
+    37.8491
+   ],
+   "source_period": [
+    17.28014,
+    16.6237,
+    16.9459,
+    49.7331
+   ],
+   "output_period": [
+    18.36304,
+    16.8301,
+    32.4284,
+    49.8439
+   ],
+   "event_to_ready": [
+    4.01933,
+    3.7733,
+    5.3724,
+    7.0866
+   ],
+   "access_to_flush": [
+    0.14134,
+    0.1282,
+    0.2481,
+    0.3624
+   ],
+   "flush_to_signal_observed": [
+    0.45736,
+    0.4325,
+    0.6906,
+    1.1518
+   ],
+   "callback_to_retirement": [
+    0.0171,
+    0.0135,
+    0.04,
+    0.1011
+   ],
+   "request_submit_host": [
+    0.02791,
+    0.0276,
+    0.0404,
+    0.0446
+   ],
+   "source_to_surface": [
+    8.92122,
+    7.9742,
+    13.8555,
+    32.7562
+   ],
+   "source_to_callback_delivered": [
+    8.90576,
+    7.9485,
+    13.8476,
+    32.7349
+   ],
+   "issue_to_pack_complete": [
+    1.28271,
+    1.2126,
+    1.7336,
+    2.019
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11289600,
+   "output": 11289600
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.0873743361111111,
+  "over_33ms": 2,
+  "low1_fps": 19.520403214049512,
+  "peak_process_bytes": 681857024
+ },
+ {
+  "stage": "medium",
+  "label": "E",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.22222222222222,
+    "source_gpu": [
+     1.54067,
+     1.44661,
+     2.1363,
+     2.32646
+    ],
+    "cpu_ms": 187.5,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     16.549820883897848,
+     18.62367865460182
+    ],
+    "busiest_gpu": [
+     4.1934791438076395,
+     12.064649634533058
+    ],
+    "useful": 97,
+    "source_frames": 103,
+    "mean_ms": 11.699191752513967,
+    "missed_source_ticks": 6,
+    "package_j_per_useful": 0.3263520575737083
+   }
+  ],
+  "counts": {
+   "paints": 103,
+   "captured": 97,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 97,
+   "submissions": 97,
+   "requests": 97,
+   "dxgi_nonzero_samples": 103,
+   "event_before_return": 17
+  },
+  "ms": {
+   "source_gpu": [
+    1.54067,
+    1.44661,
+    2.1363,
+    2.32646
+   ],
+   "source_present": [
+    3.81815,
+    0.548,
+    14.4463,
+    49.8075
+   ],
+   "source_encode": [
+    0.20588,
+    0.1841,
+    0.3059,
+    0.3655
+   ],
+   "source_submit_to_event": [
+    7.05331,
+    6.636,
+    13.7674,
+    21.5581
+   ],
+   "event_to_consumer": [
+    0.01222,
+    0.0105,
+    0.0274,
+    0.0452
+   ],
+   "copy_and_wait": [
+    0.66088,
+    0.6287,
+    0.9809,
+    1.8939
+   ],
+   "pack_gpu": [
+    0.10674,
+    0.09776,
+    0.1474,
+    0.16776
+   ],
+   "request": [
+    1.53544,
+    1.253,
+    2.2926,
+    2.5971
+   ],
+   "dequeue_to_request": [
+    1.4234,
+    1.3775,
+    1.9143,
+    2.5508
+   ],
+   "retire_to_ready": [
+    1.25679,
+    1.2018,
+    1.5576,
+    2.1893
+   ],
+   "compose_gpu": [
+    0.26,
+    0.22901,
+    0.39755,
+    0.55
+   ],
+   "swap_copy_gpu": [
+    0.22612,
+    0.2137,
+    0.2874,
+    0.34573
+   ],
+   "dequeue_to_ready": [
+    4.23641,
+    4.0644,
+    5.3396,
+    7.1744
+   ],
+   "present": [
+    0.39726,
+    0.3676,
+    0.6754,
+    0.8129
+   ],
+   "dequeue_to_present": [
+    4.63367,
+    4.5729,
+    5.9182,
+    7.8478
+   ],
+   "source_submit_to_present": [
+    11.69919,
+    10.9677,
+    18.9292,
+    28.2758
+   ],
+   "source_period": [
+    17.06859,
+    16.569,
+    19.351,
+    50.1183
+   ],
+   "output_period": [
+    18.50595,
+    17.0404,
+    32.7162,
+    48.3977
+   ],
+   "event_to_ready": [
+    4.24862,
+    4.0788,
+    5.3492,
+    7.191
+   ],
+   "access_to_flush": [
+    0.15246,
+    0.138,
+    0.234,
+    0.5077
+   ],
+   "flush_to_signal_observed": [
+    0.50842,
+    0.4775,
+    0.7976,
+    1.7819
+   ],
+   "callback_to_retirement": [
+    0.02078,
+    0.0159,
+    0.083,
+    0.1403
+   ],
+   "request_submit_host": [
+    0.03,
+    0.0284,
+    0.0427,
+    0.0511
+   ],
+   "source_to_surface": [
+    7.06741,
+    6.6472,
+    13.7822,
+    21.5735
+   ],
+   "source_to_callback_delivered": [
+    7.05331,
+    6.636,
+    13.7674,
+    21.5581
+   ],
+   "issue_to_pack_complete": [
+    1.42151,
+    1.3764,
+    1.9133,
+    2.5498
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11174400,
+   "output": 11174400
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08816056222222221,
+  "over_33ms": 2,
+  "low1_fps": 19.418795452685632,
+  "peak_process_bytes": 682414080
+ },
+ {
+  "stage": "medium",
+  "label": "D",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.22222222222222,
+    "source_gpu": [
+     1.46884,
+     1.37849,
+     1.96292,
+     2.13052
+    ],
+    "cpu_ms": 171.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     20.28480500605139,
+     15.713448792197182
+    ],
+    "busiest_gpu": [
+     5.915498663893732,
+     11.014791478585057
+    ],
+    "useful": 99,
+    "source_frames": 103,
+    "mean_ms": 13.168025252493946,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.32725685271135063
+   }
+  ],
+  "counts": {
+   "paints": 103,
+   "captured": 99,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 99,
+   "submissions": 99,
+   "requests": 99,
+   "dxgi_nonzero_samples": 103,
+   "event_before_return": 99
+  },
+  "ms": {
+   "source_gpu": [
+    1.46884,
+    1.37849,
+    1.96292,
+    2.13052
+   ],
+   "source_present": [
+    17.099,
+    16.5111,
+    18.1923,
+    49.5459
+   ],
+   "source_encode": [
+    0.15914,
+    0.1415,
+    0.2433,
+    0.3269
+   ],
+   "source_submit_to_event": [
+    8.83706,
+    8.2865,
+    12.9959,
+    16.066
+   ],
+   "event_to_consumer": [
+    0.01151,
+    0.0103,
+    0.0197,
+    0.0305
+   ],
+   "copy_and_wait": [
+    0.58869,
+    0.5537,
+    0.8158,
+    1.2431
+   ],
+   "pack_gpu": [
+    0.1049,
+    0.09521,
+    0.14547,
+    0.16474
+   ],
+   "request": [
+    1.41791,
+    1.1975,
+    2.2887,
+    2.5493
+   ],
+   "dequeue_to_request": [
+    1.25797,
+    1.2066,
+    1.5784,
+    2.325
+   ],
+   "retire_to_ready": [
+    1.25846,
+    1.1298,
+    1.5853,
+    4.0747
+   ],
+   "compose_gpu": [
+    0.27716,
+    0.21771,
+    0.3737,
+    2.37052
+   ],
+   "swap_copy_gpu": [
+    0.21936,
+    0.2063,
+    0.28115,
+    0.2913
+   ],
+   "dequeue_to_ready": [
+    3.95287,
+    3.7476,
+    5.3844,
+    7.0567
+   ],
+   "present": [
+    0.36659,
+    0.3685,
+    0.5592,
+    0.9105
+   ],
+   "dequeue_to_present": [
+    4.31945,
+    4.0534,
+    5.7258,
+    7.2565
+   ],
+   "source_submit_to_present": [
+    13.16803,
+    12.4746,
+    19.4752,
+    21.5825
+   ],
+   "source_period": [
+    17.52907,
+    16.6596,
+    18.5113,
+    49.8567
+   ],
+   "output_period": [
+    18.00075,
+    16.7881,
+    33.5993,
+    51.5343
+   ],
+   "event_to_ready": [
+    3.96438,
+    3.7564,
+    5.3999,
+    7.073
+   ],
+   "access_to_flush": [
+    0.15323,
+    0.1433,
+    0.251,
+    0.3477
+   ],
+   "flush_to_signal_observed": [
+    0.43546,
+    0.4227,
+    0.6302,
+    1.0173
+   ],
+   "callback_to_retirement": [
+    0.01852,
+    0.017,
+    0.0253,
+    0.1626
+   ],
+   "request_submit_host": [
+    0.03087,
+    0.0306,
+    0.0421,
+    0.056
+   ],
+   "source_to_surface": [
+    8.85034,
+    8.296,
+    13.011,
+    16.0946
+   ],
+   "source_to_callback_delivered": [
+    8.83706,
+    8.2865,
+    12.9959,
+    16.066
+   ],
+   "issue_to_pack_complete": [
+    1.2562,
+    1.2053,
+    1.5774,
+    2.3203
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11404800,
+   "output": 11404800
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08405014499999999,
+  "over_33ms": 2,
+  "low1_fps": 19.574930387156275,
+  "peak_process_bytes": 682856448
+ },
+ {
+  "stage": "medium",
+  "label": "C",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.77777777777778,
+    "source_gpu": [
+     1.46492,
+     1.37505,
+     2.08359,
+     2.65187
+    ],
+    "cpu_ms": 250.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     23.549149586615876,
+     15.037274880607814
+    ],
+    "busiest_gpu": [
+     7.045336211791153,
+     11.75790311245621
+    ],
+    "useful": 104,
+    "source_frames": 104,
+    "mean_ms": 14.853012499936785,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.3339209809663589
+   }
+  ],
+  "counts": {
+   "paints": 104,
+   "captured": 104,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 104,
+   "submissions": 104,
+   "requests": 104,
+   "dxgi_nonzero_samples": 104,
+   "event_before_return": 95
+  },
+  "ms": {
+   "source_gpu": [
+    1.46492,
+    1.37505,
+    2.08359,
+    2.65187
+   ],
+   "source_present": [
+    17.23112,
+    16.515,
+    19.2049,
+    65.0599
+   ],
+   "source_encode": [
+    0.17549,
+    0.1555,
+    0.2668,
+    0.4625
+   ],
+   "source_submit_to_event": [
+    10.39365,
+    8.6354,
+    20.843,
+    30.0113
+   ],
+   "event_to_consumer": [
+    0.01428,
+    0.0115,
+    0.019,
+    0.0789
+   ],
+   "copy_and_wait": [
+    0.65549,
+    0.5816,
+    0.9087,
+    1.8839
+   ],
+   "pack_gpu": [
+    0.11018,
+    0.10099,
+    0.14682,
+    0.16953
+   ],
+   "request": [
+    1.43101,
+    1.2074,
+    2.2968,
+    2.4822
+   ],
+   "dequeue_to_request": [
+    1.40131,
+    1.3024,
+    1.9044,
+    2.8212
+   ],
+   "retire_to_ready": [
+    1.22493,
+    1.1462,
+    1.6612,
+    1.9215
+   ],
+   "compose_gpu": [
+    0.26196,
+    0.2201,
+    0.38052,
+    0.54734
+   ],
+   "swap_copy_gpu": [
+    0.21953,
+    0.20838,
+    0.27859,
+    0.29078
+   ],
+   "dequeue_to_ready": [
+    4.07469,
+    3.7509,
+    5.5259,
+    5.956
+   ],
+   "present": [
+    0.37039,
+    0.3455,
+    0.5629,
+    0.6383
+   ],
+   "dequeue_to_present": [
+    4.44508,
+    4.1299,
+    5.8819,
+    6.2104
+   ],
+   "source_submit_to_present": [
+    14.85301,
+    13.0524,
+    26.1703,
+    35.3586
+   ],
+   "source_period": [
+    17.40201,
+    16.6833,
+    19.4891,
+    32.5185
+   ],
+   "output_period": [
+    17.78947,
+    16.7025,
+    21.0828,
+    40.7162
+   ],
+   "event_to_ready": [
+    4.08897,
+    3.7639,
+    5.5389,
+    5.9644
+   ],
+   "access_to_flush": [
+    0.17984,
+    0.1406,
+    0.2201,
+    0.2645
+   ],
+   "flush_to_signal_observed": [
+    0.47565,
+    0.4324,
+    0.6944,
+    1.3512
+   ],
+   "callback_to_retirement": [
+    0.01744,
+    0.0175,
+    0.0238,
+    0.0336
+   ],
+   "request_submit_host": [
+    0.03109,
+    0.03,
+    0.0436,
+    0.0515
+   ],
+   "source_to_surface": [
+    10.40982,
+    8.6506,
+    20.8575,
+    30.0255
+   ],
+   "source_to_callback_delivered": [
+    10.39365,
+    8.6354,
+    20.843,
+    30.0113
+   ],
+   "issue_to_pack_complete": [
+    1.39943,
+    1.3003,
+    1.9025,
+    2.8195
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11980800,
+   "output": 11980800
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08464001722222221,
+  "over_33ms": 1,
+  "low1_fps": 19.731571698135195,
+  "peak_process_bytes": 683356160
+ },
+ {
+  "stage": "medium",
+  "label": "B",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 58.333333333333336,
+    "source_gpu": [
+     1.5322,
+     1.45365,
+     2.05437,
+     3.18214
+    ],
+    "cpu_ms": 203.125,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     17.57437825811916,
+     17.58329637141727
+    ],
+    "busiest_gpu": [
+     8.200867306439315,
+     11.262658051492743
+    ],
+    "useful": 101,
+    "source_frames": 105,
+    "mean_ms": 15.134984158385214,
+    "missed_source_ticks": 6,
+    "package_j_per_useful": 0.3132862095701266
+   }
+  ],
+  "counts": {
+   "paints": 105,
+   "captured": 101,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 101,
+   "submissions": 101,
+   "requests": 101,
+   "dxgi_nonzero_samples": 105,
+   "event_before_return": 91
+  },
+  "ms": {
+   "source_gpu": [
+    1.5322,
+    1.45365,
+    2.05437,
+    3.18214
+   ],
+   "source_present": [
+    17.1925,
+    16.5125,
+    19.6571,
+    35.8585
+   ],
+   "source_encode": [
+    0.18159,
+    0.163,
+    0.326,
+    0.5093
+   ],
+   "source_submit_to_event": [
+    10.5774,
+    8.7761,
+    21.0899,
+    23.3413
+   ],
+   "event_to_consumer": [
+    0.01404,
+    0.0105,
+    0.0193,
+    0.0649
+   ],
+   "copy_and_wait": [
+    0.6529,
+    0.622,
+    0.8972,
+    1.3046
+   ],
+   "pack_gpu": [
+    0.10539,
+    0.09688,
+    0.14635,
+    0.15537
+   ],
+   "request": [
+    1.51783,
+    1.2582,
+    2.3388,
+    2.7418
+   ],
+   "dequeue_to_request": [
+    1.3639,
+    1.3307,
+    1.7537,
+    2.3167
+   ],
+   "retire_to_ready": [
+    1.23751,
+    1.1747,
+    1.5485,
+    1.8155
+   ],
+   "compose_gpu": [
+    0.24661,
+    0.21745,
+    0.36677,
+    0.54969
+   ],
+   "swap_copy_gpu": [
+    0.22065,
+    0.20609,
+    0.27437,
+    0.28734
+   ],
+   "dequeue_to_ready": [
+    4.13671,
+    3.9434,
+    5.2761,
+    6.0876
+   ],
+   "present": [
+    0.40684,
+    0.3638,
+    0.6131,
+    1.5258
+   ],
+   "dequeue_to_present": [
+    4.54355,
+    4.3455,
+    5.7316,
+    6.8998
+   ],
+   "source_submit_to_present": [
+    15.13498,
+    13.4315,
+    26.7562,
+    28.1943
+   ],
+   "source_period": [
+    17.25745,
+    16.674,
+    19.5949,
+    32.0804
+   ],
+   "output_period": [
+    18.31617,
+    16.7938,
+    31.2401,
+    48.4401
+   ],
+   "event_to_ready": [
+    4.15075,
+    3.9539,
+    5.2881,
+    6.1525
+   ],
+   "access_to_flush": [
+    0.15181,
+    0.1382,
+    0.2565,
+    0.3272
+   ],
+   "flush_to_signal_observed": [
+    0.50108,
+    0.4731,
+    0.718,
+    1.0638
+   ],
+   "callback_to_retirement": [
+    0.01747,
+    0.0157,
+    0.0268,
+    0.0885
+   ],
+   "request_submit_host": [
+    0.03045,
+    0.0284,
+    0.0409,
+    0.0599
+   ],
+   "source_to_surface": [
+    10.59388,
+    8.7876,
+    21.1011,
+    23.3615
+   ],
+   "source_to_callback_delivered": [
+    10.5774,
+    8.7761,
+    21.0899,
+    23.3413
+   ],
+   "issue_to_pack_complete": [
+    1.36146,
+    1.3279,
+    1.7486,
+    2.3144
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11635200,
+   "output": 11635200
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08937818222222223,
+  "over_33ms": 1,
+  "low1_fps": 29.214950457783708,
+  "peak_process_bytes": 683872256
+ },
+ {
+  "stage": "medium",
+  "label": "A",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     1.61669,
+     1.59073,
+     2.175,
+     2.26797
+    ],
+    "cpu_ms": 156.25,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     15.341834006264465,
+     13.4178692813016
+    ],
+    "busiest_gpu": [
+     9.071324516535523,
+     9.806025307813519
+    ],
+    "useful": 89,
+    "source_frames": 108,
+    "mean_ms": 11.024347191069568,
+    "missed_source_ticks": 0,
+    "package_j_per_useful": 0.29082846021134223
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 89,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 89,
+   "submissions": 89,
+   "requests": 89,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 6
+  },
+  "ms": {
+   "source_gpu": [
+    1.61669,
+    1.59073,
+    2.175,
+    2.26797
+   ],
+   "source_present": [
+    1.2887,
+    0.4644,
+    5.9525,
+    15.8565
+   ],
+   "source_encode": [
+    0.19812,
+    0.1883,
+    0.2922,
+    0.3301
+   ],
+   "source_submit_to_event": [
+    6.49378,
+    5.4842,
+    21.0843,
+    24.7639
+   ],
+   "event_to_consumer": [
+    0.01251,
+    0.0114,
+    0.0215,
+    0.0409
+   ],
+   "copy_and_wait": [
+    0.60444,
+    0.5941,
+    0.8107,
+    0.8423
+   ],
+   "pack_gpu": [
+    0.10114,
+    0.09391,
+    0.14385,
+    0.19073
+   ],
+   "request": [
+    1.56743,
+    1.27,
+    2.2351,
+    3.9893
+   ],
+   "dequeue_to_request": [
+    1.34017,
+    1.3147,
+    1.5901,
+    3.3883
+   ],
+   "retire_to_ready": [
+    1.20871,
+    1.1796,
+    1.4356,
+    1.8983
+   ],
+   "compose_gpu": [
+    0.2538,
+    0.22422,
+    0.36656,
+    0.39885
+   ],
+   "swap_copy_gpu": [
+    0.21475,
+    0.20484,
+    0.26224,
+    0.28406
+   ],
+   "dequeue_to_ready": [
+    4.13276,
+    4.1168,
+    5.0438,
+    6.5396
+   ],
+   "present": [
+    0.38529,
+    0.3691,
+    0.5578,
+    1.0603
+   ],
+   "dequeue_to_present": [
+    4.51805,
+    4.5534,
+    5.5178,
+    7.0367
+   ],
+   "source_submit_to_present": [
+    11.02435,
+    9.8591,
+    25.3616,
+    30.0661
+   ],
+   "source_period": [
+    16.63951,
+    16.6285,
+    17.7819,
+    28.3107
+   ],
+   "output_period": [
+    20.24121,
+    17.3072,
+    33.5034,
+    35.1827
+   ],
+   "event_to_ready": [
+    4.14527,
+    4.1304,
+    5.0552,
+    6.5467
+   ],
+   "access_to_flush": [
+    0.16309,
+    0.1471,
+    0.246,
+    0.4039
+   ],
+   "flush_to_signal_observed": [
+    0.44135,
+    0.4261,
+    0.6088,
+    0.7249
+   ],
+   "callback_to_retirement": [
+    0.01645,
+    0.0159,
+    0.0214,
+    0.0767
+   ],
+   "request_submit_host": [
+    0.03062,
+    0.0285,
+    0.0453,
+    0.0692
+   ],
+   "source_to_surface": [
+    6.50807,
+    5.5062,
+    21.1041,
+    24.7789
+   ],
+   "source_to_callback_delivered": [
+    6.49378,
+    5.4842,
+    21.0843,
+    24.7639
+   ],
+   "issue_to_pack_complete": [
+    1.3384,
+    1.3136,
+    1.5867,
+    3.3868
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 10252800,
+   "output": 10252800
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.09700153388888891,
+  "over_33ms": 0,
+  "low1_fps": 33.035245302966814,
+  "peak_process_bytes": 684351488
+ },
+ {
+  "stage": "medium",
+  "label": "gpuA",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "N",
+  "runs": [
+   {
+    "source_fps": 56.666666666666664,
+    "source_gpu": [
+     1.44219,
+     1.33708,
+     1.93224,
+     2.08963
+    ],
+    "cpu_ms": 171.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     13.105770978122134,
+     15.204866592437247
+    ],
+    "busiest_gpu": [
+     8.090203863896571,
+     8.901527179246981
+    ],
+    "useful": 97,
+    "source_frames": 102,
+    "mean_ms": 11.941194845344295,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.26267601869591173
+   }
+  ],
+  "counts": {
+   "paints": 102,
+   "captured": 97,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 97,
+   "submissions": 97,
+   "requests": 0,
+   "dxgi_nonzero_samples": 102,
+   "event_before_return": 94
+  },
+  "ms": {
+   "source_gpu": [
+    1.44219,
+    1.33708,
+    1.93224,
+    2.08963
+   ],
+   "source_present": [
+    17.09643,
+    16.4963,
+    18.3017,
+    49.7295
+   ],
+   "source_encode": [
+    0.17987,
+    0.163,
+    0.313,
+    0.3475
+   ],
+   "source_submit_to_event": [
+    9.35185,
+    8.245,
+    15.3243,
+    28.5821
+   ],
+   "event_to_consumer": [
+    0.01204,
+    0.0108,
+    0.0215,
+    0.0294
+   ],
+   "copy_and_wait": [
+    0.68061,
+    0.5802,
+    1.4094,
+    3.0856
+   ],
+   "compose_gpu": [
+    0.52666,
+    0.40922,
+    0.70016,
+    3.02318
+   ],
+   "swap_copy_gpu": [
+    0.20596,
+    0.19609,
+    0.26448,
+    0.27
+   ],
+   "dequeue_to_ready": [
+    2.19088,
+    2.0049,
+    3.6892,
+    5.3754
+   ],
+   "present": [
+    0.38642,
+    0.3461,
+    0.7441,
+    1.1475
+   ],
+   "dequeue_to_present": [
+    2.5773,
+    2.3469,
+    4.4493,
+    6.1098
+   ],
+   "source_submit_to_present": [
+    11.94119,
+    10.5823,
+    19.8346,
+    32.2411
+   ],
+   "source_period": [
+    17.53899,
+    16.6712,
+    18.486,
+    49.9844
+   ],
+   "output_period": [
+    18.34343,
+    16.6669,
+    32.5751,
+    50.6828
+   ],
+   "event_to_ready": [
+    2.20292,
+    2.0186,
+    3.7186,
+    5.3893
+   ],
+   "access_to_flush": [
+    0.1566,
+    0.1403,
+    0.309,
+    0.3519
+   ],
+   "flush_to_signal_observed": [
+    0.52401,
+    0.4442,
+    1.2002,
+    2.9571
+   ],
+   "source_to_surface": [
+    9.3656,
+    8.2578,
+    15.3464,
+    28.5992
+   ],
+   "source_to_callback_delivered": [
+    9.35185,
+    8.245,
+    15.3243,
+    28.5821
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.0817241338888889,
+  "over_33ms": 2,
+  "low1_fps": 19.39651619190396,
+  "peak_process_bytes": 684625920
+ },
+ {
+  "stage": "medium",
+  "label": "steep",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "P",
+  "runs": [
+   {
+    "source_fps": 56.111111111111114,
+    "source_gpu": [
+     1.54766,
+     1.50078,
+     1.94734,
+     2.30255
+    ],
+    "cpu_ms": 171.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     28.719246689388676
+    ],
+    "busiest_gpu": [
+     6.397907598249379
+    ],
+    "useful": 95,
+    "source_frames": 101,
+    "mean_ms": 11.877679999917746,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.5441541477989432
+   }
+  ],
+  "counts": {
+   "paints": 101,
+   "captured": 95,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 95,
+   "submissions": 95,
+   "requests": 0,
+   "dxgi_nonzero_samples": 101,
+   "event_before_return": 92
+  },
+  "ms": {
+   "source_gpu": [
+    1.54766,
+    1.50078,
+    1.94734,
+    2.30255
+   ],
+   "source_present": [
+    17.13817,
+    16.4822,
+    18.8188,
+    49.7369
+   ],
+   "source_encode": [
+    0.20755,
+    0.1979,
+    0.3039,
+    0.4019
+   ],
+   "source_submit_to_event": [
+    9.43184,
+    8.8341,
+    13.5398,
+    25.312
+   ],
+   "event_to_consumer": [
+    0.02017,
+    0.0145,
+    0.0468,
+    0.1767
+   ],
+   "copy_and_wait": [
+    0.72548,
+    0.7041,
+    0.9468,
+    1.1242
+   ],
+   "compose_gpu": [
+    0.2006,
+    0.19484,
+    0.22745,
+    0.2776
+   ],
+   "swap_copy_gpu": [
+    0.21156,
+    0.20682,
+    0.23604,
+    0.27318
+   ],
+   "dequeue_to_ready": [
+    1.97347,
+    1.9877,
+    2.3768,
+    2.7904
+   ],
+   "present": [
+    0.4522,
+    0.4284,
+    0.63,
+    1.2089
+   ],
+   "dequeue_to_present": [
+    2.42567,
+    2.4212,
+    3.0311,
+    3.4031
+   ],
+   "source_submit_to_present": [
+    11.87768,
+    11.3654,
+    16.0085,
+    28.6245
+   ],
+   "source_period": [
+    17.38472,
+    16.6758,
+    19.1911,
+    49.778
+   ],
+   "output_period": [
+    18.7958,
+    16.7588,
+    32.9065,
+    49.8625
+   ],
+   "event_to_ready": [
+    1.99364,
+    2.0025,
+    2.3932,
+    2.8401
+   ],
+   "access_to_flush": [
+    0.19444,
+    0.1692,
+    0.3637,
+    0.6389
+   ],
+   "flush_to_signal_observed": [
+    0.53105,
+    0.509,
+    0.718,
+    0.9035
+   ],
+   "source_to_surface": [
+    9.4552,
+    8.8515,
+    13.5533,
+    25.3674
+   ],
+   "source_to_callback_delivered": [
+    9.43184,
+    8.8341,
+    13.5398,
+    25.312
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08684068444444444,
+  "over_33ms": 2,
+  "low1_fps": 18.815737482872844,
+  "peak_process_bytes": 684744704
+ },
+ {
+  "stage": "medium",
+  "label": "sharp",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "F",
+  "runs": [
+   {
+    "source_fps": 56.666666666666664,
+    "source_gpu": [
+     1.49529,
+     1.35021,
+     1.93786,
+     2.06786
+    ],
+    "cpu_ms": 187.5,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     13.74793150586373
+    ],
+    "busiest_gpu": [
+     6.599337432373089
+    ],
+    "useful": 98,
+    "source_frames": 102,
+    "mean_ms": 11.972642857315284,
+    "missed_source_ticks": 8,
+    "package_j_per_useful": 0.2525130276587216
+   }
+  ],
+  "counts": {
+   "paints": 102,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 0,
+   "dxgi_nonzero_samples": 102,
+   "event_before_return": 91
+  },
+  "ms": {
+   "source_gpu": [
+    1.49529,
+    1.35021,
+    1.93786,
+    2.06786
+   ],
+   "source_present": [
+    17.24133,
+    16.4987,
+    18.3642,
+    49.7352
+   ],
+   "source_encode": [
+    0.18716,
+    0.1634,
+    0.347,
+    0.5781
+   ],
+   "source_submit_to_event": [
+    9.75921,
+    8.4624,
+    23.78,
+    23.913
+   ],
+   "event_to_consumer": [
+    0.01259,
+    0.011,
+    0.0265,
+    0.0363
+   ],
+   "copy_and_wait": [
+    0.64239,
+    0.5754,
+    1.2064,
+    1.5699
+   ],
+   "compose_gpu": [
+    0.19481,
+    0.19016,
+    0.25838,
+    0.27313
+   ],
+   "swap_copy_gpu": [
+    0.2035,
+    0.2,
+    0.25068,
+    0.26729
+   ],
+   "dequeue_to_ready": [
+    1.80583,
+    1.6726,
+    2.8783,
+    3.2276
+   ],
+   "present": [
+    0.39502,
+    0.3637,
+    0.7252,
+    0.8872
+   ],
+   "dequeue_to_present": [
+    2.20085,
+    2.0274,
+    3.6919,
+    4.0271
+   ],
+   "source_submit_to_present": [
+    11.97264,
+    10.5011,
+    25.6624,
+    26.9371
+   ],
+   "source_period": [
+    17.70471,
+    16.6662,
+    18.5111,
+    50.1278
+   ],
+   "output_period": [
+    18.53886,
+    16.7852,
+    32.4948,
+    49.9746
+   ],
+   "event_to_ready": [
+    1.81842,
+    1.6832,
+    2.9,
+    3.2561
+   ],
+   "access_to_flush": [
+    0.158,
+    0.1489,
+    0.2861,
+    0.344
+   ],
+   "flush_to_signal_observed": [
+    0.48439,
+    0.4352,
+    0.9002,
+    1.4521
+   ],
+   "source_to_surface": [
+    9.77363,
+    8.4763,
+    23.7883,
+    23.926
+   ],
+   "source_to_callback_delivered": [
+    9.75921,
+    8.4624,
+    23.78,
+    23.913
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.0847332477777778,
+  "over_33ms": 3,
+  "low1_fps": 19.42000221450517,
+  "peak_process_bytes": 684888064
+ },
+ {
+  "stage": "medium",
+  "label": "720",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "B",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     1.47939,
+     1.33339,
+     2.14271,
+     2.31255
+    ],
+    "cpu_ms": 15.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     18.927999278913944,
+     12.361319497112083
+    ],
+    "busiest_gpu": [
+     0.0
+    ],
+    "useful": 108,
+    "source_frames": 108,
+    "mean_ms": null,
+    "missed_source_ticks": 0,
+    "package_j_per_useful": 0.2607443231335502
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "dxgi_nonzero_samples": 108
+  },
+  "ms": {
+   "source_gpu": [
+    1.47939,
+    1.33339,
+    2.14271,
+    2.31255
+   ],
+   "source_present": [
+    15.39119,
+    16.2019,
+    16.6164,
+    16.7657
+   ],
+   "source_encode": [
+    0.2711,
+    0.2715,
+    0.4271,
+    0.4853
+   ],
+   "source_period": [
+    16.67372,
+    16.7204,
+    17.0536,
+    18.0887
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.08876339333333336,
+  "over_33ms": 0,
+  "low1_fps": 54.70908444342724,
+  "peak_process_bytes": 671191040
+ },
+ {
+  "stage": "medium",
+  "label": "1080",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "A",
+  "runs": [
+   {
+    "source_fps": 58.888888888888886,
+    "source_gpu": [
+     2.86317,
+     2.80583,
+     3.23474,
+     3.37464
+    ],
+    "cpu_ms": 15.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     16.002025737298545,
+     12.915074861680639
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 0,
+    "source_frames": 106,
+    "mean_ms": null,
+    "missed_source_ticks": 1,
+    "package_j_per_useful": null
+   }
+  ],
+  "counts": {
+   "paints": 106,
+   "dxgi_nonzero_samples": 106
+  },
+  "ms": {
+   "source_gpu": [
+    2.86317,
+    2.80583,
+    3.23474,
+    3.37464
+   ],
+   "source_present": [
+    16.36817,
+    16.3537,
+    17.9927,
+    23.6392
+   ],
+   "source_encode": [
+    0.30485,
+    0.2929,
+    0.451,
+    0.4641
+   ],
+   "source_period": [
+    16.81749,
+    16.6704,
+    17.1388,
+    19.2585
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.16860899833333334,
+  "over_33ms": 0,
+  "low1_fps": 39.285321428985945,
+  "peak_process_bytes": 668250112
+ },
+ {
+  "stage": "light",
+  "label": "1080",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "A",
+  "runs": [
+   {
+    "source_fps": 58.888888888888886,
+    "source_gpu": [
+     0.83459,
+     0.73521,
+     1.32068,
+     1.38573
+    ],
+    "cpu_ms": 15.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     26.025053815627842,
+     11.647515701965997
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 0,
+    "source_frames": 106,
+    "mean_ms": null,
+    "missed_source_ticks": 1,
+    "package_j_per_useful": null
+   }
+  ],
+  "counts": {
+   "paints": 106,
+   "dxgi_nonzero_samples": 106
+  },
+  "ms": {
+   "source_gpu": [
+    0.83459,
+    0.73521,
+    1.32068,
+    1.38573
+   ],
+   "source_present": [
+    16.43482,
+    16.3132,
+    17.1677,
+    26.9166
+   ],
+   "source_encode": [
+    0.29509,
+    0.2858,
+    0.4241,
+    0.4562
+   ],
+   "source_period": [
+    16.84098,
+    16.654,
+    17.148,
+    19.3456
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.049148320555555555,
+  "over_33ms": 0,
+  "low1_fps": 39.23199447422239,
+  "peak_process_bytes": 668905472
+ },
+ {
+  "stage": "light",
+  "label": "720",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "B",
+  "runs": [
+   {
+    "source_fps": 58.888888888888886,
+    "source_gpu": [
+     0.44184,
+     0.39109,
+     0.61823,
+     0.87521
+    ],
+    "cpu_ms": 0.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     18.159085628399033,
+     9.621205775227596
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 106,
+    "source_frames": 106,
+    "mean_ms": null,
+    "missed_source_ticks": 1,
+    "package_j_per_useful": 0.2358703987100374
+   }
+  ],
+  "counts": {
+   "paints": 106,
+   "dxgi_nonzero_samples": 106
+  },
+  "ms": {
+   "source_gpu": [
+    0.44184,
+    0.39109,
+    0.61823,
+    0.87521
+   ],
+   "source_present": [
+    16.37608,
+    16.322,
+    18.2061,
+    26.1037
+   ],
+   "source_encode": [
+    0.33262,
+    0.3309,
+    0.4444,
+    0.523
+   ],
+   "source_period": [
+    16.83765,
+    16.6638,
+    17.5399,
+    19.5819
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.026019531666666672,
+  "over_33ms": 0,
+  "low1_fps": 39.33538926078953,
+  "peak_process_bytes": 668905472
+ },
+ {
+  "stage": "light",
+  "label": "sharp",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "F",
+  "runs": [
+   {
+    "source_fps": 56.111111111111114,
+    "source_gpu": [
+     0.41739,
+     0.35713,
+     0.69797,
+     0.78563
+    ],
+    "cpu_ms": 109.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     15.978412722794948,
+     13.078088647426481
+    ],
+    "busiest_gpu": [
+     6.4631763460828235,
+     7.266609907167204
+    ],
+    "useful": 95,
+    "source_frames": 101,
+    "mean_ms": 10.561958947385612,
+    "missed_source_ticks": 9,
+    "package_j_per_useful": 0.275272118244203
+   }
+  ],
+  "counts": {
+   "paints": 101,
+   "captured": 95,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 95,
+   "submissions": 95,
+   "requests": 0,
+   "dxgi_nonzero_samples": 101,
+   "event_before_return": 92
+  },
+  "ms": {
+   "source_gpu": [
+    0.41739,
+    0.35713,
+    0.69797,
+    0.78563
+   ],
+   "source_present": [
+    17.50188,
+    16.4949,
+    19.075,
+    50.01
+   ],
+   "source_encode": [
+    0.18449,
+    0.1672,
+    0.3335,
+    0.3521
+   ],
+   "source_submit_to_event": [
+    8.19068,
+    7.3212,
+    14.3151,
+    22.6872
+   ],
+   "event_to_consumer": [
+    0.01421,
+    0.01,
+    0.0279,
+    0.1512
+   ],
+   "copy_and_wait": [
+    0.71418,
+    0.7092,
+    1.1617,
+    2.1786
+   ],
+   "compose_gpu": [
+    0.19593,
+    0.1876,
+    0.26068,
+    0.27932
+   ],
+   "swap_copy_gpu": [
+    0.19816,
+    0.19583,
+    0.24521,
+    0.27818
+   ],
+   "dequeue_to_ready": [
+    1.9285,
+    1.8674,
+    2.8736,
+    3.5319
+   ],
+   "present": [
+    0.42857,
+    0.4193,
+    0.689,
+    0.9768
+   ],
+   "dequeue_to_present": [
+    2.35707,
+    2.2472,
+    3.7106,
+    4.232
+   ],
+   "source_submit_to_present": [
+    10.56196,
+    9.6384,
+    17.8081,
+    25.7219
+   ],
+   "source_period": [
+    17.88908,
+    16.6758,
+    19.2567,
+    50.3755
+   ],
+   "output_period": [
+    18.75909,
+    16.87,
+    33.0811,
+    64.7734
+   ],
+   "event_to_ready": [
+    1.94271,
+    1.8798,
+    2.9965,
+    3.5414
+   ],
+   "access_to_flush": [
+    0.18719,
+    0.1546,
+    0.2833,
+    2.1731
+   ],
+   "flush_to_signal_observed": [
+    0.52699,
+    0.5358,
+    0.8565,
+    1.1773
+   ],
+   "source_to_surface": [
+    8.20651,
+    7.3382,
+    14.3333,
+    22.6996
+   ],
+   "source_to_callback_delivered": [
+    8.19068,
+    7.3212,
+    14.3151,
+    22.6872
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.02342016833333333,
+  "over_33ms": 3,
+  "low1_fps": 18.974827992967494,
+  "peak_process_bytes": 685072384
+ },
+ {
+  "stage": "light",
+  "label": "steep",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "P",
+  "runs": [
+   {
+    "source_fps": 59.44444444444444,
+    "source_gpu": [
+     0.43294,
+     0.36026,
+     0.70073,
+     0.75427
+    ],
+    "cpu_ms": 234.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     11.979222061403192
+    ],
+    "busiest_gpu": [
+     6.935689858268046
+    ],
+    "useful": 97,
+    "source_frames": 107,
+    "mean_ms": 11.260336082275074,
+    "missed_source_ticks": 1,
+    "package_j_per_useful": 0.22229484237655409
+   }
+  ],
+  "counts": {
+   "paints": 107,
+   "captured": 97,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 97,
+   "submissions": 97,
+   "requests": 0,
+   "dxgi_nonzero_samples": 107,
+   "event_before_return": 89
+  },
+  "ms": {
+   "source_gpu": [
+    0.43294,
+    0.36026,
+    0.70073,
+    0.75427
+   ],
+   "source_present": [
+    16.48278,
+    16.488,
+    16.8593,
+    19.3845
+   ],
+   "source_encode": [
+    0.18062,
+    0.169,
+    0.2508,
+    0.294
+   ],
+   "source_submit_to_event": [
+    8.92594,
+    7.4032,
+    22.9207,
+    24.3741
+   ],
+   "event_to_consumer": [
+    0.01454,
+    0.011,
+    0.0327,
+    0.0763
+   ],
+   "copy_and_wait": [
+    0.69658,
+    0.6597,
+    0.9511,
+    1.4928
+   ],
+   "compose_gpu": [
+    0.19449,
+    0.18755,
+    0.25255,
+    0.43682
+   ],
+   "swap_copy_gpu": [
+    0.19602,
+    0.19771,
+    0.23125,
+    0.29125
+   ],
+   "dequeue_to_ready": [
+    1.89336,
+    1.8303,
+    2.4738,
+    5.0804
+   ],
+   "present": [
+    0.4265,
+    0.4102,
+    0.6401,
+    1.0121
+   ],
+   "dequeue_to_present": [
+    2.31986,
+    2.2781,
+    2.9331,
+    5.6553
+   ],
+   "source_submit_to_present": [
+    11.26034,
+    9.7066,
+    25.4983,
+    26.872
+   ],
+   "source_period": [
+    16.82126,
+    16.6648,
+    16.9423,
+    19.1915
+   ],
+   "output_period": [
+    18.56558,
+    17.0096,
+    33.2289,
+    49.4311
+   ],
+   "event_to_ready": [
+    1.9079,
+    1.8413,
+    2.4901,
+    5.1083
+   ],
+   "access_to_flush": [
+    0.16742,
+    0.1579,
+    0.2413,
+    0.3459
+   ],
+   "flush_to_signal_observed": [
+    0.52916,
+    0.4975,
+    0.7395,
+    1.2515
+   ],
+   "source_to_surface": [
+    8.94241,
+    7.4377,
+    22.9318,
+    24.3941
+   ],
+   "source_to_callback_delivered": [
+    8.92594,
+    7.4032,
+    22.9207,
+    24.3741
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.025735850555555554,
+  "over_33ms": 0,
+  "low1_fps": 39.44780956365135,
+  "peak_process_bytes": 685084672
+ },
+ {
+  "stage": "light",
+  "label": "gpuA",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "N",
+  "runs": [
+   {
+    "source_fps": 56.666666666666664,
+    "source_gpu": [
+     0.44146,
+     0.35948,
+     0.73208,
+     0.96693
+    ],
+    "cpu_ms": 250.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     17.032494807252245,
+     17.557784720640974
+    ],
+    "busiest_gpu": [
+     2.7187135222412095,
+     9.096344342833735
+    ],
+    "useful": 97,
+    "source_frames": 102,
+    "mean_ms": 10.554618556782142,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.320940737887669
+   }
+  ],
+  "counts": {
+   "paints": 102,
+   "captured": 97,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 97,
+   "submissions": 97,
+   "requests": 0,
+   "dxgi_nonzero_samples": 102,
+   "event_before_return": 95
+  },
+  "ms": {
+   "source_gpu": [
+    0.44146,
+    0.35948,
+    0.73208,
+    0.96693
+   ],
+   "source_present": [
+    17.09829,
+    16.4832,
+    17.7463,
+    49.3735
+   ],
+   "source_encode": [
+    0.21329,
+    0.169,
+    0.3368,
+    0.856
+   ],
+   "source_submit_to_event": [
+    7.99744,
+    7.3167,
+    13.0849,
+    22.4571
+   ],
+   "event_to_consumer": [
+    0.01096,
+    0.01,
+    0.0216,
+    0.0304
+   ],
+   "copy_and_wait": [
+    0.65864,
+    0.61,
+    1.0072,
+    1.3744
+   ],
+   "compose_gpu": [
+    0.49918,
+    0.43271,
+    0.74031,
+    0.86438
+   ],
+   "swap_copy_gpu": [
+    0.19904,
+    0.19755,
+    0.24073,
+    0.28344
+   ],
+   "dequeue_to_ready": [
+    2.14351,
+    2.064,
+    2.8967,
+    3.8141
+   ],
+   "present": [
+    0.4027,
+    0.3618,
+    0.6525,
+    0.811
+   ],
+   "dequeue_to_present": [
+    2.54621,
+    2.4513,
+    3.5581,
+    4.4642
+   ],
+   "source_submit_to_present": [
+    10.55462,
+    9.7765,
+    16.7648,
+    24.9091
+   ],
+   "source_period": [
+    17.54081,
+    16.6667,
+    17.9114,
+    50.0317
+   ],
+   "output_period": [
+    18.37485,
+    16.7337,
+    33.567,
+    48.909
+   ],
+   "event_to_ready": [
+    2.15448,
+    2.0909,
+    2.9199,
+    3.8356
+   ],
+   "access_to_flush": [
+    0.16104,
+    0.1533,
+    0.2436,
+    0.3165
+   ],
+   "flush_to_signal_observed": [
+    0.4976,
+    0.4556,
+    0.7937,
+    1.115
+   ],
+   "source_to_surface": [
+    8.00989,
+    7.3307,
+    13.1147,
+    22.4715
+   ],
+   "source_to_callback_delivered": [
+    7.99744,
+    7.3167,
+    13.0849,
+    22.4571
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.025016348333333334,
+  "over_33ms": 2,
+  "low1_fps": 19.36942826290684,
+  "peak_process_bytes": 685162496
+ },
+ {
+  "stage": "light",
+  "label": "A",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 55.55555555555556,
+    "source_gpu": [
+     0.44612,
+     0.38411,
+     0.71229,
+     0.83557
+    ],
+    "cpu_ms": 171.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     22.901915158338387,
+     15.885470256984856
+    ],
+    "busiest_gpu": [
+     5.173101689959581,
+     11.178338456849168
+    ],
+    "useful": 93,
+    "source_frames": 100,
+    "mean_ms": 13.562167741838962,
+    "missed_source_ticks": 9,
+    "package_j_per_useful": 0.3753617943418378
+   }
+  ],
+  "counts": {
+   "paints": 100,
+   "captured": 93,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 93,
+   "submissions": 93,
+   "requests": 93,
+   "dxgi_nonzero_samples": 100,
+   "event_before_return": 88
+  },
+  "ms": {
+   "source_gpu": [
+    0.44612,
+    0.38411,
+    0.71229,
+    0.83557
+   ],
+   "source_present": [
+    17.42829,
+    16.4839,
+    19.114,
+    49.9853
+   ],
+   "source_encode": [
+    0.18814,
+    0.1784,
+    0.2773,
+    0.3214
+   ],
+   "source_submit_to_event": [
+    8.75761,
+    7.7447,
+    18.0008,
+    24.2916
+   ],
+   "event_to_consumer": [
+    0.01388,
+    0.0124,
+    0.0234,
+    0.0623
+   ],
+   "copy_and_wait": [
+    0.67497,
+    0.6534,
+    0.9803,
+    1.4016
+   ],
+   "pack_gpu": [
+    0.10848,
+    0.09943,
+    0.14667,
+    0.16344
+   ],
+   "request": [
+    1.60106,
+    1.2609,
+    2.3695,
+    6.0995
+   ],
+   "dequeue_to_request": [
+    1.44962,
+    1.4072,
+    1.9144,
+    2.9067
+   ],
+   "retire_to_ready": [
+    1.29265,
+    1.2069,
+    1.841,
+    3.038
+   ],
+   "compose_gpu": [
+    0.27026,
+    0.22031,
+    0.43698,
+    1.60162
+   ],
+   "swap_copy_gpu": [
+    0.21221,
+    0.20838,
+    0.27578,
+    0.31495
+   ],
+   "dequeue_to_ready": [
+    4.36242,
+    4.1737,
+    6.9411,
+    8.3893
+   ],
+   "present": [
+    0.42826,
+    0.3877,
+    0.719,
+    1.991
+   ],
+   "dequeue_to_present": [
+    4.79068,
+    4.5246,
+    7.7464,
+    8.8638
+   ],
+   "source_submit_to_present": [
+    13.56217,
+    12.4458,
+    26.2733,
+    29.4128
+   ],
+   "source_period": [
+    17.90088,
+    16.664,
+    32.0449,
+    53.1262
+   ],
+   "output_period": [
+    19.21368,
+    17.1463,
+    32.9372,
+    51.6011
+   ],
+   "event_to_ready": [
+    4.3763,
+    4.1908,
+    7.0034,
+    8.3961
+   ],
+   "access_to_flush": [
+    0.1689,
+    0.1606,
+    0.2482,
+    0.3066
+   ],
+   "flush_to_signal_observed": [
+    0.50607,
+    0.4758,
+    0.786,
+    1.214
+   ],
+   "callback_to_retirement": [
+    0.01909,
+    0.0156,
+    0.0399,
+    0.1086
+   ],
+   "request_submit_host": [
+    0.0326,
+    0.0319,
+    0.0444,
+    0.0565
+   ],
+   "source_to_surface": [
+    8.77345,
+    7.7559,
+    18.0088,
+    24.3132
+   ],
+   "source_to_callback_delivered": [
+    8.75761,
+    7.7447,
+    18.0008,
+    24.2916
+   ],
+   "issue_to_pack_complete": [
+    1.44765,
+    1.4051,
+    1.9114,
+    2.905
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 10713600,
+   "output": 10713600
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.024784289999999994,
+  "over_33ms": 3,
+  "low1_fps": null,
+  "peak_process_bytes": 685764608
+ },
+ {
+  "stage": "light",
+  "label": "B",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 55.55555555555556,
+    "source_gpu": [
+     0.41931,
+     0.37104,
+     0.69693,
+     0.80724
+    ],
+    "cpu_ms": 265.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     26.741013650242042,
+     19.20819556400781
+    ],
+    "busiest_gpu": [
+     6.447759944250605,
+     11.881212472936319
+    ],
+    "useful": 97,
+    "source_frames": 100,
+    "mean_ms": 12.817260824911987,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.4263328689981945
+   }
+  ],
+  "counts": {
+   "paints": 100,
+   "captured": 97,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 97,
+   "submissions": 97,
+   "requests": 97,
+   "dxgi_nonzero_samples": 100,
+   "event_before_return": 93
+  },
+  "ms": {
+   "source_gpu": [
+    0.41931,
+    0.37104,
+    0.69693,
+    0.80724
+   ],
+   "source_present": [
+    17.41006,
+    16.4949,
+    19.1337,
+    49.8895
+   ],
+   "source_encode": [
+    0.18362,
+    0.1629,
+    0.2654,
+    0.573
+   ],
+   "source_submit_to_event": [
+    8.26237,
+    7.3317,
+    13.8764,
+    22.652
+   ],
+   "event_to_consumer": [
+    0.01175,
+    0.0104,
+    0.0224,
+    0.0323
+   ],
+   "copy_and_wait": [
+    0.63475,
+    0.636,
+    0.8042,
+    1.0071
+   ],
+   "pack_gpu": [
+    0.11543,
+    0.10057,
+    0.16542,
+    0.71927
+   ],
+   "request": [
+    1.49872,
+    1.2595,
+    2.3767,
+    3.461
+   ],
+   "dequeue_to_request": [
+    1.39283,
+    1.3644,
+    1.7458,
+    2.1568
+   ],
+   "retire_to_ready": [
+    1.24923,
+    1.155,
+    1.7662,
+    2.6507
+   ],
+   "compose_gpu": [
+    0.25939,
+    0.22083,
+    0.40359,
+    1.36339
+   ],
+   "swap_copy_gpu": [
+    0.21322,
+    0.20292,
+    0.27912,
+    0.30786
+   ],
+   "dequeue_to_ready": [
+    4.15872,
+    3.9425,
+    5.6341,
+    6.4238
+   ],
+   "present": [
+    0.38441,
+    0.3262,
+    0.6325,
+    2.1608
+   ],
+   "dequeue_to_present": [
+    4.54314,
+    4.2606,
+    6.3517,
+    7.2688
+   ],
+   "source_submit_to_present": [
+    12.81726,
+    11.8233,
+    19.4368,
+    27.779
+   ],
+   "source_period": [
+    17.5602,
+    16.671,
+    19.3273,
+    52.6777
+   ],
+   "output_period": [
+    18.38281,
+    16.8023,
+    31.3583,
+    49.2004
+   ],
+   "event_to_ready": [
+    4.17047,
+    3.9553,
+    5.6524,
+    6.44
+   ],
+   "access_to_flush": [
+    0.16195,
+    0.1565,
+    0.2338,
+    0.375
+   ],
+   "flush_to_signal_observed": [
+    0.4728,
+    0.4716,
+    0.6729,
+    0.7733
+   ],
+   "callback_to_retirement": [
+    0.01795,
+    0.0184,
+    0.0262,
+    0.0321
+   ],
+   "request_submit_host": [
+    0.03185,
+    0.0304,
+    0.0532,
+    0.0565
+   ],
+   "source_to_surface": [
+    8.27596,
+    7.3512,
+    13.8874,
+    22.6665
+   ],
+   "source_to_callback_delivered": [
+    8.26237,
+    7.3317,
+    13.8764,
+    22.652
+   ],
+   "issue_to_pack_complete": [
+    1.39099,
+    1.3615,
+    1.7415,
+    2.1552
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11174400,
+   "output": 11174400
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.023294851666666668,
+  "over_33ms": 2,
+  "low1_fps": null,
+  "peak_process_bytes": 686182400
+ },
+ {
+  "stage": "light",
+  "label": "C",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.22222222222222,
+    "source_gpu": [
+     0.44288,
+     0.37854,
+     0.68474,
+     0.73083
+    ],
+    "cpu_ms": 156.25,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     21.219726751111605,
+     18.687659781647568
+    ],
+    "busiest_gpu": [
+     7.934848667085068,
+     11.951320780899561
+    ],
+    "useful": 100,
+    "source_frames": 103,
+    "mean_ms": 12.450890000090004,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.35916647879483254
+   }
+  ],
+  "counts": {
+   "paints": 103,
+   "captured": 100,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 100,
+   "submissions": 100,
+   "requests": 100,
+   "dxgi_nonzero_samples": 103,
+   "event_before_return": 99
+  },
+  "ms": {
+   "source_gpu": [
+    0.44288,
+    0.37854,
+    0.68474,
+    0.73083
+   ],
+   "source_present": [
+    17.05563,
+    16.5018,
+    18.3102,
+    49.6826
+   ],
+   "source_encode": [
+    0.17589,
+    0.1658,
+    0.2949,
+    0.3968
+   ],
+   "source_submit_to_event": [
+    7.89854,
+    7.3419,
+    11.9078,
+    13.9284
+   ],
+   "event_to_consumer": [
+    0.01146,
+    0.0101,
+    0.0196,
+    0.0271
+   ],
+   "copy_and_wait": [
+    0.68926,
+    0.6799,
+    0.8605,
+    1.2022
+   ],
+   "pack_gpu": [
+    0.10905,
+    0.09854,
+    0.14911,
+    0.19047
+   ],
+   "request": [
+    1.4719,
+    1.2449,
+    2.2844,
+    2.3486
+   ],
+   "dequeue_to_request": [
+    1.43888,
+    1.4387,
+    1.8234,
+    2.1192
+   ],
+   "retire_to_ready": [
+    1.22182,
+    1.1741,
+    1.543,
+    1.6916
+   ],
+   "compose_gpu": [
+    0.244,
+    0.21818,
+    0.36776,
+    0.39865
+   ],
+   "swap_copy_gpu": [
+    0.2109,
+    0.20271,
+    0.27099,
+    0.29057
+   ],
+   "dequeue_to_ready": [
+    4.14981,
+    3.9263,
+    5.1308,
+    5.8707
+   ],
+   "present": [
+    0.39108,
+    0.3871,
+    0.5854,
+    0.7421
+   ],
+   "dequeue_to_present": [
+    4.54089,
+    4.3409,
+    5.7894,
+    6.1034
+   ],
+   "source_submit_to_present": [
+    12.45089,
+    11.9281,
+    16.6492,
+    19.4208
+   ],
+   "source_period": [
+    17.53482,
+    16.6653,
+    18.5101,
+    50.0112
+   ],
+   "output_period": [
+    18.01141,
+    16.8526,
+    32.3483,
+    48.3431
+   ],
+   "event_to_ready": [
+    4.16127,
+    3.9368,
+    5.14,
+    5.887
+   ],
+   "access_to_flush": [
+    0.15501,
+    0.1439,
+    0.2312,
+    0.3392
+   ],
+   "flush_to_signal_observed": [
+    0.53425,
+    0.5258,
+    0.7031,
+    1.0657
+   ],
+   "callback_to_retirement": [
+    0.01721,
+    0.0154,
+    0.0309,
+    0.0429
+   ],
+   "request_submit_host": [
+    0.02991,
+    0.029,
+    0.0424,
+    0.0435
+   ],
+   "source_to_surface": [
+    7.91189,
+    7.3636,
+    11.9194,
+    13.9478
+   ],
+   "source_to_callback_delivered": [
+    7.89854,
+    7.3419,
+    11.9078,
+    13.9284
+   ],
+   "issue_to_pack_complete": [
+    1.43699,
+    1.4369,
+    1.8225,
+    2.1161
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11520000,
+   "output": 11520000
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.025342705000000007,
+  "over_33ms": 2,
+  "low1_fps": 19.433890762330766,
+  "peak_process_bytes": 686985216
+ },
+ {
+  "stage": "light",
+  "label": "D",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 56.111111111111114,
+    "source_gpu": [
+     0.43644,
+     0.37255,
+     0.6838,
+     0.74745
+    ],
+    "cpu_ms": 234.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     19.387914150439975,
+     15.515467811979253
+    ],
+    "busiest_gpu": [
+     8.533463240705231,
+     11.372747101136218
+    ],
+    "useful": 98,
+    "source_frames": 101,
+    "mean_ms": 13.301759183558882,
+    "missed_source_ticks": 9,
+    "package_j_per_useful": 0.32054126292017665
+   }
+  ],
+  "counts": {
+   "paints": 101,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 98,
+   "dxgi_nonzero_samples": 101,
+   "event_before_return": 92
+  },
+  "ms": {
+   "source_gpu": [
+    0.43644,
+    0.37255,
+    0.6838,
+    0.74745
+   ],
+   "source_present": [
+    17.33484,
+    16.501,
+    19.17,
+    49.9965
+   ],
+   "source_encode": [
+    0.16811,
+    0.1557,
+    0.2387,
+    0.3521
+   ],
+   "source_submit_to_event": [
+    8.94859,
+    7.5675,
+    22.4612,
+    24.4339
+   ],
+   "event_to_consumer": [
+    0.01198,
+    0.0111,
+    0.0175,
+    0.0504
+   ],
+   "copy_and_wait": [
+    0.61142,
+    0.5855,
+    0.8081,
+    0.9917
+   ],
+   "pack_gpu": [
+    0.1086,
+    0.09797,
+    0.14969,
+    0.17083
+   ],
+   "request": [
+    1.41586,
+    1.2022,
+    2.278,
+    2.3776
+   ],
+   "dequeue_to_request": [
+    1.35071,
+    1.3109,
+    1.7509,
+    2.0451
+   ],
+   "retire_to_ready": [
+    1.19169,
+    1.1137,
+    1.5023,
+    1.9642
+   ],
+   "compose_gpu": [
+    0.24535,
+    0.21188,
+    0.36703,
+    0.83302
+   ],
+   "swap_copy_gpu": [
+    0.20848,
+    0.20141,
+    0.27088,
+    0.30297
+   ],
+   "dequeue_to_ready": [
+    3.97761,
+    3.7591,
+    5.1725,
+    5.7132
+   ],
+   "present": [
+    0.36359,
+    0.3605,
+    0.5606,
+    0.7514
+   ],
+   "dequeue_to_present": [
+    4.3412,
+    4.0939,
+    5.4584,
+    6.0797
+   ],
+   "source_submit_to_present": [
+    13.30176,
+    11.8837,
+    26.8859,
+    29.6946
+   ],
+   "source_period": [
+    17.88318,
+    16.6737,
+    19.3613,
+    50.2356
+   ],
+   "output_period": [
+    18.38066,
+    16.8842,
+    33.6057,
+    48.9212
+   ],
+   "event_to_ready": [
+    3.98958,
+    3.773,
+    5.1963,
+    5.7236
+   ],
+   "access_to_flush": [
+    0.14434,
+    0.1335,
+    0.2051,
+    0.2908
+   ],
+   "flush_to_signal_observed": [
+    0.46708,
+    0.443,
+    0.6306,
+    0.8568
+   ],
+   "callback_to_retirement": [
+    0.01935,
+    0.0173,
+    0.0356,
+    0.1047
+   ],
+   "request_submit_host": [
+    0.0308,
+    0.0304,
+    0.0414,
+    0.0488
+   ],
+   "source_to_surface": [
+    8.96241,
+    7.5777,
+    22.4705,
+    24.4513
+   ],
+   "source_to_callback_delivered": [
+    8.94859,
+    7.5675,
+    22.4612,
+    24.4339
+   ],
+   "issue_to_pack_complete": [
+    1.34886,
+    1.3091,
+    1.7492,
+    2.0427
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11289600,
+   "output": 11289600
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.02448935222222222,
+  "over_33ms": 3,
+  "low1_fps": 18.878432335042632,
+  "peak_process_bytes": 687357952
+ },
+ {
+  "stage": "light",
+  "label": "E",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.77777777777778,
+    "source_gpu": [
+     0.5319,
+     0.44932,
+     0.89682,
+     1.00677
+    ],
+    "cpu_ms": 203.125,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     16.79816936681013,
+     19.268644778026882
+    ],
+    "busiest_gpu": [
+     8.949737508443576,
+     11.347552089617945
+    ],
+    "useful": 88,
+    "source_frames": 104,
+    "mean_ms": 10.974813636265356,
+    "missed_source_ticks": 8,
+    "package_j_per_useful": 0.36886514466310577
+   }
+  ],
+  "counts": {
+   "paints": 104,
+   "captured": 88,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 88,
+   "submissions": 88,
+   "requests": 88,
+   "dxgi_nonzero_samples": 104,
+   "event_before_return": 15
+  },
+  "ms": {
+   "source_gpu": [
+    0.5319,
+    0.44932,
+    0.89682,
+    1.00677
+   ],
+   "source_present": [
+    3.81301,
+    0.5509,
+    18.9183,
+    49.848
+   ],
+   "source_encode": [
+    0.22117,
+    0.2077,
+    0.3236,
+    0.4299
+   ],
+   "source_submit_to_event": [
+    5.93968,
+    4.6649,
+    18.0256,
+    29.3268
+   ],
+   "event_to_consumer": [
+    0.01571,
+    0.0127,
+    0.0245,
+    0.1944
+   ],
+   "copy_and_wait": [
+    0.70704,
+    0.664,
+    1.2326,
+    1.6123
+   ],
+   "pack_gpu": [
+    0.11148,
+    0.10016,
+    0.16177,
+    0.21776
+   ],
+   "request": [
+    1.73773,
+    1.9018,
+    2.4017,
+    4.3677
+   ],
+   "dequeue_to_request": [
+    1.52473,
+    1.46,
+    2.5007,
+    3.3841
+   ],
+   "retire_to_ready": [
+    1.32208,
+    1.2923,
+    1.9151,
+    2.2037
+   ],
+   "compose_gpu": [
+    0.27693,
+    0.28005,
+    0.39776,
+    0.63344
+   ],
+   "swap_copy_gpu": [
+    0.21783,
+    0.20938,
+    0.29005,
+    0.2974
+   ],
+   "dequeue_to_ready": [
+    4.60435,
+    4.5649,
+    6.3635,
+    7.6676
+   ],
+   "present": [
+    0.41507,
+    0.3828,
+    0.6598,
+    0.7455
+   ],
+   "dequeue_to_present": [
+    5.01942,
+    4.9126,
+    6.7348,
+    8.3274
+   ],
+   "source_submit_to_present": [
+    10.97481,
+    9.496,
+    23.0711,
+    34.5727
+   ],
+   "source_period": [
+    17.39694,
+    16.6253,
+    29.3591,
+    50.1452
+   ],
+   "output_period": [
+    20.69003,
+    17.0853,
+    37.3369,
+    63.5798
+   ],
+   "event_to_ready": [
+    4.62006,
+    4.5735,
+    6.386,
+    7.697
+   ],
+   "access_to_flush": [
+    0.17316,
+    0.1593,
+    0.2668,
+    0.3743
+   ],
+   "flush_to_signal_observed": [
+    0.53388,
+    0.4887,
+    0.9408,
+    1.238
+   ],
+   "callback_to_retirement": [
+    0.01981,
+    0.0167,
+    0.0316,
+    0.1464
+   ],
+   "request_submit_host": [
+    0.03602,
+    0.0351,
+    0.0534,
+    0.0657
+   ],
+   "source_to_surface": [
+    5.95744,
+    4.6915,
+    18.0471,
+    29.3359
+   ],
+   "source_to_callback_delivered": [
+    5.93968,
+    4.6649,
+    18.0256,
+    29.3268
+   ],
+   "issue_to_pack_complete": [
+    1.52267,
+    1.4581,
+    2.4983,
+    3.3809
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 10137600,
+   "output": 10137600
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.030732175555555553,
+  "over_33ms": 4,
+  "low1_fps": 19.43258786685711,
+  "peak_process_bytes": 687894528
+ },
+ {
+  "stage": "light",
+  "label": "E",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 56.666666666666664,
+    "source_gpu": [
+     0.42015,
+     0.34693,
+     0.71167,
+     0.89463
+    ],
+    "cpu_ms": 265.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     13.723739837574056
+    ],
+    "busiest_gpu": [
+     9.82401104181597
+    ],
+    "useful": 98,
+    "source_frames": 102,
+    "mean_ms": 12.451427551214488,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.25206869089421735
+   }
+  ],
+  "counts": {
+   "paints": 102,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 98,
+   "dxgi_nonzero_samples": 102,
+   "event_before_return": 95
+  },
+  "ms": {
+   "source_gpu": [
+    0.42015,
+    0.34693,
+    0.71167,
+    0.89463
+   ],
+   "source_present": [
+    17.14771,
+    16.5089,
+    17.9006,
+    49.6101
+   ],
+   "source_encode": [
+    0.15941,
+    0.1436,
+    0.3006,
+    0.3784
+   ],
+   "source_submit_to_event": [
+    8.131,
+    7.2063,
+    14.3722,
+    22.588
+   ],
+   "event_to_consumer": [
+    0.01102,
+    0.0103,
+    0.018,
+    0.0236
+   ],
+   "copy_and_wait": [
+    0.61072,
+    0.553,
+    1.3322,
+    1.4492
+   ],
+   "pack_gpu": [
+    0.11019,
+    0.09745,
+    0.14792,
+    0.17708
+   ],
+   "request": [
+    1.40426,
+    1.1723,
+    2.1664,
+    2.5864
+   ],
+   "dequeue_to_request": [
+    1.367,
+    1.2571,
+    2.1129,
+    3.6145
+   ],
+   "retire_to_ready": [
+    1.18028,
+    1.1175,
+    1.4302,
+    1.8915
+   ],
+   "compose_gpu": [
+    0.23688,
+    0.21563,
+    0.3162,
+    0.36615
+   ],
+   "swap_copy_gpu": [
+    0.20923,
+    0.20635,
+    0.27427,
+    0.30484
+   ],
+   "dequeue_to_ready": [
+    3.96884,
+    3.7017,
+    5.4056,
+    6.642
+   ],
+   "present": [
+    0.34057,
+    0.339,
+    0.4844,
+    0.6456
+   ],
+   "dequeue_to_present": [
+    4.30941,
+    4.04,
+    5.7819,
+    7.2876
+   ],
+   "source_submit_to_present": [
+    12.45143,
+    11.5466,
+    19.5423,
+    28.308
+   ],
+   "source_period": [
+    17.5407,
+    16.6672,
+    18.0442,
+    49.9261
+   ],
+   "output_period": [
+    18.18472,
+    16.8947,
+    32.534,
+    48.5315
+   ],
+   "event_to_ready": [
+    3.97986,
+    3.7175,
+    5.4226,
+    6.663
+   ],
+   "access_to_flush": [
+    0.14112,
+    0.1263,
+    0.2432,
+    0.4148
+   ],
+   "flush_to_signal_observed": [
+    0.4696,
+    0.4269,
+    0.9208,
+    1.2801
+   ],
+   "callback_to_retirement": [
+    0.0173,
+    0.0173,
+    0.025,
+    0.043
+   ],
+   "request_submit_host": [
+    0.03291,
+    0.0301,
+    0.0523,
+    0.1716
+   ],
+   "source_to_surface": [
+    8.14368,
+    7.2176,
+    14.3852,
+    22.6068
+   ],
+   "source_to_callback_delivered": [
+    8.131,
+    7.2063,
+    14.3722,
+    22.588
+   ],
+   "issue_to_pack_complete": [
+    1.36533,
+    1.2558,
+    2.1095,
+    3.6122
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11289600,
+   "output": 11289600
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.023808332222222218,
+  "over_33ms": 2,
+  "low1_fps": 19.483037093719254,
+  "peak_process_bytes": 688717824
+ },
+ {
+  "stage": "light",
+  "label": "D",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.77777777777778,
+    "source_gpu": [
+     0.42309,
+     0.3813,
+     0.67063,
+     0.88818
+    ],
+    "cpu_ms": 171.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     21.869296116942447,
+     25.98492198268654
+    ],
+    "busiest_gpu": [
+     3.5695042335219536,
+     12.162692833262085
+    ],
+    "useful": 93,
+    "source_frames": 104,
+    "mean_ms": 13.71929354845516,
+    "missed_source_ticks": 6,
+    "package_j_per_useful": 0.4631053364480225
+   }
+  ],
+  "counts": {
+   "paints": 104,
+   "captured": 93,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 93,
+   "submissions": 93,
+   "requests": 93,
+   "dxgi_nonzero_samples": 104,
+   "event_before_return": 89
+  },
+  "ms": {
+   "source_gpu": [
+    0.42309,
+    0.3813,
+    0.67063,
+    0.88818
+   ],
+   "source_present": [
+    17.00375,
+    16.4825,
+    16.8274,
+    49.4508
+   ],
+   "source_encode": [
+    0.1987,
+    0.1876,
+    0.29,
+    0.3427
+   ],
+   "source_submit_to_event": [
+    8.78104,
+    7.7889,
+    22.7888,
+    30.5386
+   ],
+   "event_to_consumer": [
+    0.01447,
+    0.0138,
+    0.0217,
+    0.0412
+   ],
+   "copy_and_wait": [
+    0.74839,
+    0.7315,
+    0.9309,
+    1.3676
+   ],
+   "pack_gpu": [
+    0.10863,
+    0.10094,
+    0.15313,
+    0.19557
+   ],
+   "request": [
+    1.54076,
+    1.29,
+    2.2993,
+    3.017
+   ],
+   "dequeue_to_request": [
+    1.60326,
+    1.56,
+    2.0259,
+    2.7706
+   ],
+   "retire_to_ready": [
+    1.34225,
+    1.2813,
+    1.9076,
+    2.2568
+   ],
+   "compose_gpu": [
+    0.27719,
+    0.22219,
+    0.4862,
+    0.6313
+   ],
+   "swap_copy_gpu": [
+    0.21256,
+    0.20625,
+    0.28281,
+    0.32052
+   ],
+   "dequeue_to_ready": [
+    4.505,
+    4.336,
+    5.791,
+    7.8993
+   ],
+   "present": [
+    0.41878,
+    0.4095,
+    0.6775,
+    0.7986
+   ],
+   "dequeue_to_present": [
+    4.92378,
+    4.7945,
+    6.2784,
+    8.5906
+   ],
+   "source_submit_to_present": [
+    13.71929,
+    12.7061,
+    27.2429,
+    36.166
+   ],
+   "source_period": [
+    17.36019,
+    16.6799,
+    17.0493,
+    49.6969
+   ],
+   "output_period": [
+    19.37717,
+    17.1005,
+    32.8429,
+    48.6786
+   ],
+   "event_to_ready": [
+    4.51947,
+    4.3521,
+    5.8038,
+    7.9136
+   ],
+   "access_to_flush": [
+    0.18224,
+    0.1767,
+    0.2641,
+    0.3474
+   ],
+   "flush_to_signal_observed": [
+    0.56615,
+    0.5529,
+    0.7628,
+    1.1035
+   ],
+   "callback_to_retirement": [
+    0.01872,
+    0.0169,
+    0.0256,
+    0.1004
+   ],
+   "request_submit_host": [
+    0.0361,
+    0.0355,
+    0.0462,
+    0.0638
+   ],
+   "source_to_surface": [
+    8.79783,
+    7.8041,
+    22.8041,
+    30.5521
+   ],
+   "source_to_callback_delivered": [
+    8.78104,
+    7.7889,
+    22.7888,
+    30.5386
+   ],
+   "issue_to_pack_complete": [
+    1.60094,
+    1.557,
+    2.0242,
+    2.769
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 10713600,
+   "output": 10713600
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.024445136666666673,
+  "over_33ms": 2,
+  "low1_fps": 19.566274395700262,
+  "peak_process_bytes": 689360896
+ },
+ {
+  "stage": "light",
+  "label": "C",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 56.666666666666664,
+    "source_gpu": [
+     0.4292,
+     0.37469,
+     0.70349,
+     0.72917
+    ],
+    "cpu_ms": 218.75,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     21.10728174025612,
+     22.400635053143734
+    ],
+    "busiest_gpu": [
+     4.1168548882483575,
+     11.334478532838745
+    ],
+    "useful": 96,
+    "source_frames": 102,
+    "mean_ms": 13.584117708378471,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.4078867199381236
+   }
+  ],
+  "counts": {
+   "paints": 102,
+   "captured": 96,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 96,
+   "submissions": 96,
+   "requests": 96,
+   "dxgi_nonzero_samples": 102,
+   "event_before_return": 90
+  },
+  "ms": {
+   "source_gpu": [
+    0.4292,
+    0.37469,
+    0.70349,
+    0.72917
+   ],
+   "source_present": [
+    17.16239,
+    16.5029,
+    17.0862,
+    49.8292
+   ],
+   "source_encode": [
+    0.16594,
+    0.1485,
+    0.2684,
+    0.4926
+   ],
+   "source_submit_to_event": [
+    8.8799,
+    7.413,
+    22.4868,
+    29.7961
+   ],
+   "event_to_consumer": [
+    0.01166,
+    0.0104,
+    0.0164,
+    0.0522
+   ],
+   "copy_and_wait": [
+    0.6306,
+    0.6124,
+    0.7958,
+    1.8771
+   ],
+   "pack_gpu": [
+    0.10821,
+    0.09833,
+    0.1501,
+    0.16729
+   ],
+   "request": [
+    1.55095,
+    1.2664,
+    2.2873,
+    2.5712
+   ],
+   "dequeue_to_request": [
+    1.37045,
+    1.3425,
+    1.6996,
+    3.0265
+   ],
+   "retire_to_ready": [
+    1.37393,
+    1.2169,
+    1.7542,
+    10.5178
+   ],
+   "compose_gpu": [
+    0.2635,
+    0.2238,
+    0.39703,
+    1.24349
+   ],
+   "swap_copy_gpu": [
+    0.21317,
+    0.20479,
+    0.2687,
+    0.30833
+   ],
+   "dequeue_to_ready": [
+    4.31138,
+    3.9927,
+    5.5366,
+    13.0716
+   ],
+   "present": [
+    0.38118,
+    0.3613,
+    0.6464,
+    0.697
+   ],
+   "dequeue_to_present": [
+    4.69256,
+    4.44,
+    6.0282,
+    13.6415
+   ],
+   "source_submit_to_present": [
+    13.58412,
+    11.9732,
+    26.6847,
+    35.9012
+   ],
+   "source_period": [
+    17.54208,
+    16.6728,
+    17.2133,
+    49.9647
+   ],
+   "output_period": [
+    18.56957,
+    16.9336,
+    32.3836,
+    49.2872
+   ],
+   "event_to_ready": [
+    4.32303,
+    4.0022,
+    5.5603,
+    13.084
+   ],
+   "access_to_flush": [
+    0.14516,
+    0.1342,
+    0.2048,
+    0.5443
+   ],
+   "flush_to_signal_observed": [
+    0.48544,
+    0.4703,
+    0.6392,
+    1.6059
+   ],
+   "callback_to_retirement": [
+    0.01606,
+    0.0166,
+    0.021,
+    0.0257
+   ],
+   "request_submit_host": [
+    0.02931,
+    0.029,
+    0.0398,
+    0.0497
+   ],
+   "source_to_surface": [
+    8.89348,
+    7.4228,
+    22.5011,
+    29.8499
+   ],
+   "source_to_callback_delivered": [
+    8.8799,
+    7.413,
+    22.4868,
+    29.7961
+   ],
+   "issue_to_pack_complete": [
+    1.36853,
+    1.3412,
+    1.6984,
+    3.0247
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11059200,
+   "output": 11059200
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.02432109444444444,
+  "over_33ms": 2,
+  "low1_fps": 19.450711895874992,
+  "peak_process_bytes": 689827840
+ },
+ {
+  "stage": "light",
+  "label": "B",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.22222222222222,
+    "source_gpu": [
+     0.4528,
+     0.41318,
+     0.71151,
+     0.79214
+    ],
+    "cpu_ms": 312.5,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     19.75037941178586,
+     14.536331420352338
+    ],
+    "busiest_gpu": [
+     5.67625635906433,
+     11.278182764396592
+    ],
+    "useful": 100,
+    "source_frames": 103,
+    "mean_ms": 12.58664500001818,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.30858039748924376
+   }
+  ],
+  "counts": {
+   "paints": 103,
+   "captured": 100,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 100,
+   "submissions": 100,
+   "requests": 100,
+   "dxgi_nonzero_samples": 103,
+   "event_before_return": 98
+  },
+  "ms": {
+   "source_gpu": [
+    0.4528,
+    0.41318,
+    0.71151,
+    0.79214
+   ],
+   "source_present": [
+    17.44817,
+    16.5035,
+    18.3434,
+    50.0247
+   ],
+   "source_encode": [
+    0.18885,
+    0.1533,
+    0.2441,
+    0.4067
+   ],
+   "source_submit_to_event": [
+    8.20647,
+    7.3737,
+    12.4258,
+    29.0872
+   ],
+   "event_to_consumer": [
+    0.01199,
+    0.0101,
+    0.0187,
+    0.0265
+   ],
+   "copy_and_wait": [
+    0.62536,
+    0.5905,
+    0.8659,
+    1.1039
+   ],
+   "pack_gpu": [
+    0.10819,
+    0.09713,
+    0.14427,
+    0.16771
+   ],
+   "request": [
+    1.43653,
+    1.206,
+    2.2343,
+    2.5105
+   ],
+   "dequeue_to_request": [
+    1.34607,
+    1.2826,
+    1.9225,
+    2.3443
+   ],
+   "retire_to_ready": [
+    1.19299,
+    1.13,
+    1.4875,
+    1.8369
+   ],
+   "compose_gpu": [
+    0.24507,
+    0.21406,
+    0.34088,
+    0.42125
+   ],
+   "swap_copy_gpu": [
+    0.20855,
+    0.20708,
+    0.26979,
+    0.28406
+   ],
+   "dequeue_to_ready": [
+    3.99287,
+    3.7158,
+    5.1891,
+    5.9486
+   ],
+   "present": [
+    0.37532,
+    0.3597,
+    0.562,
+    0.6677
+   ],
+   "dequeue_to_present": [
+    4.36819,
+    4.1309,
+    5.7088,
+    6.5624
+   ],
+   "source_submit_to_present": [
+    12.58665,
+    11.7355,
+    17.6412,
+    34.6995
+   ],
+   "source_period": [
+    17.52991,
+    16.6634,
+    17.9087,
+    50.2811
+   ],
+   "output_period": [
+    18.31893,
+    16.6773,
+    40.8954,
+    50.7523
+   ],
+   "event_to_ready": [
+    4.00486,
+    3.7282,
+    5.2156,
+    5.96
+   ],
+   "access_to_flush": [
+    0.15092,
+    0.1382,
+    0.1986,
+    0.3723
+   ],
+   "flush_to_signal_observed": [
+    0.47444,
+    0.4498,
+    0.6501,
+    0.8162
+   ],
+   "callback_to_retirement": [
+    0.01729,
+    0.0162,
+    0.0248,
+    0.0446
+   ],
+   "request_submit_host": [
+    0.0309,
+    0.0299,
+    0.044,
+    0.0539
+   ],
+   "source_to_surface": [
+    8.2202,
+    7.3876,
+    12.437,
+    29.2041
+   ],
+   "source_to_callback_delivered": [
+    8.20647,
+    7.3737,
+    12.4258,
+    29.0872
+   ],
+   "issue_to_pack_complete": [
+    1.34433,
+    1.2814,
+    1.9206,
+    2.3431
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11520000,
+   "output": 11520000
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.025910216111111113,
+  "over_33ms": 2,
+  "low1_fps": 19.36100925067793,
+  "peak_process_bytes": 690253824
+ },
+ {
+  "stage": "light",
+  "label": "A",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 57.22222222222222,
+    "source_gpu": [
+     0.42482,
+     0.35818,
+     0.6837,
+     0.7687
+    ],
+    "cpu_ms": 234.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     22.364279214910134,
+     17.266478579300127
+    ],
+    "busiest_gpu": [
+     7.948001365948974,
+     11.186012585975929
+    ],
+    "useful": 98,
+    "source_frames": 103,
+    "mean_ms": 12.206948979472628,
+    "missed_source_ticks": 7,
+    "package_j_per_useful": 0.36395593892642075
+   }
+  ],
+  "counts": {
+   "paints": 103,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 98,
+   "dxgi_nonzero_samples": 103,
+   "event_before_return": 97
+  },
+  "ms": {
+   "source_gpu": [
+    0.42482,
+    0.35818,
+    0.6837,
+    0.7687
+   ],
+   "source_present": [
+    17.0609,
+    16.4985,
+    16.6398,
+    49.7757
+   ],
+   "source_encode": [
+    0.16705,
+    0.1622,
+    0.2352,
+    0.2535
+   ],
+   "source_submit_to_event": [
+    7.79069,
+    7.3778,
+    11.7338,
+    23.242
+   ],
+   "event_to_consumer": [
+    0.01247,
+    0.0121,
+    0.0212,
+    0.036
+   ],
+   "copy_and_wait": [
+    0.62974,
+    0.6118,
+    0.8888,
+    1.2396
+   ],
+   "pack_gpu": [
+    0.1079,
+    0.09724,
+    0.14974,
+    0.18234
+   ],
+   "request": [
+    1.41238,
+    1.1655,
+    2.1408,
+    2.2297
+   ],
+   "dequeue_to_request": [
+    1.3811,
+    1.329,
+    1.8014,
+    2.2775
+   ],
+   "retire_to_ready": [
+    1.19956,
+    1.1329,
+    1.5374,
+    2.1979
+   ],
+   "compose_gpu": [
+    0.24306,
+    0.21026,
+    0.36521,
+    1.18406
+   ],
+   "swap_copy_gpu": [
+    0.20321,
+    0.20109,
+    0.24052,
+    0.24703
+   ],
+   "dequeue_to_ready": [
+    4.00986,
+    3.8764,
+    5.2409,
+    5.7513
+   ],
+   "present": [
+    0.39393,
+    0.3753,
+    0.6489,
+    0.7539
+   ],
+   "dequeue_to_present": [
+    4.40378,
+    4.2309,
+    5.8345,
+    6.279
+   ],
+   "source_submit_to_present": [
+    12.20695,
+    11.7131,
+    16.7368,
+    27.8118
+   ],
+   "source_period": [
+    17.37633,
+    16.6735,
+    16.8037,
+    49.9521
+   ],
+   "output_period": [
+    18.20002,
+    16.7505,
+    32.2947,
+    48.4724
+   ],
+   "event_to_ready": [
+    4.02233,
+    3.8888,
+    5.2769,
+    5.7579
+   ],
+   "access_to_flush": [
+    0.15226,
+    0.1402,
+    0.2369,
+    0.3965
+   ],
+   "flush_to_signal_observed": [
+    0.47748,
+    0.4468,
+    0.699,
+    1.1025
+   ],
+   "callback_to_retirement": [
+    0.01681,
+    0.0162,
+    0.0263,
+    0.0324
+   ],
+   "request_submit_host": [
+    0.03227,
+    0.0314,
+    0.0447,
+    0.05
+   ],
+   "source_to_surface": [
+    7.80524,
+    7.3869,
+    11.742,
+    23.2576
+   ],
+   "source_to_callback_delivered": [
+    7.79069,
+    7.3778,
+    11.7338,
+    23.242
+   ],
+   "issue_to_pack_complete": [
+    1.37903,
+    1.3273,
+    1.7939,
+    2.2745
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11289600,
+   "output": 11289600
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.024308942222222223,
+  "over_33ms": 2,
+  "low1_fps": 19.44309152976266,
+  "peak_process_bytes": 690737152
+ },
+ {
+  "stage": "light",
+  "label": "gpuA",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "N",
+  "runs": [
+   {
+    "source_fps": 55.55555555555556,
+    "source_gpu": [
+     0.39568,
+     0.33568,
+     0.62047,
+     0.72495
+    ],
+    "cpu_ms": 203.125,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     18.61969717821518,
+     13.56559989471293
+    ],
+    "busiest_gpu": [
+     7.447337155814207,
+     8.679825065091523
+    ],
+    "useful": 94,
+    "source_frames": 100,
+    "mean_ms": 12.59161702123411,
+    "missed_source_ticks": 9,
+    "package_j_per_useful": 0.308157099634418
+   }
+  ],
+  "counts": {
+   "paints": 100,
+   "captured": 94,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 94,
+   "submissions": 94,
+   "requests": 0,
+   "dxgi_nonzero_samples": 100,
+   "event_before_return": 82
+  },
+  "ms": {
+   "source_gpu": [
+    0.39568,
+    0.33568,
+    0.62047,
+    0.72495
+   ],
+   "source_present": [
+    17.45167,
+    16.4927,
+    19.0098,
+    49.9268
+   ],
+   "source_encode": [
+    0.17593,
+    0.1728,
+    0.2451,
+    0.267
+   ],
+   "source_submit_to_event": [
+    10.16397,
+    7.6426,
+    24.0667,
+    28.7162
+   ],
+   "event_to_consumer": [
+    0.01481,
+    0.0114,
+    0.0274,
+    0.131
+   ],
+   "copy_and_wait": [
+    0.61564,
+    0.5769,
+    0.9077,
+    1.273
+   ],
+   "compose_gpu": [
+    0.49291,
+    0.40703,
+    0.66094,
+    1.35578
+   ],
+   "swap_copy_gpu": [
+    0.1971,
+    0.19698,
+    0.23448,
+    0.27146
+   ],
+   "dequeue_to_ready": [
+    2.03349,
+    1.9763,
+    2.5835,
+    3.4064
+   ],
+   "present": [
+    0.37936,
+    0.3687,
+    0.5473,
+    0.6381
+   ],
+   "dequeue_to_present": [
+    2.41284,
+    2.3706,
+    2.9105,
+    4.0126
+   ],
+   "source_submit_to_present": [
+    12.59162,
+    10.0634,
+    26.4614,
+    31.3104
+   ],
+   "source_period": [
+    17.89438,
+    16.6705,
+    31.4053,
+    52.9061
+   ],
+   "output_period": [
+    18.81188,
+    17.0263,
+    33.0206,
+    47.7447
+   ],
+   "event_to_ready": [
+    2.04829,
+    1.9867,
+    2.61,
+    3.4223
+   ],
+   "access_to_flush": [
+    0.15668,
+    0.1422,
+    0.2462,
+    0.3506
+   ],
+   "flush_to_signal_observed": [
+    0.45896,
+    0.4425,
+    0.689,
+    1.0928
+   ],
+   "source_to_surface": [
+    10.18074,
+    7.6607,
+    24.078,
+    28.7861
+   ],
+   "source_to_callback_delivered": [
+    10.16397,
+    7.6426,
+    24.0667,
+    28.7162
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.02198240888888889,
+  "over_33ms": 3,
+  "low1_fps": null,
+  "peak_process_bytes": 690073600
+ },
+ {
+  "stage": "light",
+  "label": "steep",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "P",
+  "runs": [
+   {
+    "source_fps": 56.666666666666664,
+    "source_gpu": [
+     0.42385,
+     0.35156,
+     0.67177,
+     0.71224
+    ],
+    "cpu_ms": 156.25,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     12.417173271232048
+    ],
+    "busiest_gpu": [
+     6.581358364189827
+    ],
+    "useful": 95,
+    "source_frames": 102,
+    "mean_ms": 10.775226316052049,
+    "missed_source_ticks": 9,
+    "package_j_per_useful": 0.23527275671808093
+   }
+  ],
+  "counts": {
+   "paints": 102,
+   "captured": 95,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 95,
+   "submissions": 95,
+   "requests": 0,
+   "dxgi_nonzero_samples": 102,
+   "event_before_return": 89
+  },
+  "ms": {
+   "source_gpu": [
+    0.42385,
+    0.35156,
+    0.67177,
+    0.71224
+   ],
+   "source_present": [
+    16.87371,
+    16.4623,
+    16.7986,
+    50.064
+   ],
+   "source_encode": [
+    0.17871,
+    0.1578,
+    0.2876,
+    0.3572
+   ],
+   "source_submit_to_event": [
+    8.58077,
+    7.4699,
+    22.5593,
+    25.9219
+   ],
+   "event_to_consumer": [
+    0.01602,
+    0.0109,
+    0.0277,
+    0.3382
+   ],
+   "copy_and_wait": [
+    0.62521,
+    0.5808,
+    0.8989,
+    1.9959
+   ],
+   "compose_gpu": [
+    0.19476,
+    0.18937,
+    0.24984,
+    0.28245
+   ],
+   "swap_copy_gpu": [
+    0.20771,
+    0.19651,
+    0.24406,
+    1.10182
+   ],
+   "dequeue_to_ready": [
+    1.79329,
+    1.7103,
+    2.8324,
+    3.4868
+   ],
+   "present": [
+    0.38514,
+    0.369,
+    0.5838,
+    0.892
+   ],
+   "dequeue_to_present": [
+    2.17843,
+    2.0887,
+    3.4577,
+    3.8603
+   ],
+   "source_submit_to_present": [
+    10.77523,
+    9.5383,
+    24.8754,
+    28.2065
+   ],
+   "source_period": [
+    17.70637,
+    16.6738,
+    18.7924,
+    50.3192
+   ],
+   "output_period": [
+    18.96379,
+    16.568,
+    33.4638,
+    51.081
+   ],
+   "event_to_ready": [
+    1.80931,
+    1.7211,
+    2.8435,
+    3.825
+   ],
+   "access_to_flush": [
+    0.1557,
+    0.1323,
+    0.2503,
+    0.81
+   ],
+   "flush_to_signal_observed": [
+    0.46951,
+    0.4371,
+    0.7535,
+    1.1859
+   ],
+   "source_to_surface": [
+    8.59854,
+    7.4835,
+    22.5763,
+    25.9395
+   ],
+   "source_to_callback_delivered": [
+    8.58077,
+    7.4699,
+    22.5593,
+    25.9219
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.02401811333333333,
+  "over_33ms": 3,
+  "low1_fps": 19.400862561802114,
+  "peak_process_bytes": 690434048
+ },
+ {
+  "stage": "light",
+  "label": "sharp",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "F",
+  "runs": [
+   {
+    "source_fps": 57.77777777777778,
+    "source_gpu": [
+     0.50408,
+     0.39479,
+     0.92052,
+     1.05401
+    ],
+    "cpu_ms": 296.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     22.785606647257733,
+     18.802925172157614
+    ],
+    "busiest_gpu": [
+     2.1926672507878444,
+     7.163482230605965
+    ],
+    "useful": 96,
+    "source_frames": 104,
+    "mean_ms": 9.141858333333706,
+    "missed_source_ticks": 8,
+    "package_j_per_useful": 0.3898924858070189
+   }
+  ],
+  "counts": {
+   "paints": 104,
+   "captured": 96,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 96,
+   "submissions": 96,
+   "requests": 0,
+   "dxgi_nonzero_samples": 104,
+   "event_before_return": 40
+  },
+  "ms": {
+   "source_gpu": [
+    0.50408,
+    0.39479,
+    0.92052,
+    1.05401
+   ],
+   "source_present": [
+    6.60753,
+    4.8291,
+    15.8078,
+    49.8128
+   ],
+   "source_encode": [
+    0.20678,
+    0.181,
+    0.3079,
+    0.4448
+   ],
+   "source_submit_to_event": [
+    6.91153,
+    6.5423,
+    9.5213,
+    13.4438
+   ],
+   "event_to_consumer": [
+    0.01535,
+    0.0128,
+    0.0253,
+    0.2067
+   ],
+   "copy_and_wait": [
+    0.64522,
+    0.6389,
+    0.84,
+    1.5184
+   ],
+   "compose_gpu": [
+    0.19571,
+    0.18963,
+    0.25094,
+    0.27865
+   ],
+   "swap_copy_gpu": [
+    0.19722,
+    0.19578,
+    0.23729,
+    0.2788
+   ],
+   "dequeue_to_ready": [
+    1.7614,
+    1.7162,
+    2.1689,
+    3.3157
+   ],
+   "present": [
+    0.45357,
+    0.3835,
+    0.6781,
+    3.2574
+   ],
+   "dequeue_to_present": [
+    2.21497,
+    2.1215,
+    2.8259,
+    5.2921
+   ],
+   "source_submit_to_present": [
+    9.14186,
+    8.7436,
+    12.1236,
+    15.8281
+   ],
+   "source_period": [
+    17.37937,
+    16.5123,
+    19.6065,
+    50.0468
+   ],
+   "output_period": [
+    18.76618,
+    16.8193,
+    35.1791,
+    49.7721
+   ],
+   "event_to_ready": [
+    1.77675,
+    1.7314,
+    2.2227,
+    3.341
+   ],
+   "access_to_flush": [
+    0.14941,
+    0.1431,
+    0.2213,
+    0.3772
+   ],
+   "flush_to_signal_observed": [
+    0.49581,
+    0.4898,
+    0.712,
+    1.1412
+   ],
+   "source_to_surface": [
+    6.92903,
+    6.5553,
+    9.5428,
+    13.4592
+   ],
+   "source_to_callback_delivered": [
+    6.91153,
+    6.5423,
+    9.5213,
+    13.4438
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.029124479444444448,
+  "over_33ms": 3,
+  "low1_fps": 19.427717718963734,
+  "peak_process_bytes": 690094080
+ },
+ {
+  "stage": "light",
+  "label": "720",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "B",
+  "runs": [
+   {
+    "source_fps": 59.44444444444444,
+    "source_gpu": [
+     0.52116,
+     0.4825,
+     0.92859,
+     0.94948
+    ],
+    "cpu_ms": 15.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     24.150766734258077,
+     15.86651734132072
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 107,
+    "source_frames": 107,
+    "mean_ms": null,
+    "missed_source_ticks": 1,
+    "package_j_per_useful": 0.33659397820580295
+   }
+  ],
+  "counts": {
+   "paints": 107,
+   "dxgi_nonzero_samples": 107
+  },
+  "ms": {
+   "source_gpu": [
+    0.52116,
+    0.4825,
+    0.92859,
+    0.94948
+   ],
+   "source_present": [
+    4.18261,
+    0.5398,
+    16.6653,
+    18.9374
+   ],
+   "source_encode": [
+    0.26676,
+    0.2425,
+    0.4069,
+    0.4692
+   ],
+   "source_period": [
+    16.83723,
+    16.6416,
+    19.1995,
+    30.5411
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.03098006388888889,
+  "over_33ms": 0,
+  "low1_fps": 31.639912483727592,
+  "peak_process_bytes": 681156608
+ },
+ {
+  "stage": "light",
+  "label": "1080",
+  "complete": true,
+  "hz": 60,
+  "pressure": false,
+  "mode": "A",
+  "runs": [
+   {
+    "source_fps": 58.888888888888886,
+    "source_gpu": [
+     0.80183,
+     0.67818,
+     1.2138,
+     1.26286
+    ],
+    "cpu_ms": 15.625,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     12.68489132568006,
+     10.269301589285714
+    ],
+    "busiest_gpu": [
+     0.0,
+     0.0
+    ],
+    "useful": 0,
+    "source_frames": 106,
+    "mean_ms": null,
+    "missed_source_ticks": 1,
+    "package_j_per_useful": null
+   }
+  ],
+  "counts": {
+   "paints": 106,
+   "dxgi_nonzero_samples": 106
+  },
+  "ms": {
+   "source_gpu": [
+    0.80183,
+    0.67818,
+    1.2138,
+    1.26286
+   ],
+   "source_present": [
+    16.34561,
+    16.3434,
+    17.5018,
+    22.8843
+   ],
+   "source_encode": [
+    0.33177,
+    0.3465,
+    0.4641,
+    0.6107
+   ],
+   "source_period": [
+    16.83334,
+    16.6671,
+    17.1585,
+    19.163
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 0,
+   "output": 0
+  },
+  "source_rate": 60,
+  "source_gpu_ratio": 0.04721880611111111,
+  "over_33ms": 0,
+  "low1_fps": 39.76957508375206,
+  "peak_process_bytes": 677912576
+ },
+ {
+  "stage": "scheduling",
+  "label": "A",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     4.32035,
+     4.13615,
+     5.19115,
+     5.84932
+    ],
+    "cpu_ms": 234.375,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     27.187427467972192
+    ],
+    "busiest_gpu": [
+     9.604021789870796
+    ],
+    "useful": 98,
+    "source_frames": 108,
+    "mean_ms": 16.652683673502537,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.4993609126770403
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 98,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 90
+  },
+  "ms": {
+   "source_gpu": [
+    4.32035,
+    4.13615,
+    5.19115,
+    5.84932
+   ],
+   "source_present": [
+    16.37795,
+    16.4332,
+    33.0436,
+    33.6877
+   ],
+   "source_encode": [
+    0.18217,
+    0.1637,
+    0.306,
+    0.4152
+   ],
+   "source_submit_to_event": [
+    11.47943,
+    11.21,
+    12.8352,
+    29.4388
+   ],
+   "event_to_consumer": [
+    0.01904,
+    0.0148,
+    0.052,
+    0.1501
+   ],
+   "copy_and_wait": [
+    0.7049,
+    0.6725,
+    1.0716,
+    2.8488
+   ],
+   "pack_gpu": [
+    0.10599,
+    0.10141,
+    0.14073,
+    0.15875
+   ],
+   "request": [
+    1.48755,
+    1.2879,
+    2.2349,
+    2.3388
+   ],
+   "dequeue_to_request": [
+    1.51962,
+    1.4592,
+    2.0162,
+    3.8074
+   ],
+   "retire_to_ready": [
+    1.71758,
+    1.2251,
+    6.277,
+    6.8599
+   ],
+   "compose_gpu": [
+    0.49088,
+    0.21557,
+    4.67458,
+    5.78922
+   ],
+   "swap_copy_gpu": [
+    0.21557,
+    0.20865,
+    0.25537,
+    0.29271
+   ],
+   "dequeue_to_ready": [
+    4.74457,
+    4.1799,
+    10.1894,
+    10.9801
+   ],
+   "present": [
+    0.40965,
+    0.3669,
+    0.7231,
+    0.8663
+   ],
+   "dequeue_to_present": [
+    5.15421,
+    4.5786,
+    10.4388,
+    11.6529
+   ],
+   "source_submit_to_present": [
+    16.65268,
+    16.0249,
+    22.566,
+    39.5397
+   ],
+   "source_period": [
+    16.50739,
+    16.6045,
+    33.238,
+    34.0717
+   ],
+   "output_period": [
+    18.38863,
+    16.8346,
+    33.1288,
+    39.509
+   ],
+   "event_to_ready": [
+    4.7636,
+    4.1983,
+    10.2106,
+    11.0043
+   ],
+   "access_to_flush": [
+    0.20662,
+    0.1891,
+    0.3494,
+    0.5556
+   ],
+   "flush_to_signal_observed": [
+    0.49828,
+    0.4978,
+    0.7222,
+    2.6258
+   ],
+   "callback_to_retirement": [
+    0.01982,
+    0.0175,
+    0.0347,
+    0.1191
+   ],
+   "request_submit_host": [
+    0.0352,
+    0.0312,
+    0.0489,
+    0.165
+   ],
+   "source_to_surface": [
+    11.50104,
+    11.2212,
+    12.8439,
+    29.4594
+   ],
+   "source_to_callback_delivered": [
+    11.47943,
+    11.21,
+    12.8352,
+    29.4388
+   ],
+   "issue_to_pack_complete": [
+    1.51705,
+    1.457,
+    2.0138,
+    3.8024
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11289600,
+   "output": 11289600
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.2592210638888889,
+  "over_33ms": 4,
+  "low1_fps": 28.389170099279998,
+  "peak_process_bytes": 690913280
+ },
+ {
+  "stage": "scheduling",
+  "label": "Q",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     4.0448,
+     3.94995,
+     4.56875,
+     5.01365
+    ],
+    "cpu_ms": 296.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     23.991714068618645,
+     22.745563609297243
+    ],
+    "busiest_gpu": [
+     10.106986636254222,
+     11.42700943143304
+    ],
+    "useful": 105,
+    "source_frames": 108,
+    "mean_ms": 15.858610476127692,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.400605237239279
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 105,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 105,
+   "submissions": 105,
+   "requests": 105,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 105
+  },
+  "ms": {
+   "source_gpu": [
+    4.0448,
+    3.94995,
+    4.56875,
+    5.01365
+   ],
+   "source_present": [
+    16.34577,
+    16.4938,
+    16.7877,
+    16.9488
+   ],
+   "source_encode": [
+    0.16696,
+    0.1499,
+    0.2412,
+    0.3468
+   ],
+   "source_submit_to_event": [
+    11.09932,
+    11.0485,
+    11.9408,
+    12.8358
+   ],
+   "event_to_consumer": [
+    0.01721,
+    0.0119,
+    0.0339,
+    0.1273
+   ],
+   "copy_and_wait": [
+    0.66482,
+    0.6302,
+    1.131,
+    1.4648
+   ],
+   "pack_gpu": [
+    0.11022,
+    0.10214,
+    0.1574,
+    0.17406
+   ],
+   "request": [
+    1.42204,
+    1.2009,
+    2.2802,
+    2.3671
+   ],
+   "dequeue_to_request": [
+    1.49189,
+    1.4152,
+    2.0371,
+    2.5617
+   ],
+   "retire_to_ready": [
+    1.45324,
+    1.1385,
+    5.0327,
+    5.9013
+   ],
+   "compose_gpu": [
+    0.48359,
+    0.21979,
+    4.19287,
+    4.79693
+   ],
+   "swap_copy_gpu": [
+    0.21912,
+    0.20724,
+    0.2688,
+    0.39646
+   ],
+   "dequeue_to_ready": [
+    4.38196,
+    3.9366,
+    8.654,
+    9.8535
+   ],
+   "present": [
+    0.36012,
+    0.3428,
+    0.6185,
+    0.7252
+   ],
+   "dequeue_to_present": [
+    4.74207,
+    4.3604,
+    9.0109,
+    10.2241
+   ],
+   "source_submit_to_present": [
+    15.85861,
+    15.4435,
+    21.529,
+    22.0623
+   ],
+   "source_period": [
+    16.66934,
+    16.6635,
+    17.0305,
+    17.1585
+   ],
+   "output_period": [
+    17.14653,
+    16.719,
+    23.4231,
+    32.895
+   ],
+   "event_to_ready": [
+    4.39917,
+    3.9471,
+    8.7813,
+    9.8735
+   ],
+   "access_to_flush": [
+    0.1954,
+    0.1708,
+    0.3156,
+    0.5099
+   ],
+   "flush_to_signal_observed": [
+    0.46942,
+    0.4611,
+    0.7608,
+    1.073
+   ],
+   "callback_to_retirement": [
+    0.01478,
+    0.014,
+    0.0248,
+    0.0397
+   ],
+   "request_submit_host": [
+    0.03197,
+    0.0298,
+    0.0482,
+    0.0697
+   ],
+   "source_to_surface": [
+    11.11907,
+    11.0762,
+    11.9981,
+    12.8756
+   ],
+   "source_to_callback_delivered": [
+    11.09932,
+    11.0485,
+    11.9408,
+    12.8358
+   ],
+   "issue_to_pack_complete": [
+    1.48936,
+    1.4134,
+    2.0356,
+    2.5583
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 12096000,
+   "output": 12096000
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.24268781722222216,
+  "over_33ms": 0,
+  "low1_fps": 58.128720233805396,
+  "peak_process_bytes": 692019200
+ },
+ {
+  "stage": "scheduling",
+  "label": "tight",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.96452,
+     3.9451,
+     4.28088,
+     4.56219
+    ],
+    "cpu_ms": 125.0,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     25.822625268053784,
+     20.325092459827836
+    ],
+    "busiest_gpu": [
+     8.44457319362281,
+     10.53225889339405
+    ],
+    "useful": 106,
+    "source_frames": 108,
+    "mean_ms": 15.470858490445986,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.3918202448593722
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 106,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 106,
+   "submissions": 106,
+   "requests": 106,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 106
+  },
+  "ms": {
+   "source_gpu": [
+    3.96452,
+    3.9451,
+    4.28088,
+    4.56219
+   ],
+   "source_present": [
+    16.38153,
+    16.5368,
+    16.8074,
+    16.9664
+   ],
+   "source_encode": [
+    0.14412,
+    0.1312,
+    0.2154,
+    0.3148
+   ],
+   "source_submit_to_event": [
+    10.94414,
+    10.9448,
+    12.1851,
+    12.6914
+   ],
+   "event_to_consumer": [
+    0.02702,
+    0.0108,
+    0.0303,
+    0.2688
+   ],
+   "copy_and_wait": [
+    0.631,
+    0.5973,
+    0.9383,
+    1.0677
+   ],
+   "pack_gpu": [
+    0.10214,
+    0.09609,
+    0.1375,
+    0.14745
+   ],
+   "request": [
+    1.41286,
+    1.1678,
+    2.1976,
+    2.2792
+   ],
+   "dequeue_to_request": [
+    1.34801,
+    1.2775,
+    1.8508,
+    2.0332
+   ],
+   "retire_to_ready": [
+    1.37633,
+    1.1068,
+    2.7675,
+    5.5971
+   ],
+   "compose_gpu": [
+    0.40236,
+    0.20906,
+    0.36708,
+    4.78088
+   ],
+   "swap_copy_gpu": [
+    0.20774,
+    0.20302,
+    0.23458,
+    0.28672
+   ],
+   "dequeue_to_ready": [
+    4.15212,
+    3.6747,
+    5.9425,
+    10.5455
+   ],
+   "present": [
+    0.34758,
+    0.3415,
+    0.5307,
+    0.6461
+   ],
+   "dequeue_to_present": [
+    4.4997,
+    4.0168,
+    6.2605,
+    11.2095
+   ],
+   "source_submit_to_present": [
+    15.47086,
+    15.0726,
+    17.2174,
+    22.5834
+   ],
+   "source_period": [
+    16.67348,
+    16.6696,
+    16.9771,
+    17.1051
+   ],
+   "output_period": [
+    16.75822,
+    16.751,
+    19.3704,
+    24.5455
+   ],
+   "event_to_ready": [
+    4.17914,
+    3.6917,
+    5.9645,
+    10.9312
+   ],
+   "access_to_flush": [
+    0.17588,
+    0.1545,
+    0.2911,
+    0.5051
+   ],
+   "flush_to_signal_observed": [
+    0.45512,
+    0.4428,
+    0.6488,
+    0.7971
+   ],
+   "callback_to_retirement": [
+    0.01492,
+    0.0142,
+    0.0252,
+    0.0366
+   ],
+   "request_submit_host": [
+    0.0316,
+    0.0316,
+    0.0424,
+    0.0461
+   ],
+   "source_to_surface": [
+    10.97376,
+    10.9788,
+    12.2757,
+    12.704
+   ],
+   "source_to_callback_delivered": [
+    10.94414,
+    10.9448,
+    12.1851,
+    12.6914
+   ],
+   "issue_to_pack_complete": [
+    1.34541,
+    1.2753,
+    1.8493,
+    2.0298
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 12211200,
+   "output": 12211200
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.2378711511111111,
+  "over_33ms": 0,
+  "low1_fps": 57.42621449725331,
+  "peak_process_bytes": 692903936
+ },
+ {
+  "stage": "scheduling",
+  "label": "W",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     4.01842,
+     3.99172,
+     4.53062,
+     5.04109
+    ],
+    "cpu_ms": 187.5,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     23.721174609450824,
+     21.217268649616756
+    ],
+    "busiest_gpu": [
+     6.967537205942413,
+     9.596491832627976
+    ],
+    "useful": 98,
+    "source_frames": 108,
+    "mean_ms": 16.001063265514617,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.4126999891138859
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 98,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 98,
+   "submissions": 98,
+   "requests": 98,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 95
+  },
+  "ms": {
+   "source_gpu": [
+    4.01842,
+    3.99172,
+    4.53062,
+    5.04109
+   ],
+   "source_present": [
+    16.32258,
+    16.518,
+    16.7717,
+    19.2769
+   ],
+   "source_encode": [
+    0.15741,
+    0.1464,
+    0.2332,
+    0.2687
+   ],
+   "source_submit_to_event": [
+    11.54431,
+    11.1583,
+    13.6807,
+    27.4127
+   ],
+   "event_to_consumer": [
+    0.02266,
+    0.012,
+    0.0828,
+    0.3293
+   ],
+   "pack_gpu": [
+    0.10041,
+    0.0963,
+    0.12719,
+    0.15109
+   ],
+   "request": [
+    1.46686,
+    1.1833,
+    2.2292,
+    2.2741
+   ],
+   "dequeue_to_request": [
+    1.09331,
+    1.0594,
+    1.5775,
+    1.7164
+   ],
+   "retire_to_ready": [
+    1.48186,
+    1.141,
+    5.0055,
+    5.9863
+   ],
+   "compose_gpu": [
+    0.45724,
+    0.21094,
+    4.05969,
+    4.99042
+   ],
+   "swap_copy_gpu": [
+    0.21192,
+    0.20547,
+    0.25151,
+    0.29172
+   ],
+   "dequeue_to_ready": [
+    4.05738,
+    3.4775,
+    7.8125,
+    9.2905
+   ],
+   "present": [
+    0.37671,
+    0.3547,
+    0.5951,
+    0.7477
+   ],
+   "dequeue_to_present": [
+    4.43409,
+    4.0171,
+    8.1672,
+    9.6578
+   ],
+   "source_submit_to_present": [
+    16.00106,
+    15.2622,
+    22.0026,
+    33.2542
+   ],
+   "source_period": [
+    16.66454,
+    16.6596,
+    16.986,
+    19.4044
+   ],
+   "output_period": [
+    18.38151,
+    16.9959,
+    33.5235,
+    34.5423
+   ],
+   "event_to_ready": [
+    4.08004,
+    3.4892,
+    7.8222,
+    9.6198
+   ],
+   "access_to_flush": [
+    0.17579,
+    0.1625,
+    0.2903,
+    0.452
+   ],
+   "callback_to_retirement": [
+    0.01535,
+    0.0135,
+    0.0288,
+    0.0391
+   ],
+   "request_submit_host": [
+    0.02977,
+    0.0276,
+    0.0507,
+    0.0853
+   ],
+   "source_to_surface": [
+    11.56964,
+    11.1749,
+    13.6919,
+    27.5851
+   ],
+   "source_to_callback_delivered": [
+    11.54431,
+    11.1583,
+    13.6807,
+    27.4127
+   ],
+   "issue_to_pack_complete": [
+    1.09064,
+    1.057,
+    1.5742,
+    1.7102
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11289600,
+   "output": 11289600
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.2411052088888889,
+  "over_33ms": 0,
+  "low1_fps": 39.99968000310356,
+  "peak_process_bytes": 692568064
+ },
+ {
+  "stage": "scheduling",
+  "label": "W",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     4.08441,
+     4.0299,
+     4.61016,
+     4.80213
+    ],
+    "cpu_ms": 296.875,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     39.68042500800985,
+     23.456972258426887
+    ],
+    "busiest_gpu": [
+     4.8581751494833885,
+     9.924360135093487
+    ],
+    "useful": 102,
+    "source_frames": 108,
+    "mean_ms": 15.715961764767474,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.5570946817626772
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 102,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 102,
+   "submissions": 102,
+   "requests": 102,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 102
+  },
+  "ms": {
+   "source_gpu": [
+    4.08441,
+    4.0299,
+    4.61016,
+    4.80213
+   ],
+   "source_present": [
+    16.34392,
+    16.5099,
+    16.8256,
+    17.1061
+   ],
+   "source_encode": [
+    0.1785,
+    0.1609,
+    0.2773,
+    0.3539
+   ],
+   "source_submit_to_event": [
+    11.34014,
+    11.3127,
+    12.769,
+    13.7086
+   ],
+   "event_to_consumer": [
+    0.02758,
+    0.0129,
+    0.0272,
+    0.1536
+   ],
+   "pack_gpu": [
+    0.09663,
+    0.09474,
+    0.10437,
+    0.14365
+   ],
+   "request": [
+    1.38687,
+    1.192,
+    2.2143,
+    2.3147
+   ],
+   "dequeue_to_request": [
+    1.13192,
+    1.0447,
+    1.6207,
+    1.8762
+   ],
+   "retire_to_ready": [
+    1.43209,
+    1.1389,
+    1.7967,
+    6.4261
+   ],
+   "compose_gpu": [
+    0.4747,
+    0.21547,
+    0.48615,
+    5.1087
+   ],
+   "swap_copy_gpu": [
+    0.2158,
+    0.20609,
+    0.26797,
+    0.31172
+   ],
+   "dequeue_to_ready": [
+    3.9705,
+    3.5338,
+    8.5507,
+    9.5822
+   ],
+   "present": [
+    0.37775,
+    0.3384,
+    0.6438,
+    0.6968
+   ],
+   "dequeue_to_present": [
+    4.34824,
+    3.917,
+    9.1536,
+    10.0234
+   ],
+   "source_submit_to_present": [
+    15.71596,
+    15.2489,
+    21.7746,
+    22.7113
+   ],
+   "source_period": [
+    16.676,
+    16.6798,
+    17.0703,
+    17.2351
+   ],
+   "output_period": [
+    17.63454,
+    16.8489,
+    27.5367,
+    32.9442
+   ],
+   "event_to_ready": [
+    3.99807,
+    3.5408,
+    9.1026,
+    9.6094
+   ],
+   "access_to_flush": [
+    0.19011,
+    0.1744,
+    0.2723,
+    0.4161
+   ],
+   "callback_to_retirement": [
+    0.01962,
+    0.0162,
+    0.0368,
+    0.1453
+   ],
+   "request_submit_host": [
+    0.02697,
+    0.0266,
+    0.0379,
+    0.0472
+   ],
+   "source_to_surface": [
+    11.37037,
+    11.3303,
+    12.7935,
+    13.8075
+   ],
+   "source_to_callback_delivered": [
+    11.34014,
+    11.3127,
+    12.769,
+    13.7086
+   ],
+   "issue_to_pack_complete": [
+    1.12927,
+    1.0417,
+    1.6164,
+    1.8709
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11750400,
+   "output": 11750400
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.24506446666666667,
+  "over_33ms": 0,
+  "low1_fps": 57.57367271757132,
+  "peak_process_bytes": 693219328
+ },
+ {
+  "stage": "scheduling",
+  "label": "tight",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.95481,
+     3.88625,
+     4.66198,
+     4.92667
+    ],
+    "cpu_ms": 218.75,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     24.27495945512185,
+     20.70316358720144
+    ],
+    "busiest_gpu": [
+     2.8750908363353354,
+     10.457534923240603
+    ],
+    "useful": 104,
+    "source_frames": 108,
+    "mean_ms": 15.4930288462828,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.3892337570970285
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 104,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 104,
+   "submissions": 104,
+   "requests": 104,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 104
+  },
+  "ms": {
+   "source_gpu": [
+    3.95481,
+    3.88625,
+    4.66198,
+    4.92667
+   ],
+   "source_present": [
+    16.37663,
+    16.5182,
+    16.86,
+    17.0253
+   ],
+   "source_encode": [
+    0.15651,
+    0.1359,
+    0.2266,
+    0.4569
+   ],
+   "source_submit_to_event": [
+    10.99036,
+    11.0116,
+    12.1421,
+    12.5012
+   ],
+   "event_to_consumer": [
+    0.01702,
+    0.011,
+    0.0332,
+    0.0658
+   ],
+   "copy_and_wait": [
+    0.59346,
+    0.5714,
+    0.9282,
+    1.1029
+   ],
+   "pack_gpu": [
+    0.10297,
+    0.09599,
+    0.13245,
+    0.14229
+   ],
+   "request": [
+    1.37362,
+    1.1437,
+    2.1185,
+    2.397
+   ],
+   "dequeue_to_request": [
+    1.32749,
+    1.2206,
+    1.917,
+    2.1525
+   ],
+   "retire_to_ready": [
+    1.39013,
+    1.1001,
+    2.3443,
+    6.6862
+   ],
+   "compose_gpu": [
+    0.45833,
+    0.2113,
+    0.37302,
+    5.6275
+   ],
+   "swap_copy_gpu": [
+    0.21065,
+    0.20344,
+    0.26797,
+    0.27625
+   ],
+   "dequeue_to_ready": [
+    4.10977,
+    3.5822,
+    8.1384,
+    10.812
+   ],
+   "present": [
+    0.37588,
+    0.3484,
+    0.5972,
+    1.8573
+   ],
+   "dequeue_to_present": [
+    4.48565,
+    3.9662,
+    8.4625,
+    11.3373
+   ],
+   "source_submit_to_present": [
+    15.49303,
+    15.197,
+    21.3645,
+    23.4641
+   ],
+   "source_period": [
+    16.67277,
+    16.6768,
+    17.0411,
+    17.135
+   ],
+   "output_period": [
+    17.25713,
+    16.7876,
+    24.1771,
+    32.3868
+   ],
+   "event_to_ready": [
+    4.12679,
+    3.5894,
+    8.1486,
+    10.8452
+   ],
+   "access_to_flush": [
+    0.16104,
+    0.1543,
+    0.2564,
+    0.4071
+   ],
+   "flush_to_signal_observed": [
+    0.43242,
+    0.4365,
+    0.7056,
+    0.9409
+   ],
+   "callback_to_retirement": [
+    0.01853,
+    0.0165,
+    0.0257,
+    0.0289
+   ],
+   "request_submit_host": [
+    0.02968,
+    0.0289,
+    0.0397,
+    0.0442
+   ],
+   "source_to_surface": [
+    11.01004,
+    11.0296,
+    12.159,
+    12.5378
+   ],
+   "source_to_callback_delivered": [
+    10.99036,
+    11.0116,
+    12.1421,
+    12.5012
+   ],
+   "issue_to_pack_complete": [
+    1.32483,
+    1.2191,
+    1.9131,
+    2.1509
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 11980800,
+   "output": 11980800
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23728865833333335,
+  "over_33ms": 0,
+  "low1_fps": 57.72838793551181,
+  "peak_process_bytes": 693616640
+ },
+ {
+  "stage": "scheduling",
+  "label": "Q",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.0,
+    "source_gpu": [
+     3.88149,
+     3.86719,
+     4.21771,
+     4.32062
+    ],
+    "cpu_ms": 203.125,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     29.106692124406123,
+     18.04449450078509
+    ],
+    "busiest_gpu": [
+     2.3276475551741274,
+     10.188619087613995
+    ],
+    "useful": 105,
+    "source_frames": 108,
+    "mean_ms": 15.212927619119485,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.40415302821592475
+   }
+  ],
+  "counts": {
+   "paints": 108,
+   "captured": 105,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 105,
+   "submissions": 105,
+   "requests": 105,
+   "dxgi_nonzero_samples": 108,
+   "event_before_return": 105
+  },
+  "ms": {
+   "source_gpu": [
+    3.88149,
+    3.86719,
+    4.21771,
+    4.32062
+   ],
+   "source_present": [
+    16.40509,
+    16.5285,
+    16.8097,
+    16.9624
+   ],
+   "source_encode": [
+    0.14907,
+    0.1414,
+    0.2109,
+    0.3928
+   ],
+   "source_submit_to_event": [
+    11.04988,
+    10.985,
+    12.0261,
+    12.7988
+   ],
+   "event_to_consumer": [
+    0.01415,
+    0.0107,
+    0.0287,
+    0.0563
+   ],
+   "copy_and_wait": [
+    0.59188,
+    0.5782,
+    0.835,
+    0.9901
+   ],
+   "pack_gpu": [
+    0.10135,
+    0.09443,
+    0.14313,
+    0.16719
+   ],
+   "request": [
+    1.40199,
+    1.1623,
+    2.2381,
+    2.3049
+   ],
+   "dequeue_to_request": [
+    1.25804,
+    1.2169,
+    1.5568,
+    1.9477
+   ],
+   "retire_to_ready": [
+    1.13547,
+    1.0938,
+    1.3344,
+    1.456
+   ],
+   "compose_gpu": [
+    0.22327,
+    0.20719,
+    0.32521,
+    0.3399
+   ],
+   "swap_copy_gpu": [
+    0.20742,
+    0.20318,
+    0.23672,
+    0.26661
+   ],
+   "dequeue_to_ready": [
+    3.80986,
+    3.5743,
+    4.7465,
+    5.452
+   ],
+   "present": [
+    0.33904,
+    0.334,
+    0.5031,
+    0.9623
+   ],
+   "dequeue_to_present": [
+    4.1489,
+    3.9194,
+    5.263,
+    5.8835
+   ],
+   "source_submit_to_present": [
+    15.21293,
+    15.1582,
+    16.5478,
+    16.8113
+   ],
+   "source_period": [
+    16.68211,
+    16.6689,
+    16.9911,
+    17.0914
+   ],
+   "output_period": [
+    17.15083,
+    16.7446,
+    19.7668,
+    31.3703
+   ],
+   "event_to_ready": [
+    3.82401,
+    3.5861,
+    4.7574,
+    5.4761
+   ],
+   "access_to_flush": [
+    0.16617,
+    0.1554,
+    0.2506,
+    0.3473
+   ],
+   "flush_to_signal_observed": [
+    0.42571,
+    0.4253,
+    0.6424,
+    0.7467
+   ],
+   "callback_to_retirement": [
+    0.01436,
+    0.0135,
+    0.0216,
+    0.0303
+   ],
+   "request_submit_host": [
+    0.0286,
+    0.028,
+    0.0389,
+    0.0421
+   ],
+   "source_to_surface": [
+    11.06613,
+    10.9983,
+    12.0399,
+    12.8095
+   ],
+   "source_to_callback_delivered": [
+    11.04988,
+    10.985,
+    12.0261,
+    12.7988
+   ],
+   "issue_to_pack_complete": [
+    1.25594,
+    1.2152,
+    1.5538,
+    1.945
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 12096000,
+   "output": 12096000
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.23288952833333335,
+  "over_33ms": 0,
+  "low1_fps": 58.248412000008436,
+  "peak_process_bytes": 695013376
+ },
+ {
+  "stage": "scheduling",
+  "label": "A",
+  "complete": true,
+  "hz": null,
+  "pressure": false,
+  "mode": "O",
+  "runs": [
+   {
+    "source_fps": 60.55555555555556,
+    "source_gpu": [
+     4.02494,
+     3.89271,
+     4.86458,
+     5.28188
+    ],
+    "cpu_ms": 187.5,
+    "worker_fps": null,
+    "duty": null,
+    "power_samples": [
+     18.956923114941574
+    ],
+    "busiest_gpu": [
+     9.111188700727396
+    ],
+    "useful": 92,
+    "source_frames": 109,
+    "mean_ms": 16.681747826140214,
+    "missed_source_ticks": null,
+    "package_j_per_useful": 0.3708963218140742
+   }
+  ],
+  "counts": {
+   "paints": 109,
+   "captured": 92,
+   "duplicates": 0,
+   "expired": 0,
+   "superseded": 0,
+   "busy": 0,
+   "useful": 92,
+   "submissions": 92,
+   "requests": 92,
+   "dxgi_nonzero_samples": 109,
+   "event_before_return": 84
+  },
+  "ms": {
+   "source_gpu": [
+    4.02494,
+    3.89271,
+    4.86458,
+    5.28188
+   ],
+   "source_present": [
+    16.19871,
+    16.4683,
+    33.0948,
+    33.2434
+   ],
+   "source_encode": [
+    0.21347,
+    0.158,
+    0.309,
+    0.4294
+   ],
+   "source_submit_to_event": [
+    11.83186,
+    11.0645,
+    22.1635,
+    28.4462
+   ],
+   "event_to_consumer": [
+    0.01595,
+    0.0135,
+    0.0329,
+    0.0841
+   ],
+   "copy_and_wait": [
+    0.64193,
+    0.6118,
+    0.9018,
+    1.6421
+   ],
+   "pack_gpu": [
+    0.10622,
+    0.09813,
+    0.14901,
+    0.17448
+   ],
+   "request": [
+    1.6074,
+    1.3296,
+    2.2546,
+    2.3631
+   ],
+   "dequeue_to_request": [
+    1.39868,
+    1.3447,
+    1.7837,
+    2.3586
+   ],
+   "retire_to_ready": [
+    1.43217,
+    1.1738,
+    1.7193,
+    7.4783
+   ],
+   "compose_gpu": [
+    0.41487,
+    0.21271,
+    0.42958,
+    6.07969
+   ],
+   "swap_copy_gpu": [
+    0.21694,
+    0.2063,
+    0.27896,
+    0.34057
+   ],
+   "dequeue_to_ready": [
+    4.45574,
+    4.2945,
+    5.3402,
+    10.9506
+   ],
+   "present": [
+    0.37821,
+    0.3739,
+    0.5641,
+    0.8096
+   ],
+   "dequeue_to_present": [
+    4.83394,
+    4.6435,
+    5.8292,
+    11.2436
+   ],
+   "source_submit_to_present": [
+    16.68175,
+    15.6064,
+    26.3466,
+    33.8058
+   ],
+   "source_period": [
+    16.51483,
+    16.6489,
+    33.2574,
+    33.4331
+   ],
+   "output_period": [
+    19.76999,
+    17.1271,
+    32.9145,
+    49.07
+   ],
+   "event_to_ready": [
+    4.47168,
+    4.3075,
+    5.3695,
+    10.9687
+   ],
+   "access_to_flush": [
+    0.17693,
+    0.1625,
+    0.2687,
+    0.4431
+   ],
+   "flush_to_signal_observed": [
+    0.46501,
+    0.4468,
+    0.6652,
+    1.4479
+   ],
+   "callback_to_retirement": [
+    0.01748,
+    0.0165,
+    0.0292,
+    0.0442
+   ],
+   "request_submit_host": [
+    0.03202,
+    0.0321,
+    0.0426,
+    0.0519
+   ],
+   "source_to_surface": [
+    11.85032,
+    11.0788,
+    22.1784,
+    28.4614
+   ],
+   "source_to_callback_delivered": [
+    11.83186,
+    11.0645,
+    22.1635,
+    28.4462
+   ],
+   "issue_to_pack_complete": [
+    1.39616,
+    1.3426,
+    1.7782,
+    2.3548
+   ]
+  },
+  "shared_logical_bytes": {
+   "input": 10598400,
+   "output": 10598400
+  },
+  "source_rate": "free",
+  "source_gpu_ratio": 0.24373217555555557,
+  "over_33ms": 4,
+  "low1_fps": 29.888530724457375,
+  "peak_process_bytes": 695308288
+ }
+]

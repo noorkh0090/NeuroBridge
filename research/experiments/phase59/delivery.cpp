@@ -330,7 +330,7 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
         g.begin(0,count);
         g.barrier(out,UAV,UAV);
         g.list->SetComputeRootUnorderedAccessView(4,out->GetGPUVirtualAddress());
-        run(0,hybrid,Final,Width,Height);
+        run(0,mode==8?hybrid:effects.combine,Final,Width,Height);
         g.finish(scratch,1);
         s.owner=-1;
         g.snapshot(Final,Width,Height,control.data());

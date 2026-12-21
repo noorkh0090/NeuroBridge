@@ -17,6 +17,12 @@ struct SourceTiming {
 int wmain(int argc,wchar_t** argv) try {
     require(argc==4,"source60 shader width rate");
     UINT w=std::stoul(argv[2]), h=w*9/16, hz=std::stoul(argv[3]);
+#ifdef NB_SOURCE62
+    const bool freeRun=hz==0;
+    if(freeRun) hz=60;
+#else
+    constexpr bool freeRun=false;
+#endif
     require((w==1280||w==1920)&&(hz==30||hz==45||hz==60),"Unsupported source configuration");
     require(SetConsoleCtrlHandler(stop_console,TRUE)!=0,"Console handler");
     SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -94,7 +100,7 @@ int wmain(int argc,wchar_t** argv) try {
             require(sample(pdh).safe(),"Source emergency");
             thermal=tick()+1000;
         }
-        auto due=origin+step*1000./hz;
+        auto due=freeRun?tick():origin+step*1000./hz;
         double left=due-tick();
         if(left>0){
             LARGE_INTEGER t{};

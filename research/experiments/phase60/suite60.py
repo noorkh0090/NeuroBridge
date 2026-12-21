@@ -96,7 +96,8 @@ def metrics(b):
 def block(dll,b,auth,*,capture=None):
     hz=b["hz"]
     mode=b["mode"]
-    cmd=[BUILD/"Release/source60.exe",HERE/"source.hlsl",str(1920 if mode=="A" else 1280),str(hz)]
+    cmd=[BUILD/"Release/source60.exe",b.get("shader",HERE/"source.hlsl"),
+         str(1920 if mode=="A" else 1280),str(b.get("source_rate",hz))]
     times=np.zeros(6)
     raw=np.zeros((256,18))
     data=np.zeros((16384,3))
