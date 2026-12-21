@@ -2,7 +2,7 @@
 
 Planning only. No workload was run in Phase 64. See the [audit](PHASE64_TECHNOLOGY_AUDIT.md), [alternatives](ARCHITECTURE_REASSESSMENT.md) and [experiment gates](../docs/ENGINEERING_WORKFLOW.md). No game, interceptor or additional installation is authorized by this document.
 
-## 1. First priority — locate the upstream queue
+## 1. Pending — locate the upstream queue
 
 **Question.** Does reducing outstanding source Presents move the roughly 81 ms between source Present return and callback under pressure? The user cannot impose this change on arbitrary games. This is a diagnostic intervention in the owned source only.
 
@@ -15,10 +15,16 @@ Planning only. No workload was run in Phase 64. See the [audit](PHASE64_TECHNOLO
 
 **Decision.** Prefer a queue explanation only if reducing depth repeatedly lowers pre-callback age beyond same-setting spread and corresponding queue or completion evidence moves with it. A smaller age achieved by starving the renderer is a tradeoff. If callback still trails completion, compare WGC pool two versus four in drain-only operation. If already late in drain-only and no supported source-independent control fixes it, suspend continuous external reconstruction. If drain is prompt and preview reintroduces lag, isolate accepted-copy fencing, then swap-chain occupancy. Only after fixing delivery revisit Q2 and the nonblocking adviser. A result requiring source cooperation is not a product fix.
 
-## 2. Calibration-only quality selector
+## 2. Optional future work — calibration-only quality selector
 
 Use independent matched clips and held-out scenes. Before training, check whether settings chosen by a blinded observer improve the rendering/quality frontier over manual presets and cheap GPU rules. Reject if no such headroom exists. Charge capture, feature extraction and inference to calibration, then measure playback with the scaler closed. Require incremental benefit over identical GPU inference, including run-to-run variability and energy.
 
 ## 3. Raster opportunity ceiling, separate lab track
+
+**Prioritized and tested in [Phase 65](PHASE65_RASTER_FEASIBILITY.md).** The two
+1080p scenes missed both gates. Keep training on hold. Before any further VRS
+integration, profile an authorized pixel-bound raster pass with an established
+GPU-only baseline. Repeat deletion first and stop if the recoverable p95 is
+below 1 ms. The external queue experiment remains pending.
 
 Use an authorized raster sample with an expensive pixel pass. Measure native, pass deletion, full-rate image overhead, fixed coarse rates, GPU-only VALAR LP, and offline oracle. Count pixel shader invocations and GPU pass timestamps separately. Check text, disocclusion, motion and temporal stability. Preserve the Phase 54 rejection gate of at least 1 ms p95 opportunity from deletion and at least 1 ms over the best quality-matched GPU heuristic for the oracle before considering NPU training. Report paired per-run differences. Include guidance availability, transfers and missed deadlines in any later comparison. Reject an architecture with no authorized deployment route even if the lab win is real.

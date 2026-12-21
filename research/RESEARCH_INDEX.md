@@ -1,5 +1,10 @@
 # NeuroBridge native runtime research
 
+**Current lab evidence** — [Phase 65 hardware VRS](PHASE65_RASTER_FEASIBILITY.md)
+tested the [Phase 64 alternatives](ARCHITECTURE_REASSESSMENT.md) in an owned
+renderer. Neither scene cleared the training gates. See [pending experiments](NEXT_EXPERIMENTS.md).
+Earlier decisions below describe their original revisions.
+
 **Decision as of 2026-12-17.** Retain the existing Windows capture → OpenVINO NPU → DXGI control. The first experiment worth authorizing is a matched comparison of request-owned and application-owned luma storage. Intel's implementation provides a specific mechanism to investigate. The current measurements do not justify a language or runtime replacement. The historical thermal stop remains a qualification blocker. No hardware, external program or repository experiment was run for this review.
 
 ## Reading order and evidence labels
