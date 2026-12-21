@@ -50,6 +50,11 @@ All performance and interoperability claims must be validated experimentally.
 - Do not add dependencies or download large models unless required by the task.
 
 ## 5. Hardware and Performance Rules
+- Consult [the external registry](research/EXTERNAL_REFERENCES.md) before designing graphics,
+  NPU or performance infrastructure. Inspect existing solutions and reuse proven components
+  when their contracts, deployment costs and licenses fit. Keep technology choices open.
+- Preserve successful baselines. Separate blocked attempts from measured failures.
+  Judge hybrid changes by end-to-end gaming benefit against the optimized GPU-only path.
 - Follow [the engineering workflow](docs/ENGINEERING_WORKFLOW.md) for experiments.
   Inspect existing code and measurements, search relevant Intel sources, isolate
   a measurable bottleneck and select the simplest justified approach.
