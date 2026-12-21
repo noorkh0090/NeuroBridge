@@ -25,22 +25,22 @@ std::unique_ptr<Gpu> shadows;
 struct Fraction {
     Compiled model;
     Slot slot;
-    void init(Pipeline& p,const char* path) {
+    void init(Pipeline& p,const char* path,size_t height=360,size_t width=640,int outputs=9) {
         auto net=p.core.read_model(path);
         model=compile(p.core,net,p.context,"NPU");
         auto create=[&](D3DResource& resource,int planes,npu_api::TensorType role) {
-            ov::Shape shape{1,size_t(planes),360,640};
-            const size_t bytes=planes*460800;
+            ov::Shape shape{1,size_t(planes),height,width};
+            const size_t plane=height*width*2,bytes=planes*plane;
             resource.device=p.gpu.d;
             allocate_heap(resource,bytes);
             auto t=p.context.create_tensor(ov::element::f16,shape,resource.handle.value,
                                           npu_api::MemType::SHARED_BUF,role);
             if(t.get_shape()!=shape || t.get_byte_size()!=bytes ||
-               t.get_strides()!=ov::Strides{bytes,460800,1280,2}) throw std::runtime_error("FP16 layout");
+               t.get_strides()!=ov::Strides{bytes,plane,width*2,2}) throw std::runtime_error("FP16 layout");
             return t;
         };
         slot.input=create(slot.in,4,npu_api::TensorType::INPUT);
-        slot.output=create(slot.out,9,npu_api::TensorType::OUTPUT);
+        slot.output=create(slot.out,outputs,npu_api::TensorType::OUTPUT);
         slot.req=model.model.create_infer_request();
         slot.req.set_input_tensor(slot.input);
         slot.req.set_output_tensor(slot.output);

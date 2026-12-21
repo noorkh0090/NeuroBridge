@@ -117,17 +117,28 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
         sc.Width=Width; sc.Height=Height; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
         sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
         sc.BufferCount=triple?3:2; sc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
+#ifdef NB_GUIDE61
+        if(tight61) sc.Flags=DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
+#endif
         ComPtr<IDXGISwapChain1> chain;
         HR(dxgi->CreateSwapChainForHwnd(g.queue.Get(),preview->window,&sc,nullptr,nullptr,&chain));
         HR(chain.As(&swap));
+#ifdef NB_GUIDE61
+        if(tight61) HR(swap->SetMaximumFrameLatency(1));
+#endif
         for(UINT i=0;i<sc.BufferCount;i++) HR(swap->GetBuffer(i,IID_PPV_ARGS(&back[i])));
     }
-    auto pool=cap::Direct3D11CaptureFramePool::CreateFreeThreaded(projected,dx58::DirectXPixelFormat::B8G8R8A8UIntNormalized,4,item.Size());
+    int poolDepth=4, interval=4;
+#ifdef NB_GUIDE61
+    poolDepth=pool61;
+    interval=interval61;
+#endif
+    auto pool=cap::Direct3D11CaptureFramePool::CreateFreeThreaded(projected,dx58::DirectXPixelFormat::B8G8R8A8UIntNormalized,poolDepth,item.Size());
     auto session=pool.CreateCaptureSession(item);
     bounds[3]=bounds[4]=-1;
     if(auto control=session.try_as<cap::IGraphicsCaptureSession5>()){
         bounds[3]=control.MinUpdateInterval().count()/10000.;
-        if(faster) control.MinUpdateInterval(std::chrono::milliseconds(4));
+        if(faster) control.MinUpdateInterval(std::chrono::milliseconds(interval));
         bounds[4]=control.MinUpdateInterval().count()/10000.;
     } else if(faster) throw std::runtime_error("MinUpdateInterval unavailable");
     auto token=pool.FrameArrived(winrt::auto_revoke,[box](auto&& sender,auto&&){box->receive(sender);});
@@ -180,6 +191,9 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
     bounds[1]=bounds[0]+1500;
 #ifdef NB_ISOLATE60
     bounds[1]=bounds[0]+2400;
+#endif
+#ifdef NB_GUIDE61
+    bounds[1]=bounds[0]+windowMs61;
 #endif
     int count=0,accepted=0,first=0,active=0;
     for(;;){
@@ -262,6 +276,10 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
         g.begin(0,i);
         r[5]=now();
         if(mode<6){
+#ifdef NB_GUIDE61
+            if(direct61) run(k,effects.sharp,Final,160*16,90*16);
+            else
+#endif
             run(k,mode==3?g.pso[Linear]:mode==4?effects.sharp:effects.direct,
                 Final,mode==5?640:1920,mode==5?360:1080);
             present(r);
@@ -342,12 +360,18 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
 API const char* window59(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) try {
     std::string failure;
     std::thread worker([&]{
+        bool initialized=false;
         try {
             winrt::init_apartment();
+            initialized=true;
             delivery(hwnd,pid,mode,rows,bounds);
         } catch(const winrt::hresult_error& e){failure=winrt::to_string(e.message());}
           catch(const std::exception& e){failure=e.what();}
-        winrt::uninit_apartment();
+        if(initialized){
+            // A block may own the last apartment. Release cached WGC factories first.
+            winrt::clear_factory_cache();
+            winrt::uninit_apartment();
+        }
     });
     worker.join();
     if(!failure.empty()) throw std::runtime_error(failure);

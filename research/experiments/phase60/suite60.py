@@ -62,6 +62,10 @@ def metrics(b):
         return distribution(x) if len(x) else None
     m=analyze(dict(mode="bypass" if b["mode"] in "ABG" else b["mode"],
                    bounds=b["bounds"],rows=b["rows"]),b["source"])
+    # The older paint analyzer assumes 60 Hz. This source logs its actual due ticks.
+    if "hz" in b:
+        m["source_skips"]=sum(max(0,round(float(dt)*b["hz"]/1000)-1)
+                              for dt in np.diff(rows[:,0]))
     m.update(fps=len(rows)*1000/(z-a),gpu=dist(gpu[gpu>=0]),cpu_submit=dist(submit-start),
              source_present=dist(end-submit),dxgi_valid=int(sum(rows[:,6]==0)),
              dxgi_distinct=len(set(rows[rows[:,6]==0,7])),cpu_ms=b["cpu_ms"])
@@ -89,7 +93,7 @@ def metrics(b):
     return m
 
 
-def block(dll,b,auth):
+def block(dll,b,auth,*,capture=None):
     hz=b["hz"]
     mode=b["mode"]
     cmd=[BUILD/"Release/source60.exe",HERE/"source.hlsl",str(1920 if mode=="A" else 1280),str(hz)]
@@ -97,6 +101,8 @@ def block(dll,b,auth):
     raw=np.zeros((256,18))
     data=np.zeros((16384,3))
     n=ct.c_int()
+    if "launch_ms" in b:
+        sleep(b["launch_ms"]/1000)
     auth()
     with subprocess.Popen(cmd,stdout=subprocess.PIPE,text=True) as child:
         line=child.stdout.readline().strip()
@@ -111,10 +117,10 @@ def block(dll,b,auth):
             cpu=process_time()
             if mode in "ABG":
                 times[0]=dll.clock56()+250
-                times[1]=times[0]+WINDOW
+                times[1]=times[0]+b.get("duration_ms",WINDOW)
                 tick=1000/hz
                 b["compute"]=[]
-                for i in range(-int(250/tick),int(WINDOW*hz/1000)):
+                for i in range(-int(250/tick),int((times[1]-times[0])*hz/1000)):
                     due=times[0]+tick*i
                     sleep(max(0,(due-dll.clock56())/1000))
                     auth()
@@ -124,8 +130,9 @@ def block(dll,b,auth):
                         b["compute"].append(list(r)[4:7])
                 sleep(max(0,(times[1]+100-dll.clock56())/1000))
             else:
-                check(dll.window60(hwnd,child.pid,ord(mode),raw.ctypes.data,times.ctypes.data))
-                if times[4]!=4:
+                check((capture or dll.window60)(hwnd,child.pid,ord(mode),raw.ctypes.data,times.ctypes.data))
+                b["interval_readback"]=times[4]
+                if times[4]!=b.get("interval",4):
                     raise RuntimeError("Unexpected WGC interval")
                 if mode=="M":
                     b["replay_equal"]=bool(times[5])
@@ -153,7 +160,7 @@ def block(dll,b,auth):
     print(hz,b["pressure"],mode,round(m["fps"],1),m.get("useful"),flush=True)
 
 
-def run(root,conditions,order,tag):
+def run(root,conditions,order,tag,rng=None):
     if (root/(tag+".json.gz")).exists():
         raise FileExistsError("Use a new results directory")
     report=dict(status="building",openvino=ov.__version__,cases=[],window_ms=WINDOW)
@@ -177,6 +184,8 @@ def run(root,conditions,order,tag):
                     setup(dll,report)
                 for mode in order:
                     b=dict(mode=mode,hz=hz,pressure=busy)
+                    if rng is not None:
+                        b["launch_ms"]=rng.random()*1000/hz
                     case["blocks"].append(b)
                     block(dll,b,auth)
             case["complete"]=True
