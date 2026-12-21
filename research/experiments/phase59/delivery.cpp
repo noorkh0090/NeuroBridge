@@ -1,4 +1,6 @@
+#ifndef NB_ISOLATE60
 #include "../phase58/contention.cpp"
+#endif
 #include <mutex>
 
 namespace {
@@ -86,7 +88,16 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
         g.d->CreateShaderResourceView(l.image.Get(),nullptr,cpu);
     }
     ComPtr<ID3D11Fence> fence;
-    HR(bridge->CreateFence(0,D3D11_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence)));
+    ComPtr<ID3D12Fence> queueFence;
+#ifdef NB_ISOLATE60
+    if(queueWait60){
+        WindowsHandle handle;
+        HR(bridge->CreateFence(0,D3D11_FENCE_FLAG_SHARED,IID_PPV_ARGS(&fence)));
+        HR(fence->CreateSharedHandle(nullptr,GENERIC_ALL,nullptr,&handle.value));
+        HR(g.d->OpenSharedHandle(handle.value,IID_PPV_ARGS(&queueFence)));
+    } else
+#endif
+    { HR(bridge->CreateFence(0,D3D11_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence))); }
     winrt::handle ready(CreateEventW(nullptr,FALSE,FALSE,nullptr));
     D3D11_TEXTURE2D_DESC strip{};
     strip.Width=384; strip.Height=256; strip.ArraySize=strip.MipLevels=strip.SampleDesc.Count=1;
@@ -96,7 +107,11 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
     std::unique_ptr<Preview> preview;
     ComPtr<IDXGISwapChain3> swap;
     Resource back[3];
-    if(mode>=3){
+    bool display=mode>=3;
+#ifdef NB_ISOLATE60
+    display=display && !probe60;
+#endif
+    if(display){
         preview=std::make_unique<Preview>();
         DXGI_SWAP_CHAIN_DESC1 sc{};
         sc.Width=Width; sc.Height=Height; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -118,8 +133,13 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
     auto token=pool.FrameArrived(winrt::auto_revoke,[box](auto&& sender,auto&&){box->receive(sender);});
     session.IsCursorCaptureEnabled(false);
     auto slot=[&](int k)->Slot& {return request(mode==8?7:6,k);};
+#ifdef NB_ISOLATE60
+    auto selected=[&](int k)->Slot& {return probe60=='H'?minimal60->slot:slot(k);};
+#else
+    auto& selected=slot;
+#endif
     if(mode>=6) for(int k=0;k<depth;k++){
-        auto* s=&slot(k);
+        auto* s=&selected(k);
         s->req.set_callback([s,box](std::exception_ptr ex){
             s->completed.store(ex?-1.:now());
             SetEvent(box->wake.get());
@@ -134,6 +154,11 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
     };
 
     auto present=[&](double* r){
+        if(!display){
+            g.finish(r+12,1);
+            r[14]=now();
+            return;
+        }
         g.stamp(1);
         auto b=back[swap->GetCurrentBackBufferIndex()].Get();
         auto final=g.tex[Final].Get();
@@ -153,14 +178,17 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
     session.StartCapture();
     bounds[0]=now()+250;
     bounds[1]=bounds[0]+1500;
+#ifdef NB_ISOLATE60
+    bounds[1]=bounds[0]+2400;
+#endif
     int count=0,accepted=0,first=0,active=0;
     for(;;){
         guard();
         MSG msg{};
         while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)) DispatchMessage(&msg);
         if(!IsWindow(hwnd) || (preview&&!IsWindow(preview->window))) throw std::runtime_error("Window closed");
-        if(active && slot(first).completed.load()!=0){
-            auto& s=slot(first);
+        if(active && selected(first).completed.load()!=0){
+            auto& s=selected(first);
             auto r=rows+Columns*s.owner;
             s.drain();
             r[10]=s.completed.load();
@@ -192,7 +220,7 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
         }
         if(!a.frame){
             if(ending&&!active) break;
-            if((active&&now()-slot(first).submit>3000)||now()>bounds[1]+4000)
+            if((active&&now()-selected(first).submit>3000)||now()>bounds[1]+4000)
                 throw std::runtime_error("Request watchdog");
             HR(WaitForSingleObject(box->wake.get(),40)==WAIT_FAILED?E_FAIL:S_OK);
             continue;
@@ -220,10 +248,14 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
         HR(writer->Signal(fence.Get(),count));
         ctx->Flush();
         r[3]=now();
-        HR(fence->SetEventOnCompletion(count,ready.get()));
-        if(WaitForSingleObject(ready.get(),1500)!=WAIT_OBJECT_0) throw std::runtime_error("Copy timeout");
-        r[4]=now();
-        f.Close();
+        if(queueFence&&!skip){
+            HR(g.queue->Wait(queueFence.Get(),count));
+        } else {
+            HR(fence->SetEventOnCompletion(count,ready.get()));
+            if(WaitForSingleObject(ready.get(),1500)!=WAIT_OBJECT_0) throw std::runtime_error("Copy timeout");
+            r[4]=now();
+            f.Close();
+        }
         if(skip){r[16]=queued>1?3:4;continue;}
         if(mode<=2) continue;
         ++accepted;
@@ -234,13 +266,23 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
                 Final,mode==5?640:1920,mode==5?360:1080);
             present(r);
         } else {
-            auto& s=slot(k);
+            auto& s=selected(k);
             if(s.owner!=-1 || s.active) throw std::runtime_error("Slot collision");
             auto b=s.in.buffer.Get();
             g.list->SetComputeRootUnorderedAccessView(3,b->GetGPUVirtualAddress());
             run(k,effects.pack,Depth,320,360);
             g.barrier(b,UAV,UAV);
             g.finish(r+6,1);
+#ifdef NB_ISOLATE60
+            if(queueFence){
+                if(fence->GetCompletedValue()<UINT64(count)) throw std::runtime_error("Copy not complete");
+                f.Close();
+            }
+            if(probe60=='E'){
+                r[14]=now();
+                continue;
+            }
+#endif
             double tmp[5]{};
             submit(s,i,tmp);
             r[8]=tmp[4];
@@ -251,6 +293,33 @@ void delivery(HWND hwnd,DWORD pid,int mode,double* rows,double* bounds) {
     token.revoke();
     session.Close();
     pool.Close();
+#ifdef NB_ISOLATE60
+    if(queueFence && accepted){
+        // Replay the last retained BGRA through the original blocking boundary.
+        // Compare outside the timed cohort. No source-process resource access.
+        std::vector<unsigned char> snapshot(Width*Height*4),control(snapshot.size());
+        g.snapshot(Final,Width,Height,snapshot.data());
+        auto& s=selected(0);
+        auto in=s.in.buffer.Get(),out=s.out.buffer.Get();
+        g.begin(0,count);
+        g.list->SetComputeRootUnorderedAccessView(3,in->GetGPUVirtualAddress());
+        run(0,effects.pack,Depth,320,360);
+        g.barrier(in,UAV,UAV);
+        double scratch[5]{};
+        g.finish(scratch,1);
+        submit(s,count,scratch);
+        s.drain();
+        g.begin(0,count);
+        g.barrier(out,UAV,UAV);
+        g.list->SetComputeRootUnorderedAccessView(4,out->GetGPUVirtualAddress());
+        run(0,hybrid,Final,Width,Height);
+        g.finish(scratch,1);
+        s.owner=-1;
+        g.snapshot(Final,Width,Height,control.data());
+        if(snapshot!=control) throw std::runtime_error("Retained surface replay mismatch");
+        bounds[5]=1;
+    }
+#endif
     D3D11_MAPPED_SUBRESOURCE map{};
     HR(ctx->Map(markers.Get(),0,D3D11_MAP_READ,0,&map));
     for(int i=0;i<count;i++){

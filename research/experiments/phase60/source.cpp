@@ -1,0 +1,166 @@
+// Reuse only the fixture's watchdog, QPC and cancellation support.
+#define wmain unused_capture_main
+#include "window_capture.cpp"
+#undef wmain
+#include <d3dcompiler.h>
+#include <wrl/client.h>
+using Microsoft::WRL::ComPtr;
+#define CHECK60(op) winrt::check_hresult(op)
+
+struct SourceTiming {
+    double due,start,submit,returned,gpu=-1;
+    UINT present=0;
+    DXGI_FRAME_STATISTICS stats{};
+    HRESULT status=E_FAIL;
+};
+
+int wmain(int argc,wchar_t** argv) try {
+    require(argc==4,"source60 shader width rate");
+    UINT w=std::stoul(argv[2]), h=w*9/16, hz=std::stoul(argv[3]);
+    require((w==1280||w==1920)&&(hz==30||hz==45||hz==60),"Unsupported source configuration");
+    require(SetConsoleCtrlHandler(stop_console,TRUE)!=0,"Console handler");
+    SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    CounterQuery pdh;
+    require(sample(pdh).safe(),"Source safety gate");
+    ComPtr<ID3D11Device> dev;
+    ComPtr<ID3D11DeviceContext> ctx;
+    CHECK60(D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,0,nullptr,0,
+        D3D11_SDK_VERSION,&dev,nullptr,&ctx));
+    ComPtr<IDXGIDevice> dx;
+    ComPtr<IDXGIAdapter> adapter;
+    ComPtr<IDXGIFactory2> factory;
+    CHECK60(dev.As(&dx));
+    CHECK60(dx->GetAdapter(&adapter));
+    CHECK60(adapter->GetParent(IID_PPV_ARGS(&factory)));
+    DXGI_ADAPTER_DESC info{};
+    CHECK60(adapter->GetDesc(&info));
+    require(info.VendorId==0x8086,"Expected Intel GPU");
+    ComPtr<ID3D11ComputeShader> kernels[4];
+    int index=0;
+    for(auto entry:{"geometry","occlusion","label","stampId"}){
+        ComPtr<ID3DBlob> code,errors;
+        auto hr=D3DCompileFromFile(argv[1],nullptr,D3D_COMPILE_STANDARD_FILE_INCLUDE,entry,
+            "cs_5_0",D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&code,&errors);
+        if(FAILED(hr)&&errors) std::cerr<<(char*)errors->GetBufferPointer();
+        CHECK60(hr);
+        CHECK60(dev->CreateComputeShader(code->GetBufferPointer(),code->GetBufferSize(),nullptr,&kernels[index++]));
+    }
+    HWND window=CreateWindowExW(0,L"STATIC",L"NeuroBridge flip source",WS_POPUP|WS_VISIBLE,
+        0,0,w,h,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
+    require(window!=nullptr,"Window creation");
+    DXGI_SWAP_CHAIN_DESC1 sc{};
+    sc.Width=w; sc.Height=h; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
+    sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    sc.BufferCount=3; sc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
+    ComPtr<IDXGISwapChain1> swap;
+    CHECK60(factory->CreateSwapChainForHwnd(dev.Get(),window,&sc,nullptr,nullptr,&swap));
+    ComPtr<ID3D11Texture2D> back,tex[2];
+    CHECK60(swap->GetBuffer(0,IID_PPV_ARGS(&back)));
+    D3D11_TEXTURE2D_DESC td{};
+    back->GetDesc(&td);
+    td.BindFlags=D3D11_BIND_SHADER_RESOURCE|D3D11_BIND_UNORDERED_ACCESS;
+    td.MiscFlags=0;
+    ComPtr<ID3D11UnorderedAccessView> uav[2];
+    for(int k=0;k<2;k++){
+        CHECK60(dev->CreateTexture2D(&td,nullptr,&tex[k]));
+        CHECK60(dev->CreateUnorderedAccessView(tex[k].Get(),nullptr,&uav[k]));
+    }
+    ComPtr<ID3D11ShaderResourceView> srv;
+    CHECK60(dev->CreateShaderResourceView(tex[0].Get(),nullptr,&srv));
+    D3D11_BUFFER_DESC bd{};
+    bd.ByteWidth=16; bd.BindFlags=D3D11_BIND_CONSTANT_BUFFER;
+    ComPtr<ID3D11Buffer> params;
+    CHECK60(dev->CreateBuffer(&bd,nullptr,&params));
+    ctx->CSSetConstantBuffers(0,1,params.GetAddressOf());
+    constexpr int limit=720;
+    std::vector<SourceTiming> rows(limit);
+    struct Queries {ComPtr<ID3D11Query> q[3];};
+    std::vector<Queries> stamps(limit);
+    for(auto& item:stamps) for(int k=0;k<3;k++){
+        D3D11_QUERY_DESC desc{k?D3D11_QUERY_TIMESTAMP:D3D11_QUERY_TIMESTAMP_DISJOINT,0};
+        CHECK60(dev->CreateQuery(&desc,&item.q[k]));
+    }
+    winrt::handle timer(CreateWaitableTimerExW(nullptr,nullptr,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                              TIMER_MODIFY_STATE|SYNCHRONIZE));
+    require(bool(timer),"Source timer");
+    auto tick=[](){ return qpc_seconds()*1000; };
+    double origin=tick(), thermal=origin+1000;
+    unsigned count=0, step=0;
+    while(!interrupted&&count<limit&&tick()<origin+11000){
+        MSG msg{};
+        while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)) DispatchMessage(&msg);
+        if(!IsWindow(window)) break;
+        if(tick()>=thermal){
+            require(sample(pdh).safe(),"Source emergency");
+            thermal=tick()+1000;
+        }
+        auto due=origin+step*1000./hz;
+        double left=due-tick();
+        if(left>0){
+            LARGE_INTEGER t{};
+            t.QuadPart=-std::max(1LL,std::llround(left*10000));
+            require(SetWaitableTimer(timer.get(),&t,0,nullptr,nullptr,FALSE)!=0,"Timer arm");
+            auto handle=timer.get();
+            require(MsgWaitForMultipleObjectsEx(1,&handle,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE)!=WAIT_FAILED,"Timer wait");
+            continue;
+        }
+        auto& row=rows[count];
+        row.due=due; row.start=tick();
+        step=std::max(step+1,UINT((row.start-origin)*hz/1000)+1);
+        auto& q=stamps[count].q;
+        ctx->Begin(q[0].Get());
+        ctx->End(q[1].Get());
+        const UINT scenes[]={2,3,4,0};
+        UINT data[]={w,h,scenes[(count/15)%4],count%15};
+        ctx->UpdateSubresource(params.Get(),0,nullptr,data,0,0);
+        for(int k=0;k<4;k++){
+            if(k==3){
+                data[3]=count+1;
+                ctx->UpdateSubresource(params.Get(),0,nullptr,data,0,0);
+            }
+            ctx->CSSetShader(kernels[k].Get(),nullptr,0);
+            ctx->CSSetUnorderedAccessViews(0,1,uav[k!=0].GetAddressOf(),nullptr);
+            if(k==1) ctx->CSSetShaderResources(0,1,srv.GetAddressOf());
+            ctx->Dispatch(k==3?24:k==2?27:(w+15)/16,k==3?1:k==2?5:(h+15)/16,1);
+        }
+        ID3D11ShaderResourceView* empty=nullptr;
+        ID3D11UnorderedAccessView* none=nullptr;
+        ctx->CSSetShaderResources(0,1,&empty);
+        ctx->CSSetUnorderedAccessViews(0,1,&none,nullptr);
+        ctx->CopyResource(back.Get(),tex[1].Get());
+        ctx->End(q[2].Get());
+        ctx->End(q[0].Get());
+        row.submit=tick();
+        require(swap->Present(0,0)==S_OK,"Source Present failed");
+        row.returned=tick();
+        CHECK60(swap->GetLastPresentCount(&row.present));
+        row.status=swap->GetFrameStatistics(&row.stats);
+        if(++count==1) std::cout<<uintptr_t(window)<<std::endl;
+    }
+    ctx->Flush();
+    double until=tick()+2000;
+    auto read=[&](ID3D11Query* query,auto& value){
+        for(;;){
+            auto hr=ctx->GetData(query,&value,sizeof(value),0);
+            CHECK60(hr);
+            if(hr==S_OK) break;
+            require(tick()<until,"Timestamp timeout");
+            Sleep(1);
+        }
+    };
+    std::cout<<std::fixed<<std::setprecision(6);
+    for(unsigned i=0;i<count;i++){
+        auto& q=stamps[i].q;
+        D3D11_QUERY_DATA_TIMESTAMP_DISJOINT clock{};
+        UINT64 a,b;
+        read(q[0].Get(),clock);
+        read(q[1].Get(),a); read(q[2].Get(),b);
+        auto& r=rows[i];
+        if(!clock.Disjoint&&clock.Frequency&&b>=a) r.gpu=(b-a)*1000./clock.Frequency;
+        std::cout<<r.due<<" "<<r.start<<" "<<r.submit<<" "<<r.returned<<" "<<r.gpu
+                 <<" "<<r.present<<" "<<r.status<<" "<<r.stats.PresentCount<<" "
+                 <<r.stats.PresentRefreshCount<<" "<<r.stats.SyncQPCTime.QuadPart<<"\n";
+    }
+    return interrupted?130:0;
+} catch(const std::exception& ex){std::cerr<<ex.what()<<"\n";return 1;}
+  catch(const winrt::hresult_error& ex){std::cerr<<winrt::to_string(ex.message())<<"\n";return 1;}
