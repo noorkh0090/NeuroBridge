@@ -1,0 +1,18 @@
+{
+  "directxmesh_desktop_win10": {
+    "url": "https://api.nuget.org/v3-flatcontainer/directxmesh_desktop_win10/2021.1.10.1/directxmesh_desktop_win10.2021.1.10.1.nupkg",
+    "sha256": "c0166a632e4f562dcfb3d26d76374b73136d9eca0cd8be4452061107227697c9"
+  },
+  "directxtex_desktop_win10": {
+    "url": "https://api.nuget.org/v3-flatcontainer/directxtex_desktop_win10/2021.1.10.2/directxtex_desktop_win10.2021.1.10.2.nupkg",
+    "sha256": "6379bf60a24083d9122e86dc4e8f5c8b9d8580d4e927ddaa21f503c1845f083b"
+  },
+  "WinPixEventRuntime": {
+    "url": "https://api.nuget.org/v3-flatcontainer/winpixeventruntime/1.0.210209001/winpixeventruntime.1.0.210209001.nupkg",
+    "sha256": "ee0af78308ea90c31b0c2a0c8814d2bef994e4cbfb5ae6c5b98b50c7fd98e1bc"
+  },
+  "zlib-msvc-x64": {
+    "url": "https://api.nuget.org/v3-flatcontainer/zlib-msvc-x64/1.2.11.8900/zlib-msvc-x64.1.2.11.8900.nupkg",
+    "sha256": "6c52144dd9b96d51d0ed997aec8b3a69988b65727aea7c93e2c5c70fab3682d3"
+  }
+}
