@@ -1,0 +1,22 @@
+{
+  "phase66_20261222T125429.407687Z": {
+    "exit": 0,
+    "usable": false,
+    "reason": "1540x845 size guard"
+  },
+  "phase66_20261222T125745.022427Z": {
+    "exit": 3221225477,
+    "usable": false,
+    "reason": "0xc0000005, no valid counters"
+  },
+  "phase66_20261222T125846.197236Z": {
+    "exit": 3221225477,
+    "usable": false,
+    "reason": "0xc0000005, no valid counters"
+  },
+  "phase66_20261222T125942.228671Z": {
+    "exit": 0,
+    "usable": false,
+    "reason": "Present failed, missing GPU trace"
+  }
+}

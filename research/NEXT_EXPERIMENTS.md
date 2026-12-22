@@ -21,6 +21,11 @@ Use independent matched clips and held-out scenes. Before training, check whethe
 
 ## 3. Raster opportunity ceiling, separate lab track
 
+[Phase 66](PHASE66_REALISTIC_RASTER.md) found more headroom on Bistro with
+material-aware Tier 1. Next compare against a quality-matched material and
+DoF control, verify pass deletion and measure a same-renderer oracle before
+training. The external queue study remains pending.
+
 **Prioritized and tested in [Phase 65](PHASE65_RASTER_FEASIBILITY.md).** The two
 1080p scenes missed both gates. Keep training on hold. Before any further VRS
 integration, profile an authorized pixel-bound raster pass with an established

@@ -50,6 +50,10 @@ All performance and interoperability claims must be validated experimentally.
 - Do not add dependencies or download large models unless required by the task.
 
 ## 5. Hardware and Performance Rules
+- Before optimizing, check what hardware, drivers, the OS and the engine already
+  do automatically. Distinguish capability, driver availability, application
+  activation and observed execution. Prioritize unused capabilities or measured
+  incremental gains. Avoid duplicating optimized functionality without evidence.
 - Consult [the external registry](research/EXTERNAL_REFERENCES.md) before designing graphics,
   NPU or performance infrastructure. Inspect existing solutions and reuse proven components
   when their contracts, deployment costs and licenses fit. Keep technology choices open.

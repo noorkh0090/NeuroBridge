@@ -1,6 +1,9 @@
 # NeuroBridge native runtime research
 
-**Current lab evidence** — [Phase 65 hardware VRS](PHASE65_RASTER_FEASIBILITY.md)
+[Phase 66 Bistro](PHASE66_REALISTIC_RASTER.md) extends the raster track to Intel's
+renderer. See the [driver audit](DRIVER_CAPABILITY_MATRIX.md) and [visual handoff](TEST_HANDOFF.md).
+
+**Earlier lab evidence** — [Phase 65 hardware VRS](PHASE65_RASTER_FEASIBILITY.md)
 tested the [Phase 64 alternatives](ARCHITECTURE_REASSESSMENT.md) in an owned
 renderer. Neither scene cleared the training gates. See [pending experiments](NEXT_EXPERIMENTS.md).
 Earlier decisions below describe their original revisions.
