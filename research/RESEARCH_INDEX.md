@@ -1,5 +1,10 @@
 # NeuroBridge native runtime research
 
+[Phase 68 offloading](PHASE68_NEURAL_OFFLOADING.md) uses the
+[Phase 67 raster measurements](PHASE67_ADVANCED_RASTER.md) and
+[Phase 55 shared execution](PHASE_55_SHARED_MEMORY.md) to screen effect replacement.
+The Phase 68 hardware preflight stopped before execution. No hybrid result is qualified.
+
 [Phase 66 Bistro](PHASE66_REALISTIC_RASTER.md) extends the raster track to Intel's
 renderer. See the [driver audit](DRIVER_CAPABILITY_MATRIX.md) and [visual handoff](TEST_HANDOFF.md).
 

@@ -1,0 +1,11 @@
+{
+  "status": "blocked_before_init55",
+  "error": "RuntimeError: Thermal emergency at 97.05 C.",
+  "source": "ACPI zone maximum",
+  "cpu_temperature_c": null,
+  "concurrent_build": true,
+  "measured_chains": 0,
+  "bistro_executed": false,
+  "new_hybrid_measurements": null,
+  "archive_files": ["archived.json", "prior_budget.json"]
+}

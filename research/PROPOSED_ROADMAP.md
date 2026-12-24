@@ -1,5 +1,18 @@
 # Proposed experiments, pending approval
 
+## Effect replacement decision
+
+First qualify the [Phase 68](PHASE68_NEURAL_OFFLOADING.md) probes in a new authorized
+session under the existing emergency policy. Check the cheapest acceptable ASSAO
+preset before budgeting inference. A possible Phase 69 experiment is one early
+depth encoder with separate AO and defocus guidance heads. Start with GPU-only
+fusion and an independent late-result fallback. Require correct depth edges,
+stable adjacent frames and at least 1 ms lower full-frame p95 than the best
+matched GPU path after synchronization. Require a portable renderer contract
+before considering deployment. No training or game integration is approved here.
+
+## Earlier runtime plan
+
 Follow the [audit and prioritized qualification order](OPTIMIZATION_SUMMARY.md).
 The tensor ownership comparison below is implemented and awaiting hardware
 evidence. Start live qualification with the unchanged control.
