@@ -21,7 +21,7 @@ Use independent matched clips and held-out scenes. Before training, check whethe
 
 ## 3. Raster opportunity ceiling, separate lab track
 
-[Phase 70](PHASE70_OFFLOAD_SCREEN.md) extends the [depth screen](PHASE69_PARALLEL_DEPTH.md) with combined GPU controls. Restore build tools first. If the paired hybrid misses the 1 ms p95 gate, retire AO/DoF tuning and isolate lighting cost inside the owned renderer before considering any new model.
+[Phase 70](PHASE70_OFFLOAD_SCREEN.md) extends the [depth screen](PHASE69_PARALLEL_DEPTH.md) with combined GPU controls. Build tools are restored. The passive emergency check stopped qualification before launch. If the paired hybrid misses the 1 ms p95 gate, retire AO/DoF tuning and isolate lighting cost inside the owned renderer before considering any new model.
 
 [Phase 66](PHASE66_REALISTIC_RASTER.md) found more headroom on Bistro with
 material-aware Tier 1. Next compare against a quality-matched material and

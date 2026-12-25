@@ -1,0 +1,165 @@
+{
+  "archive": {
+    "source": "phase68_20261225T123048.414883Z",
+    "chains": 720,
+    "status": "unqualified",
+    "exit": 2170,
+    "historical_only": {
+      "native": {
+        "WholeFrame": {
+          "mean": 20.005881883333327,
+          "n": 120,
+          "p50": 20.11974,
+          "p95": 21.248125,
+          "p99": 22.370521
+        },
+        "quality": {
+          "mse": 0.0,
+          "ssim": 1.0,
+          "edge_mae": 0.0,
+          "temporal_mae": 0.0,
+          "psnr": null,
+          "eligible": true
+        }
+      },
+      "low": {
+        "WholeFrame": {
+          "mean": 19.576892825000005,
+          "n": 120,
+          "p50": 19.690417,
+          "p95": 21.033646,
+          "p99": 21.599427
+        },
+        "quality": {
+          "mse": 1.0102752596139908,
+          "ssim": 0.9957649111747742,
+          "edge_mae": 0.5703028440475464,
+          "temporal_mae": 0.37371551990509033,
+          "psnr": 48.086406430807884,
+          "eligible": true
+        }
+      },
+      "low_unblurred": {
+        "WholeFrame": {
+          "mean": 19.65896745,
+          "n": 120,
+          "p50": 19.603333,
+          "p95": 21.862812,
+          "p99": 22.388125
+        },
+        "quality": {
+          "mse": 0.9684977829456329,
+          "ssim": 0.9959225654602051,
+          "edge_mae": 0.549430176615715,
+          "temporal_mae": 0.37041088938713074,
+          "psnr": 48.26981729984779,
+          "eligible": true
+        }
+      },
+      "medium_unblurred": {
+        "WholeFrame": {
+          "mean": 19.977151058333334,
+          "n": 120,
+          "p50": 19.97974,
+          "p95": 21.694948,
+          "p99": 22.646042
+        },
+        "quality": {
+          "mse": 0.5101298466324806,
+          "ssim": 0.9970037341117859,
+          "edge_mae": 0.43738963454961777,
+          "temporal_mae": 0.29245249927043915,
+          "psnr": 51.05399626929773,
+          "eligible": true
+        }
+      },
+      "high": {
+        "WholeFrame": {
+          "mean": 20.455975674999998,
+          "n": 120,
+          "p50": 20.543021,
+          "p95": 22.14224,
+          "p99": 22.743125
+        },
+        "quality": {
+          "mse": 0.19729962572455406,
+          "ssim": 0.998595118522644,
+          "edge_mae": 0.21329130977392197,
+          "temporal_mae": 0.1990504413843155,
+          "psnr": 55.179540994672905,
+          "eligible": true
+        }
+      }
+    }
+  },
+  "offline": {
+    "graph": {
+      "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+      "method": "Model.evaluate on synthetic binary inputs",
+      "shape": [
+        1,
+        2,
+        135,
+        240
+      ],
+      "bytes_per_map_pair": 129600,
+      "frames": [
+        {
+          "mismatches": 0,
+          "negative_detected": 1,
+          "active": [
+            2637,
+            2678
+          ]
+        },
+        {
+          "mismatches": 0,
+          "negative_detected": 1,
+          "active": [
+            5502,
+            5548
+          ]
+        },
+        {
+          "mismatches": 0,
+          "negative_detected": 1,
+          "active": [
+            7601,
+            7654
+          ]
+        },
+        {
+          "mismatches": 0,
+          "negative_detected": 1,
+          "active": [
+            9984,
+            10074
+          ]
+        },
+        {
+          "mismatches": 0,
+          "negative_detected": 1,
+          "active": [
+            12079,
+            11812
+          ]
+        },
+        {
+          "mismatches": 0,
+          "negative_detected": 1,
+          "active": [
+            14242,
+            14015
+          ]
+        }
+      ]
+    },
+    "patched_files": 7,
+    "cs51_bytes": {
+      "producer": 6200,
+      "fused": 5716
+    }
+  },
+  "qualified": false,
+  "stage": "qualification68"
+}

@@ -1,6 +1,8 @@
 # Phase 70 — Hardware recovery and offload screen
 
-**Native qualification is blocked.** [Clean CMake probes](../results/phase70_20261225T172409.624920Z/build.json) failed for both 2026 and 2022. The cached Community path was stale. The registered Installer directory and vswhere executable are missing. No usable MSBuild, MSVC x64 or SDK include/library tree was discovered. UnionMetadata alone cannot compile D3D12. No components installed. The prior [2170 termination](PHASE68_NEURAL_OFFLOADING.md) remains unqualified. No new GPU/NPU, fallback, energy, temporal quality or contention measurements.
+**Build environment restored. Hardware qualification stopped before launch.** After authorization, the signed Microsoft Build Tools 2026 installer exited 0. Discovery found version 18.13.12514.329, MSBuild 18.13.2, MSVC 19.52.37032 (v145) and Windows SDK 10.0.26100.0. The full suite command below built the Release Phase 68 probe and private Bistro executable sequentially. After 25 seconds of cooldown, the [passive check](../results/phase69_20261225T173411.241200Z/qualification68/bistro.json) recorded a 96.05 °C ACPI zone (95 °C emergency limit). CPU core temperatures were unavailable. No Bistro process launched, no retry and no Phase 69 native build. [Suite status](../results/phase69_20261225T173411.241200Z/status.json). The prior [2170 termination](PHASE68_NEURAL_OFFLOADING.md) remains unqualified. No new GPU/NPU, fallback, energy, temporal quality or contention measurements.
+
+Initially [clean CMake probes](../results/phase70_20261225T172409.624920Z/build.json) failed for both 2026 and 2022. The cached Community path was stale. The registered Installer directory and vswhere executable were missing, and only SDK UnionMetadata remained.
 
 ## Recovery and reproduction
 
@@ -12,7 +14,7 @@ From the repository root with the existing [Bistro prerequisites](PHASE69_PARALL
 .\.venv\Scripts\python.exe -B research/experiments/phase70/screen.py
 .\.venv\Scripts\python.exe -B research/experiments/phase69/suite69.py --offline
 foreach ($n in 55,56,65,66,67,68,69,70) { .\.venv\Scripts\python.exe -B -m unittest discover -s research/experiments/phase$n }
-# Only once dependencies are restored
+# For a separately authorized new run after the emergency resolves
 .\.venv\Scripts\python.exe -B research/experiments/phase69/suite69.py
 ```
 
