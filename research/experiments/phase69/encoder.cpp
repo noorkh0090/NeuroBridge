@@ -32,7 +32,7 @@ struct Lane69 {
     D3DResource input;
     ov::Tensor remote,host{fp16,shape69};
     ov::InferRequest request;
-    WindowsHandle wake;
+    WindowsHandle wake,done;
     std::thread worker;
     std::atomic<bool> quit{false},ready{false};
     bool occupied=false,fused=false,diagnostic=false;
@@ -55,7 +55,8 @@ struct Lane69 {
         request.set_input_tensor(remote);
         request.set_output_tensor(host);
         wake.value=CreateEvent(nullptr,FALSE,FALSE,nullptr);
-        if(!wake.value) throw std::runtime_error("Worker event");
+        done.value=CreateEvent(nullptr,TRUE,FALSE,nullptr);
+        if(!wake.value || !done.value) throw std::runtime_error("Worker event");
     }
     void start(){
         worker=std::thread([this]{
@@ -64,7 +65,8 @@ struct Lane69 {
                 if(quit.load()) return;
                 try { finish(); }
                 catch(...){ failure=std::current_exception(); }
-                ready.store(true);
+                if(!SetEvent(done.value)) std::terminate();
+                ready.store(true,std::memory_order_release);
             }
         });
     }
@@ -77,6 +79,7 @@ struct Lane69 {
         begin=now();
         occupied=true;
         ready.store(false);
+        if(!ResetEvent(done.value)) throw std::runtime_error("Reset completion");
         tag=id; sequence=seq; diagnostic=id>=60000; fused=gpuOnly;
         submit=infer=0;
         auto desc=z->GetDesc();
@@ -192,7 +195,7 @@ struct Encoder69 {
                  <<" "<<s.counts[0]<<" "<<s.counts[1]<<"\n";
         s.occupied=false;
     }
-    void produce(ID3D12Resource* z,int id,bool fused,const float* lens,double flush){
+    bool reserve(int id){
         current=nullptr;
         frame=id;
         ++sequence;
@@ -200,16 +203,18 @@ struct Encoder69 {
             if(lane.occupied && lane.ready.load()) retire(lane);
             if(!lane.occupied && !current) current=&lane;
         }
-        if(current){
-            current->flush=flush;
-            current->enqueue(z,id,fused,lens,sequence);
-        }
         if(id>=0 && id%100==0) trace.flush();
+        return current!=nullptr;
+    }
+    void produce(ID3D12Resource* z,int id,bool fused,const float* lens,double flush){
+        if(!current || frame!=id) throw std::logic_error("No matching reservation");
+        current->flush=flush;
+        current->enqueue(z,id,fused,lens,sequence);
     }
     int poll(int id,int head){
         if(id!=frame || (current && (current->sequence!=sequence || current->tag!=id)))
             throw std::runtime_error("Frame mismatch");
-        bool ok=current && current->ready.load();
+        bool ok=current && current->ready.load(std::memory_order_acquire);
         if(ok && current->failure) std::rethrow_exception(current->failure);
         int choice=ok?(current->decision&head):0;
         if(id>=0) trace<<"d "<<id<<" "<<sequence<<" "<<head<<" "<<(current!=nullptr)<<" "
@@ -218,11 +223,8 @@ struct Encoder69 {
     }
     void drain(){
         for(auto& lane:lanes) if(lane.occupied){
-            double end=now()+7000;
-            while(!lane.ready.load()){
-                if(now()>end) throw std::runtime_error("Drain timeout");
-                Sleep(1);
-            }
+            if(WaitForSingleObject(lane.done.value,7000)!=WAIT_OBJECT_0)
+                throw std::runtime_error("Drain timeout");
             retire(lane);
         }
         trace.flush();
@@ -239,8 +241,10 @@ API int tick69(ID3D12Device* d,ID3D12CommandQueue* q,ID3D12Resource* z,int id,in
         terminal69=true;
         if(encoder){encoder->drain();delete encoder;encoder=nullptr;}
         std::ofstream("closed68.txt")<<"stopped\n";
-    } else if(z){
+    } else if(op==3){
         if(!encoder) encoder=new Encoder69(d,q);
+        return encoder->reserve(id);
+    } else if(z && encoder){
         encoder->produce(z,id,op==1,lens,flush);
     } else {
         if(!encoder) throw std::runtime_error("No frame");
@@ -248,6 +252,7 @@ API int tick69(ID3D12Device* d,ID3D12CommandQueue* q,ID3D12Resource* z,int id,in
     }
     return 0;
 } catch(const std::exception& e){
+    terminal69=true;
     std::ofstream("failure68.txt")<<e.what();
     return -1;
 }

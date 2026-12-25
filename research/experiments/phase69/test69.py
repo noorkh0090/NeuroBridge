@@ -69,7 +69,7 @@ class Tests(unittest.TestCase):
         count=suite69.offline.check_patches()
         if count is None:
             self.skipTest("Intel VRS-DoF sample unavailable")
-        self.assertEqual(count,6)
+        self.assertEqual(count,7)
 
     def test_shader_permutations(self):
         for fused in (False,True):

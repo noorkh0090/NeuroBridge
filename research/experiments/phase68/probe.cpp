@@ -44,6 +44,7 @@ struct Probe {
     double submitted=0;
     int pending=-1;
     std::atomic<double> callback{0};
+    WindowsHandle delivered;
     ov::InferRequest local,shared;
     unsigned serial=0;
     Probe(ID3D12Device* d,ID3D12CommandQueue* q){
@@ -65,8 +66,13 @@ struct Probe {
         local.set_input_tensor(x); local.set_output_tensor(y);
         shared.set_input_tensor(remoteX); shared.set_output_tensor(remoteY);
         std::fill_n(x.data<ov::float16>(),W*H,ov::float16(.25f));
+        delivered.value=CreateEvent(nullptr,FALSE,FALSE,nullptr);
+        if(!delivered.value) throw std::runtime_error("Callback event");
         for(auto* req:{&local,&shared})
-            req->set_callback([this](std::exception_ptr e){callback.store(e?-1.:now());});
+            req->set_callback([this](std::exception_ptr e){
+                callback.store(e?-1.:now());
+                SetEvent(delivered.value);
+            });
         log<<model.devices.at(0)<<" "<<model.compilation_ms<<std::endl;
     }
     void start(ov::InferRequest& r,int id){
@@ -82,6 +88,8 @@ struct Probe {
         if(!r.wait_for(std::chrono::seconds(3))){
             throw std::runtime_error("NPU timeout");
         }
+        if(WaitForSingleObject(delivered.value,3000)!=WAIT_OBJECT_0)
+            throw std::runtime_error("NPU callback timeout");
         active=nullptr;
         if(callback.load()<submitted) throw std::runtime_error("Invalid completion");
         return callback.load()-submitted;
@@ -221,6 +229,7 @@ API int tick68(ID3D12Device* d,ID3D12CommandQueue* q,ID3D12Resource* depth,int m
     if(id>=0 && id%100==0) probe->log.flush();
     return 0;
 } catch(const std::exception& e){
+    state=Lifecycle::stopping;
     std::ofstream("failure68.txt")<<e.what();
     return 1;
 }

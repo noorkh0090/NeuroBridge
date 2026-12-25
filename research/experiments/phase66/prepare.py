@@ -42,6 +42,8 @@ def instrument():
 
 def build(*,instrumenter=None,jobs=8):
     import tempfile
+    import native_tools
+    _,_,toolset,msbuild,sdk=native_tools.require()
     global WORK, APP, SRC
     (ROOT/"build").mkdir(exist_ok=True)
     WORK = Path(tempfile.mkdtemp(prefix="b66_",dir=ROOT/"build"))
@@ -63,9 +65,8 @@ def build(*,instrumenter=None,jobs=8):
           ('static bool started=false;', '''static bool sized=false;
     if(!sized){sized=true; application.SetFullscreenState(vaFullscreenState::FullscreenBorderless); return;}
     static bool started=false;'''))
-    vs=Path(os.environ.get("ProgramFiles","C:/Program Files"))/"Microsoft Visual Studio"
-    msbuild=next(vs.glob("18/*/MSBuild/Current/Bin/MSBuild.exe"))
     subprocess.run([msbuild, WORK/"VisualStudio/VRS-DoF.sln", "/p:Configuration=Release",
-                    "/p:Platform=x64", "/p:PlatformToolset=v145", "/p:PostBuildEventUseInBuild=false",
+                    "/p:Platform=x64", f"/p:PlatformToolset={toolset}", f"/p:WindowsTargetPlatformVersion={sdk}",
+                    "/p:PostBuildEventUseInBuild=false",
                     "/v:q"], check=True, env=dict(os.environ,CL=f"/MP{jobs} /D_SILENCE_ALL_CXX17_DEPRECATION_WARNINGS",_CL_=f"/WX- /MP{jobs}"))
     return APP

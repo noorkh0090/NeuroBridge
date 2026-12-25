@@ -14,7 +14,7 @@ import suite68
 import sample69
 import offline
 import report69
-from suite68 import ROOT, BUILD, sample, replay
+from suite68 import ROOT, sample, replay
 
 
 def save(path,data):
@@ -76,14 +76,14 @@ def main(offline_only=False,archive_app=None):
             raise ValueError("Incomplete Phase 68")
         best=sample.MODES.index(control["best_ao"])
         info["stage"]="build69"
-        subprocess.run(["cmake","--build",BUILD,"--config","Release","--parallel","1",
+        subprocess.run(["cmake","--build",dll.parents[1],"--config","Release","--parallel","1",
                         "--target","encoder69"],check=True)
         app=sample69.prepare.build(instrumenter=lambda:sample69.instrument(best),jobs=1)
-        shutil.copy2(BUILD/"Release/encoder69.dll",app)
+        shutil.copy2(dll.with_name("encoder69.dll"),app)
         shutil.copy2(HERE/"encoder.hlsl",app)
         info["stage"]="qualification69"
         sleep(25)
-        replay(root,app,lambda path:report69.summarize(path,best))
+        replay(root,app,lambda path:report69.summarize(path,best),timeout=300)
         result=json.loads((root/"bistro.json").read_text())
         info.update(qualified=result["hybrid_screen_pass"],stage="complete")
     except subprocess.CalledProcessError as exc:

@@ -1,0 +1,17 @@
+{
+  "cmake": "4.4.4",
+  "old_cache": "build/research68",
+  "cached_generator": "Visual Studio 18 2026",
+  "cached_instance_exists": false,
+  "installer_registry_entry_present": true,
+  "registered_installer_directory_present": false,
+  "sdk_tree_remaining": ["UnionMetadata"],
+  "clean_configure_attempts": [
+    {"generator":"Visual Studio 18 2026","platform":"x64","exit":1,"error":"could not find any instance of Visual Studio."},
+    {"generator":"Visual Studio 17 2022","platform":"x64","exit":1,"error":"could not find any instance of Visual Studio."}
+  ],
+  "native_phase68": "blocked_before_build",
+  "native_phase69": "blocked_before_build",
+  "hardware_launched": false,
+  "installed_components": []
+}

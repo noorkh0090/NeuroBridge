@@ -15,6 +15,7 @@ from links import HERE, measure, watchdog
 from suite55 import LIB
 sys.path.insert(0,str(HERE.parent/"phase66"))
 from suite66 import Child
+import native_tools
 import sample
 from report68 import ROOT, historic, summarize
 
@@ -22,10 +23,9 @@ BUILD=ROOT/"build/research68"
 
 
 def build_probe():
-    subprocess.run(["cmake","-S",HERE,"-B",BUILD,"-A","x64",
-                    f"-DOpenVINO_DIR={LIB.parent/'cmake'}"],check=True)
-    subprocess.run(["cmake","--build",BUILD,"--config","Release","--parallel","1"],check=True)
-    path=BUILD/"Release/probe68.dll"
+    build=native_tools.configure(HERE,BUILD,LIB.parent/"cmake")
+    subprocess.run(["cmake","--build",build,"--config","Release","--parallel","1"],check=True)
+    path=build/"Release/probe68.dll"
     with os.add_dll_directory(str(LIB)):
         dll=ct.CDLL(str(path))
     dll.offline68.restype=ct.c_char_p
@@ -40,7 +40,7 @@ def build_probe():
     return path
 
 
-def replay(root,app,reduce=None):
+def replay(root,app,reduce=None,timeout=180):
     case={"complete":False}
     logs=["host66.txt","gpu66.txt","probe68.txt","closed68.txt","encoder69.txt"]
     if any((app/name).exists() for name in logs):
@@ -51,7 +51,7 @@ def replay(root,app,reduce=None):
             check()
             env=dict(os.environ,NB66="1",PATH=str(LIB)+os.pathsep+os.environ["PATH"])
             p=child.process=subprocess.Popen([app/"VRS-DoF.exe"],cwd=app,env=env)
-            end=monotonic()+180
+            end=monotonic()+timeout
             try:
                 while p.poll() is None:
                     check()

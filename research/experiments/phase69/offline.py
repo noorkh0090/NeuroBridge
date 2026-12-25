@@ -42,7 +42,8 @@ def check_patches():
     src=Path(os.environ.get("NB_INTEL","D:/Intel Projects"))/"VRS-DoF-master/VRS-DoF-master/Source"
     files=["Project/VRS-DoF.cpp","Rendering/DirectX/vaRenderDeviceContextDX12.cpp",
            "Rendering/DirectX/vaGPUTimerDX12.cpp","Rendering/Effects/vaDepthOfField.cpp",
-           "Rendering/Effects/vaDepthOfField.h","Rendering/Shaders/vaDepthOfField.hlsl"]
+           "Rendering/Effects/vaDepthOfField.h","Rendering/Shaders/vaDepthOfField.hlsl",
+           "Rendering/Effects/vaASSAOLite.cpp"]
     if not src.is_dir():
         return None
     with tempfile.TemporaryDirectory() as tmp, patch.object(sample69.prepare,"SRC",Path(tmp)):
