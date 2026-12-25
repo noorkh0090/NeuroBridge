@@ -1,5 +1,6 @@
 """One bounded command. No installs, changes to game code or external tools."""
 import argparse
+import gzip
 import ctypes as ct
 from datetime import datetime, UTC
 import json
@@ -39,8 +40,11 @@ def build_probe():
     return path
 
 
-def replay(root,app):
-    case={}
+def replay(root,app,reduce=None):
+    case={"complete":False}
+    logs=["host66.txt","gpu66.txt","probe68.txt","closed68.txt","encoder69.txt"]
+    if any((app/name).exists() for name in logs):
+        raise RuntimeError("Use a fresh benchmark directory")
     child=Child()
     try:
         with watchdog(child,case) as check:
@@ -62,9 +66,17 @@ def replay(root,app):
                 case["exit"]=p.wait(5)
             if p.returncode or "Present failed" in (app/"log.txt").read_text(errors="replace"):
                 raise RuntimeError(f"Bistro failure {p.returncode}. Check {app} for failure68.txt")
-        case.update(summarize(app,sample.MODES))
+        if (app/"closed68.txt").read_text().strip()!="stopped":
+            raise ValueError("Incomplete teardown")
+        case.update(reduce(app) if reduce else summarize(app,sample.MODES))
         case["complete"]=True
+    except BaseException as exc:
+        case["error"]=type(exc).__name__+": "+str(exc).replace(str(app),"<sample>")
+        raise
     finally:
+        for name in logs:
+            if (app/name).exists():
+                (root/(name+".gz")).write_bytes(gzip.compress((app/name).read_bytes(),mtime=0))
         (root/"bistro.json").write_text(json.dumps(case,indent=2,allow_nan=False)+"\n")
 
 

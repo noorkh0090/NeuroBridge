@@ -1,0 +1,11 @@
+{
+    "stage":  "qualification68",
+    "status":  "blocked",
+    "error":  "CMake Error at CMakeLists.txt:2 (project): Generator Visual Studio 18 2026 could not find specified instance of Visual Studio: C:/Program Files/Microsoft Visual Studio/18/Community",
+    "exit_code":  1,
+    "vs18_msbuild":  false,
+    "sdk_d3d12_h":  false,
+    "cmake":  "4.4.4.0",
+    "new_hardware_frames":  0,
+    "phase69_hardware":  null
+}

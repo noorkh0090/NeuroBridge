@@ -53,20 +53,47 @@ def fidelity(app,k):
     return q
 
 
-def summarize(app,modes):
+def timings(app,modes):
     host=(app/"host66.txt").read_text().splitlines()
     if "Arc" not in host[0] or "DirectX12" not in host[0] or host[-1]!="done":
         raise ValueError("Wrong adapter or incomplete replay")
     order=[tuple(map(int,r.split())) for r in host[1:-1] if not r.startswith("t ")]
     if order!=[(p,k,1920,1080) for p in range(7) for k in list(range(len(modes)))[::(-1)**p]]:
         raise ValueError("Wrong order or size")
-    rows={int(r.split()[1]):{"host":float(r.split()[2])} for r in host if r.startswith("t ")}
+    tagged=[r.split() for r in host if r.startswith("t ")]
+    if [int(r[1]) for r in tagged]!=[p*10000+k*100+i for p,k,_,_ in order for i in range(4 if p==6 else 20)]:
+        raise ValueError("Unexpected frame order")
+    rows={int(r[1]):{"host":float(r[2])} for r in tagged}
     for r in (app/"gpu66.txt").read_text().splitlines():
         tag,label,ms=r.split()
-        if label in ("WholeFrame","ZPrePass","ASSAO","Forward","DepthOfField","CMAA2"):
+        if label in ("WholeFrame","ZPrePass","ASSAO","Forward","DepthOfField","CMAA2",
+                     "DoF_FarBlur","GenerateAndBlur","PrepareDepthsAndNormals"):
             if label in rows[int(tag)]:
                 raise ValueError("Duplicate timestamp")
             rows[int(tag)][label]=float(ms)
+    return rows
+
+
+def reduce_modes(app,modes,rows,seen=None):
+    results={}
+    for k,name in enumerate(modes):
+        ids=[p*10000+k*100+i for p in range(6) for i in range(20)]
+        if seen is not None and k>=7 and not set(ids+[60000+k*100+i for i in range(4)])<=seen:
+            raise ValueError("Incomplete probe")
+        group=[rows[i] for i in ids]
+        keys=set.intersection(*(set(r) for r in group))
+        if not {"WholeFrame","Forward","host"}<=keys or any(
+                not np.isfinite(v) or v<0 for r in group for v in r.values()):
+            raise ValueError("Invalid timing")
+        result={key:stats([r[key] for r in group]) for key in sorted(keys)}
+        result["rounds"]=[stats([r["WholeFrame"] for r in group[i:i+20]]) for i in range(0,120,20)]
+        result["quality"]=fidelity(app,k)
+        results[name]=result
+    return results
+
+
+def summarize(app,modes):
+    rows=timings(app,modes)
     lines=(app/"probe68.txt").read_text().splitlines()
     device,compile_ms=lines[0].split()
     if device.split(".")[0]!="NPU":
@@ -82,20 +109,7 @@ def summarize(app,modes):
             raise ValueError("Invalid ownership trace")
         seen.add(tag)
         rows[tag].update(zip(labels,map(float,values)))
-    results={}
-    for k,name in enumerate(modes):
-        ids=[p*10000+k*100+i for p in range(6) for i in range(20)]
-        if k>=7 and not set(ids+[60000+k*100+i for i in range(4)])<=seen:
-            raise ValueError("Incomplete probe")
-        group=[rows[i] for i in ids]
-        keys=set.intersection(*(set(r) for r in group))
-        if not {"WholeFrame","Forward","host"}<=keys or any(
-                not np.isfinite(v) or v<0 for r in group for v in r.values()):
-            raise ValueError("Invalid timing")
-        result={key:stats([r[key] for r in group]) for key in sorted(keys)}
-        result["rounds"]=[stats([r["WholeFrame"] for r in group[i:i+20]]) for i in range(0,120,20)]
-        result["quality"]=fidelity(app,k)
-        results[name]=result
+    results=reduce_modes(app,modes,rows,seen)
     best=min((m for m in modes[:5] if results[m]["quality"]["eligible"]),
              key=lambda m:results[m]["WholeFrame"]["mean"])
     base=results[best]["WholeFrame"]

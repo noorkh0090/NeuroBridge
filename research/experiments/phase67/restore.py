@@ -6,7 +6,6 @@ import hashlib, json, os, shutil, zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
 DEST = ROOT/"build/v67"
-MS = next(Path(os.environ["ProgramFiles"]).glob("Microsoft Visual Studio/18/*/MSBuild/Current/Bin/MSBuild.exe"))
 
 
 def restore():

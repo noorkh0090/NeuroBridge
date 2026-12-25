@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 import subprocess
-from restore import DEST, MS, restore
+from restore import DEST, restore
 
 LIB = Path(os.getenv("NB_INTEL", "D:/Intel Projects"))
 SRC = LIB/"VALAR-main/VALAR-main"
@@ -35,6 +35,9 @@ def shaders():
 
 
 def build():
+    MS = next(Path(os.environ["ProgramFiles"]).glob("Microsoft Visual Studio/18/*/MSBuild/Current/Bin/MSBuild.exe"), None)
+    if MS is None:
+        raise FileNotFoundError("Visual Studio 18 MSBuild required to build Sponza")
     if not (DEST/"origins.json").exists():
         restore()
     shaders()

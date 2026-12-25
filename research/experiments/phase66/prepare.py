@@ -40,7 +40,7 @@ def instrument():
 
 
 
-def build():
+def build(*,instrumenter=None,jobs=8):
     import tempfile
     global WORK, APP, SRC
     (ROOT/"build").mkdir(exist_ok=True)
@@ -58,7 +58,7 @@ def build():
     patch(dx,("static const UINT32 D3D_SIT_RTACCELERATIONSTRUCTURE", "// SDK supplies D3D_SIT_RTACCELERATIONSTRUCTURE"))
     # The upstream NMake PreBuild target embeds the sample's shaders and fonts.
     shutil.copytree(src/"Tools/Binaries",WORK/"Tools/Binaries")
-    instrument()
+    (instrumenter or instrument)()
     patch(SRC/"Project/VRS-DoF.cpp", ("hInstance; hPrevInstance;", 'if(getenv("NB66")) SetProcessDPIAware();\n    hInstance; hPrevInstance;'),
           ('static bool started=false;', '''static bool sized=false;
     if(!sized){sized=true; application.SetFullscreenState(vaFullscreenState::FullscreenBorderless); return;}
@@ -67,5 +67,5 @@ def build():
     msbuild=next(vs.glob("18/*/MSBuild/Current/Bin/MSBuild.exe"))
     subprocess.run([msbuild, WORK/"VisualStudio/VRS-DoF.sln", "/p:Configuration=Release",
                     "/p:Platform=x64", "/p:PlatformToolset=v145", "/p:PostBuildEventUseInBuild=false",
-                    "/v:q"], check=True, env=dict(os.environ,CL="/MP8 /D_SILENCE_ALL_CXX17_DEPRECATION_WARNINGS",_CL_="/WX- /MP8"))
+                    "/v:q"], check=True, env=dict(os.environ,CL=f"/MP{jobs} /D_SILENCE_ALL_CXX17_DEPRECATION_WARNINGS",_CL_=f"/WX- /MP{jobs}"))
     return APP

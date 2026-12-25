@@ -39,12 +39,12 @@ struct Probe {
     Gpu gpu;
     D3DResource input,output;
     ov::Tensor x{fp16,dims},y{fp16,dims},remoteX,remoteY;
-    ov::InferRequest local,shared;
-    std::ofstream log{"probe68.txt"};
-    bool active=false;
+    std::ofstream log{"probe68.txt",std::ios::app};
+    ov::InferRequest* active=nullptr;
     double submitted=0;
     int pending=-1;
     std::atomic<double> callback{0};
+    ov::InferRequest local,shared;
     unsigned serial=0;
     Probe(ID3D12Device* d,ID3D12CommandQueue* q){
         compileShaders();
@@ -75,15 +75,14 @@ struct Probe {
         callback.store(0);
         submitted=now();
         r.start_async();
-        active=true;
+        active=&r;
     }
     double drain(ov::InferRequest& r,int id){
-        if(!active || id!=pending) throw std::logic_error("Unmatched request");
+        if(active!=&r || id!=pending) throw std::logic_error("Unmatched request");
         if(!r.wait_for(std::chrono::seconds(3))){
-            r.wait();
             throw std::runtime_error("NPU timeout");
         }
-        active=false;
+        active=nullptr;
         if(callback.load()<submitted) throw std::runtime_error("Invalid completion");
         return callback.load()-submitted;
     }
@@ -194,13 +193,32 @@ struct Probe {
            <<post[0]<<" "<<post[1]<<" "<<gpu.waitMs<<" "<<span<<"\n";
     }
 };
-std::unique_ptr<Probe> probe;
+// Only the renderer calls tick68. Never run plugin destruction under loader lock.
+enum class Lifecycle { initialized, running, stopping, stopped };
+Lifecycle state=Lifecycle::initialized;
+Probe* probe=nullptr;
 }
 
 API int tick68(ID3D12Device* d,ID3D12CommandQueue* q,ID3D12Resource* depth,int mode,int id) try {
-    if(mode==-2){probe.reset();return 0;}
-    if(!probe) probe=std::make_unique<Probe>(d,q);
+    if(state==Lifecycle::stopped || state==Lifecycle::stopping) return 0;
+    if(mode==-2){
+        state=Lifecycle::stopping;
+        if(probe){
+            if(probe->active) probe->drain(*probe->active,probe->pending);
+            probe->log.flush();
+            delete probe;
+            probe=nullptr;
+        }
+        state=Lifecycle::stopped;
+        std::ofstream("closed68.txt")<<"stopped\n";
+        return 0;
+    }
+    if(state==Lifecycle::initialized){
+        probe=new Probe(d,q);
+        state=Lifecycle::running;
+    }
     probe->tick(depth,mode,id);
+    if(id>=0 && id%100==0) probe->log.flush();
     return 0;
 } catch(const std::exception& e){
     std::ofstream("failure68.txt")<<e.what();

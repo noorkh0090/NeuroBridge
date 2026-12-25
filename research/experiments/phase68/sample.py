@@ -31,7 +31,7 @@ void probe68(vaRenderDeviceContext&,vaTexture*,int);"""),
             // Apply depth of field!"""),
         ("m_currentFrameTexture = finalOutColor;", """if(mode68==7) probe68(mainContext,nullptr,-1);
     m_currentFrameTexture = finalOutColor;"""),
-        ("if (started) { application.Quit(); return; }","if (started) { probe68(*GetRenderDevice().GetMainContext(),nullptr,-2); application.Quit(); return; }"))
+        ("if (started) { application.Quit(); return; }","if (started) { mode68=0; probe68(*GetRenderDevice().GetMainContext(),nullptr,-2); application.Quit(); return; }"))
     prepare.patch(prepare.SRC/"Rendering/DirectX/vaRenderDeviceContextDX12.cpp",
                   ("using namespace Vanilla;", """using namespace Vanilla;
 extern int nb66;
