@@ -59,6 +59,9 @@ All performance and interoperability claims must be validated experimentally.
   when their contracts, deployment costs and licenses fit. Keep technology choices open.
 - Preserve successful baselines. Separate blocked attempts from measured failures.
   Judge hybrid changes by end-to-end gaming benefit against the optimized GPU-only path.
+- For renderer ablations, verify the targeted work is active and repeat the intact
+  control. Treat deleted effects as diagnostics until a quality-matched replacement
+  demonstrates full-frame savings including synchronization and fallback.
 - Follow [the engineering workflow](docs/ENGINEERING_WORKFLOW.md) for experiments.
   Inspect existing code and measurements, search relevant Intel sources, isolate
   a measurable bottleneck and select the simplest justified approach.

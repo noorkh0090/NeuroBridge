@@ -1,0 +1,8 @@
+{
+  "verified_chains": 720,
+  "sha256": {
+    "VRS-DoF.exe": "a997a3afa098c18707e57f37ffb6af3b197e475ec043a6dabec5d90010bf144a",
+    "probe68.dll": "0e9c6bf3d2ec406c820a1b3286ed9507ac100ef14bea8c8560d62e9fc1dc9179",
+    "probe.hlsl": "db4550519d9aea385e1249395ccf6855474e1e5281a1909882567f194cd82a1e"
+  }
+}

@@ -40,9 +40,9 @@ def build_probe():
     return path
 
 
-def replay(root,app,reduce=None,timeout=180):
+def replay(root,app,reduce=None,timeout=180,marker="closed68.txt"):
     case={"complete":False}
-    logs=["host66.txt","gpu66.txt","probe68.txt","closed68.txt","encoder69.txt"]
+    logs=["host66.txt","gpu66.txt","probe68.txt",marker,"encoder69.txt"]
     if any((app/name).exists() for name in logs):
         raise RuntimeError("Use a fresh benchmark directory")
     child=Child()
@@ -66,7 +66,7 @@ def replay(root,app,reduce=None,timeout=180):
                 case["exit"]=p.wait(5)
             if p.returncode or "Present failed" in (app/"log.txt").read_text(errors="replace"):
                 raise RuntimeError(f"Bistro failure {p.returncode}. Check {app} for failure68.txt")
-        if (app/"closed68.txt").read_text().strip()!="stopped":
+        if (app/marker).read_text().strip()!="stopped":
             raise ValueError("Incomplete teardown")
         case.update(reduce(app) if reduce else summarize(app,sample.MODES))
         case["complete"]=True

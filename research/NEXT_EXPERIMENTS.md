@@ -1,5 +1,12 @@
 # Decisive experiments after Phase 64
 
+**[Phase 71 evidence](PHASE71_LIGHTING.md).** The Phase 68 renderer replay completed.
+Keep low unblurred ASSAO as the provisional GPU control. A CPU package emergency
+interrupted the larger matrix. Resume only with a fresh safe check. Measure the
+punctual and cube-shadow ablations before proposing a replacement. Hold off on
+coarse clustered masks for these broad lights. The external queue study below
+remains the deployment-relevant alternative.
+
 Planning only. No workload was run in Phase 64. See the [audit](PHASE64_TECHNOLOGY_AUDIT.md), [alternatives](ARCHITECTURE_REASSESSMENT.md) and [experiment gates](../docs/ENGINEERING_WORKFLOW.md). No game, interceptor or additional installation is authorized by this document.
 
 ## 1. Pending — locate the upstream queue
