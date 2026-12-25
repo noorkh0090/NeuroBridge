@@ -1,5 +1,13 @@
 # Phase 68 — Direct GPU workload replacement
 
+## December 25 recheck
+
+[Link matrix](../results/phase68_20261225T123048.414883Z/links.json) completed on GPU.0 and NPU.0 with 720 verified chains and 216 detected corruptions. Staged → shared FP16 Q1 Add round-trip means in ms were .941 → .744 (240×135), .993 → .809 (480×270), 1.880 → 1.193 (960×540) and 4.945 → 3.279 (1080p). ACPI peaked at 90.05 °C during links and 93.05 °C during Bistro. Optional telemetry coverage was insufficient.
+
+[Bistro](../results/phase68_20261225T123048.414883Z/bistro.json) used the existing Release sample and a refreshed probe after cooldown. Despite the host completion marker, Windows reported exit 2170, event 1000 exception 0x87a. Only the NPU.0 header and one untagged sample remained in the probe log. [Unqualified offline recovery](../results/phase68_20261225T123048.414883Z/unqualified.json) matched 120 WholeFrame records per mode and four images each. Native averaged 20.006 ms, concurrent 20.275, shared shadow 26.840 and staged shadow 26.826. No confirmed overlap, isolated request latency or functional replacement gain. Investigate probe recreation and log truncation during shutdown before another run. No automatic retry.
+
+## December 24 initial attempt
+
 **Hardware qualification blocked.** The [single preflight](../results/phase68_20261224T163729.570631Z/links.json) recorded a valid 97.05 °C ACPI zone reading at the 95 °C emergency stop. CPU core and package temperatures were unavailable. CPU utilization was 90.91% while a separate sample build was underway. This was not an idle thermal study. No causal attribution or power estimate. The watchdog raised before init55, with zero rows. No retry, NPU execution, game, renderer replay or Skydive interaction followed. The full command now builds sequentially and allows a cooldown before measurement.
 
 The new DLL and renderer compiled. Shader compilation and offline graph construction passed. No trained replacement was available locally with a verified contract. **No measured Phase 68 communication, concurrency, image fidelity, device compatibility, hybrid cost or gain.** Keep the GPU path. The timing screen below uses existing measurements only.
