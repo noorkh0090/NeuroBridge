@@ -1,4 +1,26 @@
-# Optional visual review of Intel Bistro
+# Controlled Bistro qualification
+
+From the repository root, keep the UI idle, the primary display at 1920×1080
+60 Hz, and recording and Skydive off. Selecting a profile declares the prepared
+condition. Never automate personal browser sessions. Run isolated first with
+no intentional video. For background, manually start two YouTube videos and
+keep both playing during the full sequence. Record any pause, occlusion-related
+suspension or external load. Confirm decoder activity in the session counters.
+An open tab or decoder activity alone cannot prove two continuing streams.
+
+```powershell
+.\.venv\Scripts\python.exe -B research/experiments/phase72/suite72.py --profile isolated
+.\.venv\Scripts\python.exe -B research/experiments/phase72/suite72.py --profile background
+.\.venv\Scripts\python.exe -B research/experiments/phase72/suite72.py --offline
+```
+
+The [Phase 72 report](PHASE72_CONTROLLED_VALIDATION.md) links the completed isolated
+records. The background command is pending on the same builds. The expiry
+follow-up had decoder activity and is excluded from isolated comparisons. Check the
+session's completed list, telemetry and matched profile deltas before comparing.
+Ctrl+C cancels. Do not retry a stopped case automatically.
+
+## Optional visual review of Intel Bistro
 
 No Skydive session is needed for [the timing suite](PHASE66_REALISTIC_RASTER.md). Keep visual inspection tools closed for measurements.
 

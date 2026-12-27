@@ -35,6 +35,8 @@ struct Lane69 {
     WindowsHandle wake,done;
     std::thread worker;
     std::atomic<bool> quit{false},ready{false};
+    std::atomic<bool> expired{false};
+    bool dropLate=false,skipped=false;
     bool occupied=false,fused=false,diagnostic=false;
     int tag=-1,decision=0;
     unsigned long long sequence=0;
@@ -79,6 +81,8 @@ struct Lane69 {
         begin=now();
         occupied=true;
         ready.store(false);
+        expired.store(false);
+        skipped=false;
         if(!ResetEvent(done.value)) throw std::runtime_error("Reset completion");
         tag=id; sequence=seq; diagnostic=id>=60000; fused=gpuOnly;
         submit=infer=0;
@@ -130,6 +134,12 @@ struct Lane69 {
         if(WaitForSingleObject(gpu.event.value,3000)!=WAIT_OBJECT_0) throw std::runtime_error("Producer timeout");
         HR(gpu.d->GetDeviceRemovedReason());
         fence=now()-queued;
+        // The graphics fence still owns the input until here. Never cancel an active request.
+        if(dropLate && expired.load(std::memory_order_acquire)){
+            skipped=true;
+            completed=now();
+            return;
+        }
         if(!fused){
             double t=now();
             request.start_async();
@@ -189,7 +199,9 @@ struct Encoder69 {
     }
     void retire(Lane69& s){
         if(s.failure) std::rethrow_exception(s.failure);
-        if(s.tag>=0)
+        if(s.skipped)
+            trace<<"x "<<s.tag<<" "<<s.sequence<<" "<<s.queued-s.begin<<" "<<s.fence<<"\n";
+        else if(s.tag>=0)
             trace<<"r "<<s.tag<<" "<<s.sequence<<" "<<s.queued-s.begin<<" "<<s.producer<<" "
                  <<s.copy<<" "<<s.fence<<" "<<s.submit<<" "<<s.infer<<" "<<s.completed-s.begin<<" "<<s.flush
                  <<" "<<s.counts[0]<<" "<<s.counts[1]<<"\n";
@@ -206,15 +218,18 @@ struct Encoder69 {
         if(id>=0 && id%100==0) trace.flush();
         return current!=nullptr;
     }
-    void produce(ID3D12Resource* z,int id,bool fused,const float* lens,double flush){
+    void produce(ID3D12Resource* z,int id,int op,const float* lens,double flush){
         if(!current || frame!=id) throw std::logic_error("No matching reservation");
         current->flush=flush;
-        current->enqueue(z,id,fused,lens,sequence);
+        current->dropLate=op==4 && id>=0 && id<60000;
+        current->enqueue(z,id,op==1,lens,sequence);
     }
     int poll(int id,int head){
         if(id!=frame || (current && (current->sequence!=sequence || current->tag!=id)))
             throw std::runtime_error("Frame mismatch");
         bool ok=current && current->ready.load(std::memory_order_acquire);
+        if(current && current->dropLate && !ok && head==2)
+            current->expired.store(true,std::memory_order_release);
         if(ok && current->failure) std::rethrow_exception(current->failure);
         int choice=ok?(current->decision&head):0;
         if(id>=0) trace<<"d "<<id<<" "<<sequence<<" "<<head<<" "<<(current!=nullptr)<<" "
@@ -245,7 +260,7 @@ API int tick69(ID3D12Device* d,ID3D12CommandQueue* q,ID3D12Resource* z,int id,in
         if(!encoder) encoder=new Encoder69(d,q);
         return encoder->reserve(id);
     } else if(z && encoder){
-        encoder->produce(z,id,op==1,lens,flush);
+        encoder->produce(z,id,op,lens,flush);
     } else {
         if(!encoder) throw std::runtime_error("No frame");
         return encoder->poll(id,op);

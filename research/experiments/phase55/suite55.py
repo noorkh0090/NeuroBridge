@@ -53,10 +53,10 @@ def build():
 
 
 @contextmanager
-def watchdog(dll, case, luids=None):
+def watchdog(dll, case, luids=None, guard_factory=Guard):
     case["passive"] = []
     done = threading.Event()
-    with Guard(luids or {}, sample_cpu=True) as guard:
+    with guard_factory(luids or {}, sample_cpu=True) as guard:
         passive_gate(guard, case["passive"])
         with guard.capture() as monitor:
             monitor.begin(perf_counter_ns(), 2**63-1)

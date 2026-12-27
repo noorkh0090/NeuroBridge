@@ -1,5 +1,9 @@
 # NeuroBridge native runtime research
 
+[Phase 72 controlled qualification](PHASE72_CONTROLLED_VALIDATION.md) covers the
+isolated 68–71 replays, observed work counts, late depth results and lighting ablations.
+See the [operator handoff](TEST_HANDOFF.md) for background playback conditions.
+
 [Phase 68 offloading](PHASE68_NEURAL_OFFLOADING.md) uses the
 [Phase 67 raster measurements](PHASE67_ADVANCED_RASTER.md) and
 [Phase 55 shared execution](PHASE_55_SHARED_MEMORY.md) to screen effect replacement.

@@ -40,14 +40,14 @@ def build_probe():
     return path
 
 
-def replay(root,app,reduce=None,timeout=180,marker="closed68.txt"):
+def replay(root,app,reduce=None,timeout=180,marker="closed68.txt",monitor=watchdog):
     case={"complete":False}
     logs=["host66.txt","gpu66.txt","probe68.txt",marker,"encoder69.txt"]
     if any((app/name).exists() for name in logs):
         raise RuntimeError("Use a fresh benchmark directory")
     child=Child()
     try:
-        with watchdog(child,case) as check:
+        with monitor(child,case) as check:
             check()
             env=dict(os.environ,NB66="1",PATH=str(LIB)+os.pathsep+os.environ["PATH"])
             p=child.process=subprocess.Popen([app/"VRS-DoF.exe"],cwd=app,env=env)

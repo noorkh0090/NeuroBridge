@@ -7,7 +7,7 @@ from sample69 import MODES, controls
 FIELDS = "record_ms producer_gpu_ms copy_scope_gpu_ms worker_fence_ms submit_ms request_ms ready_ms flush_ms uncertain far".split()
 
 
-def parse(lines, expected):
+def parse(lines, expected, expiry_arm=None):
     device, compile_ms = lines[0].split()
     if device.split(".")[0] != "NPU" or not np.isfinite(float(compile_ms)) or float(compile_ms)<0:
         raise ValueError("Wrong backend")
@@ -31,6 +31,12 @@ def parse(lines, expected):
                 raise ValueError("Bad deadline")
             last_sequence=seq
             row[head]=(admitted,ready,choice,elapsed)
+        elif kind=="x" and "result" not in row and len(payload)==2:
+            elapsed=list(map(float,payload))
+            if (frame>=60000 or frame//100%100!=expiry_arm or 2 not in row or not row[2][0]
+                    or row[2][1] or not np.isfinite(elapsed).all() or min(elapsed)<0):
+                raise ValueError("Invalid expiry")
+            row["result"]=dict(expired=True,record_ms=elapsed[0],worker_fence_ms=elapsed[1])
         elif kind=="r" and "result" not in row and len(payload)==len(FIELDS):
             values=list(map(float,payload))
             if (2 not in row or not np.isfinite(values).all() or min(values)<0 or max(values[-2:])>32400
@@ -52,6 +58,8 @@ def parse(lines, expected):
                 raise ValueError("Missing map diagnostic")
             continue
         r=row["result"]
+        if r.get("expired"):
+            continue
         if (tag//100%100==8)!=(r["request_ms"]==0):
             raise ValueError("Missing inference or wrong mode")
         for decision,key,limit,head in [(ao,"uncertain",8100,1),(far,"far",16200,2)]:

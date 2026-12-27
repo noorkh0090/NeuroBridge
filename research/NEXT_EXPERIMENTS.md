@@ -1,5 +1,11 @@
 # Decisive experiments after Phase 64
 
+**[Phase 72](PHASE72_CONTROLLED_VALIDATION.md)** completed the isolated Bistro matrix.
+Use low ASSAO without blur plus reduced far blur and tile rejection as the measured
+GPU control. Stop depth offload work. Current-frame results missed both decisions.
+Punctual lighting has lab headroom but needs renderer inputs. Prioritize the external
+queue experiment below for deployment. Keep the background comparison separate.
+
 **[Phase 71 evidence](PHASE71_LIGHTING.md).** The Phase 68 renderer replay completed.
 Keep low unblurred ASSAO as the provisional GPU control. A CPU package emergency
 interrupted the larger matrix. Resume only with a fresh safe check. Measure the

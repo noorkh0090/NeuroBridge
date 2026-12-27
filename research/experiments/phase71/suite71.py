@@ -29,8 +29,8 @@ def contrasts(rows,mode,reference=0):
     return result
 
 
-def summarize(app):
-    names=lighting.MODES
+def summarize(app,names=None):
+    names=names or lighting.MODES
     rows=timings(app,names)
     results=reduce_modes(app,names,rows)
     lights={int(t[1]):tuple(map(int,t[3:])) for line in (app/"host66.txt").read_text().splitlines()
@@ -39,7 +39,8 @@ def summarize(app):
            for v in lights.values()):
         raise ValueError("Missing lighting upload")
     counts=[lights[p*10000+i] for p in range(6) for i in range(20)]
-    required={"no_directional":[0],"no_punctual":[1],"no_cube_shadow":[2],"no_ibl":[3,4]}
+    required={"no_directional":[0],"no_punctual":[1],"no_cube_shadow":[2],"no_ibl":[3,4],
+              "no_local":[3],"no_distant":[4]}
     for k,name in enumerate(names):
         for p in range(7):
             for i in range(4 if p==6 else 20):
