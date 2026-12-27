@@ -157,17 +157,24 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     winrt::handle ready(CreateEventW(nullptr,FALSE,FALSE,nullptr));
     MarkerRing marker;
     if constexpr(detail) marker.init(dev.Get());
-    HWND output=open63(hwnd,cfg.w,cfg.h);
+#ifdef NB_QUEUE73
+    const bool captureOnly=cfg.policy==73;
+#else
+    constexpr bool captureOnly=false;
+#endif
+    HWND output=captureOnly?hwnd:open63(hwnd,cfg.w,cfg.h);
     DXGI_SWAP_CHAIN_DESC1 sc{};
     sc.Width=cfg.ow; sc.Height=cfg.oh; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
     sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
     sc.BufferCount=3; sc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
     ComPtr<IDXGISwapChain1> chain;
     ComPtr<IDXGISwapChain3> swap;
-    HR(dxgi->CreateSwapChainForHwnd(g.queue.Get(),output,&sc,nullptr,nullptr,&chain));
-    HR(chain.As(&swap));
     Resource back[3];
-    for(int i=0;i<3;i++) HR(swap->GetBuffer(i,IID_PPV_ARGS(&back[i])));
+    if(!captureOnly){
+        HR(dxgi->CreateSwapChainForHwnd(g.queue.Get(),output,&sc,nullptr,nullptr,&chain));
+        HR(chain.As(&swap));
+        for(int i=0;i<3;i++) HR(swap->GetBuffer(i,IID_PPV_ARGS(&back[i])));
+    }
     for(int i=0;cfg.neural&&i<depth;i++){
         auto& lane=lanes[i];
         lane.net=std::make_unique<Fraction>();
@@ -308,7 +315,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         if constexpr(detail) marker.issue(ctx.Get(),surface.Get(),serial,r);
         int k=(first+active)%depth;
         auto& lane=lanes[k];
-        if(!skip) ctx->CopySubresourceRegion(lane.writer.Get(),0,0,0,0,surface.Get(),0,&region);
+        if(!skip&&!captureOnly) ctx->CopySubresourceRegion(lane.writer.Get(),0,0,0,0,surface.Get(),0,&region);
         HR(writer->Signal(fence.Get(),serial));
         ctx->Flush();
         HR(fence->SetEventOnCompletion(serial,ready.get()));
@@ -316,6 +323,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         HR(dev->GetDeviceRemovedReason());
         f.Close();
         if constexpr(detail) r[3]=now();
+        if(captureOnly){ r[8]=5; continue; }
         if(skip) continue;
         lane.row=r;
         if(!cfg.neural){present(lane);continue;}

@@ -15,7 +15,13 @@ remains the deployment-relevant alternative.
 
 Planning only. No workload was run in Phase 64. See the [audit](PHASE64_TECHNOLOGY_AUDIT.md), [alternatives](ARCHITECTURE_REASSESSMENT.md) and [experiment gates](../docs/ENGINEERING_WORKFLOW.md). No game, interceptor or additional installation is authorized by this document.
 
-## 1. Pending — locate the upstream queue
+## 1. Partially measured — locate the upstream queue
+
+[Phase 73](PHASE73_UPSTREAM_QUEUE.md) stopped on an emergency before Sharp
+latency 1. Keep the first-pass measurements separate. The playback observer
+control had thin ETW coverage and variable decoder load. Establish a clean
+observer comparison and repeat the split screen before confirmation. Include
+the pre-render wait when interpreting latency. Keep Phase 72 depth work paused.
 
 **Question.** Does reducing outstanding source Presents move the roughly 81 ms between source Present return and callback under pressure? The user cannot impose this change on arbitrary games. This is a diagnostic intervention in the owned source only.
 

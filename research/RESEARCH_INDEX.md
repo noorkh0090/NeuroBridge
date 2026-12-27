@@ -1,5 +1,9 @@
 # NeuroBridge native runtime research
 
+[Phase 73 upstream queue](PHASE73_UPSTREAM_QUEUE.md) preserves a partial
+distributed-light screen, PresentMon joins and replayable offline tests.
+No confirmed queue winner. See the [handoff](TEST_HANDOFF.md).
+
 [Phase 72 controlled qualification](PHASE72_CONTROLLED_VALIDATION.md) covers the
 isolated 68–71 replays, observed work counts, late depth results and lighting ablations.
 See the [operator handoff](TEST_HANDOFF.md) for background playback conditions.

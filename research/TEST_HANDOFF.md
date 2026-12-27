@@ -1,4 +1,25 @@
-# Controlled Bistro qualification
+# External source queue handoff
+
+The [Phase 73 screen](PHASE73_UPSTREAM_QUEUE.md) stopped at a 96.05 °C
+ACPI zone reading. No automatic retry. Keep the desktop idle, no playback,
+recording or Skydive, primary 1920×1080 at 60 Hz. The existing PresentMon
+service and SDK are required for observed arms. No admin rights or installation.
+
+From the root, inspect the saved comparison or run offline tests first.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s research/experiments/phase73
+```
+
+For a new supervised campaign with a fresh passing watchdog only, run
+`.\.venv\Scripts\python.exe -B research/experiments/phase73/suite73.py screen`.
+Check each complete block, marker loss, decoder activity and matched source
+and preview event counts. If the screen, monitoring and coverage pass, run
+the same command with `confirm` instead of `screen` for three alternating
+pairs. Keep prior partial data separate. Ctrl+C cancels. The harness launches
+only its own fixture. No inference or production mode changes.
+
+## Controlled Bistro qualification
 
 From the repository root, keep the UI idle, the primary display at 1920×1080
 60 Hz, and recording and Skydive off. Selecting a profile declares the prepared

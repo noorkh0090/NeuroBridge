@@ -15,7 +15,13 @@ struct SourceTiming {
 };
 
 int wmain(int argc,wchar_t** argv) try {
+#ifdef NB_QUEUE73
+    require(argc==5,"source73 shader width rate queue");
+    UINT latency=std::stoul(argv[4]);
+    require(latency==0||latency==1||latency==3,"Bad latency");
+#else
     require(argc==4,"source60 shader width rate");
+#endif
     UINT w=std::stoul(argv[2]), h=w*9/16, hz=std::stoul(argv[3]);
 #ifdef NB_SOURCE62
     const bool freeRun=hz==0;
@@ -58,8 +64,23 @@ int wmain(int argc,wchar_t** argv) try {
     sc.Width=w; sc.Height=h; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
     sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
     sc.BufferCount=3; sc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
+#ifdef NB_QUEUE73
+    if(latency) sc.Flags=DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
+#endif
     ComPtr<IDXGISwapChain1> swap;
     CHECK60(factory->CreateSwapChainForHwnd(dev.Get(),window,&sc,nullptr,nullptr,&swap));
+#ifdef NB_QUEUE73
+    winrt::handle opportunity;
+    if(latency){
+        ComPtr<IDXGISwapChain2> chain;
+        CHECK60(swap.As(&chain));
+        CHECK60(chain->SetMaximumFrameLatency(latency));
+        UINT actual=0;
+        CHECK60(chain->GetMaximumFrameLatency(&actual));
+        opportunity.attach(chain->GetFrameLatencyWaitableObject());
+        require(actual==latency&&bool(opportunity),"Unverified DXGI latency");
+    }
+#endif
     ComPtr<ID3D11Texture2D> back,tex[2];
     CHECK60(swap->GetBuffer(0,IID_PPV_ARGS(&back)));
     D3D11_TEXTURE2D_DESC td{};
@@ -92,14 +113,28 @@ int wmain(int argc,wchar_t** argv) try {
     auto tick=[](){ return qpc_seconds()*1000; };
     double origin=tick(), thermal=origin+1000;
     unsigned count=0, step=0;
+#ifdef NB_QUEUE73
+    bool draining=false;
+#endif
     while(!interrupted&&count<limit&&tick()<origin+11000){
         MSG msg{};
-        while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)) DispatchMessage(&msg);
+        while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)){
+#ifdef NB_QUEUE73
+            if(msg.message==WM_APP+73) draining=true;
+#endif
+            DispatchMessage(&msg);
+        }
         if(!IsWindow(window)) break;
         if(tick()>=thermal){
             require(sample(pdh).safe(),"Source emergency");
             thermal=tick()+1000;
         }
+#ifdef NB_QUEUE73
+        if(draining){
+            MsgWaitForMultipleObjectsEx(0,nullptr,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
+            continue;
+        }
+#endif
         auto due=freeRun?tick():origin+step*1000./hz;
         double left=due-tick();
         if(left>0){
@@ -110,6 +145,14 @@ int wmain(int argc,wchar_t** argv) try {
             require(MsgWaitForMultipleObjectsEx(1,&handle,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE)!=WAIT_FAILED,"Timer wait");
             continue;
         }
+#ifdef NB_QUEUE73
+        if(opportunity){
+            HANDLE handle=opportunity.get();
+            auto status=MsgWaitForMultipleObjectsEx(1,&handle,500,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
+            if(status==WAIT_OBJECT_0+1) continue;
+            require(status==WAIT_OBJECT_0,"Frame latency wait failed or timed out");
+        }
+#endif
         auto& row=rows[count];
         row.due=due; row.start=tick();
         step=std::max(step+1,UINT((row.start-origin)*hz/1000)+1);
