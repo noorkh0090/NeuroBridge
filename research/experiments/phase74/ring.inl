@@ -61,7 +61,7 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
     if(slot.done) throw std::runtime_error("Premature reuse");
     if(serial==1) ctx->Begin(disjoint74.Get());
     ctx->End(ticks74[index][0].Get());
-    marker.issue(ctx.Get(),source,serial,row);
+    if(cfg.policy!=86) marker.issue(ctx.Get(),source,serial,row);
     ctx->End(ticks74[index][1].Get());
     if(!captureOnly) ctx->CopySubresourceRegion(lane.writer.Get(),0,0,0,0,source,0,&region);
     ctx->End(ticks74[index][2].Get());

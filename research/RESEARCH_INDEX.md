@@ -1,5 +1,8 @@
 # NeuroBridge native runtime research
 
+[Phase 76 upstream pacing](PHASE76_UPSTREAM_PACING.md) separates pre-draw source
+control from external-only preview limits. See the [handoff](TEST_HANDOFF.md).
+
 [Phase 75 preview pacing](PHASE75_DISPLAY_PACING.md) compares measured OS display
 events against the same-session Phase 74 controls. See the [handoff](TEST_HANDOFF.md).
 

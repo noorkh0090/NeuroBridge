@@ -59,6 +59,8 @@ def trial(owner,b,check,duration,drain=None,warmup=400):
     dll=owner.dll
     mode=b["mode"]
     args=[launch.BUILD/"Release/source73.exe",SHADER,"1920" if mode=="native1080" else "1280","0",str(b["queue"])]
+    if "source_mhz" in b:
+        args.append(str(b["source_mhz"]))
     with subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as p:
         owner.process=p
         hwnd=None

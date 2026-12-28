@@ -98,7 +98,7 @@ def trial74(stage,owner,b,check,drain=None,warmup=400,duration=1400):
         b["detail"] = [list(x) for x in detail[:len(b["rows"])]]
         if mode in ("sharp","dispatch","ring") and detail[0][5]!=1:
             raise ValueError("Missing Sharp verification")
-        if b["lost"] or any(not r[2] for r in b["rows"] if r[8] in (1,2,5)):
+        if b["lost"] or (b["policy"]!=86 and any(not r[2] for r in b["rows"] if r[8] in (1,2,5))):
             raise ValueError("Missing marker")
 
 

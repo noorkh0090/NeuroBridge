@@ -3,12 +3,19 @@
 #include "window_capture.cpp"
 #undef wmain
 #include <d3dcompiler.h>
+#ifdef NB_QUEUE73
+#include <d3d11_4.h>
+#endif
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 #define CHECK60(op) winrt::check_hresult(op)
 
 struct SourceTiming {
     double due,start,submit,returned,gpu=-1;
+#ifdef NB_QUEUE73
+    double scheduled=0, sampled=0;
+    UINT64 completed=0;
+#endif
     UINT present=0;
     DXGI_FRAME_STATISTICS stats{};
     HRESULT status=E_FAIL;
@@ -16,7 +23,10 @@ struct SourceTiming {
 
 int wmain(int argc,wchar_t** argv) try {
 #ifdef NB_QUEUE73
-    require(argc==5,"source73 shader width rate queue");
+    require(argc==5||argc==6,"source73 shader width rate queue [pace_millihz]");
+    const bool probe76=argc==6;
+    const UINT pace=probe76?std::stoul(argv[5]):0;
+    require(!pace||(pace>=10000&&pace<=120000),"Invalid pacing rate");
     UINT latency=std::stoul(argv[4]);
     require(latency==0||latency==1||latency==3,"Bad latency");
 #else
@@ -115,6 +125,16 @@ int wmain(int argc,wchar_t** argv) try {
     unsigned count=0, step=0;
 #ifdef NB_QUEUE73
     bool draining=false;
+    double beforeWait=0;
+    ComPtr<ID3D11Fence> completion;
+    ComPtr<ID3D11DeviceContext4> producer;
+    if(probe76){
+        require(!latency&&freeRun,"Use the original free-running swap chain");
+        ComPtr<ID3D11Device5> device;
+        CHECK60(dev.As(&device));
+        CHECK60(ctx.As(&producer));
+        CHECK60(device->CreateFence(0,D3D11_FENCE_FLAG_NONE,IID_PPV_ARGS(&completion)));
+    }
 #endif
     while(!interrupted&&count<limit&&tick()<origin+11000){
         MSG msg{};
@@ -136,6 +156,12 @@ int wmain(int argc,wchar_t** argv) try {
         }
 #endif
         auto due=freeRun?tick():origin+step*1000./hz;
+#ifdef NB_QUEUE73
+        if(probe76){
+            if(!beforeWait) beforeWait=tick();
+            due=pace?origin+step*1e6/pace:beforeWait;
+        }
+#endif
         double left=due-tick();
         if(left>0){
             LARGE_INTEGER t{};
@@ -156,6 +182,15 @@ int wmain(int argc,wchar_t** argv) try {
         auto& row=rows[count];
         row.due=due; row.start=tick();
         step=std::max(step+1,UINT((row.start-origin)*hz/1000)+1);
+#ifdef NB_QUEUE73
+        if(probe76){
+            row.scheduled=due;
+            row.due=beforeWait;
+            beforeWait=0;
+            if(pace) step=std::max(UINT(std::llround((due-origin)*pace/1e6))+1,
+                                  UINT((row.start-origin)*pace/1e6)+1);
+        }
+#endif
         auto& q=stamps[count].q;
         ctx->Begin(q[0].Get());
         ctx->End(q[1].Get());
@@ -179,9 +214,19 @@ int wmain(int argc,wchar_t** argv) try {
         ctx->CopyResource(back.Get(),tex[1].Get());
         ctx->End(q[2].Get());
         ctx->End(q[0].Get());
+#ifdef NB_QUEUE73
+        if(probe76) CHECK60(producer->Signal(completion.Get(),count+1));
+#endif
         row.submit=tick();
         require(swap->Present(0,0)==S_OK,"Source Present failed");
         row.returned=tick();
+#ifdef NB_QUEUE73
+        if(probe76){
+            row.completed=completion->GetCompletedValue();
+            row.sampled=tick();
+            require(row.completed<=count+1,"Source fence invalid");
+        }
+#endif
         CHECK60(swap->GetLastPresentCount(&row.present));
         row.status=swap->GetFrameStatistics(&row.stats);
         if(++count==1) std::cout<<uintptr_t(window)<<std::endl;
@@ -208,7 +253,11 @@ int wmain(int argc,wchar_t** argv) try {
         if(!clock.Disjoint&&clock.Frequency&&b>=a) r.gpu=(b-a)*1000./clock.Frequency;
         std::cout<<r.due<<" "<<r.start<<" "<<r.submit<<" "<<r.returned<<" "<<r.gpu
                  <<" "<<r.present<<" "<<r.status<<" "<<r.stats.PresentCount<<" "
-                 <<r.stats.PresentRefreshCount<<" "<<r.stats.SyncQPCTime.QuadPart<<"\n";
+                 <<r.stats.PresentRefreshCount<<" "<<r.stats.SyncQPCTime.QuadPart;
+#ifdef NB_QUEUE73
+        if(probe76) std::cout<<" "<<r.scheduled<<" "<<r.completed<<" "<<r.sampled;
+#endif
+        std::cout<<"\n";
     }
     return interrupted?130:0;
 } catch(const std::exception& ex){std::cerr<<ex.what()<<"\n";return 1;}

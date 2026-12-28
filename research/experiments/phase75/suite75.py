@@ -27,7 +27,7 @@ def schedule(stage):
 
 
 def drain(pm,b,check):
-    events = b["events"] = [[],[]]
+    events = b["events"] = [[] for _ in pm.pids]
     batches = b["batches"] = []
     end = b["bounds"][1]
     for i in range(13):

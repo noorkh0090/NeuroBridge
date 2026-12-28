@@ -161,12 +161,13 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
 
     ComPtr<ID3D11Fence> fence;
 #ifdef NB_QUEUE73
+    const bool external76=cfg.policy>=10000&&cfg.policy<=120000;
     const bool waitable=cfg.policy>=80&&cfg.policy<=84;
     const bool paced=waitable&&cfg.policy!=82;
     const UINT latency=cfg.policy==81||cfg.policy==84?2:1;
-    const bool probe=cfg.policy>=74, ring=cfg.policy==78||waitable||cfg.policy==85, passthrough=cfg.policy==77;
+    const bool probe=cfg.policy>=74, ring=cfg.policy==78||waitable||cfg.policy==85||cfg.policy==86||external76, passthrough=cfg.policy==77;
     const bool copyOnly=cfg.policy==74, offscreen=cfg.policy==75;
-    if(probe && (!detail || cfg.neural || depth!=(ring?2:1) || cfg.policy>85))
+    if(probe && (!detail || cfg.neural || depth!=(ring?2:1) || (cfg.policy>86&&!external76)))
         throw std::runtime_error("Invalid isolation mode");
     ComPtr<ID3D12Fence> dependency;
     if(ring){
@@ -196,6 +197,13 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     Resource back[3];
 #ifdef NB_QUEUE73
     winrt::handle capacity;
+    winrt::handle timer76;
+    double next76=0;
+    if(external76){
+        timer76.attach(CreateWaitableTimerExW(nullptr,nullptr,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                              TIMER_MODIFY_STATE|SYNCHRONIZE));
+        if(!timer76) throw std::runtime_error("Preview timer unavailable");
+    }
     bool credit=false;
     double waiting=0;
     memset(waits75,0,sizeof waits75);
@@ -230,7 +238,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     }
     int poolDepth=4;
 #ifdef NB_QUEUE73
-    if(cfg.policy>=83) poolDepth=2;
+    if(cfg.policy>=83&&cfg.policy<=85) poolDepth=2;
 #endif
     auto pool=cap::Direct3D11CaptureFramePool::CreateFreeThreaded(projected,dx58::DirectXPixelFormat::B8G8R8A8UIntNormalized,poolDepth,sz);
     auto session=pool.CreateCaptureSession(item);
@@ -325,6 +333,19 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         if(ring) retire74(serial%2);
         // Reserve one preview opportunity before taking a WGC lease. Keep it
         // across empty inboxes, window messages and obsolete frame discards.
+        if(external76&&next76>0){
+            double before=now(),left=next76-before;
+            if(left>0){
+                LARGE_INTEGER delay{};
+                delay.QuadPart=-std::max(1LL,std::llround(left*10000));
+                auto h=timer76.get();
+                if(!SetWaitableTimer(h,&delay,0,nullptr,nullptr,FALSE)||
+                   MsgWaitForMultipleObjectsEx(1,&h,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE)==WAIT_FAILED)
+                    throw std::runtime_error("Preview timer wait failed");
+                waiting+=now()-before;
+                continue;
+            }
+        }
         if(paced&&!credit){
             auto h=capacity.get();
             double before=now();
@@ -390,6 +411,14 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
                 waits75[count-1]=waiting;
                 waiting=0;
                 credit=false;
+            }
+            if(external76){
+                const double period=1e6/cfg.policy;
+                const double admitted=now();
+                if(!next76) next76=admitted;
+                next76+=period*(1+std::floor((admitted-next76)/period));
+                waits75[count-1]=waiting;
+                waiting=0;
             }
             submit74(f,surface.Get(),r,count-1);
             continue;

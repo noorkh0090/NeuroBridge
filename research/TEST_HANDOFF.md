@@ -1,3 +1,30 @@
+# Phase 76 source queue handoff
+
+[Results and limits](PHASE76_UPSTREAM_PACING.md). Research only, no inference.
+Use the owned renderer, primary 1080p60, idle desktop, existing PresentMon SDK
+and service. No recording or playback. Ctrl+C cancels. Assess the current
+watchdog each time. Stop on error or emergency and do not auto-retry.
+From repository root, run offline tests and then independent guarded stages.
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+$suite = 'research/experiments/phase76/suite76.py'
+& $py -B -m unittest discover -s research/experiments/phase76
+& $py -B $suite calibrate
+$ref = 'results/phase76_20261228T093020.546666Z'
+& $py -B $suite screen --archive $ref
+& $py -B $suite confirm --archive $ref --pct 97
+```
+
+The example reference reproduces the archived targets. For fresh calibration
+set $ref to the completed calibrate output folder before the screen. Review
+the screen before choosing the most useful percentage for confirmation.
+The optional baseline stage adds the unmarked diagnostic and remains unverified
+after the guard fix. Do not substitute an incomplete run. For offline reanalysis
+use analyze --archive on a copy of a result directory. It writes comparison.json.
+Check per-metric sample counts, exact replay, unique markers, source and preview
+join coverage, paired deltas and source rate loss together.
+
 # Phase 75 display pacing handoff
 
 [Decision and evidence](PHASE75_DISPLAY_PACING.md). Owned 720p source, primary
