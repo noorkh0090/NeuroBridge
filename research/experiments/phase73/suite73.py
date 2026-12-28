@@ -54,7 +54,7 @@ class Owner:
             p.terminate()
 
 
-def trial(owner,b,check,duration):
+def trial(owner,b,check,duration,drain=None,warmup=400):
     check()
     dll=owner.dll
     mode=b["mode"]
@@ -72,9 +72,9 @@ def trial(owner,b,check,duration):
                     if mode in ("play","sharp","pass","ring"):
                         pm.track(os.getpid())
                 def observe(thread):
-                    start=dll.clock56()+400+b["phase_ms"]
+                    start=dll.clock56()+warmup+b["phase_ms"]
                     b["bounds"]=[start,start+duration]
-                    wait=(duration+800+b["phase_ms"])/1000
+                    wait=(duration+warmup+400+b["phase_ms"])/1000
                     if thread:
                         thread.join(wait)
                         if not thread.is_alive():
@@ -94,7 +94,9 @@ def trial(owner,b,check,duration):
                     raise RuntimeError("Source drain failed")
                 time.sleep(1.6)
                 check()
-                if pm:
+                if pm and drain:
+                    drain(pm,b,check)
+                elif pm:
                     b["events"]=[pm.read(pid) for pid in pm.pids]
         finally:
             try:

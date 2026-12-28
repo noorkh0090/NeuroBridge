@@ -1,3 +1,27 @@
+# Phase 75 display pacing handoff
+
+[Decision and evidence](PHASE75_DISPLAY_PACING.md). Owned 720p source, primary
+1080p60, idle desktop, no recording or video. Use the existing shared PresentMon
+service and SDK. Keep prior archives. Run separate guarded stages in order,
+inspect coverage before ranking, stop on emergency or execution error and
+never auto-retry. Ctrl+C cancels. Each group includes its own cooldown.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s research/experiments/phase75
+.\.venv\Scripts\python.exe -B research/experiments/phase75/suite75.py observer
+.\.venv\Scripts\python.exe -B research/experiments/phase75/suite75.py screen
+.\.venv\Scripts\python.exe -B research/experiments/phase75/suite75.py pairs
+```
+
+Use poolB instead of pairs for the selected B comparison of WGC depths 4
+and 2. No sweep of the rejected preview policies. For offline analysis on a copy of an
+archive, use analyze followed by the directory containing raw.json.gz.
+This rewrites comparison.json there. The arm field identifies the preview
+policy. mode identifies the underlying Phase 74 path. Check batches, all
+matched denominators, markers, aggregate sample counts and paired_delta
+before interpreting improvements. Each delta contrasts the named arm with
+B, or the depth-4 control for pool experiments.
+
 # Phase 74 Sharp isolation handoff
 
 [Findings and limitations](PHASE74_BACKPRESSURE.md). Use an idle primary 1080p60

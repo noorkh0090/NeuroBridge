@@ -86,10 +86,30 @@ def write(root, data):
     (root/"comparison.json").write_text(json.dumps(report, indent=1, allow_nan=False)+"\n")
 
 
+def trial74(stage,owner,b,check,drain=None,warmup=400,duration=1400):
+    mode = b["mode"]
+    if stage != "check" and mode in POLICY:
+        b.update(policy=POLICY[mode], depth=2 if mode=="ring" else 1)
+    base.trial(owner, b, check, duration, drain, warmup)
+    if "policy" in b:
+        detail = ((ct.c_double*10)*512)()
+        owner.dll.read74.restype = None
+        owner.dll.read74(detail)
+        b["detail"] = [list(x) for x in detail[:len(b["rows"])]]
+        if mode in ("sharp","dispatch","ring") and detail[0][5]!=1:
+            raise ValueError("Missing Sharp verification")
+        if b["lost"] or any(not r[2] for r in b["rows"] if r[8] in (1,2,5)):
+            raise ValueError("Missing marker")
+
+
 def main(stage):
-    groups = list(schedule(stage))
+    campaign(stage, list(schedule(stage)), trial74, write, 74)
+
+
+def campaign(stage, groups, run_block, report, phase):
+
     owner = base.Owner(base.build())
-    root = base.ROOT / datetime.now(UTC).strftime("results/phase74_%Y%m%dT%H%M%S.%fZ")
+    root = base.ROOT / datetime.now(UTC).strftime(f"results/phase{phase}_%Y%m%dT%H%M%S.%fZ")
     root.mkdir()
     print(root.name, flush=True)
     data = dict(stage=stage, qpc_hz=base.FREQ.value, fields=list(base.FIELDS),
@@ -105,18 +125,7 @@ def main(stage):
                 for mode, on in order:
                     b = dict(queue=0, mode=mode, observer=on, phase_ms=(7*i)%16)
                     case["blocks"].append(b)
-                    if stage != "check" and mode in POLICY:
-                        b.update(policy=POLICY[mode], depth=2 if mode=="ring" else 1)
-                    base.trial(owner, b, check, 1400)
-                    if "policy" in b:
-                        detail = ((ct.c_double*10)*512)()
-                        owner.dll.read74.restype = None
-                        owner.dll.read74(detail)
-                        b["detail"] = [list(x) for x in detail[:len(b["rows"])]]
-                        if mode in ("sharp","dispatch","ring") and detail[0][5]!=1:
-                            raise ValueError("Missing Sharp verification")
-                        if b["lost"] or any(not r[2] for r in b["rows"] if r[8] in (1,2,5)):
-                            raise ValueError("Missing marker")
+                    run_block(stage,owner,b,check)
             case["complete"] = True
             print("Complete group", i, flush=True)
         data["complete"] = True
@@ -126,7 +135,7 @@ def main(stage):
     finally:
         with gzip.open(root/"raw.json.gz", "wt") as f:
             json.dump(data, f, allow_nan=False)
-        write(root, data)
+        report(root, data)
 
 
 if __name__ == "__main__":

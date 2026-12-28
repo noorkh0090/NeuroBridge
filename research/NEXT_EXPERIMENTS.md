@@ -1,5 +1,8 @@
 # Decisive experiments after Phase 64
 
+[Phase 75 preview pacing](PHASE75_DISPLAY_PACING.md) compares measured OS display
+events against the same-session Phase 74 controls. See the [handoff](TEST_HANDOFF.md).
+
 [Phase 74 Sharp isolation](PHASE74_BACKPRESSURE.md) supersedes the queue screen for
 external scheduling decisions. Keep current-frame depth offload paused.
 

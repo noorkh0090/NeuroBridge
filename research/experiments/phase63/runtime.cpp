@@ -8,6 +8,8 @@ void close63();
 
 #ifdef NB_QUEUE73
 // Read only after start63 joins its worker. One session at a time.
+static double waits75[512];
+API void read75(double* dst){ memcpy(dst,waits75,sizeof waits75); }
 static double metrics74[512][10];
 API void read74(double* dst){ memcpy(dst,metrics74,sizeof metrics74); }
 #endif
@@ -159,9 +161,12 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
 
     ComPtr<ID3D11Fence> fence;
 #ifdef NB_QUEUE73
-    const bool probe=cfg.policy>=74, ring=cfg.policy==78, passthrough=cfg.policy==77;
+    const bool waitable=cfg.policy>=80&&cfg.policy<=84;
+    const bool paced=waitable&&cfg.policy!=82;
+    const UINT latency=cfg.policy==81||cfg.policy==84?2:1;
+    const bool probe=cfg.policy>=74, ring=cfg.policy==78||waitable||cfg.policy==85, passthrough=cfg.policy==77;
     const bool copyOnly=cfg.policy==74, offscreen=cfg.policy==75;
-    if(probe && (!detail || cfg.neural || depth!=(ring?2:1) || cfg.policy>79))
+    if(probe && (!detail || cfg.neural || depth!=(ring?2:1) || cfg.policy>85))
         throw std::runtime_error("Invalid isolation mode");
     ComPtr<ID3D12Fence> dependency;
     if(ring){
@@ -190,11 +195,25 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     ComPtr<IDXGISwapChain3> swap;
     Resource back[3];
 #ifdef NB_QUEUE73
+    winrt::handle capacity;
+    bool credit=false;
+    double waiting=0;
+    memset(waits75,0,sizeof waits75);
+    if(waitable) sc.Flags|=DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
     if(passthrough){ sc.Width=cfg.w; sc.Height=cfg.h; sc.Format=fmt; }
 #endif
     if(!noWindow){
         HR(dxgi->CreateSwapChainForHwnd(g.queue.Get(),output,&sc,nullptr,nullptr,&chain));
         HR(chain.As(&swap));
+#ifdef NB_QUEUE73
+        if(waitable){
+            UINT actual=0;
+            HR(swap->SetMaximumFrameLatency(latency));
+            HR(swap->GetMaximumFrameLatency(&actual));
+            capacity.attach(swap->GetFrameLatencyWaitableObject());
+            if(!capacity||actual!=latency) throw std::runtime_error("Unsupported preview latency");
+        }
+#endif
         for(int i=0;i<3;i++) HR(swap->GetBuffer(i,IID_PPV_ARGS(&back[i])));
     }
     for(int i=0;cfg.neural&&i<depth;i++){
@@ -209,7 +228,11 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             SetEvent(box->wake.get());
         });
     }
-    auto pool=cap::Direct3D11CaptureFramePool::CreateFreeThreaded(projected,dx58::DirectXPixelFormat::B8G8R8A8UIntNormalized,4,sz);
+    int poolDepth=4;
+#ifdef NB_QUEUE73
+    if(cfg.policy>=83) poolDepth=2;
+#endif
+    auto pool=cap::Direct3D11CaptureFramePool::CreateFreeThreaded(projected,dx58::DirectXPixelFormat::B8G8R8A8UIntNormalized,poolDepth,sz);
     auto session=pool.CreateCaptureSession(item);
     if(auto interval=session.try_as<cap::IGraphicsCaptureSession5>())
         interval.MinUpdateInterval(std::chrono::milliseconds(4));
@@ -300,6 +323,17 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         }
 #ifdef NB_QUEUE73
         if(ring) retire74(serial%2);
+        // Reserve one preview opportunity before taking a WGC lease. Keep it
+        // across empty inboxes, window messages and obsolete frame discards.
+        if(paced&&!credit){
+            auto h=capacity.get();
+            double before=now();
+            auto status=MsgWaitForMultipleObjectsEx(1,&h,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
+            waiting+=now()-before;
+            if(status==WAIT_FAILED||waiting>3000) throw std::runtime_error("Preview capacity timeout");
+            if(status!=WAIT_OBJECT_0) continue;
+            credit=true;
+        }
 #endif
         Arrival a;
         int queued=0;
@@ -351,6 +385,12 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         ++serial;
 #ifdef NB_QUEUE73
         if(probe){
+            if(paced){
+                if(!credit) throw std::runtime_error("Missing preview credit");
+                waits75[count-1]=waiting;
+                waiting=0;
+                credit=false;
+            }
             submit74(f,surface.Get(),r,count-1);
             continue;
         }
