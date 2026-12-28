@@ -1,4 +1,20 @@
-# Phase 76 source queue handoff
+# Phase 77 handoff for manual testing
+
+[Evidence and controls](PHASE77_END_TO_END.md) · [Manual trial](PHASE77_END_TO_END.md#manual-trial)
+
+Run `.\nb.cmd gaming` in an interactive desktop. Start with Native and then Sharp
+on the same 720p route. T selects ten seconds. Check focus, controls, HUD and
+stutter. Keep 25 s between trials. Stop on an error or emergency. No automatic retries.
+Sharp passed a two-second fixture launch. Stretch did not acquire focus in its
+launcher check. Neither game is qualified. Leave inference off. Preserve native
+1080p as the quality reference. A capped run requires a user-selectable game limiter.
+The 41.952 Hz owned-source result is not a universal game cap.
+
+Review `results/phase77_20261228T164544.095066Z/comparison.json` first. Compare
+`paired` within each source_mhz group. Older DXGI samples are incomplete.
+Process event counts in gaming mode have no frame marker or display-latency claim.
+
+## Phase 76 source queue handoff
 
 [Results and limits](PHASE76_UPSTREAM_PACING.md). Research only, no inference.
 Use the owned renderer, primary 1080p60, idle desktop, existing PresentMon SDK

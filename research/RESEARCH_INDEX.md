@@ -1,5 +1,9 @@
 # NeuroBridge native runtime research
 
+[Phase 77 end-to-end qualification](PHASE77_END_TO_END.md) compares native and
+external display events, tests pacing under changing load and prepares manual
+game trials. [Latency boundaries](LATENCY_BOUNDARIES.md) defines comparable endpoints.
+
 [Phase 76 upstream pacing](PHASE76_UPSTREAM_PACING.md) separates pre-draw source
 control from external-only preview limits. See the [handoff](TEST_HANDOFF.md).
 

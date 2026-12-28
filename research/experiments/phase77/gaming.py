@@ -23,6 +23,40 @@ user.GetForegroundWindow.restype=wt.HWND
 POLICY={"sharp":88,"pass":89}
 
 
+class SourceEvents:
+    """Bounded process observation. Only count events in the focused QPC window."""
+    def __init__(self):
+        self.first=None
+        self.last=None
+        self.chain=None
+        self.ambiguous=False
+        self.count=0
+        self.positive=0
+
+    def add(self,events,hz,start,end):
+        for event in events:
+            t=event[1]/hz
+            if self.last is not None and t<=self.last:
+                self.ambiguous=True
+            if self.first is None:
+                self.first=t
+            self.last=t
+            if start<=t<end:
+                if self.chain is not None and self.chain!=event[0]:
+                    self.ambiguous=True
+                self.chain=event[0]
+                self.count+=1
+                self.positive+=int(event[5] is not None and event[5]>0)
+
+    def summary(self,start,end):
+        bracketed=bool(self.count and self.first<=start and self.last>=end)
+        return dict(source_present_events=self.count or None,
+                    positive_source_events=self.positive if self.count else None,
+                    bracketed=bracketed,ambiguous=self.ambiguous,
+                    observed_process_presents_s=self.count/(end-start)
+                    if bracketed and not self.ambiguous else None)
+
+
 def choose(rows,answer):
     if not answer.isascii() or not answer.isdecimal() or not 1<=int(answer)<=len(rows):
         raise ValueError("Enter a listed window number.")
@@ -70,15 +104,16 @@ def run(row,mode,seconds=0,stats=False,dll=None):
                 pm=session
             except (OSError,RuntimeError,ValueError,IndexError) as ex:
                 print("PresentMon unavailable:",ex)
-        def count_events(start,stop):
+        events=SourceEvents()
+        qpc_start=None
+        def sample_events():
             nonlocal pm
             try:
-                # Process-wide observations only. Late events can still be missing.
-                return sum(start<=event[1]/runtime.FREQ.value<stop for event in pm.read(pid))
+                events.add(pm.read(pid),runtime.FREQ.value,qpc_start,
+                           qpc_start+seconds if timed else float("inf"))
             except (OSError,RuntimeError) as ex:
                 print("Source events unavailable:",ex)
                 pm=None
-                return 0
         if native:
             if not user.RegisterHotKey(None,77,0x4003,0x79):
                 raise RuntimeError("Ctrl+Alt+F10 is in use.")
@@ -87,6 +122,7 @@ def run(row,mode,seconds=0,stats=False,dll=None):
         user.SetForegroundWindow(wt.HWND(hwnd))
 
         def observe(thread):
+            nonlocal qpc_start
             if not native:
                 g=(ct.c_int*6)()
                 dll.geometry77.restype=None
@@ -98,7 +134,6 @@ def run(row,mode,seconds=0,stats=False,dll=None):
             begin=None
             previous=0
             counter=(ct.c_double*2)()
-            seen=0
             samples=[]
             msg=wt.MSG()
             while not thread or thread.is_alive():
@@ -115,7 +150,9 @@ def run(row,mode,seconds=0,stats=False,dll=None):
                 if user.GetForegroundWindow()==hwnd:
                     if begin is None:
                         begin=now
-                        qpc_start=time.perf_counter()
+                        tick=ct.c_longlong()
+                        ct.windll.kernel32.QueryPerformanceCounter(ct.byref(tick))
+                        qpc_start=tick.value/runtime.FREQ.value
                 elif begin is not None:
                     break
                 elif now>deadline:
@@ -130,9 +167,9 @@ def run(row,mode,seconds=0,stats=False,dll=None):
                             samples.append({k:sample.get(k) for k in ("system_cpu_utilization_percent",
                                 "process_working_set_bytes","package_power_watts","thermal_zone_max_celsius")})
                         if pm:
-                            seen+=count_events(qpc_start,qpc_start+seconds if timed else float("inf"))
+                            sample_events()
                         if native and stats and elapsed>=1:
-                            print("Source Present events/s:",round(seen/elapsed,1) if seen and pm else "unavailable")
+                            print("Observed source events:",events.count if events.count and pm else "unavailable")
                         if not native and (stats or timed):
                             dll.state63(counter)
                             if stats and elapsed>=1:
@@ -146,7 +183,6 @@ def run(row,mode,seconds=0,stats=False,dll=None):
                     time.sleep(min(.15,max(.001,seconds-elapsed)) if timed else .25)
             result["elapsed_s"]=time.monotonic()-begin if begin is not None else None
             if timed:
-                result["source_present_events"]=(seen or None) if pm else None
                 result["samples"]=samples
             if not native and (stats or timed):
                 dll.state63(counter)
@@ -163,6 +199,22 @@ def run(row,mode,seconds=0,stats=False,dll=None):
             if "wgc" not in result:
                 raise RuntimeError("Preview closed during startup. Restore and reselect the window.")
         guard.check()
+        if timed and pm and qpc_start is not None:
+            end=qpc_start+seconds
+            # Drain after preview teardown, outside the timed window.
+            guard.read()
+            guard.check()
+            for i in range(10):
+                if not pm or not result["complete"] or (events.last is not None and events.last>=end):
+                    break
+                time.sleep(.2)
+                guard.check()
+                if i%5==4:
+                    guard.read()
+                    guard.check()
+                sample_events()
+            if pm:
+                result.update(events.summary(qpc_start,end))
     return result
 
 
@@ -191,6 +243,8 @@ def main():
                 path.parent.mkdir(exist_ok=True)
                 path.write_text(json.dumps(result,indent=2,allow_nan=False))
                 print(path.name,"complete" if result["complete"] else "interrupted")
+                rate=result.get("observed_process_presents_s")
+                print("Observed process Present calls/s:",round(rate,2) if rate else "unavailable")
             print("Session ended. Source events:",result["source_present_events"] or "unavailable",
                   "| preview submissions:",result.get("submissions","unavailable"))
             return

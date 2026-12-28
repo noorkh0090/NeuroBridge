@@ -1,5 +1,9 @@
 # NeuroBridge
 
+**Manual GPU trial** — run `.\nb.cmd gaming` from the repository root. Select a
+window, then 1 Native, 2 DXGI stretch or 3 GPU Sharp. Use T for ten seconds or
+Enter for continuous play. Exit with Ctrl+Alt+F10. [Phase 77 results and trial guide](research/PHASE77_END_TO_END.md).
+
 **Windows launcher** — run `nb` in the activated project environment or
 `.\nb.cmd` from the repository root. Start with `nb check` and `nb list`.
 See [setup and shortcuts](docs/USAGE.md#terminal-launcher) and the

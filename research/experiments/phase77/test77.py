@@ -1,6 +1,7 @@
 """Offline trace checks and launcher contracts. No live windows or devices."""
 import gzip
 import json
+import threading
 import unittest
 from unittest.mock import Mock, patch
 
@@ -74,6 +75,44 @@ class Qualification(unittest.TestCase):
 
 
 class Launcher(unittest.TestCase):
+    def test_cancel_joins_preview_before_return(self):
+        ready,stop,closed=threading.Event(),threading.Event(),threading.Event()
+        dll=Mock()
+        def worker(*args):
+            ready.set()
+            stop.wait(2)
+            closed.set()
+        dll.start63.side_effect=worker
+        dll.state63.side_effect=lambda _: ready.is_set()
+        dll.stop63.side_effect=stop.set
+        with self.assertRaises(KeyboardInterrupt):
+            gaming.launch.session(dll,1,2,(1280,720),(1920,1080),"S","play",89,2,
+                                  Mock(side_effect=KeyboardInterrupt))
+        self.assertTrue(stop.is_set() and closed.is_set())
+
+    def test_delayed_events_and_ambiguous_chains(self):
+        events=gaming.SourceEvents()
+        def event(t,chain=1):
+            return [chain,t,0,0,0,10,0]
+        events.add([event(9),event(10),event(13)],10,1,2)
+        self.assertIsNone(events.summary(1,2)["observed_process_presents_s"])
+        events.add([event(19),event(20)],10,1,2)
+        self.assertEqual(events.summary(1,2)["observed_process_presents_s"],3)
+        events.add([event(18,2)],10,1,2)
+        self.assertTrue(events.summary(1,2)["ambiguous"])
+        self.assertIsNone(events.summary(1,2)["observed_process_presents_s"])
+
+    def test_confirmation_endpoints(self):
+        with gzip.open(history.ROOT/"results/phase77_20261228T164544.095066Z/raw.json.gz") as f:
+            data=json.load(f)
+        r=suite.analyze(data)
+        self.assertEqual(len(r["paired"]),4)
+        self.assertEqual(sum(b["metrics"]["endpoint_expected"] for b in r["blocks"]),1144)
+        data["rounds"][0]["blocks"][1]["visible"][-1]=False
+        data["rounds"][1]["blocks"][1]["events"][1]=[]
+        partial=suite.analyze(data)
+        self.assertEqual([b["round"] for b in partial["paired"]],[2,3])
+
     def test_selection(self):
         rows=[(1,2,"same",(1280,720)),(3,4,"same",(1280,720))]
         self.assertEqual(gaming.choose(rows,"2"),rows[1])
