@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="28" viewBox="0 0 372 28">
+  <rect width="372" height="28" fill="#0e1428" rx="5"/>
+  <g font-family="monospace" font-weight="bold" font-size="14" text-anchor="middle">
+    <text x="57" y="19" fill="#36E6FF">WINDOWS 11</text>
+    <text x="177" y="19" fill="#D0B4FF">OPENVINO</text>
+    <text x="304" y="19" fill="#FFBC59">DIRECT3D 11</text>
+  </g>
+  <path d="M115 6v16 M237 6v16" stroke="#535775"/>
+</svg>

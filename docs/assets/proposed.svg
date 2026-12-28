@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 314" width="960" height="314" role="img" aria-labelledby="title">
+  <title id="title">PROPOSED  /  OPTIONAL GUIDANCE</title>
+  <style>
+    text { font: bold 18px 'Consolas', monospace; fill: #daeaff }
+    .label { letter-spacing: 1px; fill: #FFBC59 }
+    .node { font: bold 25px 'Segoe UI', sans-serif; fill: #f1f8ff }
+    .note { font: 20px 'Segoe UI', sans-serif; fill: #bed0e9 }
+  </style>
+  <rect width="100%" height="100%" rx="10" fill="#080B16"/>
+  <path d="M24 18h6v18h-6z M35 18h6v18h-6z M46 18h6v18h-6z" fill="#BD97FF"/>
+  <text class="label" x="68" y="34">PROPOSED  /  OPTIONAL GUIDANCE</text>
+  <path d="M535 28h210l10-10h181 M700 36h50l10-10h176" fill="none" stroke="#36365f" stroke-width="2"/>
+  <path d="M270 117h85m250 0h85" stroke="#36E6FF" stroke-width="3"/>
+  <path d="M343 110l10 7-10 7 M675 110l10 7-10 7" fill="none" stroke="#36E6FF" stroke-width="3"/>
+  <g transform="translate(24 60)">
+    <path d="M0 10L10 0H240L250 10V104L240 114H10L0 104Z" fill="#0c1b30" stroke="#36E6FF" stroke-width="2"/>
+    <text x="125" y="29" text-anchor="middle" style="fill:#36E6FF">01   CAPTURE</text>
+    <text x="125" y="63" class="node" text-anchor="middle">GPU texture</text>
+    <text x="125" y="92" class="note" text-anchor="middle">Current frame</text>
+  </g>
+  <g transform="translate(355 60)">
+    <path d="M0 10L10 0H240L250 10V104L240 114H10L0 104Z" fill="#0c1b30" stroke="#36E6FF" stroke-width="2"/>
+    <text x="125" y="29" text-anchor="middle" style="fill:#36E6FF">02   GPU</text>
+    <text x="125" y="63" class="node" text-anchor="middle">Spatial filter</text>
+    <text x="125" y="92" class="note" text-anchor="middle">Always available</text>
+  </g>
+  <g transform="translate(686 60)">
+    <path d="M0 10L10 0H240L250 10V104L240 114H10L0 104Z" fill="#0c1b30" stroke="#36E6FF" stroke-width="2"/>
+    <text x="125" y="29" text-anchor="middle" style="fill:#36E6FF">03   OUTPUT</text>
+    <text x="125" y="63" class="node" text-anchor="middle">Choose filter</text>
+    <text x="125" y="92" class="note" text-anchor="middle">Same frame only</text>
+  </g>
+  <path d="M149 175v63l14 14h634l14-14v-62" stroke="#BD97FF" stroke-width="3" stroke-dasharray="7 5" fill="none"/>
+  <path d="M804 188l7-10 7 10" fill="none" stroke="#BD97FF" stroke-width="3"/>
+  <rect x="236" y="211" width="488" height="82" rx="8" fill="#1a1430" stroke="#BD97FF" stroke-width="2"/>
+  <text x="480" y="244" text-anchor="middle" style="fill:#BD97FF">NPU  /  OPTIONAL FILTER WEIGHTS</text>
+  <text x="480" y="273" text-anchor="middle" class="note">Discard late or mismatched guidance</text>
+</svg>
