@@ -75,13 +75,15 @@ def configuration(size,out,mode,level,policy=2,depth=1):
         raise ValueError("Unsupported input or model.")
     if mode!="S" and (size!=(1280,720) or out!=(1920,1080)):
         raise ValueError("NPU models require a 1280x720 client and 1920x1080 output.")
-    if level in ("play","monitor") and policy!=2:
+    if level in ("play","monitor") and policy!=2 and not (mode=="S" and depth==2 and policy in (88,89)):
         raise ValueError("Timing policies are research-only.")
     return (ct.c_int*9)(*size,*out,LEVELS.index(level),policy,depth,mode!="S",mode=="H")
 
 
-def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None):
+def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips=False):
     config=configuration(size,out,mode,level,policy,depth)
+    if flips and mode=="S":
+        config[8]=77
     shader,net=paths(mode)
     rows=np.zeros((512,10)) if level in ("async","blocking") else None
     summary=(ct.c_double*2)()

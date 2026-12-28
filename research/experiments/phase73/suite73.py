@@ -61,6 +61,8 @@ def trial(owner,b,check,duration,drain=None,warmup=400):
     args=[launch.BUILD/"Release/source73.exe",SHADER,"1920" if mode=="native1080" else "1280","0",str(b["queue"])]
     if "source_mhz" in b:
         args.append(str(b["source_mhz"]))
+    if b.get("flips"):
+        args.append(str(b.get("transition",0)))
     with subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as p:
         owner.process=p
         hwnd=None
@@ -77,7 +79,20 @@ def trial(owner,b,check,duration,drain=None,warmup=400):
                     start=dll.clock56()+warmup+b["phase_ms"]
                     b["bounds"]=[start,start+duration]
                     wait=(duration+warmup+400+b["phase_ms"])/1000
-                    if thread:
+                    if b.get("check_visible"):
+                        user=ct.windll.user32
+                        point=ct.c_longlong((300<<32)|500)
+                        b["visible"]=[]
+                        for delay in (warmup/1000, duration/2000, duration/2000, wait-(warmup+duration)/1000):
+                            time.sleep(delay)
+                            check()
+                            b["visible"].append(user.WindowFromPoint(point)==hwnd)
+                    elif thread:
+                        if b.get("transition"):
+                            thread.join((warmup+b["phase_ms"])/1000)
+                            if not ct.windll.user32.PostMessageW(ct.c_void_p(hwnd),0x8000+77,0,0):
+                                raise RuntimeError("Source transition unavailable")
+                            wait=(duration+400)/1000
                         thread.join(wait)
                         if not thread.is_alive():
                             raise RuntimeError("Early capture stop")
@@ -88,7 +103,7 @@ def trial(owner,b,check,duration,drain=None,warmup=400):
                     observe(None)
                 else:
                     out=launch.session(dll,hwnd,p.pid,(1280,720),(1920,1080),"S",
-                        "play" if mode=="play" else "async",b.get("policy", 73 if mode=="capture" else 2),b.get("depth", 1),observe)
+                        "play" if mode=="play" else "async",b.get("policy", 73 if mode=="capture" else 2),b.get("depth", 1),observe,flips=b.get("flips",False))
                     if out:
                         b.update(out)
                 # Leave both tracked processes alive for deferred ETW delivery.

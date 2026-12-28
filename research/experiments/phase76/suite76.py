@@ -58,7 +58,7 @@ def source_metrics(b,hz):
     src = {i:r for i,r in enumerate(b["source"],1) if a<=r[3]<z}
     last = 0
     for i,r in enumerate(b["source"],1):
-        if not (len(r)==13 and last<=r[11]<=i and r[11].is_integer()
+        if not (len(r)>=13 and last<=r[11]<=i and r[11].is_integer()
                 and r[10]<=r[1] and r[3]<=r[12]):
             raise ValueError("Invalid fence watermark or timestamps")
         last = r[11]

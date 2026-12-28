@@ -8,6 +8,10 @@ void close63();
 
 #ifdef NB_QUEUE73
 // Read only after start63 joins its worker. One session at a time.
+static int client77[6];
+API void geometry77(int* dst){ memcpy(dst,client77,sizeof client77); }
+static double flips77[512][6];
+API void read77(double* dst){ memcpy(dst,flips77,sizeof flips77); }
 static double waits75[512];
 API void read75(double* dst){ memcpy(dst,waits75,sizeof waits75); }
 static double metrics74[512][10];
@@ -102,8 +106,13 @@ std::atomic<unsigned long long> received63{0},submitted63{0};
 template<Level L>
 void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,double* summary){
     constexpr bool detail=L>=Async;
+#ifdef NB_QUEUE73
+    const bool gaming=cfg.policy==88||cfg.policy==89;
+#else
+    constexpr bool gaming=false;
+#endif
     if constexpr(!detail) {
-        if(trace||cfg.policy!=2) throw std::runtime_error("Unexpected gameplay instrumentation");
+        if(trace||(cfg.policy!=2&&!gaming)) throw std::runtime_error("Unexpected gameplay instrumentation");
     }
     const int depth=cfg.depth;
     if(depth<1||depth>2||cfg.w<1||cfg.h<1||cfg.ow>1920||cfg.oh>1080||
@@ -119,6 +128,12 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     HR(factory->CreateForWindow(hwnd,winrt::guid_of<cap::IGraphicsCaptureItem>(),winrt::put_abi(item)));
     auto sz=item.Size();
     auto region=crop63(hwnd,cfg.w,cfg.h,sz.Width,sz.Height);
+#ifdef NB_QUEUE73
+    if(gaming){
+        int size[]={sz.Width,sz.Height,int(region.left),int(region.top),cfg.w,cfg.h};
+        memcpy(client77,size,sizeof size);
+    }
+#endif
     ComPtr<IDXGIFactory4> dxgi;
     HR(CreateDXGIFactory1(IID_PPV_ARGS(&dxgi)));
     ComPtr<IDXGIAdapter> adapter;
@@ -165,9 +180,9 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     const bool waitable=cfg.policy>=80&&cfg.policy<=84;
     const bool paced=waitable&&cfg.policy!=82;
     const UINT latency=cfg.policy==81||cfg.policy==84?2:1;
-    const bool probe=cfg.policy>=74, ring=cfg.policy==78||waitable||cfg.policy==85||cfg.policy==86||external76, passthrough=cfg.policy==77;
+    const bool probe=cfg.policy>=74, ring=gaming||cfg.policy==78||waitable||cfg.policy==85||cfg.policy==86||cfg.policy==87||external76, passthrough=cfg.policy==89||cfg.policy==77||cfg.policy==87;
     const bool copyOnly=cfg.policy==74, offscreen=cfg.policy==75;
-    if(probe && (!detail || cfg.neural || depth!=(ring?2:1) || (cfg.policy>86&&!external76)))
+    if(probe && (gaming==detail || cfg.neural || depth!=(ring?2:1) || (cfg.policy>89&&!external76)))
         throw std::runtime_error("Invalid isolation mode");
     ComPtr<ID3D12Fence> dependency;
     if(ring){
@@ -206,6 +221,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     }
     bool credit=false;
     double waiting=0;
+    memset(flips77,0,sizeof flips77);
     memset(waits75,0,sizeof waits75);
     if(waitable) sc.Flags|=DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT;
     if(passthrough){ sc.Width=cfg.w; sc.Height=cfg.h; sc.Format=fmt; }
@@ -290,8 +306,11 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
 #ifdef NB_QUEUE73
 #include "../phase74/ring.inl"
 #endif
+    bool focused=false;
+    const auto focusDeadline=GetTickCount64()+12000;
     if(!RegisterHotKey(nullptr,63,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F10))
         throw std::runtime_error("Ctrl+Alt+F10 already registered");
+    if(gaming) ShowWindow(output,SW_HIDE);
     if constexpr(!detail) SetForegroundWindow(hwnd);
     session.StartCapture();
     started63=true;
@@ -315,6 +334,15 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         if(tick>=safetyDue){
             if(!safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
             safetyDue=tick+1000;
+        }
+        if(gaming){
+            if(GetForegroundWindow()!=hwnd){
+                if(focused){ShowWindow(output,SW_HIDE);break;} // No preview over another application.
+                if(tick>focusDeadline) throw std::runtime_error("Focus the source window within 12 seconds");
+            }else if(!focused){
+                focused=true;
+                ShowWindow(output,SW_SHOWNOACTIVATE);
+            }
         }
         if(active){
             auto& lane=lanes[first];
@@ -374,7 +402,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             continue;
         }
         if constexpr(L!=Play) ++received63;
-        bool skip=queued>1;
+        bool skip=queued>1||(gaming&&!focused);
         double* r=nullptr;
         if constexpr(detail){
             if(count>=512) throw std::runtime_error("Trace capacity");
@@ -420,7 +448,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
                 waits75[count-1]=waiting;
                 waiting=0;
             }
-            submit74(f,surface.Get(),r,count-1);
+            submit74(f,surface.Get(),r,gaming?0:count-1);
             continue;
         }
 #endif
@@ -463,7 +491,8 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
 #endif
     token.revoke();
 #ifdef NB_QUEUE73
-    if(probe) finish74();
+    if(gaming){retire74(0);retire74(1);}
+    else if(probe) finish74();
 #endif
     session.Close();
     pool.Close();

@@ -12,19 +12,23 @@ Flight74 slots74[2];
 Resource sink74;
 ComPtr<ID3D11Query> disjoint74, ticks74[512][3];
 if(probe){
-    memset(metrics74,0,sizeof metrics74);
-    for(auto& m:metrics74) m[6]=m[7]=m[8]=m[9]=-1;
-    D3D11_QUERY_DESC q{D3D11_QUERY_TIMESTAMP_DISJOINT,0};
-    HR(dev->CreateQuery(&q,&disjoint74));
-    q.Query=D3D11_QUERY_TIMESTAMP;
-    for(auto& frame:ticks74) for(auto& t:frame) HR(dev->CreateQuery(&q,&t));
+    if(!gaming){
+        memset(metrics74,0,sizeof metrics74);
+        for(auto& m:metrics74) m[6]=m[7]=m[8]=m[9]=-1;
+        D3D11_QUERY_DESC q{D3D11_QUERY_TIMESTAMP_DISJOINT,0};
+        HR(dev->CreateQuery(&q,&disjoint74));
+        q.Query=D3D11_QUERY_TIMESTAMP;
+        for(auto& frame:ticks74) for(auto& t:frame) HR(dev->CreateQuery(&q,&t));
+    }
     if(offscreen) sink74=g.resource(Width,D3D12_HEAP_TYPE_DEFAULT,D3D12_RESOURCE_STATE_COMMON,Height);
     if(!captureOnly&&!copyOnly){
-        HR(g.queue->GetTimestampFrequency(&g.freq));
-        if(!g.freq) throw std::runtime_error("Missing GPU timestamp frequency");
-        D3D12_QUERY_HEAP_DESC query{D3D12_QUERY_HEAP_TYPE_TIMESTAMP,512*3,0};
-        HR(g.d->CreateQueryHeap(&query,IID_PPV_ARGS(&g.queries)));
-        g.times=g.resource(512*24,D3D12_HEAP_TYPE_READBACK,Dst);
+        if(!gaming){
+            HR(g.queue->GetTimestampFrequency(&g.freq));
+            if(!g.freq) throw std::runtime_error("Missing GPU timestamp frequency");
+            D3D12_QUERY_HEAP_DESC query{D3D12_QUERY_HEAP_TYPE_TIMESTAMP,512*3,0};
+            HR(g.d->CreateQueryHeap(&query,IID_PPV_ARGS(&g.queries)));
+            g.times=g.resource(512*24,D3D12_HEAP_TYPE_READBACK,Dst);
+        }
         slots74[0].allocator=g.allocator;
         slots74[0].list=g.list;
         if(ring){
@@ -39,13 +43,13 @@ if(probe){
 auto retire74=[&](int k){
     auto& slot=slots74[k];
     if(!slot.done) return;
-    double start=now();
+    double start=gaming?0:now();
     if(g.fence->GetCompletedValue()<slot.done){
         HR(g.fence->SetEventOnCompletion(slot.done,g.event.value));
         if(WaitForSingleObject(g.event.value,3000)!=WAIT_OBJECT_0)
             throw std::runtime_error("Preview retirement timeout");
     }
-    slot.record[4]=now()-start;
+    if(!gaming) slot.record[4]=now()-start;
     HR(g.d->GetDeviceRemovedReason());
     HR(dev->GetDeviceRemovedReason());
     if(fence->GetCompletedValue()<slot.copied || g.fence->GetCompletedValue()<slot.done)
@@ -59,17 +63,18 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
     auto& lane=lanes[k];
     auto& m=metrics74[index];
     if(slot.done) throw std::runtime_error("Premature reuse");
-    if(serial==1) ctx->Begin(disjoint74.Get());
-    ctx->End(ticks74[index][0].Get());
-    if(cfg.policy!=86) marker.issue(ctx.Get(),source,serial,row);
-    ctx->End(ticks74[index][1].Get());
+    if(!gaming){
+        if(serial==1) ctx->Begin(disjoint74.Get());
+        ctx->End(ticks74[index][0].Get());
+        if(cfg.policy!=86) marker.issue(ctx.Get(),source,serial,row);
+        ctx->End(ticks74[index][1].Get());
+    }
     if(!captureOnly) ctx->CopySubresourceRegion(lane.writer.Get(),0,0,0,0,source,0,&region);
-    ctx->End(ticks74[index][2].Get());
+    if(!gaming) ctx->End(ticks74[index][2].Get());
     HR(writer->Signal(fence.Get(),serial));
-    double t=now();
+    double t=gaming?0:now();
     ctx->Flush();
-    m[1]=now()-t;
-    t=now();
+    if(!gaming){m[1]=now()-t; t=now();}
     if(ring){
         slot.lease=std::move(frame);
         HR(g.queue->Wait(dependency.Get(),serial));
@@ -80,15 +85,17 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
         HR(dev->GetDeviceRemovedReason());
         frame.Close();
     }
-    row[3]=now(); // Ring records dependency enqueue, not completion.
-    m[2]=row[3]-t;
+    if(!gaming){
+        row[3]=now(); // Ring records dependency enqueue, not completion.
+        m[2]=row[3]-t;
+    }
     if(copyOnly||captureOnly){row[8]=5;return;}
     g.allocator=slot.allocator;
     g.list=slot.list;
     g.begin(0,0);
-    g.stamp(3*index);
+    if(!gaming) g.stamp(3*index);
     if(!passthrough) run(lane,effects.sharp,cfg.ow,cfg.oh);
-    g.stamp(3*index+1);
+    if(!gaming) g.stamp(3*index+1);
     auto dst=offscreen?sink74.Get():back[swap->GetCurrentBackBufferIndex()].Get();
     auto src=passthrough?lane.image.Get():g.tex[Final].Get();
     auto state=passthrough?D3D12_RESOURCE_STATE_COMMON:UAV;
@@ -100,8 +107,8 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
     g.list->CopyTextureRegion(&to,0,0,0,&from,&area);
     g.barrier(dst,Dst,D3D12_RESOURCE_STATE_PRESENT);
     g.barrier(src,Src,state);
-    g.stamp(3*index+2);
-    g.list->ResolveQueryData(g.queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,3*index,3,g.times.Get(),24*index);
+    if(!gaming) g.stamp(3*index+2);
+    if(!gaming) g.list->ResolveQueryData(g.queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,3*index,3,g.times.Get(),24*index);
     HR(g.list->Close());
     ID3D12CommandList* work[]={g.list.Get()};
     g.queue->ExecuteCommandLists(1,work);
@@ -109,16 +116,28 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
     slot.done=g.serial;
     slot.copied=serial;
     slot.record=m;
-    m[3]=now()-row[3];
+    if(!gaming) m[3]=now()-row[3];
     if(!ring) retire74(k);
     if(offscreen){row[3]=now();row[8]=5;return;}
-    row[6]=now();
+    if(!gaming) row[6]=now();
     auto status=swap->Present(0,DXGI_PRESENT_DO_NOT_WAIT);
-    row[7]=now();
+    if(!gaming) row[7]=now();
     if(status!=DXGI_ERROR_WAS_STILL_DRAWING&&status!=S_OK)
         throw std::runtime_error("Preview failed or occluded");
-    row[8]=status==S_OK?1:2;
-    if(status==S_OK) ++submitted63;
+    if(!gaming) row[8]=status==S_OK?1:2;
+    if(status==S_OK&&L!=Play) ++submitted63;
+    if(!gaming&&status==S_OK&&cfg.hybrid==77){
+        UINT id=0;
+        HR(swap->GetLastPresentCount(&id));
+        DXGI_FRAME_STATISTICS stats{};
+        auto& out=flips77[index];
+        out[0]=id;
+        out[1]=swap->GetFrameStatistics(&stats);
+        out[2]=stats.PresentCount;
+        out[3]=stats.PresentRefreshCount;
+        out[4]=stats.SyncRefreshCount;
+        out[5]=double(stats.SyncQPCTime.QuadPart);
+    }
 };
 auto finish74=[&]{
     if(!serial) throw std::runtime_error("No accepted frame");

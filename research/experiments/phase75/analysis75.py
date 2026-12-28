@@ -14,7 +14,7 @@ def observed(block,hz):
     accepted = [i for i,r in enumerate(block["rows"]) if a<=r[1]<z and r[8] in (1,2)]
     waits = block["capacity_ms"]
     extra = block["detail"]
-    if len(waits)!=len(block["rows"]) or not block["detail"][0][5]:
+    if len(waits)!=len(block["rows"]) or (block["mode"]!="pass" and not block["detail"][0][5]):
         raise ValueError("Missing trace or failed replay")
     out = dict(capacity=stats(waits[i] for i in accepted),accepted=len(accepted),
                submission_jitter_ms=float(np.std(np.diff([r[7] for r in measured.values()])))

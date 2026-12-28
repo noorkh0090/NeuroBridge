@@ -1,0 +1,57 @@
+{
+  "complete": true,
+  "trials": [
+    {
+      "queue": 0,
+      "mode": "sharp",
+      "observer": true,
+      "phase_ms": 0,
+      "client": [
+        1280,
+        720
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "requested_s": 2,
+      "complete": true,
+      "source_present_events": 13,
+      "display_fps": null,
+      "wgc": [
+        1280,
+        720
+      ],
+      "crop": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "elapsed_s": 2.0,
+      "samples": [
+        {
+          "system_cpu_utilization_percent": 12.098298676748582,
+          "process_working_set_bytes": 221290496,
+          "package_power_watts": 38.98515113394547,
+          "thermal_zone_max_celsius": 72.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 8.69120654396728,
+          "process_working_set_bytes": 223404032,
+          "package_power_watts": 38.592119473260475,
+          "thermal_zone_max_celsius": 72.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 2.551640340218712,
+          "process_working_set_bytes": 223633408,
+          "package_power_watts": 33.48767836187235,
+          "thermal_zone_max_celsius": 72.05000000000001
+        }
+      ],
+      "dequeues": 85,
+      "submissions": 85
+    }
+  ],
+  "error": null
+}

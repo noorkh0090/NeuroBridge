@@ -14,6 +14,7 @@ struct SourceTiming {
     double due,start,submit,returned,gpu=-1;
 #ifdef NB_QUEUE73
     double scheduled=0, sampled=0;
+    UINT load77=0, cap77=0;
     UINT64 completed=0;
 #endif
     UINT present=0;
@@ -23,9 +24,10 @@ struct SourceTiming {
 
 int wmain(int argc,wchar_t** argv) try {
 #ifdef NB_QUEUE73
-    require(argc==5||argc==6,"source73 shader width rate queue [pace_millihz]");
-    const bool probe76=argc==6;
-    const UINT pace=probe76?std::stoul(argv[5]):0;
+    require(argc>=5&&argc<=7,"source73 shader width rate queue [pace_millihz]");
+    const bool probe76=argc>=6;
+    const bool probe77=argc==7;
+    UINT pace=probe76?std::stoul(argv[5]):0;
     require(!pace||(pace>=10000&&pace<=120000),"Invalid pacing rate");
     UINT latency=std::stoul(argv[4]);
     require(latency==0||latency==1||latency==3,"Bad latency");
@@ -67,6 +69,18 @@ int wmain(int argc,wchar_t** argv) try {
         CHECK60(hr);
         CHECK60(dev->CreateComputeShader(code->GetBufferPointer(),code->GetBufferSize(),nullptr,&kernels[index++]));
     }
+#ifdef NB_QUEUE73
+    const UINT transition=probe77?std::stoul(argv[6]):0;
+    ComPtr<ID3D11ComputeShader> light;
+    if(transition){
+        auto file=std::wstring(argv[1]);
+        file=file.substr(0,file.find_last_of(L"/\\")+1)+L"heavy.hlsl";
+        ComPtr<ID3DBlob> binary;
+        CHECK60(D3DCompileFromFile(file.c_str(),nullptr,D3D_COMPILE_STANDARD_FILE_INCLUDE,
+            "geometry","cs_5_0",D3DCOMPILE_OPTIMIZATION_LEVEL3,0,&binary,nullptr));
+        CHECK60(dev->CreateComputeShader(binary->GetBufferPointer(),binary->GetBufferSize(),nullptr,&light));
+    }
+#endif
     HWND window=CreateWindowExW(0,L"STATIC",L"NeuroBridge flip source",WS_POPUP|WS_VISIBLE,
         0,0,w,h,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
     require(window!=nullptr,"Window creation");
@@ -125,7 +139,7 @@ int wmain(int argc,wchar_t** argv) try {
     unsigned count=0, step=0;
 #ifdef NB_QUEUE73
     bool draining=false;
-    double beforeWait=0;
+    double beforeWait=0, epoch=origin, change=0;
     ComPtr<ID3D11Fence> completion;
     ComPtr<ID3D11DeviceContext4> producer;
     if(probe76){
@@ -141,6 +155,7 @@ int wmain(int argc,wchar_t** argv) try {
         while(PeekMessage(&msg,nullptr,0,0,PM_REMOVE)){
 #ifdef NB_QUEUE73
             if(msg.message==WM_APP+73) draining=true;
+            if(msg.message==WM_APP+77&&transition&&!change) change=tick();
 #endif
             DispatchMessage(&msg);
         }
@@ -158,8 +173,32 @@ int wmain(int argc,wchar_t** argv) try {
         auto due=freeRun?tick():origin+step*1000./hz;
 #ifdef NB_QUEUE73
         if(probe76){
-            if(!beforeWait) beforeWait=tick();
-            due=pace?origin+step*1e6/pace:beforeWait;
+            if(!beforeWait){
+                beforeWait=tick();
+                // Sample completed GPU work only. No blocking reads or lookahead.
+                if(transition==2&&count>=8&&count%8==0){
+                    auto& old=stamps[count-6].q;
+                    D3D11_QUERY_DATA_TIMESTAMP_DISJOINT clock{};
+                    UINT64 a=0,b=0;
+                    auto ready=[&](auto& q,auto& v){
+                        auto status=ctx->GetData(q.Get(),&v,sizeof v,D3D11_ASYNC_GETDATA_DONOTFLUSH);
+                        CHECK60(status);
+                        return status==S_OK;
+                    };
+                    if(ready(old[0],clock)&&!clock.Disjoint&&clock.Frequency&&
+                       ready(old[1],a)&&ready(old[2],b)&&b>a){
+                        double ms=1000.*(b-a)/clock.Frequency;
+                        UINT limit=UINT(std::clamp(970000./ms,20000.,60000.));
+                        bool backlog=count-rows[count-1].completed>=2;
+                        if((backlog&&limit+1200<pace)||(limit>pace+3000&&!backlog)){
+                            pace=std::min(limit,pace+8000);
+                            epoch=rows[count-1].start;
+                            step=1;
+                        }
+                    }
+                }
+            }
+            due=pace?epoch+step*1e6/pace:beforeWait;
         }
 #endif
         double left=due-tick();
@@ -184,11 +223,14 @@ int wmain(int argc,wchar_t** argv) try {
         step=std::max(step+1,UINT((row.start-origin)*hz/1000)+1);
 #ifdef NB_QUEUE73
         if(probe76){
+            double elapsed=row.start-change;
+            row.load77=!change?0:elapsed<600?1:elapsed<2000?2:elapsed<2600?3:4;
+            row.cap77=pace;
             row.scheduled=due;
             row.due=beforeWait;
             beforeWait=0;
-            if(pace) step=std::max(UINT(std::llround((due-origin)*pace/1e6))+1,
-                                  UINT((row.start-origin)*pace/1e6)+1);
+            if(pace) step=std::max(UINT(std::llround((due-epoch)*pace/1e6))+1,
+                                  UINT((row.start-epoch)*pace/1e6)+1);
         }
 #endif
         auto& q=stamps[count].q;
@@ -202,6 +244,10 @@ int wmain(int argc,wchar_t** argv) try {
                 data[3]=count+1;
                 ctx->UpdateSubresource(params.Get(),0,nullptr,data,0,0);
             }
+#ifdef NB_QUEUE73
+            if(k==0&&(row.load77==1||row.load77==3)) ctx->CSSetShader(light.Get(),nullptr,0);
+            else
+#endif
             ctx->CSSetShader(kernels[k].Get(),nullptr,0);
             ctx->CSSetUnorderedAccessViews(0,1,uav[k!=0].GetAddressOf(),nullptr);
             if(k==1) ctx->CSSetShaderResources(0,1,srv.GetAddressOf());
@@ -256,6 +302,9 @@ int wmain(int argc,wchar_t** argv) try {
                  <<r.stats.PresentRefreshCount<<" "<<r.stats.SyncQPCTime.QuadPart;
 #ifdef NB_QUEUE73
         if(probe76) std::cout<<" "<<r.scheduled<<" "<<r.completed<<" "<<r.sampled;
+#endif
+#ifdef NB_QUEUE73
+        if(probe77) std::cout<<" "<<r.stats.SyncRefreshCount<<" "<<r.load77<<" "<<r.cap77;
 #endif
         std::cout<<"\n";
     }
