@@ -1,5 +1,8 @@
 # NeuroBridge native runtime research
 
+[Phase 74 Sharp isolation](PHASE74_BACKPRESSURE.md) supersedes the queue screen for
+external scheduling decisions. Keep current-frame depth offload paused.
+
 [Phase 73 upstream queue](PHASE73_UPSTREAM_QUEUE.md) preserves a partial
 distributed-light screen, PresentMon joins and replayable offline tests.
 No confirmed queue winner. See the [handoff](TEST_HANDOFF.md).

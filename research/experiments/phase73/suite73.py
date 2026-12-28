@@ -69,7 +69,7 @@ def trial(owner,b,check,duration):
             with Observer() if b["observer"] else nullcontext() as pm:
                 if pm:
                     pm.track(p.pid)
-                    if mode in ("play","sharp"):
+                    if mode in ("play","sharp","pass","ring"):
                         pm.track(os.getpid())
                 def observe(thread):
                     start=dll.clock56()+400+b["phase_ms"]
@@ -86,7 +86,7 @@ def trial(owner,b,check,duration):
                     observe(None)
                 else:
                     out=launch.session(dll,hwnd,p.pid,(1280,720),(1920,1080),"S",
-                        "play" if mode=="play" else "async",73 if mode=="capture" else 2,1,observe)
+                        "play" if mode=="play" else "async",b.get("policy", 73 if mode=="capture" else 2),b.get("depth", 1),observe)
                     if out:
                         b.update(out)
                 # Leave both tracked processes alive for deferred ETW delivery.
@@ -114,7 +114,7 @@ def trial(owner,b,check,duration):
     check()
     if "bounds" not in b or not b["source"] or b["source"][-1][3]<b["bounds"][1]:
         raise ValueError("Incomplete source window")
-    if mode in ("capture","sharp") and not b.get("rows"):
+    if not mode.startswith("native") and mode!="play" and not b.get("rows"):
         raise ValueError("No WGC trace")
     b["complete"]=True
 

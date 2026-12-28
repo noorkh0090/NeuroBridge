@@ -1,5 +1,8 @@
 # Decisive experiments after Phase 64
 
+[Phase 74 Sharp isolation](PHASE74_BACKPRESSURE.md) supersedes the queue screen for
+external scheduling decisions. Keep current-frame depth offload paused.
+
 **[Phase 72](PHASE72_CONTROLLED_VALIDATION.md)** completed the isolated Bistro matrix.
 Use low ASSAO without blur plus reduced far blur and tile rejection as the measured
 GPU control. Stop depth offload work. Current-frame results missed both decisions.

@@ -6,6 +6,11 @@ D3D11_BOX crop63(HWND,int,int,int,int);
 HWND open63(HWND,int,int);
 void close63();
 
+#ifdef NB_QUEUE73
+// Read only after start63 joins its worker. One session at a time.
+static double metrics74[512][10];
+API void read74(double* dst){ memcpy(dst,metrics74,sizeof metrics74); }
+#endif
 namespace {
 using Frame=cap::Direct3D11CaptureFrame;
 enum Level { Play, Monitor, Async, Blocking };
@@ -153,16 +158,30 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     }
 
     ComPtr<ID3D11Fence> fence;
+#ifdef NB_QUEUE73
+    const bool probe=cfg.policy>=74, ring=cfg.policy==78, passthrough=cfg.policy==77;
+    const bool copyOnly=cfg.policy==74, offscreen=cfg.policy==75;
+    if(probe && (!detail || cfg.neural || depth!=(ring?2:1) || cfg.policy>79))
+        throw std::runtime_error("Invalid isolation mode");
+    ComPtr<ID3D12Fence> dependency;
+    if(ring){
+        WindowsHandle handle;
+        HR(bridge->CreateFence(0,D3D11_FENCE_FLAG_SHARED,IID_PPV_ARGS(&fence)));
+        HR(fence->CreateSharedHandle(nullptr,GENERIC_ALL,nullptr,&handle.value));
+        HR(g.d->OpenSharedHandle(handle.value,IID_PPV_ARGS(&dependency)));
+    } else
+#endif
     HR(bridge->CreateFence(0,D3D11_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence)));
     winrt::handle ready(CreateEventW(nullptr,FALSE,FALSE,nullptr));
     MarkerRing marker;
     if constexpr(detail) marker.init(dev.Get());
 #ifdef NB_QUEUE73
-    const bool captureOnly=cfg.policy==73;
+    const bool captureOnly=cfg.policy==73||cfg.policy==79;
+    const bool noWindow=captureOnly||copyOnly||offscreen;
 #else
-    constexpr bool captureOnly=false;
+    constexpr bool captureOnly=false,noWindow=false;
 #endif
-    HWND output=captureOnly?hwnd:open63(hwnd,cfg.w,cfg.h);
+    HWND output=noWindow?hwnd:open63(hwnd,cfg.w,cfg.h);
     DXGI_SWAP_CHAIN_DESC1 sc{};
     sc.Width=cfg.ow; sc.Height=cfg.oh; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
     sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
@@ -170,7 +189,10 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     ComPtr<IDXGISwapChain1> chain;
     ComPtr<IDXGISwapChain3> swap;
     Resource back[3];
-    if(!captureOnly){
+#ifdef NB_QUEUE73
+    if(passthrough){ sc.Width=cfg.w; sc.Height=cfg.h; sc.Format=fmt; }
+#endif
+    if(!noWindow){
         HR(dxgi->CreateSwapChainForHwnd(g.queue.Get(),output,&sc,nullptr,nullptr,&chain));
         HR(chain.As(&swap));
         for(int i=0;i<3;i++) HR(swap->GetBuffer(i,IID_PPV_ARGS(&back[i])));
@@ -234,6 +256,9 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             cost=.85*cost+.15*(lane.row[7]-lane.row[1]);
         }
     };
+#ifdef NB_QUEUE73
+#include "../phase74/ring.inl"
+#endif
     if(!RegisterHotKey(nullptr,63,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F10))
         throw std::runtime_error("Ctrl+Alt+F10 already registered");
     if constexpr(!detail) SetForegroundWindow(hwnd);
@@ -241,6 +266,9 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     started63=true;
     auto safetyDue=GetTickCount64()+1000;
     ULONGLONG submittedAt[2]{};
+#ifdef NB_QUEUE73
+    try {
+#endif
     while(!quit63){
         guard();
         MSG msg{};
@@ -270,6 +298,9 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             }
             if(tick-submittedAt[first]>3000) throw std::runtime_error("Request timeout");
         }
+#ifdef NB_QUEUE73
+        if(ring) retire74(serial%2);
+#endif
         Arrival a;
         int queued=0;
         {
@@ -299,7 +330,13 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             double limit=cfg.policy==0?1000./60:cfg.policy==1?std::clamp(.8*period,8.,32.):
                          cfg.policy==3?std::clamp(33.33-cost,4.,30.):0;
             if(limit&&r[1]-a.time>limit) skip=true;
+#ifdef NB_QUEUE73
+            if(probe) metrics74[count-1][0]=now();
+#endif
             marker.retire(ctx.Get(),fence->GetCompletedValue());
+#ifdef NB_QUEUE73
+            if(probe) metrics74[count-1][0]=now()-metrics74[count-1][0];
+#endif
             if(skip) r[8]=queued>1?3:4;
         }
         if(skip&&L!=Blocking) continue;
@@ -312,6 +349,12 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         surface->GetDesc(&d);
         if(d.Width<region.right||d.Height<region.bottom||d.Format!=fmt) throw std::runtime_error("Surface mismatch");
         ++serial;
+#ifdef NB_QUEUE73
+        if(probe){
+            submit74(f,surface.Get(),r,count-1);
+            continue;
+        }
+#endif
         if constexpr(detail) marker.issue(ctx.Get(),surface.Get(),serial,r);
         int k=(first+active)%depth;
         auto& lane=lanes[k];
@@ -342,7 +385,17 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         s.active=true;
         ++active;
     }
+#ifdef NB_QUEUE73
+    } catch(...){
+        token.revoke();
+        if(ring){retire74(0);retire74(1);}
+        throw;
+    }
+#endif
     token.revoke();
+#ifdef NB_QUEUE73
+    if(probe) finish74();
+#endif
     session.Close();
     pool.Close();
     for(auto& l:lanes) if(l.net) l.net->slot.drain();

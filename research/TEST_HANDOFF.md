@@ -1,3 +1,25 @@
+# Phase 74 Sharp isolation handoff
+
+[Findings and limitations](PHASE74_BACKPRESSURE.md). Use an idle primary 1080p60
+desktop without video, recording or Skydive. The existing PresentMon service
+and SDK are needed. No elevation. Only the owned window runs. Run in order for
+a new supervised campaign, inspecting coverage, markers and status after each
+stage. Stop on errors or emergency. Do not automatically repeat an aborted case.
+Ctrl+C stops the runner. No inference.
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s research/experiments/phase74
+.\.venv\Scripts\python.exe -B research/experiments/phase74/suite74.py check
+.\.venv\Scripts\python.exe -B research/experiments/phase74/suite74.py isolate
+.\.venv\Scripts\python.exe -B research/experiments/phase74/suite74.py pairs
+```
+
+Each command after tests builds sequentially and creates its own results/phase74_UTC.
+Check the complete flag before interpreting comparisons. Read detail_fields for
+the per-dequeue trace layout. Timing columns are milliseconds, negative GPU
+durations indicate unavailable data. Only row zero stores the session replay flag.
+Do not combine the earlier Phase 73 evidence with these results.
+
 # External source queue handoff
 
 The [Phase 73 screen](PHASE73_UPSTREAM_QUEUE.md) stopped at a 96.05 °C
