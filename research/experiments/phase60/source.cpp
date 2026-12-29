@@ -44,7 +44,11 @@ int wmain(int argc,wchar_t** argv) try {
 #else
     constexpr bool freeRun=false;
 #endif
-    require((w==1280||w==1920)&&(hz==30||hz==45||hz==60),"Unsupported source configuration");
+    bool validWidth=w==1280||w==1920;
+#ifdef NB_QUEUE73
+    validWidth=validWidth||(lifecycle&&w==1600);
+#endif
+    require(validWidth&&(hz==30||hz==45||hz==60),"Unsupported source configuration");
     require(SetConsoleCtrlHandler(stop_console,TRUE)!=0,"Console handler");
     SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CounterQuery pdh;
@@ -87,7 +91,9 @@ int wmain(int argc,wchar_t** argv) try {
     DWORD style=WS_POPUP|WS_VISIBLE;
     RECT bounds{0,0,LONG(w),LONG(h)};
 #ifdef NB_QUEUE73
-    if(lifecycle) style=decorated?WS_OVERLAPPEDWINDOW:WS_POPUP;
+    // Keep real non-client chrome without offering a resizable frame to desktop tilers.
+    // The separate borderless cycle still exercises explicit resize and restore.
+    if(lifecycle) style=decorated?(WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX):WS_POPUP;
 #endif
     HWND window=CreateWindowExW(0,L"STATIC",L"NeuroBridge flip source",style,
         0,0,bounds.right-bounds.left,bounds.bottom-bounds.top,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
@@ -183,7 +189,14 @@ int wmain(int argc,wchar_t** argv) try {
             if(msg.message==WM_APP+77&&transition&&!change) change=tick();
             if(lifecycle&&msg.message==WM_APP+78){
                 draining=true;
-                if(msg.wParam==1)
+                if(msg.wParam==4){
+                    ShowWindow(window,SW_RESTORE);
+                    SetForegroundWindow(window);
+                    draining=false;
+                }else if(msg.wParam==5){
+                    require(SetWindowPos(window,nullptr,0,0,1600,900,SWP_NOMOVE|SWP_NOZORDER),"Resize");
+                    draining=false;
+                }else if(msg.wParam==1)
                     require(SetWindowPos(window,nullptr,0,0,1024,576,SWP_NOMOVE|SWP_NOZORDER),"Resize");
                 else if(msg.wParam==2) ShowWindow(window,SW_MINIMIZE);
                 else if(msg.wParam==3)

@@ -1,6 +1,50 @@
-# Phase 78A handoff
+# Phase 78B gaming handoff
 
-[Controlled comparisons](PHASE78A_EXTERNAL.md) · [Source audit](PHASE78A_TECHNOLOGY.md) · [Manual test instructions](../docs/GAMING_TESTS.md#phase-78a-manual-comparison)
+[Launch and exit](../docs/GAMING_TESTS.md#quick-start) with `.\nb.cmd gaming`. Keep **standard HWND, Low Latency**. Sharp is the default GPU scaler. Native is the bypass control. No NPU request runs. Manual testing is appropriate with a controller and an allowed capturable SDR window. Neither game nor exclusive fullscreen has been qualified.
+
+## Presentation decision
+
+Two short reversed Sharp pairs per comparison, free-running owned 720p source, 1080p60 desktop, 1 s warm-up, 3 s cohort, 25 s cooldown. Equal-weight block means. Age spans source scheduling to the first matched positive OS display event for each distinct ID. P95 is the average of block p95s. The measurements cannot establish physical display or input latency.
+
+| Matched arm | Source/s | Outstanding | Return to WGC ms | Positive IDs/s | Age ms | P95 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| [Standard HWND](../results/phase78b_20261229T072354.364064Z/comparison.json) |44.00|3|91.26|41.67|166.57|176.47|
+| DirectComposition |43.50|3|91.96|39.17|168.27|180.47|
+| [Standard HWND](../results/phase78b_20261229T072619.631689Z/comparison.json) |44.00|3|91.17|39.33|166.71|177.56|
+| Unredirected HWND |43.83|3|91.10|40.67|166.66|176.57|
+
+All eight blocks passed final-frame Sharp replay, focus and hit-test samples, and complete source and preview joins. Source mode stayed composed flip. DirectComposition lost 2 and 3 positive IDs/s. Unredirected HWND changed by -1.67 and +4.33/s. Neither recovered the upstream queue. Keep both opt-in. This comparison holds the shader constant and does not estimate a gaming speedup from FSR.
+
+[PreviewSurface](experiments/phase63/presentation.hpp) uses three buffers and a single D3D12 direct queue. The [composition chain](https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_2/nf-dxgi1_2-idxgifactory2-createswapchainforcomposition) uses flip sequential, stretch, ignored alpha and one committed visual. The other paths use flip discard. Both experiments request no redirection bitmap. The existing [layered and transparent window](https://learn.microsoft.com/en-us/windows/win32/winmsg/window-features) retains cross-process click-through. No pointer hooks or focus stealing on resume.
+
+Gameplay takes the newest WGC lease after retiring the next of two slots. The D3D11 cropped copy signals a shared fence waited on the GPU. The allocator and capture lease survive through D3D12 completion. A busy nonblocking Present gets no retry or accumulating FIFO. The next opportunity uses fresh input. Any future independent lane needs its own retained input and same-ID result, with no wait on the base queue.
+
+The [AMD headers and license](experiments/phase78a/AMD-FSR-LICENSE.txt) correspond to R29. Keep both original headers beside [easu.hlsl](experiments/phase78a/easu.hlsl). SM5.1 uses display-coded SDR BGRA8 input, RGBA8 UNORM output, actual input/output dimensions and guarded 16x16 tiles. Optional RCAS uses two stops below maximum, clamped neighbors and a reused GPU scratch image. No external reference path is required.
+
+## Owned-window checks
+
+- [Initial discovery failure](../results/phase78b_launcher_20261229T072859.509171Z/launcher.json) preceded capture. A separate Win32 geometry check observed a resizable decorated client changing from 1280x720 to 654x945 after message processing. A fixed decorated test frame preserved size. No desktop settings were changed.
+- [Integrated checks](../results/phase78b_launcher_20261229T073047.852540Z/launcher.json) submitted 84 EASU previews from 1280x720 cropped at (1,38) in 1282x759, and 57 EASU + RCAS previews from borderless 1600x900 via Smooth DirectComposition. Both 2.016 s checks produced nonuniform opaque 1080p output with byte-exact replay of the final dispatch after drain. This is a resource and repeatability check. Different modes and sizes preclude a speed comparison.
+- Continuous Sharp restored capture three times on minimize, focus switch and client resize, then released on the exit message. Continuous sessions have no timed completion flag. The resize action stretches the fixture's original swap chain to exercise resource recreation. The separate 900p run draws at 900p. [Source close](../results/phase78b_launcher_20261229T073248.557334Z/launcher.json) released in 156 ms. [Decorated Sharp](../results/phase78b_launcher_20261229T073507.260458Z/launcher.json) submitted 86 previews in 2.015 s after the final callback cleanup change.
+- Still manual or unverified: physical hotkey, pointer targeting, long sessions, device removal and monitor changes. On device loss stop and restart after recovery. No automatic backend retry. A game that destroys its source window requires reselection.
+
+Reproduce from the root with the existing x64 MSVC, Windows SDK, CMake and project environment. Commands below select individual checks. Hardware commands require the owned 1080p60 desktop. Review each and stop on error or emergency.
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+$d = 'research/experiments/phase78a'
+& $py -B -m unittest discover -s $d
+& $py -B "$d/scalers.py" --build-only
+& $py -B "$d/suite78.py" dcomp
+& $py -B "$d/suite78.py" flip
+& $py -B "$d/launcher78.py" integrated
+& $py -B "$d/launcher78.py" close
+& $py -B "$d/launcher78.py" sharp
+```
+
+## Historical Phase 78A handoff
+
+[Controlled comparisons](PHASE78A_EXTERNAL.md) · [Source audit](PHASE78A_TECHNOLOGY.md) · [Manual test instructions](../docs/GAMING_TESTS.md#quick-start)
 
 **No game qualification yet.** The [two-second fixture checks](../results/phase78a_launcher_20261229T065544.287429Z/launcher.json)
 completed Native and Stretch. Native had 84 bracketed process events. Stretch cropped

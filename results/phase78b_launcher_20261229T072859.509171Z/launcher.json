@@ -1,0 +1,15 @@
+{
+  "stage": "integrated",
+  "complete": false,
+  "trials": [
+    {
+      "queue": 0,
+      "mode": "easu",
+      "observer": true,
+      "phase_ms": 0,
+      "action": "easu",
+      "style": "decorated"
+    }
+  ],
+  "error": "RuntimeError: Owned window discovery failed"
+}

@@ -21,6 +21,23 @@ windows=launch.windows
 user=ct.windll.user32
 user.GetForegroundWindow.restype=wt.HWND
 POLICY={"sharp":88,"pass":89}
+SCALERS=("sharp","pass","easu","rcas")
+BACKENDS=("HWND","DirectComposition","Flip HWND")
+
+
+def profile(mode,backend,smooth):
+    if mode not in SCALERS or backend not in BACKENDS:
+        raise ValueError("Unknown scaler or presentation backend.")
+    if not smooth and backend=="HWND" and mode in POLICY:
+        return POLICY[mode]
+    return 256+8*BACKENDS.index(backend)+4*int(smooth)+SCALERS.index(mode)
+
+
+def preference(answer):
+    choice=answer.strip().lower() or "1"
+    if choice not in ("1","2","1d","2d","1f","2f"):
+        raise ValueError("Choose 1 or 2, optionally followed by D or F.")
+    return BACKENDS[{"":0,"d":1,"f":2}[choice[1:]]],choice[0]=="2"
 
 
 class SourceEvents:
@@ -66,7 +83,7 @@ def choose(rows,answer):
 def output(size,monitor,mode):
     if mode=="native":
         return size
-    if size not in launch.SIZES or mode not in POLICY:
+    if size not in launch.SIZES or mode not in SCALERS:
         raise ValueError("Select a supported client such as 1280x720 or use Native.")
     target=nb.output_size(size,monitor)
     if any(x<=y for x,y in zip(target,size)):
@@ -111,18 +128,25 @@ def focus_source(row,guard,stack,timeout=12):
         time.sleep(.05)
 
 
-def run(row,mode,seconds=0,stats=False,dll=None):
+def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,recover=False,resumed=False,verify=False):
     validate(row)
     hwnd,pid,_,size=row
     target=output(size,nb.client_size(hwnd,monitor=True),mode)
     native=mode=="native"
     if not native and dll is None:
-        dll=runtime.build()
+        dll=gaming_dll()
     validate(row)
     timed=seconds>0
-    print(f"{mode} | client {nb.dims(size)} | output {nb.dims(target)} | Ctrl+Alt+F10 or Ctrl+C")
-    print("Focus the selected window within 12 seconds. Alt+Tab ends the session.")
+    policy=None if native else profile(mode,backend,smooth)
+    preference_name="Smooth" if smooth else "Low Latency"
+    method="Native" if native else f"GPU {mode.upper()} | {backend} | {preference_name}"
+    print(f"{method} | client {nb.dims(size)} | output {nb.dims(target)} | Ctrl+Alt+F10 or Ctrl+C")
+    if not resumed:
+        print("Focus the selected window within 12 seconds.")
+    if mode=="rcas":
+        print("AMD FSR 1 EASU with mild RCAS sharpening.")
     result=dict(mode=mode,client=size,output=target,requested_s=seconds,complete=False,
+                backend=None if native else backend, preference=None if native else preference_name,
                 source_present_events=None,display_fps=None)
     with ExitStack() as stack:
         guard=stack.enter_context(Guard({},sample_cpu=True))
@@ -147,7 +171,8 @@ def run(row,mode,seconds=0,stats=False,dll=None):
                 pm=None
         # The presentation worker registers its own thread hotkey after handoff.
         with ExitStack() as waiting:
-            focus_source(row,guard,waiting)
+            if not resumed:
+                focus_source(row,guard,waiting)
             validate(row)
         if native:
             reserve_exit(stack)
@@ -177,7 +202,7 @@ def run(row,mode,seconds=0,stats=False,dll=None):
                     except ValueError:
                         print("Source closed, minimized or resized.")
                         break
-                if user.GetForegroundWindow()!=hwnd:
+                if not recover and user.GetForegroundWindow()!=hwnd:
                     break
                 if begin is None:
                     begin=now
@@ -222,8 +247,12 @@ def run(row,mode,seconds=0,stats=False,dll=None):
             observe(None)
         else:
             launch.session(dll,hwnd,pid,size,target,"S","monitor" if stats or timed else "play",
-                           POLICY[mode],2,observe)
-            if "wgc" not in result:
+                           policy,2,observe,**({"verify":True} if verify else {}))
+            if verify:
+                result["exact_replay"]=True
+            if recover:
+                result["pause"]=dll.reason78()
+            elif "wgc" not in result:
                 raise RuntimeError("Preview closed during startup. Restore and reselect the window.")
         guard.check()
         if timed and pm and qpc_start is not None:
@@ -245,6 +274,62 @@ def run(row,mode,seconds=0,stats=False,dll=None):
     return result
 
 
+def gaming_dll():
+    """Use the keyed Release tree without invoking MSBuild on every session."""
+    path=runtime.native_tools.configure(runtime.HERE,runtime.ROOT/"build/research73",
+        Path(launch.ov.__file__).parent/"cmake",locate_only=True)
+    binary=path/"Release/runtime63.dll"
+    if binary.exists():
+        root=runtime.ROOT/"experiments/native/cpp"
+        sources=[root]+[HERE.parent/f"phase{i}" for i in (55,56,57,58,63,73,74)]
+        if all(f.stat().st_mtime_ns<=binary.stat().st_mtime_ns for d in sources
+               for f in d.iterdir() if f.suffix in (".cpp",".hpp",".inl",".h") or f.name=="CMakeLists.txt"):
+            launch.BUILD=path
+            return launch.build()
+    return runtime.build()
+
+
+def await_source(row):
+    """No capture, renderer or ETW while suspended. Never steal focus back."""
+    hwnd,pid,_,_=row
+    print("Paused. Restore the same window to continue or press Ctrl+Alt+F10.")
+    with ExitStack() as stack:
+        reserve_exit(stack)
+        msg=wt.MSG()
+        previous=None
+        while True:
+            if user.PeekMessageW(ct.byref(msg),None,0x312,0x312,1):
+                raise KeyboardInterrupt
+            current=wt.DWORD()
+            if not windows.get_pid(hwnd,ct.byref(current)) or current.value!=pid:
+                return None
+            active=windows.visible(hwnd) and not windows.iconic(hwnd) and user.GetForegroundWindow()==hwnd
+            size=nb.client_size(hwnd) if active else None
+            if size and previous==size:
+                return hwnd,pid,"",size
+            previous=size
+            # No cross-process hooks. Wake for the hotkey or a bounded focus check.
+            if user.MsgWaitForMultipleObjectsEx(0,None,150 if size else 400,0x80,4)==-1:
+                raise ct.WinError()
+
+
+def play(row,mode,stats=False,dll=None,backend="HWND",smooth=False):
+    if dll is None:
+        dll=gaming_dll()
+    resumes=0
+    while True:
+        result=run(row,mode,stats=stats,dll=dll,backend=backend,smooth=smooth,
+                   recover=True,resumed=resumes>0)
+        result["resumes"]=resumes
+        if not result["pause"]:
+            return result
+        # The worker has drained both fences, closed WGC and released its hotkey.
+        row=await_source(row)
+        if row is None:
+            return result
+        resumes+=1
+
+
 def main():
     while True:
         rows=nb.listing(windows)
@@ -256,15 +341,29 @@ def main():
         try:
             row=choose(rows,answer)
             validate(row)
-            mode={"1":"native","2":"pass","3":"sharp"}.get(input(
-                "1 Native observation | 2 Experimental DXGI stretch | 3 Experimental GPU Sharp [1]: ").strip() or "1")
+            mode={"1":"native","2":"pass","3":"sharp","4":"easu","5":"rcas"}.get(input(
+                "1 Native | 2 Stretch | 3 GPU Sharp | 4 AMD FSR 1 EASU | 5 EASU + RCAS [3]: ").strip() or "3")
             if mode is None:
-                raise ValueError("Choose 1, 2 or 3.")
+                raise ValueError("Choose 1 to 5.")
+            backend,smooth=("HWND",False)
+            if mode!="native":
+                backend,smooth=preference(input(
+                    "1 Low Latency | 2 Smooth [1] | experimental: append D for DirectComposition or F for Flip HWND: "))
             output(row[3],nb.client_size(row[0],monitor=True),mode)
             how=input("Enter play | S play with counters | T 10-second sample: ").strip().lower()
             if how not in ("","s","t"):
                 raise ValueError("Choose Enter, S or T.")
-            result=run(row,mode,10 if how=="t" else 0,how=="s")
+            try:
+                if mode!="native" and how!="t":
+                    result=play(row,mode,how=="s",backend=backend,smooth=smooth)
+                else:
+                    result=run(row,mode,10 if how=="t" else 0,how=="s",backend=backend,smooth=smooth)
+            except (RuntimeError,OSError) as ex:
+                print(f"{backend} stopped: {ex}")
+                if backend!="HWND":
+                    print("For unsupported presentation, select 1 or 2 without a suffix for standard HWND.")
+                print("On device loss, close the session and restart after recovery.")
+                raise
             if how=="t":
                 path=runtime.ROOT/datetime.now(UTC).strftime("results/gaming_%Y%m%dT%H%M%S.%fZ.json")
                 path.parent.mkdir(exist_ok=True)
@@ -272,8 +371,11 @@ def main():
                 print(path.name,"complete" if result["complete"] else "interrupted")
                 rate=result.get("observed_process_presents_s")
                 print("Observed process Present calls/s:",round(rate,2) if rate else "unavailable")
-            print("Session ended. Source events:",result["source_present_events"] or "unavailable",
-                  "| preview submissions:",result.get("submissions","unavailable"))
+            if how:
+                print("Session ended. Source events:",result["source_present_events"] or "unavailable",
+                      "| preview submissions:",result.get("submissions","unavailable"))
+            else:
+                print("Session ended.")
             return
         except ValueError as ex:
             print(ex)

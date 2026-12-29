@@ -68,12 +68,14 @@ def require():
     return (*tools,evidence["sdk"])
 
 
-def configure(source,build,ov):
+def configure(source,build,ov,*,locate_only=False):
     major,root,toolset,_,sdk=require()
     generator={18:"Visual Studio 18 2026",17:"Visual Studio 17 2022"}[major]
     # Preserve previous caches and binaries. Key by installation, SDK and source paths.
     key=hashlib.sha256(str((root,source,ov,sdk,toolset)).encode()).hexdigest()[:12]
     target=build.with_name(build.name+"-"+key)
+    if locate_only:
+        return target
     subprocess.run(["cmake","-S",source,"-B",target,"-G",generator,"-T",toolset,"-A","x64",
                     f"-DCMAKE_GENERATOR_INSTANCE={root}",f"-DCMAKE_SYSTEM_VERSION={sdk}",
                     f"-DOpenVINO_DIR={ov}"],check=True)

@@ -77,15 +77,55 @@ def verify(block, hwnd, key):
     block["transition_verified"] = True
 
 
+def cycle(child, hwnd, block, stop):
+    """Drive only our child. Each transition must retire and recreate its preview."""
+    def ready():
+        w=preview()
+        return w if w and user.IsWindowVisible(wt.HWND(w)) else None
+
+    def signal(code):
+        return (child.poll() is None and owner(hwnd)[0]==child.pid and
+                user.PostMessageW(wt.HWND(hwnd),0x8000+78,code,0))
+
+    steps=block["cycles"]=[]
+    for name,code in (("minimize",2),("focus",3),("resize",5),("exit",0)):
+        while not ready():
+            if stop.wait(.05):
+                return
+        if stop.wait(.45):
+            return
+        out=ready()
+        if (not out or user.GetForegroundWindow()!=hwnd or gaming.nb.client_size(out)!=(1920,1080)
+                or user.WindowFromPoint(wt.POINT(500,300))!=hwnd):
+            return
+        if not code:
+            if user.PostThreadMessageW(owner(out)[1],0x312,63,0):
+                steps.append(name)
+            return
+        if not signal(code):
+            return
+        while preview()==out:
+            if stop.wait(.03):
+                return
+        if name=="minimize" and not user.IsIconic(wt.HWND(hwnd)):
+            return
+        if name=="focus" and user.GetForegroundWindow()==hwnd:
+            return
+        if name!="resize" and not signal(4):
+            return
+        steps.append(name)
+
+
 def trial(stage, host, b, check):
     key = b["mode"]
-    timed = key not in ACTIONS
+    timed = key not in ACTIONS and key!="cycle"
     mode = key if timed else "sharp"
-    style = "decorated" if key in ("sharp","focus") else "borderless"
+    style = "decorated" if key in ("sharp","focus","easu") else "borderless"
+    size = (1600,900) if key=="rcas" else (1280,720)
     b.update(action=key, style=style)
     print("Owned launcher:", key, style, flush=True)
     command = [gaming.launch.BUILD/"Release/source73.exe", gaming.runtime.SHADER,
-               "1280", "0", "0", "41952", "0", style]
+               str(size[0]), "0", "0", "41952", "0", style]
     check()
     with subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as child:
         host.process = child
@@ -101,16 +141,28 @@ def trial(stage, host, b, check):
             hwnd = int(line)
             choices = [(h,p,"",gaming.nb.client_size(h)) for h,p,_ in gaming.windows.visible_windows()
                        if (h,p)==(hwnd,child.pid)]
-            if len(choices)!=1 or choices[0][-1]!=(1280,720):
+            b["selected_client"]=choices[0][-1] if len(choices)==1 else None
+            if len(choices)!=1 or choices[0][-1]!=size:
                 raise RuntimeError("Owned window discovery failed")
             b["discovered"] = True
             if not timed:
-                action = threading.Thread(target=exercise,args=(key,child,hwnd,b,stop))
+                if key=="cycle":
+                    user.WindowFromPoint.restype=wt.HWND
+                    action = threading.Thread(target=cycle,args=(child,hwnd,b,stop))
+                else:
+                    action = threading.Thread(target=exercise,args=(key,child,hwnd,b,stop))
                 action.start()
             b["focused_at_selection"]=user.GetForegroundWindow()==hwnd
             begin=time.monotonic()
             try:
-                result = gaming.run(gaming.choose(choices,"1"),mode,2 if timed else 0,False,host.dll)
+                row=gaming.choose(choices,"1")
+                if key in ("cycle","close"):
+                    result=gaming.play(row,mode,dll=host.dll)
+                elif key in ("easu","rcas"):
+                    result=gaming.run(row,mode,2,dll=host.dll,verify=True,smooth=key=="rcas",
+                                      backend="DirectComposition" if key=="rcas" else "HWND")
+                else:
+                    result=gaming.run(row,mode,2 if timed else 0,False,host.dll)
             finally:
                 b.update(session_s=time.monotonic()-begin,
                          child_alive=child.poll() is None,final_client=gaming.nb.client_size(hwnd))
@@ -119,11 +171,17 @@ def trial(stage, host, b, check):
                 raise RuntimeError("Timed pass interrupted")
             if not timed:
                 action.join(1)
-                verify(b,hwnd,key)
+                if key=="cycle":
+                    if (b["cycles"]!=["minimize","focus","resize","exit"] or b["resumes"]!=3
+                            or tuple(b["client"])!=(1600,900) or b["pause"]):
+                        raise RuntimeError("Window recovery cycle incomplete")
+                    size=(1600,900)
+                else:
+                    verify(b,hwnd,key)
             if mode!="native":
                 x,y,w,h = b["crop"]
                 sw,sh = b["wgc"]
-                if (w,h)!=(1280,720) or min(x,y)<0 or x+w>sw or y+h>sh:
+                if (w,h)!=size or min(x,y)<0 or x+w>sw or y+h>sh:
                     raise RuntimeError("Client crop outside WGC surface")
                 if (sw,sh)==(w,h) and style=="decorated":
                     raise RuntimeError("Fixture did not exercise decorations")
@@ -157,7 +215,8 @@ def report(path,data):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage",choices=(*STAGES,*ACTIONS,"sharp"))
+    parser.add_argument("stage",choices=(*STAGES,*ACTIONS,"sharp","integrated","cycle"))
     stage = parser.parse_args().stage
-    suite78.control.base.campaign(stage,[[(m,m not in ACTIONS)] for m in STAGES.get(stage,(stage,))],
-                                  trial,report,"78a_launcher")
+    jobs=("easu","rcas","cycle") if stage=="integrated" else STAGES.get(stage,(stage,))
+    suite78.control.base.campaign(stage,[[(m,m not in ACTIONS and m!="cycle")] for m in jobs],
+                                  trial,report,"78b_launcher" if stage in ("integrated","cycle","close","sharp") else "78a_launcher")

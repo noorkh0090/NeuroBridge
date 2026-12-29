@@ -1,0 +1,2 @@
+ffx_*.h -text whitespace=-trailing-space
+AMD-FSR-LICENSE.txt -text

@@ -76,16 +76,25 @@ def configuration(size,out,mode,level,policy=2,depth=1):
         raise ValueError("Unsupported input or model.")
     if mode!="S" and (size!=(1280,720) or out!=(1920,1080)):
         raise ValueError("NPU models require a 1280x720 client and 1920x1080 output.")
-    if level in ("play","monitor") and policy!=2 and not (mode=="S" and depth==2 and policy in (88,89)):
+    if 256<=policy<280:
+        if level not in ("play","monitor") or mode!="S" or depth!=2:
+            raise ValueError("Gaming requires a two-slot GPU preview.")
+    elif level in ("play","monitor") and policy!=2 and not (mode=="S" and depth==2 and policy in (88,89)):
         raise ValueError("Timing policies are research-only.")
     return (ct.c_int*9)(*size,*out,LEVELS.index(level),policy,depth,mode!="S",mode=="H")
 
 
-def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips=False):
+def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips=False,verify=False):
     config=configuration(size,out,mode,level,policy,depth)
-    if flips and mode=="S":
+    if verify:
+        if mode!="S" or level!="monitor" or out!=(1920,1080) or not 256<=policy<280 or policy%4==1:
+            raise ValueError("Diagnostic replay requires a 1080p GPU scaler.")
+        config[8]=78
+    elif flips and mode=="S":
         config[8]=77
     shader,net=paths(mode)
+    if 256<=policy<280 and policy%4>=2:
+        shader=str(HERE.parent/"phase78a/easu.hlsl")
     rows=np.zeros((512,10)) if level in ("async","blocking") else None
     summary=(ct.c_double*2)()
     counts=(ct.c_double*2)()

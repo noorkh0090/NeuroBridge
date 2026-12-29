@@ -31,7 +31,7 @@ static_assert(game_rect({-1280, 0, 0, 1024}).left == -1280);
 
 struct Window {
     HWND hwnd{};
-    template<class S> Window(S surface, bool general, bool borderless, HWND source) {
+    template<class S> Window(S surface, bool general, bool borderless, HWND source, bool noRedirect=false) {
         SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         HINSTANCE instance = GetModuleHandleW(nullptr);
         WNDCLASSW cls{};
@@ -60,7 +60,8 @@ struct Window {
         // Place the output next to the capture fixture. Capture remains bound to the source HWND.
         // Layered + transparent lets pointer input reach the underlying desktop.
         constexpr DWORD game_style = WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TRANSPARENT;
-        const DWORD extended = WS_EX_NOACTIVATE | (source ? game_style : 0);
+        const DWORD extended = WS_EX_NOACTIVATE | (source ? game_style : 0) |
+            (noRedirect ? WS_EX_NOREDIRECTIONBITMAP : 0);
         hwnd = CreateWindowExW(extended, cls.lpszClassName, L"NeuroBridge ESPCN Output", style,
             source ? rect.left : borderless ? 0 : general ? CW_USEDEFAULT : 647,
             source ? rect.top : borderless ? 0 : general ? CW_USEDEFAULT : 16,

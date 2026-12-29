@@ -22,7 +22,7 @@ if(probe){
     }
     if(offscreen) sink74=g.resource(Width,D3D12_HEAP_TYPE_DEFAULT,D3D12_RESOURCE_STATE_COMMON,Height);
     if(!captureOnly&&!copyOnly){
-        if(!gaming){
+        if(!gaming||cfg.hybrid==78){
             HR(g.queue->GetTimestampFrequency(&g.freq));
             if(!g.freq) throw std::runtime_error("Missing GPU timestamp frequency");
             D3D12_QUERY_HEAP_DESC query{D3D12_QUERY_HEAP_TYPE_TIMESTAMP,512*3,0};
@@ -144,6 +144,27 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
         out[5]=double(stats.SyncQPCTime.QuadPart);
     }
 };
+auto replay74=[&]{
+    if(!serial||cfg.ow!=Width||cfg.oh!=Height) throw std::runtime_error("Expected 1080p replay");
+    // Drain-only check against the blocking scaler replay on the retained input.
+    g.pixels=g.resource(Width*Height*4,D3D12_HEAP_TYPE_READBACK,Dst);
+    std::vector<unsigned char> actual(Width*Height*4),expected(actual.size());
+    g.snapshot(Final,Width,Height,actual.data());
+    g.begin(0,0);
+    run(lanes[(serial-1)%depth],effects.sharp,cfg.ow,cfg.oh);
+    execute(g);
+    g.snapshot(Final,Width,Height,expected.data());
+    if(actual!=expected) throw std::runtime_error("Scaler replay mismatch");
+    if(gaming){
+        auto firstPixel=*actual.data();
+        bool varied=false;
+        for(size_t i=0;i<actual.size();i+=4){
+            if(actual[i+3]!=255) throw std::runtime_error("Missing preview pixels");
+            varied|=actual[i]!=firstPixel;
+        }
+        if(!varied) throw std::runtime_error("Uniform test output");
+    }
+};
 auto finish74=[&]{
     if(!serial) throw std::runtime_error("No accepted frame");
     ctx->End(disjoint74.Get());
@@ -177,14 +198,6 @@ auto finish74=[&]{
     }
     g.times->Unmap(0,nullptr);
     if(passthrough) return;
-    // Drain-only check against the blocking Sharp replay on the retained input.
-    g.pixels=g.resource(Width*Height*4,D3D12_HEAP_TYPE_READBACK,Dst);
-    std::vector<unsigned char> actual(Width*Height*4),expected(actual.size());
-    g.snapshot(Final,Width,Height,actual.data());
-    g.begin(0,0);
-    run(lanes[(serial-1)%depth],effects.sharp,cfg.ow,cfg.oh);
-    execute(g);
-    g.snapshot(Final,Width,Height,expected.data());
-    if(actual!=expected) throw std::runtime_error("Sharp replay mismatch");
+    replay74();
     metrics74[0][5]=1;
 };

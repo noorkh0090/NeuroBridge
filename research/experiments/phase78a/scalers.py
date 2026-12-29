@@ -153,7 +153,7 @@ def run(headers,build_only):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--headers",required=True,type=Path,help="R29 ffx-fsr directory")
+    parser.add_argument("--headers",default=HERE,type=Path,help="R29 ffx-fsr directory")
     parser.add_argument("--build-only",action="store_true")
     args=parser.parse_args()
     run(args.headers,args.build_only)

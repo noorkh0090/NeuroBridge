@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE.parent / "phase77"))
 import suite77 as control
 from nb import client_size
 
-POLICIES = {"sharp": 78, "sync": 90}
+POLICIES = {"sharp": 78, "sync": 90, "dcomp": 93, "flip": 94}
 DIAGNOSTICS = {"hidden":91, "held":92}
 
 
@@ -28,6 +28,8 @@ def schedule(stage):
         orders = [("native720", "sharp", "sync"), ("sync", "sharp", "native720")]
     elif stage == "cover":
         orders = [("hidden","held","sharp"), ("sharp","held","hidden")]
+    elif stage in ("dcomp","flip"):
+        orders = [("sharp", stage), (stage, "sharp")]
     elif stage in ("pairs","paced_pairs"):
         orders = [("sharp", "sync")[::(-1)**i] for i in range(6)]
     else:
@@ -142,7 +144,7 @@ def analyze(data):
     # Each C++ process has its own source ID space. Compare arm means within a pair.
     deltas = []
     for pair,group in groups.items():
-        for ref,arm in (("native720","sharp"),("native720","sync"),("sharp","sync")):
+        for ref,arm in (("native720","sharp"),("native720","sync"),("sharp","sync"),("sharp","dcomp"),("sharp","flip")):
             if not {ref,arm}<=group.keys():
                 continue
             x,y = group[ref]["metrics"],group[arm]["metrics"]
@@ -194,7 +196,7 @@ def write(root, data):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("screen","visibility","cover","paced","pairs","paced_pairs","replay","focused"))
+    parser.add_argument("stage", choices=("dcomp","flip","screen","visibility","cover","paced","pairs","paced_pairs","replay","focused"))
     parser.add_argument("archive",nargs="?",type=Path)
     args = parser.parse_args()
     if args.stage in ("replay","focused"):
@@ -204,4 +206,4 @@ if __name__ == "__main__":
             report=analyze(json.load(f))
             print(json.dumps(focused_pairs(report) if args.stage=="focused" else report,allow_nan=False))
     else:
-        control.base.campaign(args.stage,schedule(args.stage),trial,write,"78a")
+        control.base.campaign(args.stage,schedule(args.stage),trial,write,"78b" if args.stage in ("dcomp","flip") else "78a")

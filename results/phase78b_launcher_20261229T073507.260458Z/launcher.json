@@ -1,0 +1,80 @@
+{
+  "stage": "sharp",
+  "complete": true,
+  "trials": [
+    {
+      "queue": 0,
+      "mode": "sharp",
+      "observer": true,
+      "phase_ms": 0,
+      "action": "sharp",
+      "style": "decorated",
+      "selected_client": [
+        1280,
+        720
+      ],
+      "discovered": true,
+      "focused_at_selection": true,
+      "session_s": 4.187999999994645,
+      "child_alive": true,
+      "final_client": [
+        1280,
+        720
+      ],
+      "client": [
+        1280,
+        720
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "requested_s": 2,
+      "complete": true,
+      "backend": "HWND",
+      "preference": "Low Latency",
+      "source_present_events": 84,
+      "display_fps": null,
+      "wgc": [
+        1282,
+        759
+      ],
+      "crop": [
+        1,
+        38,
+        1280,
+        720
+      ],
+      "elapsed_s": 2.014999999999418,
+      "samples": [
+        {
+          "system_cpu_utilization_percent": 17.881944444444443,
+          "process_working_set_bytes": 219844608,
+          "package_power_watts": 40.86207990081664,
+          "thermal_zone_max_celsius": 65.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 7.878151260504202,
+          "process_working_set_bytes": 224722944,
+          "package_power_watts": 34.38100473094028,
+          "thermal_zone_max_celsius": 65.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 3.2766990291262137,
+          "process_working_set_bytes": 224931840,
+          "package_power_watts": 34.286946527901,
+          "thermal_zone_max_celsius": 65.05000000000001
+        }
+      ],
+      "dequeues": 86,
+      "submissions": 86,
+      "positive_source_events": 2,
+      "bracketed": true,
+      "ambiguous": false,
+      "observed_process_presents_s": 42.0,
+      "preview_released": true,
+      "child_exited": true
+    }
+  ],
+  "error": null
+}

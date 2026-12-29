@@ -58,7 +58,7 @@ Each row compares two configurations within one experiment. Timing boundaries di
 
 ## Current direction
 
-[Phase 78A](research/PHASE78A_EXTERNAL.md) found that even a stationary fullscreen preview increased outstanding source work from roughly one frame to three. Changing the preview sync interval improved positive display events but increased mean age. The default stays unchanged. [Launcher qualification](research/TEST_HANDOFF.md) is incomplete.
+[Phase 78A](research/PHASE78A_EXTERNAL.md) found that even a stationary fullscreen preview increased outstanding source work from roughly one frame to three. Changing the preview sync interval improved positive display events but increased mean age. The default stays unchanged. [Phase 78B](research/TEST_HANDOFF.md) integrates AMD EASU and optional RCAS. DirectComposition did not reduce the source queue. Real games remain unqualified.
 
 ![Proposed design. A GPU spatial path can complete independently. Optional NPU guidance must match the frame and arrive on time.](docs/assets/proposed.svg)
 
@@ -81,7 +81,7 @@ From the repository root in PowerShell, use the [Windows setup](docs/USAGE.md#te
 ```
 
 **Manual GPU trial (pending fixture checks)**
-Pick a window, then 1 Native, 2 DXGI stretch or 3 GPU Sharp. Choose T for ten seconds or Enter for continuous play. Ctrl+Alt+F10 exits. Read the [trial guide](docs/GAMING_TESTS.md#phase-78a-manual-comparison) first. No game starts automatically.
+Pick a window, choose **3 Sharp** or **4 AMD EASU**, then press Enter twice for Low Latency and continuous play. Ctrl+Alt+F10 exits. [Quick start and options](docs/GAMING_TESTS.md#quick-start). No game starts automatically.
 
 <details>
 <summary>Build, research modes and safety</summary>

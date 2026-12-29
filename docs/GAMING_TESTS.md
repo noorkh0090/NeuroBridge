@@ -1,15 +1,19 @@
 # External gaming
 
-## Phase 78A manual comparison
+## Quick start
 
-**Pending fixture qualification.** Check the [handoff](../research/TEST_HANDOFF.md) before any gameplay.
-No title, exclusive fullscreen mode or anti-cheat configuration is qualified.
+1. Open the game yourself in a **1280x720** or **1600x900** SDR window on a 1080p screen.
+2. Run `.\nb.cmd gaming`, pick its number (R refreshes), then **3 Sharp** or **4 AMD EASU**.
+3. Press **Enter twice** for Low Latency and continuous play. Focus the game within 12 seconds. **Ctrl+Alt+F10** exits. Terminal Ctrl+C also stops the session.
 
-1. After qualification, manually open Silksong first, then test Elden Ring separately. Use a local safe scene, a 1280×720 windowed client on a 1920×1080 monitor, a controller and the same settings, limiter and route. Do not override capture restrictions. Stop on black frames or blocked capture.
-2. Run `.\nb.cmd gaming`. Press R to refresh. Select by number, choose **1 Native**, then **T**. Bring the game to the foreground within 12 seconds if asked. Wait at least 25 seconds between cases. Repeat for **3 GPU Sharp**, then **2 DXGI stretch**. Reverse the order on the next pass. Use native 1080p separately as the image reference.
-3. Check the reported WGC surface, crop and output. Inspect text, scrolling edges and input lag. Timed sessions save process events and submissions in `results/gaming_*.json`. They cannot measure displayed game FPS. Enter selects continuous play, S enables counters. Ctrl+Alt+F10 or terminal Ctrl+C exits. Alt+Tab, resize, minimize or closure ends the session. Stop on an emergency or error.
+**Silksong** - Try 720p Sharp first. Compare EASU for thin edges and text.
+**Elden Ring** - Try 720p EASU with a controller. Try 900p only with GPU headroom.
+These are starting points for manual trials. Neither game is qualified. Respect capture restrictions and stop on blocked or black output.
 
-Capturable borderless windows must have the advertised client size. A 1080p client on a 1080p screen has no enlargement available. The output passes clicks through without mapping absolute pointer coordinates.
+- **1 Native** leaves the source alone. **2 Stretch** uses DXGI. **5 EASU + RCAS** adds mild sharpening.
+- Presentation **1** uses interval zero. **2 Smooth** requests interval one and can increase delay. Both use standard HWND. Append D for experimental DirectComposition or F for unredirected HWND. If unavailable, restart with 1 or 2 alone. No automatic hardware retry.
+- Alt+Tab or minimize suspends continuous GPU play. Return to the same window to resume. Supported resize changes recreate capture. If the game replaces its window, reselect it. Borderless requires a capturable client below monitor size. Output preserves aspect ratio and is capped at the monitor or 1080p. Exclusive fullscreen and HDR are unverified. Clicks pass through without absolute pointer remapping.
+- **S** adds counters. **T** saves a ten-second sample under `results/gaming_*.json`. Keep focus and compare Native with your scaler on the same route, allowing 25 seconds between runs. Process Present calls and preview submissions do not measure game display FPS. Stop on any emergency. See [fixture results](../research/TEST_HANDOFF.md).
 
 ## Earlier experimental Elden Ring trial
 

@@ -187,6 +187,10 @@ struct Gpu {
     }
     double snapshot(Texture src,UINT w,UINT h,void* dest) {
         begin(0,0);
+#ifdef NB_RUNTIME63
+        // begin() omits timestamps during play. Only diagnostic replay calls snapshot.
+        stamp(0);
+#endif
         auto* t=tex[src].Get();
         barrier(t,UAV,Src);
         D3D12_TEXTURE_COPY_LOCATION from{},to{};

@@ -1,9 +1,12 @@
 #include "../phase58/contention.cpp"
 #include <mutex>
 #include <cstdio>
+#include "presentation.hpp"
+static std::atomic<int> pause78{0};
+API int reason78(){ return pause78.load(); }
 bool safety63();
 D3D11_BOX crop63(HWND,int,int,int,int);
-HWND open63(HWND,int,int,bool);
+HWND open63(HWND,int,int,bool,bool);
 void close63();
 
 #ifdef NB_QUEUE73
@@ -106,8 +109,9 @@ std::atomic<unsigned long long> received63{0},submitted63{0};
 template<Level L>
 void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,double* summary){
     constexpr bool detail=L>=Async;
+    const PreviewProfile profile{cfg.policy};
 #ifdef NB_QUEUE73
-    const bool gaming=cfg.policy==88||cfg.policy==89;
+    const bool gaming=cfg.policy==88||cfg.policy==89||profile.play();
 #else
     constexpr bool gaming=false;
 #endif
@@ -115,7 +119,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         if(trace||(cfg.policy!=2&&!gaming)) throw std::runtime_error("Unexpected gameplay instrumentation");
     }
     const int depth=cfg.depth;
-    if(depth<1||depth>2||cfg.w<1||cfg.h<1||cfg.ow>1920||cfg.oh>1080||
+    if(cfg.ow<=0||cfg.oh<=0||depth<1||depth>2||cfg.w<1||cfg.h<1||cfg.ow>1920||cfg.oh>1080||
        ((detail||cfg.neural)&&(cfg.w!=1280||cfg.h!=720||cfg.ow!=1920||cfg.oh!=1080)))
         throw std::runtime_error("Unsupported configuration");
     if(!safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
@@ -180,13 +184,13 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     const bool waitable=cfg.policy>=80&&cfg.policy<=84;
     const bool paced=waitable&&cfg.policy!=82;
     const UINT latency=cfg.policy==81||cfg.policy==84?2:1;
-    const bool syncPreview=cfg.policy==90;
+    const bool syncPreview=profile.smooth();
     const bool hiddenPreview=cfg.policy==91, heldPreview=cfg.policy==92;
-    const bool probe=cfg.policy>=74, ring=gaming||syncPreview||hiddenPreview||heldPreview||
+    const bool probe=cfg.policy>=74, ring=gaming||profile.unredirected()||syncPreview||hiddenPreview||heldPreview||
         cfg.policy==78||waitable||cfg.policy==85||cfg.policy==86||cfg.policy==87||external76;
-    const bool passthrough=cfg.policy==89||cfg.policy==77||cfg.policy==87;
+    const bool passthrough=profile.scaler()==1||cfg.policy==77||cfg.policy==87;
     const bool copyOnly=cfg.policy==74, offscreen=cfg.policy==75;
-    if(probe && (gaming==detail || cfg.neural || depth!=(ring?2:1) || (cfg.policy>92&&!external76)))
+    if(probe && (gaming==detail || cfg.neural || depth!=(ring?2:1) || (cfg.policy>94&&!profile.play()&&!external76)))
         throw std::runtime_error("Invalid isolation mode");
     ComPtr<ID3D12Fence> dependency;
     if(ring){
@@ -206,13 +210,23 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
 #else
     constexpr bool captureOnly=false,noWindow=false,hiddenPreview=false;
 #endif
-    HWND output=noWindow?hwnd:open63(hwnd,cfg.w,cfg.h,!gaming&&!hiddenPreview);
+    auto monitor=MonitorFromWindow(hwnd,MONITOR_DEFAULTTONEAREST);
+    auto dpi=GetDpiForWindow(hwnd);
+    MONITORINFO original{sizeof(MONITORINFO)};
+    if(gaming&&!GetMonitorInfoW(monitor,&original))
+        throw std::runtime_error("Source monitor is unavailable");
+    HWND output=noWindow?hwnd:open63(hwnd,cfg.w,cfg.h,!gaming&&!hiddenPreview,profile.unredirected());
+    if(gaming){
+        RECT area{};
+        if(!GetClientRect(output,&area)||area.right!=cfg.ow||area.bottom!=cfg.oh)
+            throw std::runtime_error("Display changed. Refresh the source and resolution.");
+    }
     DXGI_SWAP_CHAIN_DESC1 sc{};
     sc.Width=cfg.ow; sc.Height=cfg.oh; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
     sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
     sc.BufferCount=3; sc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
-    ComPtr<IDXGISwapChain1> chain;
-    ComPtr<IDXGISwapChain3> swap;
+    PreviewSurface preview;
+    auto& swap=preview.swap;
     Resource back[3];
 #ifdef NB_QUEUE73
     winrt::handle capacity;
@@ -231,8 +245,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     if(passthrough){ sc.Width=cfg.w; sc.Height=cfg.h; sc.Format=fmt; }
 #endif
     if(!noWindow){
-        HR(dxgi->CreateSwapChainForHwnd(g.queue.Get(),output,&sc,nullptr,nullptr,&chain));
-        HR(chain.As(&swap));
+        preview.open(profile,dxgi.Get(),dx.Get(),g.queue.Get(),output,sc);
 #ifdef NB_QUEUE73
         if(waitable){
             UINT actual=0;
@@ -266,14 +279,34 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         interval.MinUpdateInterval(std::chrono::milliseconds(4));
     session.IsCursorCaptureEnabled(false);
     auto token=pool.FrameArrived(winrt::auto_revoke,[box](auto&& sender,auto&&){box->receive<L>(sender);});
+    auto unsubscribe=[&]{
+        token.revoke();
+        // A previously dispatched callback can still enter after revocation.
+        {
+            std::lock_guard<std::mutex> hold(box->lock);
+            box->closed=true;
+        }
+        for(auto& item:box->pending) item.frame=nullptr;
+    };
     auto run=[&](Lane63& lane,Pso& shader,int w,int h){
         auto base=g.heap->GetGPUDescriptorHandleForHeapStart().ptr;
         UINT params[]={UINT(cfg.w),UINT(cfg.h),UINT(cfg.ow),UINT(cfg.oh)};
         g.list->SetComputeRoot32BitConstants(0,4,params,0);
         g.list->SetComputeRootDescriptorTable(1,lane.srv);
-        g.list->SetComputeRootDescriptorTable(2,{base+(2*Final+1)*g.stride});
+        const bool rcas=profile.scaler()==3;
+        auto dest=rcas?Native:Final;
+        g.list->SetComputeRootDescriptorTable(2,{base+(2*dest+1)*g.stride});
         g.list->SetPipelineState(shader.Get());
         g.list->Dispatch((w+15)/16,(h+15)/16,1);
+        if(rcas){
+            // Same direct queue. Reuse the existing full-size scratch texture.
+            g.barrier(g.tex[Native].Get(),UAV,Read);
+            g.list->SetComputeRootDescriptorTable(1,{base+2*Native*g.stride});
+            g.list->SetComputeRootDescriptorTable(2,{base+(2*Final+1)*g.stride});
+            g.list->SetPipelineState(effects.combine.Get());
+            g.list->Dispatch((w+15)/16,(h+15)/16,1);
+            g.barrier(g.tex[Native].Get(),Read,UAV);
+        }
     };
     int active=0,first=0,count=0;
     double period=16.667,cost=6,prev=0;
@@ -314,8 +347,10 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     if(!RegisterHotKey(nullptr,63,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F10))
         throw std::runtime_error("Ctrl+Alt+F10 already registered");
     // Gaming already obtained foreground consent. Never take focus back on Alt+Tab.
-    if(gaming && GetForegroundWindow()!=hwnd)
-        throw std::runtime_error("Source lost focus during startup");
+    if(gaming && GetForegroundWindow()!=hwnd){
+        pause78=1;
+        return;
+    }
     if constexpr(!detail) if(!gaming) SetForegroundWindow(hwnd);
     session.StartCapture();
     started63=true;
@@ -332,17 +367,30 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             DispatchMessage(&msg);
         }
         RECT rc{};
-        if(quit63||IsIconic(hwnd)||!IsWindowVisible(hwnd)||!IsWindow(output)||
-           !GetWindowThreadProcessId(hwnd,&owner)||owner!=pid||!GetClientRect(hwnd,&rc)||
-           rc.right!=cfg.w||rc.bottom!=cfg.h) break;
+        if(quit63||!IsWindow(output)||!GetWindowThreadProcessId(hwnd,&owner)||owner!=pid) break;
+        if(IsIconic(hwnd)||!IsWindowVisible(hwnd)){
+            if(gaming) pause78=2;
+            break;
+        }
+        if(!GetClientRect(hwnd,&rc)||rc.right!=cfg.w||rc.bottom!=cfg.h){
+            if(gaming) pause78=3;
+            break;
+        }
         auto tick=GetTickCount64();
         if(tick>=safetyDue){
             if(!safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
+            MONITORINFO current{sizeof(MONITORINFO)};
+            if(gaming && (MonitorFromWindow(hwnd,MONITOR_DEFAULTTONEAREST)!=monitor ||
+               GetDpiForWindow(hwnd)!=dpi || !GetMonitorInfoW(monitor,&current) ||
+               !EqualRect(&current.rcMonitor,&original.rcMonitor))){
+                pause78=4;
+                break;
+            }
             safetyDue=tick+1000;
         }
         if(gaming){
             if(GetForegroundWindow()!=hwnd){
-                ShowWindow(output,SW_HIDE);
+                pause78=1;
                 break;
             }else if(!focused){
                 focused=true;
@@ -389,24 +437,31 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             credit=true;
         }
 #endif
-        Arrival a;
-        int queued=0;
+        Arrival a,obsolete[3];
+        int queued=0,discarded=0;
         {
             std::lock_guard<std::mutex> hold(box->lock);
             if(box->failed) throw std::runtime_error("WGC arrival failure");
             if(active<depth&&box->size){
+                // Take a single newest lease after retirement, never close under the callback lock.
+                while(gaming && box->size>1){
+                    obsolete[discarded++]=std::move(box->pending[box->head]);
+                    box->head=(box->head+1)%4;
+                    --box->size;
+                }
                 queued=box->size--;
                 a=std::move(box->pending[box->head]);
                 box->head=(box->head+1)%4;
             }
         }
+        for(int i=0;i<discarded;++i) obsolete[i].frame.Close();
         if(!a.frame){
             HANDLE wake=box->wake.get();
             if(MsgWaitForMultipleObjectsEx(1,&wake,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE)==WAIT_FAILED)
                 throw std::runtime_error("Capture wait failed");
             continue;
         }
-        if constexpr(L!=Play) ++received63;
+        if constexpr(L!=Play) received63+=1+discarded;
         bool skip=queued>1;
         double* r=nullptr;
         if constexpr(detail){
@@ -429,7 +484,10 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         }
         if(skip&&L!=Blocking) continue;
         auto& f=a.frame;
-        if(f.ContentSize().Width!=sz.Width||f.ContentSize().Height!=sz.Height) break;
+        if(f.ContentSize().Width!=sz.Width||f.ContentSize().Height!=sz.Height){
+            if(gaming) pause78=3;
+            break;
+        }
         auto access=f.Surface().as<::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess>();
         ComPtr<ID3D11Texture2D> surface;
         HR(access->GetInterface(IID_PPV_ARGS(&surface)));
@@ -489,14 +547,18 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     }
 #ifdef NB_QUEUE73
     } catch(...){
-        token.revoke();
+        unsubscribe();
         if(ring){retire74(0);retire74(1);}
         throw;
     }
 #endif
-    token.revoke();
+    if(gaming) ShowWindow(output,SW_HIDE);
+    unsubscribe();
 #ifdef NB_QUEUE73
-    if(gaming){retire74(0);retire74(1);}
+    if(gaming){
+        retire74(0);retire74(1);
+        if(cfg.hybrid==78) replay74();
+    }
     else if(probe) finish74();
 #endif
     session.Close();
@@ -517,7 +579,7 @@ API int state63(double* v){
 }
 API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
                         double* trace,double* summary) try {
-    quit63=false;started63=false;received63=0;submitted63=0;
+    pause78=0;quit63=false;started63=false;received63=0;submitted63=0;
     std::string failed;
     std::thread worker([&]{
         bool initialized=false;
@@ -532,7 +594,11 @@ API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,co
             if(cfg->neural){
                 effects.pack=effects.load(p.gpu,shader,cfg->hybrid?"packY":"prepare");
                 effects.combine=effects.load(p.gpu,shader,cfg->hybrid?"hybrid":"guided");
-            }else effects.sharp=effects.load(p.gpu,shader,"sharp");
+            }else{
+                int scaler=PreviewProfile{cfg->policy}.scaler();
+                if(scaler!=1) effects.sharp=effects.load(p.gpu,shader,scaler>=2?"easu":"sharp");
+                if(scaler==3) effects.combine=effects.load(p.gpu,shader,"rcas");
+            }
             auto fn=cfg->level==Play?loop63<Play>:cfg->level==Monitor?loop63<Monitor>:
                     cfg->level==Async?loop63<Async>:loop63<Blocking>;
             fn(hwnd,pid,*cfg,model,trace,summary);
