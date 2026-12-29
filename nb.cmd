@@ -1,6 +1,14 @@
 @echo off
 setlocal
 pushd "%~dp0" || exit /b 1
+if /i "%~1"=="refs" (
+    if exist ".venv\Scripts\python.exe" (
+        ".venv\Scripts\python.exe" -X utf8 -B research\refs.py %2 %3 %4
+    ) else (
+        python -X utf8 -B research\refs.py %2 %3 %4
+    )
+    goto finish
+)
 if /i "%~1"=="gaming" (
     ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase77\gaming.py
     goto finish
