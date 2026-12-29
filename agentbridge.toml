@@ -1,0 +1,20 @@
+version = 1
+results = "results"
+patterns = ["parallel_benchmark_*.json", "**/external_window_*/metrics.json"]
+
+[profiles.parallel]
+marker = "scenarios"
+match = ["workload", "input_shape_nchw", "model_element_type", "concurrent_requests_per_device", "measurement_window_seconds", "performance_hint"]
+
+[profiles.parallel.fields]
+npu_only_requests_per_second = "scenarios.npu_only.devices.NPU.throughput_requests_per_second"
+concurrent_npu_requests_per_second = "scenarios.gpu_and_npu.devices.NPU.throughput_requests_per_second"
+concurrent_npu_p95_ms = "scenarios.gpu_and_npu.devices.NPU.p95_latency_ms"
+
+[profiles.window]
+marker = "session"
+match = ["session.display_wh"]
+
+[profiles.window.fields]
+useful_fps = "session.useful_fps"
+capture_fps = "session.capture_fps"
