@@ -42,7 +42,7 @@ Each row compares two configurations within one experiment. Timing boundaries di
 | [Frame pacing](docs/BENCHMARKS.md#phase-51-tail-latency) | At a 30/s cap, moving from one request to two with early demand raised preview submissions from **20.9 to 29.2/s**. The cost was higher p95 frame age, up from 32.21 to 44.37 ms. |
 | [Compact guidance](research/PHASE_61_COMPACT_GUIDANCE.md) | With identical learned coefficients under GPU load, source-to-preview time averaged **11.21 ms on GPU and 12.71 ms on NPU**. |
 
-**Owned renderer.** [Phase 77](research/PHASE77_END_TO_END.md) recorded 20 positive OS display events/s at native 1080p, 44.17 at native 720p and 35.50 with 720p ? 1080p GPU Sharp. Compared with native 720p, Sharp added 117.38 ms of mean event age free-running and 44.45 ms under matched source pacing. Rendering fewer pixels trades detail for speed. [Timing definitions](research/LATENCY_BOUNDARIES.md) distinguish submissions, OS events and physical display.
+**Owned renderer.** [Phase 77](research/PHASE77_END_TO_END.md) recorded 20 positive OS display events/s at native 1080p, 44.17 at native 720p and 35.50 with 720p to 1080p GPU Sharp. Compared with native 720p, Sharp added 117.38 ms of mean event age free-running and 44.45 ms under matched source pacing. Rendering fewer pixels trades detail for speed. [Timing definitions](research/LATENCY_BOUNDARIES.md) distinguish submissions, OS events and physical display.
 
 **Game observation.** Two 30-second sessions reported as [Silksong](research/REAL_GAME_PERFORMANCE_AUDIT.md) captured about 59 frames/s but submitted **38.47** and **23.90** previews/s. The records omit window identity and lack a matched native baseline. The experiment could not establish a gaming speedup.
 
@@ -58,11 +58,11 @@ Each row compares two configurations within one experiment. Timing boundaries di
 
 ## Current direction
 
-In one [interrupted diagnostic sweep](research/PHASE64_TECHNOLOGY_AUDIT.md#where-time-went), 57 successful GPU Sharp frames averaged 133.24 ms from source submission to preview return. **104.50 ms elapsed before the capture callback.** That interval includes upstream work. Its cause is still open.
+[Phase 78A](research/PHASE78A_EXTERNAL.md) found that even a stationary fullscreen preview increased outstanding source work from roughly one frame to three. Changing the preview sync interval improved positive display events but increased mean age. The default stays unchanged. [Launcher qualification](research/TEST_HANDOFF.md) is incomplete.
 
 ![Proposed design. A GPU spatial path can complete independently. Optional NPU guidance must match the frame and arrive on time.](docs/assets/proposed.svg)
 
-1. **Separate capture from display.** Compare queue depth, visibility and OS events under matched load.
+1. **Separate capture from display.** Isolate composition and window coverage under matched load.
 2. **Test optional guidance.** Keep a GPU result available and discard late neural advice. Require better pacing, quality or energy per useful frame against the strongest GPU control.
 3. **Measure work removed.** [Owned-renderer shading](research/PHASE72_CONTROLLED_VALIDATION.md) can explore savings inaccessible through external capture. Current-frame depth offload missed its deadlines.
 
@@ -80,12 +80,13 @@ From the repository root in PowerShell, use the [Windows setup](docs/USAGE.md#te
 .\nb.cmd gaming
 ```
 
-**Manual GPU trial** ? Pick a window, then 1 Native, 2 DXGI stretch or 3 GPU Sharp. Choose T for ten seconds or Enter for continuous play. Ctrl+Alt+F10 exits. Read the [trial guide](research/PHASE77_END_TO_END.md#manual-trial) first. No game starts automatically.
+**Manual GPU trial (pending fixture checks)**
+Pick a window, then 1 Native, 2 DXGI stretch or 3 GPU Sharp. Choose T for ten seconds or Enter for continuous play. Ctrl+Alt+F10 exits. Read the [trial guide](docs/GAMING_TESTS.md#phase-78a-manual-comparison) first. No game starts automatically.
 
 <details>
 <summary>Build, research modes and safety</summary>
 
-The gaming experiment builds its own Release targets. For the original launcher use `.\nb.cmd build`, then `.\nb.cmd` or `nb` in the [activated environment](docs/USAGE.md#terminal-launcher). [NPU Detail](docs/USAGE.md#external-game-mode) provides Q1 and Q2 modes. The [performance matrix](docs/USAGE.md#performance-matrix) uses a controlled source. Output is limited to the monitor or 1080p. Full-input 2? ESPCN remains a [legacy comparison](docs/USAGE.md#legacy-espcn-research-flags).
+The gaming experiment builds its own Release targets. For the original launcher use `.\nb.cmd build`, then `.\nb.cmd` or `nb` in the [activated environment](docs/USAGE.md#terminal-launcher). [NPU Detail](docs/USAGE.md#external-game-mode) provides Q1 and Q2 modes. The [performance matrix](docs/USAGE.md#performance-matrix) uses a controlled source. Output is limited to the monitor or 1080p. Full-input 2x ESPCN remains a [legacy comparison](docs/USAGE.md#legacy-espcn-research-flags).
 
 Follow the [native build instructions](docs/USAGE.md#run-native-capture-on-the-built-in-test-window) and [presenter setup](docs/USAGE.md#present-the-controlled-live-espcn-output) for [continuous ESPCN](docs/USAGE.md#continuous-operation). Guarded runs require working ACPI readings. HWiNFO is optional. An earlier [720p attempt](docs/BENCHMARKS.md#720p-at-30-fps-and-depth-1) stopped before capture. Follow the [qualification procedure](docs/USAGE.md#practical-qualification). [Sanitized results](results/) are tracked for review.
 

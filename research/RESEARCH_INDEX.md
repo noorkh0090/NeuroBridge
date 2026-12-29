@@ -1,5 +1,9 @@
 # NeuroBridge native runtime research
 
+[Phase 78A · Preview visibility and FSR 1](PHASE78A_EXTERNAL.md) separates the cost
+of covering a source from continuously presenting it. See the [source review](PHASE78A_TECHNOLOGY.md),
+[integration audit](BRANCH_INTEGRATION.md) and [current handoff](TEST_HANDOFF.md).
+
 [Phase 77 end-to-end qualification](PHASE77_END_TO_END.md) compares native and
 external display events, tests pacing under changing load and prepares manual
 game trials. [Latency boundaries](LATENCY_BOUNDARIES.md) defines comparable endpoints.

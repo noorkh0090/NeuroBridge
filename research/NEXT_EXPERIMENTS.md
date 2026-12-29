@@ -1,5 +1,9 @@
 # Decisive experiments after Phase 64
 
+[Phase 78A](PHASE78A_EXTERNAL.md) prioritizes isolating preview composition.
+Keep Sharp as the control. Resolve the outstanding [launcher checks](TEST_HANDOFF.md)
+before manual gaming. No current-frame depth work is scheduled.
+
 [Phase 76 upstream pacing](PHASE76_UPSTREAM_PACING.md) separates pre-draw source
 control from external-only preview limits. See the [handoff](TEST_HANDOFF.md).
 

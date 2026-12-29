@@ -34,13 +34,28 @@ nb help    Show this help
 Ctrl+Alt+F10 exits capture. Ctrl+C cancels."""
 
 
+def build_tree(folder):
+    """Keep a removed VS installation's cache intact and retain the Release ABI path."""
+    cache = folder / "CMakeCache.txt"
+    if cache.is_file():
+        for line in cache.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("CMAKE_GENERATOR_INSTANCE:"):
+                instance = line.partition("=")[2].split(",", 1)[0]
+                if instance and not (Path(instance) / "MSBuild/Current/Bin/MSBuild.exe").is_file():
+                    return folder / "reconfigured", [f"-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE={folder / 'Release'}"]
+                break
+    return folder, []
+
+
 def build():
     if not shutil.which("cmake"):
         raise RuntimeError("CMake unavailable. Use a Visual Studio developer terminal with CMake.")
-    if not (BUILD / "CMakeCache.txt").exists():
-        subprocess.run(["cmake", "-S", str(ROOT / "experiments/native/cpp"), "-B", str(BUILD),
-                        "-A", "x64", "-DNEUROBRIDGE_CAPTURE_ONLY=ON"], check=True)
-    subprocess.run(["cmake", "--build", str(BUILD), "--config", "Release", "--target", *TARGETS], check=True)
+    folder, extra = build_tree(BUILD)
+    if not (folder / "CMakeCache.txt").exists():
+        subprocess.run(["cmake", "-S", str(ROOT / "experiments/native/cpp"), "-B", str(folder),
+                        "-A", "x64", "-DNEUROBRIDGE_CAPTURE_ONLY=ON", *extra], check=True)
+    subprocess.run(["cmake", "--build", str(folder), "--config", "Release", "--parallel", "1",
+                    "--target", *TARGETS], check=True)
 
 
 def binaries(fused):

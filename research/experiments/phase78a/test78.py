@@ -2,6 +2,8 @@
 import gzip
 import json
 from contextlib import ExitStack
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
@@ -93,6 +95,22 @@ class Admission(unittest.TestCase):
 
 class Startup(unittest.TestCase):
     row=(7,8,"private",(1280,720))
+
+    def test_stale_visual_studio_cache(self):
+        with TemporaryDirectory() as name:
+            folder=Path(name)
+            self.assertEqual(gaming.nb.build_tree(folder),(folder,[]))
+            line=f"CMAKE_GENERATOR_INSTANCE:INTERNAL={folder}/VS"
+            cache=folder/"CMakeCache.txt"
+            cache.write_text(line,encoding="utf-8")
+            tree,args=gaming.nb.build_tree(folder)
+            self.assertNotEqual(tree,folder)
+            self.assertIn(str(folder/"Release"),args[0])
+            self.assertEqual(cache.read_text(encoding="utf-8"),line)
+            ms=folder/"VS/MSBuild/Current/Bin/MSBuild.exe"
+            ms.parent.mkdir(parents=True)
+            ms.touch()
+            self.assertEqual(gaming.nb.build_tree(folder),(folder,[]))
 
     def test_manual_focus_and_hotkey_release(self):
         with patch.object(gaming,"user") as user, patch.object(gaming,"validate"), \

@@ -2,3 +2,7 @@
 /build/
 /NPU&&GPU/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.vs/
+CMakeUserPresets.json

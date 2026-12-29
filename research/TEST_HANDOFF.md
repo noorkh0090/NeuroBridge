@@ -1,4 +1,34 @@
-# Phase 77 handoff for manual testing
+# Phase 78A handoff
+
+[Controlled comparisons](PHASE78A_EXTERNAL.md) · [Source audit](PHASE78A_TECHNOLOGY.md) · [Manual test instructions](../docs/GAMING_TESTS.md#phase-78a-manual-comparison)
+
+**No game qualification yet.** The [two-second fixture checks](../results/phase78a_launcher_20261229T065544.287429Z/launcher.json)
+completed Native and Stretch. Native had 84 bracketed process events. Stretch cropped
+1280×720 at (0,0), queued 85 previews in 2.016 s and released the window and worker.
+Its 84 process events lacked enclosing samples. Do not infer game FPS.
+Decorated Sharp stopped during foreground acquisition with “Window changed”.
+The exact reason the selection became invalid is unknown. The fixture now completes
+its client layout before showing and records startup focus and final client size.
+The [next independent lifecycle preflight](../results/phase78a_launcher_20261229T065805.264924Z/launcher.json)
+stopped before a block at 97.05 °C ACPI. CPU package and core readings were unavailable.
+No retry. Preserve the 95 °C emergency rule and current watchdog. No games were started.
+
+For a **new, safe, operator-initiated** check use the idle primary 1080p60 desktop.
+Review each result and stop on error. These commands build automatically and do not start games.
+
+```powershell
+$test = 'research/experiments/phase78a/launcher78.py'
+& .\.venv\Scripts\python.exe -B $test sharp
+& .\.venv\Scripts\python.exe -B $test lifecycle
+```
+
+Require actual decorated crop, matching window identity, nonzero timed output and
+clean release. Check `transition_verified`, `child_exited` and `preview_released`
+for resize, minimize, foreground switch, close and exit. The lifecycle test posts
+the exit message to our own worker. Check the physical shortcut manually.
+Only then proceed to the short [manual comparisons](../docs/GAMING_TESTS.md).
+
+## Historical Phase 77 handoff
 
 [Evidence and controls](PHASE77_END_TO_END.md) · [Manual trial](PHASE77_END_TO_END.md#manual-trial)
 

@@ -31,8 +31,9 @@ def build(force=False):
     lib=Path(ov.__file__).parent
     if force or not binary.exists() or any(f.stat().st_mtime>binary.stat().st_mtime
                                            for f in HERE.glob("*.cpp")):
-        subprocess.run(["cmake","-S",HERE,"-B",BUILD,"-A","x64",f"-DOpenVINO_DIR={lib/'cmake'}"],check=True)
-        subprocess.run(["cmake","--build",BUILD,"--config","Release"],check=True)
+        folder,extra=nb.build_tree(BUILD)
+        subprocess.run(["cmake","-S",HERE,"-B",folder,"-A","x64",f"-DOpenVINO_DIR={lib/'cmake'}",*extra],check=True)
+        subprocess.run(["cmake","--build",folder,"--config","Release","--parallel","1"],check=True)
     with os.add_dll_directory(str(lib/"libs")):
         dll=ct.CDLL(str(binary))
     dll.start63.restype=ct.c_char_p

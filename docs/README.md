@@ -14,7 +14,7 @@
 
 ## Current research
 
-See the [research index](../research/RESEARCH_INDEX.md) and [test handoff](../research/TEST_HANDOFF.md). Start with the [end-to-end comparison](../research/PHASE77_END_TO_END.md) and its [timing boundaries](../research/LATENCY_BOUNDARIES.md). The original public diagram describes the ESPCN baseline.
+See the [research index](../research/RESEARCH_INDEX.md) and [test handoff](../research/TEST_HANDOFF.md). Start with [preview visibility and FSR 1](../research/PHASE78A_EXTERNAL.md), the [end-to-end comparison](../research/PHASE77_END_TO_END.md) and [timing boundaries](../research/LATENCY_BOUNDARIES.md). The original public diagram describes the ESPCN baseline.
 
 - **Real windows.** [Silksong audit](../research/REAL_GAME_PERFORMANCE_AUDIT.md) and [sanitized numerical record](../results/native_runtime/game_audit_20261220T122058.351468Z.json). Compare captures, readbacks and submissions separately.
 - **Device cooperation.** [Shared-memory execution](../research/PHASE_55_SHARED_MEMORY.md) and [GPU-resident reconstruction](../research/PHASE_56_GPU_RESIDENT_PIPELINE.md). Check the payload, ownership and completion boundaries.

@@ -1,6 +1,17 @@
 # External gaming
 
-## Experimental Elden Ring trial
+## Phase 78A manual comparison
+
+**Pending fixture qualification.** Check the [handoff](../research/TEST_HANDOFF.md) before any gameplay.
+No title, exclusive fullscreen mode or anti-cheat configuration is qualified.
+
+1. After qualification, manually open Silksong first, then test Elden Ring separately. Use a local safe scene, a 1280×720 windowed client on a 1920×1080 monitor, a controller and the same settings, limiter and route. Do not override capture restrictions. Stop on black frames or blocked capture.
+2. Run `.\nb.cmd gaming`. Press R to refresh. Select by number, choose **1 Native**, then **T**. Bring the game to the foreground within 12 seconds if asked. Wait at least 25 seconds between cases. Repeat for **3 GPU Sharp**, then **2 DXGI stretch**. Reverse the order on the next pass. Use native 1080p separately as the image reference.
+3. Check the reported WGC surface, crop and output. Inspect text, scrolling edges and input lag. Timed sessions save process events and submissions in `results/gaming_*.json`. They cannot measure displayed game FPS. Enter selects continuous play, S enables counters. Ctrl+Alt+F10 or terminal Ctrl+C exits. Alt+Tab, resize, minimize or closure ends the session. Stop on an emergency or error.
+
+Capturable borderless windows must have the advertised client size. A 1080p client on a 1080p screen has no enlargement available. The output passes clicks through without mapping absolute pointer coordinates.
+
+## Earlier experimental Elden Ring trial
 
 1. On a 1920×1080 display, start the game yourself in **Windowed, 1280×720**. Use a controller or relative mouse input. Leave hardware protections enabled.
 2. From the repository root run `.\nb.cmd play`. Choose the game by number and **1 GPU Sharp**. Confirm the client size. Return focus to the game if Windows keeps the terminal active.
