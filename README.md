@@ -58,7 +58,7 @@ Each row compares two configurations within one experiment. Timing boundaries di
 
 ## Current direction
 
-[Phase 78A](research/PHASE78A_EXTERNAL.md) found that even a stationary fullscreen preview increased outstanding source work from roughly one frame to three. Changing the preview sync interval improved positive display events but increased mean age. The default stays unchanged. [Phase 78B](research/TEST_HANDOFF.md) integrates AMD EASU and optional RCAS. DirectComposition did not reduce the source queue. Real games remain unqualified.
+[Phase 78A](research/PHASE78A_EXTERNAL.md) found that even a stationary fullscreen preview increased outstanding source work from roughly one frame to three. Changing the preview sync interval improved positive display events but increased mean age. The default stays unchanged. [Phase 78B](research/TEST_HANDOFF.md) integrates AMD EASU and optional RCAS. DirectComposition did not reduce the source queue. Early Elden Ring feedback is subjective. No controlled gaming advantage has been established.
 
 ![Proposed design. A GPU spatial path can complete independently. Optional NPU guidance must match the frame and arrive on time.](docs/assets/proposed.svg)
 
@@ -94,6 +94,6 @@ Follow the [native build instructions](docs/USAGE.md#run-native-capture-on-the-b
 
 ## Collaborate
 
-Start with the [documentation and research index](docs/README.md). Reproductions, timing audits and image-quality reviews are especially useful. Include the revision, hardware, driver versions, workload, comparison baseline and measurement boundaries. Share sanitized results and keep private window content out of reports.
+For the proposed alpha, see [integration status](research/BRANCH_INTEGRATION.md#alpha-review). Research snapshots are optional. Start with the [documentation and research index](docs/README.md). Reproductions, timing audits and image-quality reviews are especially useful. Include the revision, hardware, driver versions, workload, comparison baseline and measurement boundaries. Share sanitized results and keep private window content out of reports.
 
 [MIT license](LICENSE) · [Static banner](docs/assets/neurobridge-banner.png)

@@ -1,4 +1,12 @@
-# Phase 78B gaming handoff
+# Phase 78C handoff
+
+[Alpha review](BRANCH_INTEGRATION.md#alpha-review) ? [Recovery](EXTERNAL_REFERENCES.md#portable-recovery) ? [Backlog](RESEARCH_BACKLOG.md)
+
+Use `.\nb.cmd gaming` for the GPU baseline. The user reported excellent Elden Ring image quality, good responsiveness and good frame rates with EASU Low Latency and EASU + RCAS Smooth. Minor stutter also occurred without NeuroBridge. This is subjective feedback without a matched frame trace. Silksong remains unqualified on this path. A borderless window can expose desktop size even with lower internal rendering resolution.
+
+Next suggested branch after integration is `feature/matched-game-trials` for C13 and C14. Validate true client and capture sizes, compare native with EASU on a repeatable user-driven route, and distinguish source events from preview events. Require full joins and retain interrupted evidence. No automated games. Keep the watchdog and cooldown. Check [the latest measured limitations](#presentation-decision) before proposing neural work.
+
+## Phase 78B gaming handoff
 
 [Launch and exit](../docs/GAMING_TESTS.md#quick-start) with `.\nb.cmd gaming`. Keep **standard HWND, Low Latency**. Sharp is the default GPU scaler. Native is the bypass control. No NPU request runs. Manual testing is appropriate with a controller and an allowed capturable SDR window. Neither game nor exclusive fullscreen has been qualified.
 

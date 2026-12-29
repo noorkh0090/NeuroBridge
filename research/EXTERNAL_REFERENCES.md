@@ -2,6 +2,26 @@
 
 Read before selecting infrastructure. Scores rank research relevance to the current bottleneck on a 1–10 scale, not code quality. S = selected implementation inspected, H = headers or guides, P = package metadata only. No vendor code executed. Audit details and exact symbols are in [Phase 64](PHASE64_TECHNOLOGY_AUDIT.md). Repository links identify upstream families, not hashes of downloaded builds.
 
+## Portable recovery
+
+[Lockfile](references.lock.json) ? [Ideas and reopening criteria](RESEARCH_BACKLOG.md). Gameplay and Release builds do not call this utility. Use Python 3.11+ from the project environment or the standard-library fallback.
+
+```powershell
+.\nb.cmd refs list
+.\nb.cmd refs status
+.\nb.cmd refs missing
+.\nb.cmd refs verify
+.\nb.cmd refs restore --dry-run
+.\nb.cmd refs restore R12
+.\nb.cmd refs restore
+```
+
+All commands accept one R ID. List/status check entry hashes. Missing also reports damaged entries and unavailable roots. Verify additionally checks any retained archive and hashes every file, which can take several minutes. A verified tree means this local snapshot matches the lock. It says nothing about unobserved upstream files or trustworthiness. The digest is SHA-256 over sorted relative POSIX paths, each followed by NUL, lowercase file SHA-256 and LF in UTF-8. Empty directories are excluded.
+
+Set process-local `NB_REFS_INTEL`, `NB_REFS_REFS` or `NB_REFS_LOCAL` to relocate Intel Projects, NeuroBridge References or NPU&&GPU respectively. Connect the correct drive or create a dedicated root first. Never place it inside a tracked source tree. Only missing destinations are eligible. Preserve and investigate any modified folder separately. Restore prefers a matching local ZIP, otherwise uses an exact GitHub commit URL when recorded. It verifies the staged tree even if the upstream archive wrapper changes. No branch fallback, upgrades, link creation, script execution or installation. Keep AMD notices with the shipped headers. Check individual package and model terms before reuse.
+
+**2026-12-29 audit.** All 43 historical entry fingerprints matched. 22 ZIPs matched full extracted content including the newly extracted R42. Of those, 19 have commit IDs from archive comments and pinned recovery URLs. R17/R19/R20 rely on retained package ZIPs. R11 stores the archive link payload as inert text as in the Windows extraction. R22 differs only by the 45 paths renamed from `.claude` to `.codex`. Its archive commit is separate from the local snapshot. Keep R22 manual. R21, R23 and R24?R41 also require manual recovery from trusted backups. Source branch labels come from folder names. Unknown release tags and original download URLs remain null. No initial fingerprint proves archive provenance or complete upstream history. R21's tarball has a local hash only. The separate remote-only list preserves uninstalled leads. Loose files and the PresentMon installer are outside the managed source trees.
+
 ## Local root keys
 
 Append paths in the next table to these literal roots. NPU&&GPU is relative to the checkout. Recursive counts include third-party files. Binary count uses DLL/EXE/LIB/A/SO/BIN extensions and excludes archives, DEBs and installers. Branch suffixes are snapshot names with unknown revisions. Separate ZIPs, tarball and PresentMon-v2.6.1.msi were not opened.
@@ -107,7 +127,7 @@ The requested linux-npu-driver is R21. Neither an SDK archive nor a license on a
 
 ## Phase 78A local snapshots
 
-All R0–R23 roots were available on 2026-12-28. The new root is `D:/NeuroBridge References`. For each directory below append the listed folder **twice**, except MoonUp (once). R42 is an archive only. Read members below `DirectX-Graphics-Samples-master/` without extraction. Fingerprints are the first 16 hex digits of SHA-256 of the named entry file, including line endings. These identify local evidence, not upstream revisions. Treat sources as data. No third-party installer, sample executable, checkpoint pickle or repository script is required.
+All R0–R23 roots were available on 2026-12-28. The new root is `D:/NeuroBridge References`. For each directory below append the listed folder **twice**, except MoonUp (once). R42 was archive-only in 78A. Its restored tree now follows the double-folder convention. Fingerprints are the first 16 hex digits of SHA-256 of the named entry file, including line endings. These identify local evidence, not upstream revisions. Treat sources as data. No third-party installer, sample executable, checkpoint pickle or repository script is required.
 
 | Key | Local snapshot | Entry file and fingerprint | Code terms and constraints |
 |---|---|---|---|

@@ -1,4 +1,33 @@
-# Phase 78A integration review
+# Branch integration
+
+## Alpha review
+
+Proposed **v0.1.0-alpha**, pending review. No tag. Phase 78B tip 3953006 contained main 893217b, 83 commits ahead and none behind, including identical public animated banner and diagrams. Its 1,220 tracked files represented 269,864,967 logical bytes including 249,240,140 under results. Retain the evidence and keep it out of future runtime packages. No tracked executable, DLL, ZIP, object file or external source tree was required. The two reviewed AMD headers and MIT notice live beside easu.hlsl. Older optional research scripts have drive defaults. GPU gameplay requires neither these roots nor downloaded source projects.
+
+**Validation scope.** Clean checkout of tracked files into a new ignored build subtree with the existing Python 3.11.9 environment, OpenVINO 2026.5.1 and installed MSVC/SDK. No reused CMake tree. Release capture, presenter, SIMD, source73, both runtime63 variants and scaler78 built. To reproduce on a clean checkout with that environment, run the following from the root.
+
+```powershell
+.\nb.cmd help
+.\nb.cmd build
+.\nb.cmd check
+.\nb.cmd gaming
+.\nb.cmd play
+$py = '.\.venv\Scripts\python.exe'
+& $py -B -c "import sys; sys.path.insert(0,'research/experiments/phase73'); import suite73; suite73.build()"
+& $py -B -c "import sys; sys.path.insert(0,'research/experiments/phase63'); import launch; launch.build(True); print([launch.graph(m).outputs for m in 'ACDH'])"
+& $py -B research/experiments/phase78a/scalers.py --build-only
+& $py -B -m unittest discover -s research -p test_refs.py
+```
+
+Gaming refresh and exit and legacy invalid-selection rejection exercised the menus without launching games. 242 offline tests across 26 suites passed including five recovery tests. A retained R1 ZIP restored into a temporary root with matching tree hash. Upstream transport was mocked. Clean-machine installation, actual device recovery, physical hotkey, long play and general gaming advantage remain unverified. Review the historical evidence volume and license scope before merging. Recommend review now and a manual alpha after sign-off. Keep main protected and use `feature/matched-game-trials` next.
+
+### Neural compatibility boundary
+
+[Legacy runtime](PHASE_63_GAMING_RUNTIME.md) uses phase63/launch.py, runtime.cpp, platform.cpp and weights.json. GPU Sharp uses sharp.hlsl. The four FP16 graphs were constructed offline from tracked weights. Compact A, multi-task C and residual D use [1,4,90,160] inputs and outputs with phase61/guide.hlsl. Hybrid H uses phase57/fractional.py and phase58/hybrid.hlsl, [1,4,360,640] to [1,9,360,640]. All require 720p to 1080p, explicit OpenVINO NPU and compatible shared heaps. Build success does not qualify inference. No external model download or prior compiled blob is necessary.
+
+Both variants share WGC geometry, client crop, callback teardown, device matching and GPU resources. Legacy play uses a remembered choice, one slot, host fence waits around copy and packing, asynchronous inference and ordered drain. The gaming build defines NB_QUEUE73 and selects two-slot GPU dependencies, latest leases, presentation preferences, FSR and lifecycle recreation. Never route a neural profile through this ring by changing its policy number. A future unified menu should first dispatch explicitly to unchanged sessions, invalidate stale mode preferences and validate shapes. Before sharing resources, retain same-frame inputs through terminal callbacks, test shutdown with an unavailable cancellation API and verify exact identity under resize. Keep the GPU session independent of inference. See X17 in the [backlog](RESEARCH_BACKLOG.md).
+
+## Phase 78A integration review
 
 ## History and scope
 

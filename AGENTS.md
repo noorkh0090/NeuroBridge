@@ -54,8 +54,10 @@ All performance and interoperability claims must be validated experimentally.
   do automatically. Distinguish capability, driver availability, application
   activation and observed execution. Prioritize unused capabilities or measured
   incremental gains. Avoid duplicating optimized functionality without evidence.
-- Consult [the external registry](research/EXTERNAL_REFERENCES.md) before designing graphics,
-  NPU or performance infrastructure. Inspect existing solutions and reuse proven components
+- Consult [the backlog](research/RESEARCH_BACKLOG.md) and
+  [external registry](research/EXTERNAL_REFERENCES.md) before building equivalents.
+  Update affected idea IDs with evidence when implemented, rejected or deferred.
+  Use `nb.cmd refs` for optional snapshots. Inspect existing solutions and reuse proven components
   when their contracts, deployment costs and licenses fit. Keep technology choices open.
 - Preserve successful baselines. Separate blocked attempts from measured failures.
   Judge hybrid changes by end-to-end gaming benefit against the optimized GPU-only path.
