@@ -104,3 +104,9 @@ Before finishing a task, provide a concise report containing:
 - Actual validation results and any failed or unexecuted tests.
 - Known limitations, assumptions, and blockers.
 - Stop after the requested scope; do not start the next phase automatically.
+
+## Optional offline analysis
+Start with PROJECT_MAP.md and verify SESSION_STATE.md against HEAD. For saved reports use
+`.\nb.cmd analyze` or `.\nb.cmd compare` with explicit matched paths. If AgentBridge is
+absent, inspect the original JSON directly. Never filter twice, infer success from a
+preview or require analysis tools for builds, games or tests. Keep private logs local.
