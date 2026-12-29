@@ -119,8 +119,13 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
     if(!gaming) m[3]=now()-row[3];
     if(!ring) retire74(k);
     if(offscreen){row[3]=now();row[8]=5;return;}
+    // Diagnostic only. Keep dispatch, back-buffer copy and retirement identical.
+    // A hidden window presents nothing. A held window shows only frame one.
+    if(hiddenPreview || (heldPreview && serial>1)){row[8]=5;return;}
     if(!gaming) row[6]=now();
-    auto status=swap->Present(0,DXGI_PRESENT_DO_NOT_WAIT);
+    // Phase 78A changes only the preview's sync interval. Retain busy outcomes.
+    auto status=swap->Present(syncPreview ? 1 : 0,DXGI_PRESENT_DO_NOT_WAIT);
+    if(heldPreview && status!=S_OK) throw std::runtime_error("Static preview not submitted");
     if(!gaming) row[7]=now();
     if(status!=DXGI_ERROR_WAS_STILL_DRAWING&&status!=S_OK)
         throw std::runtime_error("Preview failed or occluded");

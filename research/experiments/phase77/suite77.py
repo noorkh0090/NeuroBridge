@@ -34,7 +34,7 @@ def schedule(stage):
     return [[(m,True) for m in arms[::(-1)**i]] for i in range(4)]
 
 
-def trial(stage,owner,b,check):
+def trial(stage,owner,b,check,*,ring_policy=78,sample_window=None):
     paced = stage.startswith("paced") or b["mode"].startswith("paced_")
     mode = b["mode"] = b["mode"].removeprefix("paced_")
     b.update(arm=mode,flips=stage!="cost",source_mhz=41952 if paced else 0,
@@ -44,9 +44,9 @@ def trial(stage,owner,b,check):
                  source_mhz={"free":0,"fixed":43250,"s97":41952,"adaptive":41952}[mode])
         mode="ring"
     if not b["check_visible"]:
-        b.update(policy={"ring":78,"pass":87,"capture":79}[mode],depth=1 if mode=="capture" else 2)
+        b.update(policy={"ring":ring_policy,"pass":87,"capture":79}[mode],depth=1 if mode=="capture" else 2)
     duration={"transition":2700,"confirm":3000}.get(stage,2000)
-    base.trial74("check",owner,b,check,prev.prior.drain,1000,duration)
+    base.trial74("check",owner,b,check,prev.prior.drain,1000,duration,sample_window)
     if mode in ("ring","pass"):
         records=((ct.c_double*6)*512)()
         owner.dll.read77.restype=None

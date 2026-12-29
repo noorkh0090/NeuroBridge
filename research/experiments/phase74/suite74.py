@@ -86,11 +86,11 @@ def write(root, data):
     (root/"comparison.json").write_text(json.dumps(report, indent=1, allow_nan=False)+"\n")
 
 
-def trial74(stage,owner,b,check,drain=None,warmup=400,duration=1400):
+def trial74(stage,owner,b,check,drain=None,warmup=400,duration=1400,sample_window=None):
     mode = b["mode"]
     if stage != "check" and mode in POLICY:
         b.update(policy=POLICY[mode], depth=2 if mode=="ring" else 1)
-    base.trial(owner, b, check, duration, drain, warmup)
+    base.trial(owner, b, check, duration, drain, warmup, sample_window)
     if "policy" in b:
         detail = ((ct.c_double*10)*512)()
         owner.dll.read74.restype = None

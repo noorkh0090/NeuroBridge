@@ -24,9 +24,12 @@ struct SourceTiming {
 
 int wmain(int argc,wchar_t** argv) try {
 #ifdef NB_QUEUE73
-    require(argc>=5&&argc<=7,"source73 shader width rate queue [pace_millihz]");
+    require(argc>=5&&argc<=8,"source73 shader width rate queue [pace_millihz [transition [fixture]]]");
     const bool probe76=argc>=6;
-    const bool probe77=argc==7;
+    const bool probe77=argc>=7;
+    const bool lifecycle=argc==8;
+    const bool decorated=lifecycle && wcscmp(argv[7],L"decorated")==0;
+    require(!lifecycle||decorated||wcscmp(argv[7],L"borderless")==0,"Bad fixture style");
     UINT pace=probe76?std::stoul(argv[5]):0;
     require(!pace||(pace>=10000&&pace<=120000),"Invalid pacing rate");
     UINT latency=std::stoul(argv[4]);
@@ -81,9 +84,31 @@ int wmain(int argc,wchar_t** argv) try {
         CHECK60(dev->CreateComputeShader(binary->GetBufferPointer(),binary->GetBufferSize(),nullptr,&light));
     }
 #endif
-    HWND window=CreateWindowExW(0,L"STATIC",L"NeuroBridge flip source",WS_POPUP|WS_VISIBLE,
-        0,0,w,h,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
+    DWORD style=WS_POPUP|WS_VISIBLE;
+    RECT bounds{0,0,LONG(w),LONG(h)};
+#ifdef NB_QUEUE73
+    if(lifecycle) style=decorated?WS_OVERLAPPEDWINDOW:WS_POPUP;
+#endif
+    HWND window=CreateWindowExW(0,L"STATIC",L"NeuroBridge flip source",style,
+        0,0,bounds.right-bounds.left,bounds.bottom-bounds.top,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
     require(window!=nullptr,"Window creation");
+#ifdef NB_QUEUE73
+    if(decorated){
+        // The primary monitor can differ from the system DPI.
+        bounds={0,0,LONG(w),LONG(h)};
+        require(AdjustWindowRectExForDpi(&bounds,style,FALSE,0,GetDpiForWindow(window)) &&
+                SetWindowPos(window,nullptr,50,50,bounds.right-bounds.left,bounds.bottom-bounds.top,
+                             SWP_NOZORDER|SWP_NOACTIVATE),"Fixture geometry");
+    }
+    if(lifecycle){
+        // Finish non-client layout before showing the fixture and publishing its HWND.
+        ShowWindow(window,SW_SHOWNORMAL);
+        SetForegroundWindow(window);
+        RECT client{};
+        require(GetClientRect(window,&client)&&client.right==LONG(w)&&client.bottom==LONG(h),
+                "Unexpected fixture client size");
+    }
+#endif
     DXGI_SWAP_CHAIN_DESC1 sc{};
     sc.Width=w; sc.Height=h; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
     sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
@@ -156,6 +181,15 @@ int wmain(int argc,wchar_t** argv) try {
 #ifdef NB_QUEUE73
             if(msg.message==WM_APP+73) draining=true;
             if(msg.message==WM_APP+77&&transition&&!change) change=tick();
+            if(lifecycle&&msg.message==WM_APP+78){
+                draining=true;
+                if(msg.wParam==1)
+                    require(SetWindowPos(window,nullptr,0,0,1024,576,SWP_NOMOVE|SWP_NOZORDER),"Resize");
+                else if(msg.wParam==2) ShowWindow(window,SW_MINIMIZE);
+                else if(msg.wParam==3)
+                    require(CreateWindowW(L"STATIC",L"NeuroBridge focus target",WS_POPUP|WS_VISIBLE,
+                        0,0,100,80,nullptr,nullptr,GetModuleHandle(nullptr),nullptr)!=nullptr,"Focus target");
+            }
 #endif
             DispatchMessage(&msg);
         }

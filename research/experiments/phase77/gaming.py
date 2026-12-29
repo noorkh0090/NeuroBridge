@@ -80,6 +80,37 @@ def validate(row):
         raise ValueError("Window changed. Restore it and refresh the list.")
 
 
+def reserve_exit(stack):
+    if not user.RegisterHotKey(None,77,0x4003,0x79):
+        raise RuntimeError("Ctrl+Alt+F10 is in use.")
+    stack.callback(user.UnregisterHotKey,None,77)
+
+
+def focus_source(row,guard,stack,timeout=12):
+    """Request focus once, before creating the topmost preview. Windows may decline."""
+    hwnd=row[0]
+    if user.GetForegroundWindow()==hwnd:
+        return
+    reserve_exit(stack)
+    user.SetForegroundWindow(wt.HWND(hwnd))
+    deadline=time.monotonic()+timeout
+    next_sample=0
+    msg=wt.MSG()
+    while user.GetForegroundWindow()!=hwnd:
+        validate(row)
+        now=time.monotonic()
+        if user.PeekMessageW(ct.byref(msg),None,0x312,0x312,1):
+            raise KeyboardInterrupt
+        if now>=deadline:
+            raise RuntimeError("Windows did not give the source focus. Select it with Alt+Tab during startup.")
+        guard.check()
+        if now>=next_sample:
+            guard.read()
+            guard.check()
+            next_sample=now+1
+        time.sleep(.05)
+
+
 def run(row,mode,seconds=0,stats=False,dll=None):
     validate(row)
     hwnd,pid,_,size=row
@@ -114,12 +145,12 @@ def run(row,mode,seconds=0,stats=False,dll=None):
             except (OSError,RuntimeError) as ex:
                 print("Source events unavailable:",ex)
                 pm=None
+        # The presentation worker registers its own thread hotkey after handoff.
+        with ExitStack() as waiting:
+            focus_source(row,guard,waiting)
+            validate(row)
         if native:
-            if not user.RegisterHotKey(None,77,0x4003,0x79):
-                raise RuntimeError("Ctrl+Alt+F10 is in use.")
-            stack.callback(user.UnregisterHotKey,None,77)
-        # Ask while the launcher still has focus. Windows can decline the request.
-        user.SetForegroundWindow(wt.HWND(hwnd))
+            reserve_exit(stack)
 
         def observe(thread):
             nonlocal qpc_start
@@ -130,7 +161,6 @@ def run(row,mode,seconds=0,stats=False,dll=None):
                 result["wgc"]=list(g[:2])
                 result["crop"]=list(g[2:])
                 print(f"WGC {nb.dims(g[:2])} | crop {tuple(g[2:])} | GPU | two slots")
-            deadline=time.monotonic()+12
             begin=None
             previous=0
             counter=(ct.c_double*2)()
@@ -147,17 +177,14 @@ def run(row,mode,seconds=0,stats=False,dll=None):
                     except ValueError:
                         print("Source closed, minimized or resized.")
                         break
-                if user.GetForegroundWindow()==hwnd:
-                    if begin is None:
-                        begin=now
-                        tick=ct.c_longlong()
-                        ct.windll.kernel32.QueryPerformanceCounter(ct.byref(tick))
-                        qpc_start=tick.value/runtime.FREQ.value
-                elif begin is not None:
+                if user.GetForegroundWindow()!=hwnd:
                     break
-                elif now>deadline:
-                    raise RuntimeError("Source never received focus.")
-                elapsed=now-begin if begin is not None else 0
+                if begin is None:
+                    begin=now
+                    tick=ct.c_longlong()
+                    ct.windll.kernel32.QueryPerformanceCounter(ct.byref(tick))
+                    qpc_start=tick.value/runtime.FREQ.value
+                elapsed=now-begin
                 if now-previous>=1 or (timed and elapsed>=seconds):
                     sample=guard.read()
                     guard.check()

@@ -54,7 +54,7 @@ class Owner:
             p.terminate()
 
 
-def trial(owner,b,check,duration,drain=None,warmup=400):
+def trial(owner,b,check,duration,drain=None,warmup=400,sample_window=None):
     check()
     dll=owner.dll
     mode=b["mode"]
@@ -79,7 +79,17 @@ def trial(owner,b,check,duration,drain=None,warmup=400):
                     start=dll.clock56()+warmup+b["phase_ms"]
                     b["bounds"]=[start,start+duration]
                     wait=(duration+warmup+400+b["phase_ms"])/1000
-                    if b.get("check_visible"):
+                    if sample_window:
+                        for delay in (warmup/1000, duration/2000, duration/2000, wait-(warmup+duration)/1000):
+                            if thread:
+                                thread.join(delay)
+                                if not thread.is_alive():
+                                    raise RuntimeError("Early capture stop")
+                            else:
+                                time.sleep(delay)
+                            check()
+                            sample_window(b,hwnd)
+                    elif b.get("check_visible"):
                         user=ct.windll.user32
                         point=ct.c_longlong((300<<32)|500)
                         b["visible"]=[]

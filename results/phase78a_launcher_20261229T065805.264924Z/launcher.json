@@ -1,0 +1,6 @@
+{
+  "stage": "lifecycle",
+  "complete": false,
+  "trials": [],
+  "error": "RuntimeError: Thermal emergency at 97.05 C."
+}

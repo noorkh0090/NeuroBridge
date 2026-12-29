@@ -3,7 +3,7 @@
 #include <cstdio>
 bool safety63();
 D3D11_BOX crop63(HWND,int,int,int,int);
-HWND open63(HWND,int,int);
+HWND open63(HWND,int,int,bool);
 void close63();
 
 #ifdef NB_QUEUE73
@@ -180,9 +180,13 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     const bool waitable=cfg.policy>=80&&cfg.policy<=84;
     const bool paced=waitable&&cfg.policy!=82;
     const UINT latency=cfg.policy==81||cfg.policy==84?2:1;
-    const bool probe=cfg.policy>=74, ring=gaming||cfg.policy==78||waitable||cfg.policy==85||cfg.policy==86||cfg.policy==87||external76, passthrough=cfg.policy==89||cfg.policy==77||cfg.policy==87;
+    const bool syncPreview=cfg.policy==90;
+    const bool hiddenPreview=cfg.policy==91, heldPreview=cfg.policy==92;
+    const bool probe=cfg.policy>=74, ring=gaming||syncPreview||hiddenPreview||heldPreview||
+        cfg.policy==78||waitable||cfg.policy==85||cfg.policy==86||cfg.policy==87||external76;
+    const bool passthrough=cfg.policy==89||cfg.policy==77||cfg.policy==87;
     const bool copyOnly=cfg.policy==74, offscreen=cfg.policy==75;
-    if(probe && (gaming==detail || cfg.neural || depth!=(ring?2:1) || (cfg.policy>89&&!external76)))
+    if(probe && (gaming==detail || cfg.neural || depth!=(ring?2:1) || (cfg.policy>92&&!external76)))
         throw std::runtime_error("Invalid isolation mode");
     ComPtr<ID3D12Fence> dependency;
     if(ring){
@@ -200,9 +204,9 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     const bool captureOnly=cfg.policy==73||cfg.policy==79;
     const bool noWindow=captureOnly||copyOnly||offscreen;
 #else
-    constexpr bool captureOnly=false,noWindow=false;
+    constexpr bool captureOnly=false,noWindow=false,hiddenPreview=false;
 #endif
-    HWND output=noWindow?hwnd:open63(hwnd,cfg.w,cfg.h);
+    HWND output=noWindow?hwnd:open63(hwnd,cfg.w,cfg.h,!gaming&&!hiddenPreview);
     DXGI_SWAP_CHAIN_DESC1 sc{};
     sc.Width=cfg.ow; sc.Height=cfg.oh; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
     sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
@@ -307,11 +311,12 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
 #include "../phase74/ring.inl"
 #endif
     bool focused=false;
-    const auto focusDeadline=GetTickCount64()+12000;
     if(!RegisterHotKey(nullptr,63,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F10))
         throw std::runtime_error("Ctrl+Alt+F10 already registered");
-    if(gaming) ShowWindow(output,SW_HIDE);
-    if constexpr(!detail) SetForegroundWindow(hwnd);
+    // Gaming already obtained foreground consent. Never take focus back on Alt+Tab.
+    if(gaming && GetForegroundWindow()!=hwnd)
+        throw std::runtime_error("Source lost focus during startup");
+    if constexpr(!detail) if(!gaming) SetForegroundWindow(hwnd);
     session.StartCapture();
     started63=true;
     auto safetyDue=GetTickCount64()+1000;
@@ -337,8 +342,8 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         }
         if(gaming){
             if(GetForegroundWindow()!=hwnd){
-                if(focused){ShowWindow(output,SW_HIDE);break;} // No preview over another application.
-                if(tick>focusDeadline) throw std::runtime_error("Focus the source window within 12 seconds");
+                ShowWindow(output,SW_HIDE);
+                break;
             }else if(!focused){
                 focused=true;
                 ShowWindow(output,SW_SHOWNOACTIVATE);
@@ -402,7 +407,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             continue;
         }
         if constexpr(L!=Play) ++received63;
-        bool skip=queued>1||(gaming&&!focused);
+        bool skip=queued>1;
         double* r=nullptr;
         if constexpr(detail){
             if(count>=512) throw std::runtime_error("Trace capacity");
