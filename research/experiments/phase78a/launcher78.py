@@ -119,9 +119,10 @@ def cycle(child, hwnd, block, stop):
 def trial(stage, host, b, check):
     key = b["mode"]
     timed = key not in ACTIONS and key!="cycle"
-    mode = key if timed else "sharp"
+    mode = key.removeprefix("legacy-") if timed else "sharp"
     style = "decorated" if key in ("sharp","focus","easu") else "borderless"
-    size = (1600,900) if key=="rcas" else (1280,720)
+    if stage=="neural": style="borderless"
+    size = (1600,900) if key=="rcas" and stage!="neural" else (1280,720)
     b.update(action=key, style=style)
     print("Owned launcher:", key, style, flush=True)
     command = [gaming.launch.BUILD/"Release/source73.exe", gaming.runtime.SHADER,
@@ -156,7 +157,10 @@ def trial(stage, host, b, check):
             begin=time.monotonic()
             try:
                 row=gaming.choose(choices,"1")
-                if key in ("cycle","close"):
+                if stage=="neural":
+                    result=gaming.run(row,mode,2,dll=host.dll,qualification=True,
+                                      fixture=child,legacy=key.startswith("legacy-"),verify=key in ("sharp","easu","rcas"))
+                elif key in ("cycle","close"):
                     result=gaming.play(row,mode,dll=host.dll,qualification=True)
                 elif key in ("easu","rcas"):
                     result=gaming.run(row,mode,2,dll=host.dll,verify=True,smooth=key=="rcas",
@@ -167,6 +171,8 @@ def trial(stage, host, b, check):
                 b.update(session_s=time.monotonic()-begin,
                          child_alive=child.poll() is None,final_client=gaming.nb.client_size(hwnd))
             b.update(result)
+            if stage=="neural":
+                print(key, result.get("summary", result.get("source_present_events")),flush=True)
             if timed and not b["complete"]:
                 raise RuntimeError("Timed pass interrupted")
             if not timed:
@@ -208,15 +214,18 @@ def trial(stage, host, b, check):
 
 
 def report(path,data):
-    rows=[b for group in data["rounds"] for b in group["blocks"]]
+    rows=[{k:v for k,v in b.items() if k not in ("attempts","preview_events")} for group in data["rounds"] for b in group["blocks"]]
     (path/"launcher.json").write_text(json.dumps(dict(stage=data["stage"],
         complete=data["complete"], trials=rows, error=data.get("error")),indent=2,allow_nan=False)+"\n")
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage",choices=(*STAGES,*ACTIONS,"sharp","integrated","cycle"))
+    parser.add_argument("stage",choices=(*STAGES,*ACTIONS,"sharp","integrated","cycle","neural"))
     stage = parser.parse_args().stage
     jobs=("easu","rcas","cycle") if stage=="integrated" else STAGES.get(stage,(stage,))
+    if stage=="neural":
+        # One short guarded block per configuration. Preserve timed and continuous controls.
+        jobs=("A","C","D","H","sharp","easu","rcas","legacy-A","legacy-C","legacy-D","legacy-H","native")
     suite78.control.base.campaign(stage,[[(m,m not in ACTIONS and m!="cycle")] for m in jobs],
-                                  trial,report,"78b_launcher" if stage in ("integrated","cycle","close","sharp") else "78a_launcher")
+                                  trial,report,"79a" if stage=="neural" else "78b_launcher" if stage in ("integrated","cycle","close","sharp") else "78a_launcher")

@@ -79,14 +79,14 @@ def configuration(size,out,mode,level,policy=2,depth=1):
     if mode!="S" and (size!=(1280,720) or out!=(1920,1080)):
         raise ValueError("NPU models require a 1280x720 client and 1920x1080 output.")
     if 256<=policy<280:
-        if level not in ("play","monitor") or mode!="S" or depth!=2:
-            raise ValueError("Gaming requires a two-slot GPU preview.")
+        if level not in ("play","monitor") or (mode!="S" and policy%4!=0) or depth!=2:
+            raise ValueError("Use two slots and Sharp fallback for neural gaming.")
     elif level in ("play","monitor") and policy!=2 and not (mode=="S" and depth==2 and policy in (88,89)):
         raise ValueError("Timing policies are research-only.")
     return (ct.c_int*9)(*size,*out,LEVELS.index(level),policy,depth,mode!="S",mode=="H")
 
 
-def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips=False,verify=False,interactive=False):
+def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips=False,verify=False,interactive=False,fixture=False):
     config=configuration(size,out,mode,level,policy,depth)
     if verify:
         if mode!="S" or level!="monitor" or out!=(1920,1080) or not 256<=policy<280 or policy%4==1:
@@ -104,6 +104,12 @@ def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips
     def run():
         try:
             start=dll.interactive63 if interactive else dll.start63
+            if fixture:
+                if interactive or level!="monitor":
+                    raise ValueError("Fixture requires guarded monitor mode")
+                start=dll.fixture79
+                start.argtypes=dll.start63.argtypes
+                start.restype=ct.c_char_p
             err=start(hwnd,pid,config,shader,net,None if rows is None else rows.ctypes.data,summary)
             if err:
                 errors.append(RuntimeError(err.decode(errors="replace")))

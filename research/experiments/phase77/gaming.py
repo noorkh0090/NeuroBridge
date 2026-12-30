@@ -4,6 +4,7 @@ import ctypes as ct
 from ctypes import wintypes as wt
 from datetime import UTC, datetime
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -22,10 +23,30 @@ user=ct.windll.user32
 user.GetForegroundWindow.restype=wt.HWND
 POLICY={"sharp":88,"pass":89}
 SCALERS=("sharp","pass","easu","rcas")
+NEURAL={"6":"A","7":"C","8":"D","9":"H"}
+
+
+def available(size,monitor):
+    if size!=(1280,720) or nb.output_size(size,monitor)!=(1920,1080):
+        return {}
+    try:
+        if not any(d.split(".")[0]=="NPU" for d in launch.ov.Core().available_devices):
+            return {}
+        weights=json.loads((launch.HERE/"weights.json").read_text())
+    except (OSError,ValueError,RuntimeError):
+        return {}
+    return {k:m for k,m in NEURAL.items() if m in weights and
+            (launch.HERE.parent/("phase58/hybrid.hlsl" if m=="H" else "phase61/guide.hlsl")).is_file()}
+
+
 BACKENDS=("HWND","DirectComposition","Flip HWND")
 
 
 def profile(mode,backend,smooth):
+    if mode in NEURAL.values():
+        if backend!="HWND":
+            raise ValueError("Neural preview requires standard HWND. Choose 1 or 2.")
+        return 256+4*int(smooth)
     if mode not in SCALERS or backend not in BACKENDS:
         raise ValueError("Unknown scaler or presentation backend.")
     if not smooth and backend=="HWND" and mode in POLICY:
@@ -83,6 +104,10 @@ def choose(rows,answer):
 def output(size,monitor,mode):
     if mode=="native":
         return size
+    if mode in NEURAL.values():
+        if size!=(1280,720) or nb.output_size(size,monitor)!=(1920,1080):
+            raise ValueError("Neural play requires a 1280x720 client and 1080p display.")
+        return (1920,1080)
     if size not in launch.SIZES or mode not in SCALERS:
         raise ValueError("Select a supported client such as 1280x720 or use Native.")
     target=nb.output_size(size,monitor)
@@ -129,7 +154,7 @@ def focus_source(row,guard,stack,timeout=12):
         time.sleep(.05)
 
 
-def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,recover=False,resumed=False,verify=False,qualification=False):
+def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,recover=False,resumed=False,verify=False,qualification=False,legacy=False,fixture=None):
     validate(row)
     hwnd,pid,_,size=row
     target=output(size,nb.client_size(hwnd,monitor=True),mode)
@@ -138,11 +163,23 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
         dll=gaming_dll()
     validate(row)
     timed=seconds>0
+    if fixture is not None and not (qualification and timed and fixture.pid==pid and fixture.poll() is None):
+        raise ValueError("Only timed child fixtures may run without focus.")
     policy=None if native else profile(mode,backend,smooth)
+    if verify and policy==88:
+        policy=256
+    neural=mode in NEURAL.values()
+    if legacy:
+        if not (neural and timed and qualification):
+            raise ValueError("Legacy comparison requires timed neural qualification.")
+        policy=2
     preference_name="Smooth" if smooth else "Low Latency"
     method="Native" if native else f"GPU {mode.upper()} | {backend} | {preference_name}"
+    if neural:
+        method=f"{launch.MODES[mode]} | {backend} | {preference_name} | experimental"
+        print("NPU required. Late results use GPU Sharp." if not legacy else "Legacy blocking preview.")
     print(f"{method} | client {nb.dims(size)} | output {nb.dims(target)} | Ctrl+Alt+F10 or Ctrl+C")
-    if not resumed:
+    if not resumed and fixture is None:
         print("Focus the selected window within 12 seconds.")
     if mode=="rcas":
         print("AMD FSR 1 EASU with mild RCAS sharpening.")
@@ -155,10 +192,13 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
             guard=stack.enter_context(Guard({},sample_cpu=True))
             passive_gate(guard,[])
         pm=None
+        preview=[]
         if timed or (native and stats):
             try:
                 session=stack.enter_context(Observer())
                 session.track(pid)
+                if timed and not native:
+                    session.track(os.getpid())
                 pm=session
             except (OSError,RuntimeError,ValueError,IndexError) as ex:
                 print("PresentMon unavailable:",ex)
@@ -167,6 +207,8 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
         def sample_events():
             nonlocal pm
             try:
+                if timed and not native:
+                    preview.extend(pm.read(os.getpid()))
                 events.add(pm.read(pid),runtime.FREQ.value,qpc_start,
                            qpc_start+seconds if timed else float("inf"))
             except (OSError,RuntimeError) as ex:
@@ -174,7 +216,7 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                 pm=None
         # The presentation worker registers its own thread hotkey after handoff.
         with ExitStack() as waiting:
-            if not resumed:
+            if not resumed and fixture is None:
                 focus_source(row,guard,waiting)
             validate(row)
         if native:
@@ -183,12 +225,15 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
         def observe(thread):
             nonlocal qpc_start
             if not native:
+                if neural:
+                    result["execution_device"]="NPU"
+                    print("NPU execution device verified.")
                 g=(ct.c_int*6)()
                 dll.geometry77.restype=None
                 dll.geometry77(g)
                 result["wgc"]=list(g[:2])
                 result["crop"]=list(g[2:])
-                print(f"WGC {nb.dims(g[:2])} | crop {tuple(g[2:])} | GPU | two slots")
+                print(f"WGC {nb.dims(g[:2])} | crop {tuple(g[2:])} | {1 if legacy else 2} slots")
             begin=None
             previous=0
             counter=(ct.c_double*2)()
@@ -206,7 +251,7 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                     except ValueError:
                         print("Source closed, minimized or resized.")
                         break
-                if not recover and user.GetForegroundWindow()!=hwnd:
+                if fixture is None and not recover and user.GetForegroundWindow()!=hwnd:
                     break
                 if begin is None:
                     begin=now
@@ -251,8 +296,14 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
         if native:
             observe(None)
         else:
-            launch.session(dll,hwnd,pid,size,target,"S","monitor" if stats or timed else "play",
-                           policy,2,observe,verify=verify,interactive=guard is None)
+            launch.session(dll,hwnd,pid,size,target,mode if neural else "S","monitor" if stats or timed else "play",
+                           policy,1 if legacy else 2,observe,verify=verify,interactive=guard is None,fixture=fixture is not None)
+            if timed:
+                data=((ct.c_double*11)*2048)()
+                n=dll.read79(data)
+                result["attempts"]=[list(data[i]) for i in range(n)]
+                if neural and not legacy and n:
+                    result["replay"]="neural" if data[n-1][9] else "Sharp"
             if verify:
                 result["exact_replay"]=True
             if recover:
@@ -267,7 +318,7 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
             guard.read()
             guard.check()
             for i in range(10):
-                if not pm or not result["complete"] or (events.last is not None and events.last>=end):
+                if not pm or not result["complete"] or (events.last is not None and events.last>=end and (native or i>=5)):
                     break
                 time.sleep(.2)
                 guard.check()
@@ -277,6 +328,10 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                 sample_events()
             if pm:
                 result.update(events.summary(qpc_start,end))
+        if timed and not native and qpc_start is not None:
+            from contribution79 import summarize
+            result.update(preview_events=preview, qpc_hz=runtime.FREQ.value, start_ms=qpc_start*1000)
+            result["summary"]=summarize(result)
     return result
 
 
@@ -288,6 +343,7 @@ def gaming_dll():
     if binary.exists():
         root=runtime.ROOT/"experiments/native/cpp"
         sources=[root]+[HERE.parent/f"phase{i}" for i in (55,56,57,58,63,73,74)]
+        sources.append(HERE.parent/"phase79a")
         if all(f.stat().st_mtime_ns<=binary.stat().st_mtime_ns for d in sources
                for f in d.iterdir() if f.suffix in (".cpp",".hpp",".inl",".h") or f.name=="CMakeLists.txt"):
             launch.BUILD=path
@@ -366,10 +422,17 @@ def main():
             row=choose(rows,answer)
             validate(row)
             explain_size(row)
-            mode={"1":"native","2":"pass","3":"sharp","4":"easu","5":"rcas"}.get(input(
-                "1 Native | 2 Stretch | 3 GPU Sharp | 4 AMD FSR 1 EASU | 5 EASU + RCAS [3]: ").strip() or "3")
+            options={"1":"native","2":"pass","3":"sharp","4":"easu","5":"rcas"}
+            extra=available(row[3],nb.client_size(row[0],monitor=True))
+            options.update(extra)
+            print("1 Native | 2 Stretch | 3 GPU Sharp | 4 AMD FSR EASU | 5 EASU + RCAS")
+            if extra:
+                print("Experimental | "+" | ".join(f"{key} {launch.MODES[m]}" for key,m in extra.items()))
+            else:
+                print("Neural unavailable. Requires Intel NPU, model assets and 720p to 1080p.")
+            mode=options.get(input("Mode [3]: ").strip() or "3")
             if mode is None:
-                raise ValueError("Choose 1 to 5.")
+                raise ValueError("Choose a listed mode.")
             backend,smooth=("HWND",False)
             if mode!="native":
                 backend,smooth=preference(input(
@@ -393,6 +456,9 @@ def main():
                 path=runtime.ROOT/datetime.now(UTC).strftime("results/gaming_%Y%m%dT%H%M%S.%fZ.json")
                 path.parent.mkdir(exist_ok=True)
                 path.write_text(json.dumps(result,indent=2,allow_nan=False))
+                if result.get("summary"):
+                    print("Matched display events and neural contributions:",result["summary"]["positive"],
+                          result["summary"]["neural_positive"])
                 print(path.name,"complete" if result["complete"] else "interrupted")
                 rate=result.get("observed_process_presents_s")
                 print("Observed process Present calls/s:",round(rate,2) if rate else "unavailable")

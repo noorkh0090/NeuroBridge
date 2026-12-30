@@ -7,6 +7,11 @@ struct Flight74 {
     ComPtr<ID3D12GraphicsCommandList> list;
     UINT64 done=0, copied=0;
     double* record=nullptr;
+    double* log=nullptr;
+    ComPtr<ID3D12CommandAllocator> packAllocator;
+    ComPtr<ID3D12GraphicsCommandList> packList;
+    UINT64 requestId=0;
+    double* requestLog=nullptr;
 };
 Flight74 slots74[2];
 Resource sink74;
@@ -22,7 +27,7 @@ if(probe){
     }
     if(offscreen) sink74=g.resource(Width,D3D12_HEAP_TYPE_DEFAULT,D3D12_RESOURCE_STATE_COMMON,Height);
     if(!captureOnly&&!copyOnly){
-        if(!gaming||cfg.hybrid==78){
+        if(!gaming||cfg.hybrid==78||(modern&&L==Monitor&&!interactive)){
             HR(g.queue->GetTimestampFrequency(&g.freq));
             if(!g.freq) throw std::runtime_error("Missing GPU timestamp frequency");
             D3D12_QUERY_HEAP_DESC query{D3D12_QUERY_HEAP_TYPE_TIMESTAMP,512*3,0};
@@ -57,7 +62,73 @@ auto retire74=[&](int k){
     if(slot.lease){slot.lease.Close();slot.lease=nullptr;}
     slot.done=0;
 };
-auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
+int last79=-1;
+bool learned79=false;
+auto compose74=[&](int k,double* row,int index,bool learned){
+    auto& slot=slots74[k];
+    auto& lane=lanes[k];
+    auto& m=metrics74[index];
+    g.allocator=slot.allocator;
+    g.list=slot.list;
+    g.begin(0,0);
+    if(!gaming) g.stamp(3*index);
+    if(!passthrough) reconstruct(lane,learned);
+    if(!gaming) g.stamp(3*index+1);
+    auto dst=offscreen?sink74.Get():back[swap->GetCurrentBackBufferIndex()].Get();
+    auto src=passthrough?lane.image.Get():g.tex[Final].Get();
+    auto state=passthrough?D3D12_RESOURCE_STATE_COMMON:UAV;
+    g.barrier(src,state,Src);
+    g.barrier(dst,D3D12_RESOURCE_STATE_PRESENT,Dst);
+    D3D12_TEXTURE_COPY_LOCATION to{},from{};
+    to.pResource=dst; from.pResource=src;
+    D3D12_BOX area{0,0,0,sc.Width,sc.Height,1};
+    g.list->CopyTextureRegion(&to,0,0,0,&from,&area);
+    g.barrier(dst,Dst,D3D12_RESOURCE_STATE_PRESENT);
+    g.barrier(src,Src,state);
+    if(!gaming) g.stamp(3*index+2);
+    if(!gaming) g.list->ResolveQueryData(g.queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,3*index,3,g.times.Get(),24*index);
+    HR(g.list->Close());
+    ID3D12CommandList* work[]={g.list.Get()};
+    g.queue->ExecuteCommandLists(1,work);
+    HR(g.queue->Signal(g.fence.Get(),++g.serial));
+    slot.done=g.serial;
+    slot.copied=serial;
+    slot.record=m;
+    if(!gaming) m[3]=now()-row[3];
+    if(!ring) retire74(k);
+    if(offscreen){row[3]=now();row[8]=5;return;}
+    // Diagnostic only. Keep dispatch, back-buffer copy and retirement identical.
+    // A hidden window presents nothing. A held window shows only frame one.
+    if(hiddenPreview || (heldPreview && serial>1)){row[8]=5;return;}
+    if(!gaming) row[6]=now();
+    // Phase 78A changes only the preview's sync interval. Retain busy outcomes.
+    if(slot.log) slot.log[6]=now();
+    auto status=swap->Present(syncPreview ? 1 : 0,DXGI_PRESENT_DO_NOT_WAIT);
+    if(slot.log){
+        slot.log[7]=now(); slot.log[8]=status==S_OK; slot.log[9]=learned;
+    }
+    last79=k; learned79=learned;
+    if(heldPreview && status!=S_OK) throw std::runtime_error("Static preview not submitted");
+    if(!gaming) row[7]=now();
+    if(status!=DXGI_ERROR_WAS_STILL_DRAWING&&status!=S_OK)
+        throw std::runtime_error("Preview failed or occluded");
+    if(!gaming) row[8]=status==S_OK?1:2;
+    if(status==S_OK&&L!=Play) ++submitted63;
+    if(!gaming&&status==S_OK&&cfg.hybrid==77){
+        UINT id=0;
+        HR(swap->GetLastPresentCount(&id));
+        DXGI_FRAME_STATISTICS stats{};
+        auto& out=flips77[index];
+        out[0]=id;
+        out[1]=swap->GetFrameStatistics(&stats);
+        out[2]=stats.PresentCount;
+        out[3]=stats.PresentRefreshCount;
+        out[4]=stats.SyncRefreshCount;
+        out[5]=double(stats.SyncQPCTime.QuadPart);
+    }
+};
+#include "../phase79a/lane.inl"
+auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index,double arrival){
     int k=int((serial-1)%depth);
     auto& slot=slots74[k];
     auto& lane=lanes[k];
@@ -90,68 +161,42 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index){
         m[2]=row[3]-t;
     }
     if(copyOnly||captureOnly){row[8]=5;return;}
-    g.allocator=slot.allocator;
-    g.list=slot.list;
-    g.begin(0,0);
-    if(!gaming) g.stamp(3*index);
-    if(!passthrough) run(lane,effects.sharp,cfg.ow,cfg.oh);
-    if(!gaming) g.stamp(3*index+1);
-    auto dst=offscreen?sink74.Get():back[swap->GetCurrentBackBufferIndex()].Get();
-    auto src=passthrough?lane.image.Get():g.tex[Final].Get();
-    auto state=passthrough?D3D12_RESOURCE_STATE_COMMON:UAV;
-    g.barrier(src,state,Src);
-    g.barrier(dst,D3D12_RESOURCE_STATE_PRESENT,Dst);
-    D3D12_TEXTURE_COPY_LOCATION to{},from{};
-    to.pResource=dst; from.pResource=src;
-    D3D12_BOX area{0,0,0,sc.Width,sc.Height,1};
-    g.list->CopyTextureRegion(&to,0,0,0,&from,&area);
-    g.barrier(dst,Dst,D3D12_RESOURCE_STATE_PRESENT);
-    g.barrier(src,Src,state);
-    if(!gaming) g.stamp(3*index+2);
-    if(!gaming) g.list->ResolveQueryData(g.queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,3*index,3,g.times.Get(),24*index);
-    HR(g.list->Close());
-    ID3D12CommandList* work[]={g.list.Get()};
-    g.queue->ExecuteCommandLists(1,work);
-    HR(g.queue->Signal(g.fence.Get(),++g.serial));
-    slot.done=g.serial;
-    slot.copied=serial;
-    slot.record=m;
-    if(!gaming) m[3]=now()-row[3];
-    if(!ring) retire74(k);
-    if(offscreen){row[3]=now();row[8]=5;return;}
-    // Diagnostic only. Keep dispatch, back-buffer copy and retirement identical.
-    // A hidden window presents nothing. A held window shows only frame one.
-    if(hiddenPreview || (heldPreview && serial>1)){row[8]=5;return;}
-    if(!gaming) row[6]=now();
-    // Phase 78A changes only the preview's sync interval. Retain busy outcomes.
-    auto status=swap->Present(syncPreview ? 1 : 0,DXGI_PRESENT_DO_NOT_WAIT);
-    if(heldPreview && status!=S_OK) throw std::runtime_error("Static preview not submitted");
-    if(!gaming) row[7]=now();
-    if(status!=DXGI_ERROR_WAS_STILL_DRAWING&&status!=S_OK)
-        throw std::runtime_error("Preview failed or occluded");
-    if(!gaming) row[8]=status==S_OK?1:2;
-    if(status==S_OK&&L!=Play) ++submitted63;
-    if(!gaming&&status==S_OK&&cfg.hybrid==77){
-        UINT id=0;
-        HR(swap->GetLastPresentCount(&id));
-        DXGI_FRAME_STATISTICS stats{};
-        auto& out=flips77[index];
-        out[0]=id;
-        out[1]=swap->GetFrameStatistics(&stats);
-        out[2]=stats.PresentCount;
-        out[3]=stats.PresentRefreshCount;
-        out[4]=stats.SyncRefreshCount;
-        out[5]=double(stats.SyncQPCTime.QuadPart);
-    }
+    if(L==Monitor && !interactive && gaming && count79<2048){
+        auto r=log79[count79++];
+        std::fill_n(r,11,0.);
+        r[0]=double(serial); r[1]=arrival; r[2]=now();
+        slot.log=r;
+    }else slot.log=nullptr;
+    if(modern) prepare79(k);
+    else compose74(k,row,index,false);
 };
 auto replay74=[&]{
     if(!serial||cfg.ow!=Width||cfg.oh!=Height) throw std::runtime_error("Expected 1080p replay");
+    if(!g.queries || !g.times) throw std::logic_error("Replay requires GPU timestamp storage");
     // Drain-only check against the blocking scaler replay on the retained input.
     g.pixels=g.resource(Width*Height*4,D3D12_HEAP_TYPE_READBACK,Dst);
     std::vector<unsigned char> actual(Width*Height*4),expected(actual.size());
     g.snapshot(Final,Width,Height,actual.data());
     g.begin(0,0);
-    run(lanes[(serial-1)%depth],effects.sharp,cfg.ow,cfg.oh);
+    if(modern){
+        // Only after GPU drain. Re-run the legacy synchronous pack/infer/combine
+        // on the exact retained texture, outside the sample window.
+        auto& lane=lanes[last79];
+        if(learned79){
+            auto& s=lane.net->slot;
+            auto input=s.in.buffer.Get();
+            g.list->SetComputeRootUnorderedAccessView(3,input->GetGPUVirtualAddress());
+            run(lane,effects.pack,320,360);
+            g.barrier(input,UAV,UAV);
+            execute(g);
+            s.completed=0;
+            s.req.start_async();
+            s.active=true;
+            s.drain();
+            g.begin(0,0);
+        }
+        reconstruct(lane,learned79);
+    }else run(lanes[(serial-1)%depth],effects.sharp,cfg.ow,cfg.oh);
     execute(g);
     g.snapshot(Final,Width,Height,expected.data());
     if(actual!=expected) throw std::runtime_error("Scaler replay mismatch");

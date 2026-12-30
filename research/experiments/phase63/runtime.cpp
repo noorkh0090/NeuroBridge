@@ -1,5 +1,6 @@
 #include "../phase58/contention.cpp"
 #include <mutex>
+#include <filesystem>
 #include <cstdio>
 #include "presentation.hpp"
 static std::atomic<int> pause78{0};
@@ -12,6 +13,13 @@ void close63();
 #ifdef NB_QUEUE73
 // Read only after start63 joins its worker. One session at a time.
 static int client77[6];
+// Monitor-only capture of successful and rejected preview attempts, joined after shutdown.
+static double log79[2048][11];
+static int count79;
+API int read79(double* dst){
+    memcpy(dst,log79,sizeof log79);
+    return count79;
+}
 API void geometry77(int* dst){ memcpy(dst,client77,sizeof client77); }
 static double flips77[512][6];
 API void read77(double* dst){ memcpy(dst,flips77,sizeof flips77); }
@@ -33,7 +41,7 @@ struct Inbox63 {
     bool failed=false,closed=false;
     template<Level L> void receive(cap::Direct3D11CaptureFramePool const& pool) noexcept {
         double t=0;
-        if constexpr(L>=Async) t=now();
+        if constexpr(L>=Monitor) t=now();
         std::lock_guard<std::mutex> hold(lock);
         if(closed) return;
         try {
@@ -107,7 +115,7 @@ void execute(Gpu& g){
 std::atomic<bool> quit63{false},started63{false};
 std::atomic<unsigned long long> received63{0},submitted63{0};
 template<Level L>
-void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,double* summary,bool interactive){
+void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,double* summary,bool interactive,bool fixture){
     constexpr bool detail=L>=Async;
     const PreviewProfile profile{cfg.policy};
 #ifdef NB_QUEUE73
@@ -133,7 +141,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     auto sz=item.Size();
     auto region=crop63(hwnd,cfg.w,cfg.h,sz.Width,sz.Height);
 #ifdef NB_QUEUE73
-    if(gaming){
+    if(gaming || L==Monitor){
         int size[]={sz.Width,sz.Height,int(region.left),int(region.top),cfg.w,cfg.h};
         memcpy(client77,size,sizeof size);
     }
@@ -180,6 +188,8 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
 
     ComPtr<ID3D11Fence> fence;
 #ifdef NB_QUEUE73
+    count79=0;
+    const bool modern=cfg.neural && profile.play() && profile.scaler()==0;
     const bool external76=cfg.policy>=10000&&cfg.policy<=120000;
     const bool waitable=cfg.policy>=80&&cfg.policy<=84;
     const bool paced=waitable&&cfg.policy!=82;
@@ -190,7 +200,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         cfg.policy==78||waitable||cfg.policy==85||cfg.policy==86||cfg.policy==87||external76;
     const bool passthrough=profile.scaler()==1||cfg.policy==77||cfg.policy==87;
     const bool copyOnly=cfg.policy==74, offscreen=cfg.policy==75;
-    if(probe && (gaming==detail || cfg.neural || depth!=(ring?2:1) || (cfg.policy>94&&!profile.play()&&!external76)))
+    if(probe && (gaming==detail || (cfg.neural&&!modern) || depth!=(ring?2:1) || (cfg.policy>94&&!profile.play()&&!external76)))
         throw std::runtime_error("Invalid isolation mode");
     ComPtr<ID3D12Fence> dependency;
     if(ring){
@@ -232,7 +242,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     winrt::handle capacity;
     winrt::handle timer76;
     double next76=0;
-    if(external76){
+    if(external76||modern){
         timer76.attach(CreateWaitableTimerExW(nullptr,nullptr,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
                                               TIMER_MODIFY_STATE|SYNCHRONIZE));
         if(!timer76) throw std::runtime_error("Preview timer unavailable");
@@ -265,7 +275,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         if(devices.size()!=1||devices.front().find("NPU")!=0) throw std::runtime_error("Unexpected inference device");
         auto* s=&lane.net->slot;
         s->req.set_callback([s,box](std::exception_ptr ex){
-            s->completed.store(ex?-1.:1.);
+            s->completed.store(ex?-1.:now());
             SetEvent(box->wake.get());
         });
     }
@@ -311,14 +321,18 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     int active=0,first=0,count=0;
     double period=16.667,cost=6,prev=0;
     UINT64 serial=0;
-    auto present=[&](Lane63& lane){
-        g.begin(0,0);
-        if(cfg.neural){
+    auto reconstruct=[&](Lane63& lane,bool neural){
+        if(neural){
             auto buf=lane.net->slot.out.buffer.Get();
             g.barrier(buf,UAV,UAV);
             g.list->SetComputeRootUnorderedAccessView(4,buf->GetGPUVirtualAddress());
         }
-        run(lane,cfg.neural?effects.combine:effects.sharp,cfg.ow,cfg.oh);
+        run(lane,neural?effects.combine:effects.sharp,cfg.ow,cfg.oh);
+    };
+    double legacyArrival=0;
+    auto present=[&](Lane63& lane){
+        g.begin(0,0);
+        reconstruct(lane,cfg.neural);
         auto b=back[swap->GetCurrentBackBufferIndex()].Get();
         auto final=g.tex[Final].Get();
         g.barrier(final,UAV,Src);
@@ -331,9 +345,19 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         g.barrier(final,Src,UAV);
         execute(g);
         if constexpr(L>=Async) lane.row[6]=now();
+        double entered=L==Monitor?now():0;
         auto status=swap->Present(0,DXGI_PRESENT_DO_NOT_WAIT);
         if(status!=DXGI_ERROR_WAS_STILL_DRAWING&&status!=S_OK)
             throw std::runtime_error("Presentation failed or occluded");
+#ifdef NB_QUEUE73
+        if(L==Monitor && !interactive && cfg.neural && count79<2048){
+            auto& s=lane.net->slot;
+            auto r=log79[count79++];
+            r[0]=double(serial); r[1]=legacyArrival; r[2]=0; r[3]=s.submit;
+            r[4]=s.completed.load(); r[5]=0; r[6]=entered; r[7]=now();
+            r[8]=status==S_OK; r[9]=1; r[10]=s.submit-legacyArrival;
+        }
+#endif
         if constexpr(L!=Play) if(status==S_OK) ++submitted63;
         if constexpr(L>=Async){
             lane.row[7]=now(); lane.row[8]=status==S_OK?1:2;
@@ -347,11 +371,11 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     if(!RegisterHotKey(nullptr,63,MOD_CONTROL|MOD_ALT|MOD_NOREPEAT,VK_F10))
         throw std::runtime_error("Ctrl+Alt+F10 already registered");
     // Gaming already obtained foreground consent. Never take focus back on Alt+Tab.
-    if(gaming && GetForegroundWindow()!=hwnd){
+    if(gaming && !fixture && GetForegroundWindow()!=hwnd){
         pause78=1;
         return;
     }
-    if constexpr(!detail) if(!gaming) SetForegroundWindow(hwnd);
+    if constexpr(!detail) if(!gaming&&!fixture) SetForegroundWindow(hwnd);
     session.StartCapture();
     started63=true;
     auto safetyDue=GetTickCount64()+1000;
@@ -389,7 +413,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             safetyDue=tick+1000;
         }
         if(gaming){
-            if(GetForegroundWindow()!=hwnd){
+            if(!fixture && GetForegroundWindow()!=hwnd){
                 pause78=1;
                 break;
             }else if(!focused){
@@ -411,6 +435,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             if(tick-submittedAt[first]>3000) throw std::runtime_error("Request timeout");
         }
 #ifdef NB_QUEUE73
+        if(modern && service79()) continue;
         if(ring) retire74(serial%2);
         // Reserve one preview opportunity before taking a WGC lease. Keep it
         // across empty inboxes, window messages and obsolete frame discards.
@@ -511,7 +536,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
                 waits75[count-1]=waiting;
                 waiting=0;
             }
-            submit74(f,surface.Get(),r,gaming?0:count-1);
+            submit74(f,surface.Get(),r,gaming?0:count-1,a.time);
             continue;
         }
 #endif
@@ -541,6 +566,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         s.completed=0;
         submittedAt[k]=GetTickCount64();
         if constexpr(detail) r[4]=now();
+        if constexpr(L==Monitor){ legacyArrival=a.time; s.submit=now(); }
         s.req.start_async();
         s.active=true;
         ++active;
@@ -558,6 +584,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     if(gaming){
         retire74(0);retire74(1);
         if(cfg.hybrid==78) replay74();
+        if(modern && L==Monitor && !interactive && last79>=0) replay74();
     }
     else if(probe) finish74();
 #endif
@@ -578,7 +605,9 @@ API int state63(double* v){
     return started63?1:0;
 }
 static const char* startSession(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
-                        double* trace,double* summary,bool interactive) try {
+                        double* trace,double* summary,bool interactive,bool fixture=false) try {
+    if(fixture && (interactive || cfg->level!=Monitor))
+        throw std::runtime_error("Fixture requires guarded monitoring");
     if(interactive && (cfg->level>Monitor || cfg->level<Play || trace || cfg->hybrid==78))
         throw std::runtime_error("Diagnostics require the guarded session");
     pause78=0;quit63=false;started63=false;received63=0;submitted63=0;
@@ -594,6 +623,10 @@ static const char* startSession(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* s
             create_matching_device(p.core,p.core.get_default_context("GPU"),p.match);
             p.gpu.init(p.match.device.Get());
             if(cfg->neural){
+                if(PreviewProfile{cfg->policy}.play()){
+                    auto sharp=std::filesystem::path(shader).parent_path().parent_path()/L"phase63"/L"sharp.hlsl";
+                    effects.sharp=effects.load(p.gpu,sharp.c_str(),"sharp");
+                }
                 effects.pack=effects.load(p.gpu,shader,cfg->hybrid?"packY":"prepare");
                 effects.combine=effects.load(p.gpu,shader,cfg->hybrid?"hybrid":"guided");
             }else{
@@ -603,7 +636,7 @@ static const char* startSession(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* s
             }
             auto fn=cfg->level==Play?loop63<Play>:cfg->level==Monitor?loop63<Monitor>:
                     cfg->level==Async?loop63<Async>:loop63<Blocking>;
-            fn(hwnd,pid,*cfg,model,trace,summary,interactive);
+            fn(hwnd,pid,*cfg,model,trace,summary,interactive,fixture);
         }catch(const winrt::hresult_error& e){ failed=winrt::to_string(e.message()); }
          catch(const std::exception& e){ failed=e.what(); }
         UnregisterHotKey(nullptr,63);
@@ -622,6 +655,14 @@ API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,co
                         double* trace,double* summary){
     return startSession(hwnd,pid,cfg,shader,model,trace,summary,false);
 }
+#ifdef NB_QUEUE73
+// Isolated renderer comparisons use the same nonactivating preview even
+// when Windows denies foreground. This entry never handles user play.
+API const char* fixture79(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
+                          double* trace,double* summary){
+    return startSession(hwnd,pid,cfg,shader,model,trace,summary,false,true);
+}
+#endif
 API const char* interactive63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
                               double* trace,double* summary){
     return startSession(hwnd,pid,cfg,shader,model,trace,summary,true);
