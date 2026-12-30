@@ -15,6 +15,11 @@ These are starting points for manual trials. Neither game is qualified. Respect 
 - Alt+Tab or minimize suspends continuous GPU play. Return to the same window to resume. Supported resize changes recreate capture. If the game replaces its window, reselect it. Borderless requires a capturable client below monitor size. Output preserves aspect ratio and is capped at the monitor or 1080p. Exclusive fullscreen and HDR are unverified. Clicks pass through without absolute pointer remapping.
 - **S** adds counters. **T** saves a ten-second sample under `results/gaming_*.json`. Keep focus and compare Native with your scaler on the same route, allowing 25 seconds between runs. Process Present calls and preview submissions do not measure game display FPS. Stop on any emergency. See [fixture results](../research/TEST_HANDOFF.md).
 
+Continuous play and optional counters need no temperature sensors or cooldown.
+Timed trials retain the research safeguards. A desktop-sized borderless client
+may already be at the output ceiling. The capture size includes any decorations.
+Internal render size is unknown. Choose Native or use a smaller window.
+
 ## Earlier experimental Elden Ring trial
 
 1. On a 1920×1080 display, start the game yourself in **Windowed, 1280×720**. Use a controller or relative mouse input. Leave hardware protections enabled.

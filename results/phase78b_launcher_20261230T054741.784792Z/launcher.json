@@ -1,0 +1,55 @@
+{
+  "stage": "cycle",
+  "complete": false,
+  "trials": [
+    {
+      "queue": 0,
+      "mode": "sharp",
+      "observer": false,
+      "phase_ms": 0,
+      "action": "cycle",
+      "style": "borderless",
+      "selected_client": [
+        1280,
+        720
+      ],
+      "discovered": true,
+      "cycles": [
+        "minimize",
+        "focus"
+      ],
+      "focused_at_selection": false,
+      "session_s": 16.469000000011874,
+      "child_alive": false,
+      "final_client": null,
+      "client": [
+        1280,
+        720
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "requested_s": 0,
+      "complete": false,
+      "backend": "HWND",
+      "preference": "Low Latency",
+      "source_present_events": null,
+      "display_fps": null,
+      "wgc": [
+        1280,
+        720
+      ],
+      "crop": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "elapsed_s": 0.625,
+      "pause": 1,
+      "resumes": 2
+    }
+  ],
+  "error": "RuntimeError: Window recovery cycle incomplete"
+}

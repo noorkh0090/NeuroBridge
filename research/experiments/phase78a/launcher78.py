@@ -157,12 +157,12 @@ def trial(stage, host, b, check):
             try:
                 row=gaming.choose(choices,"1")
                 if key in ("cycle","close"):
-                    result=gaming.play(row,mode,dll=host.dll)
+                    result=gaming.play(row,mode,dll=host.dll,qualification=True)
                 elif key in ("easu","rcas"):
                     result=gaming.run(row,mode,2,dll=host.dll,verify=True,smooth=key=="rcas",
                                       backend="DirectComposition" if key=="rcas" else "HWND")
                 else:
-                    result=gaming.run(row,mode,2 if timed else 0,False,host.dll)
+                    result=gaming.run(row,mode,2 if timed else 0,False,host.dll,qualification=True)
             finally:
                 b.update(session_s=time.monotonic()-begin,
                          child_alive=child.poll() is None,final_client=gaming.nb.client_size(hwnd))

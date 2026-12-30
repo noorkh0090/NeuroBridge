@@ -1,5 +1,19 @@
 # Phase 78C handoff
 
+## 78D - interactive policy and Alpha
+
+Ordinary continuous gameplay no longer starts application thermal monitoring.
+Automated fixtures explicitly request qualification. Release builds of both
+runtime variants, nb build/check and 127 focused tests passed (experiments/tests,
+phase63, phase77, phase78a and test_refs). The [guarded cycle](../results/phase78b_launcher_20261230T054741.784792Z/launcher.json)
+resumed twice but lost foreground before completing resize and exit. The
+[isolated resize](../results/phase78a_launcher_20261230T055114.372620Z/launcher.json)
+verified stop and release, not reactivation. Reproduce via
+`python -B research/experiments/phase78a/launcher78.py cycle` or `resize` with
+an uninterrupted foreground desktop. Require continuous recovery confirmation
+before release. See [play instructions](../docs/GAMING_TESTS.md).
+
+
 [Alpha review](BRANCH_INTEGRATION.md#alpha-review) ? [Recovery](EXTERNAL_REFERENCES.md#portable-recovery) ? [Backlog](RESEARCH_BACKLOG.md)
 
 Use `.\nb.cmd gaming` for the GPU baseline. The user reported excellent Elden Ring image quality, good responsiveness and good frame rates with EASU Low Latency and EASU + RCAS Smooth. Minor stutter also occurred without NeuroBridge. This is subjective feedback without a matched frame trace. Silksong remains unqualified on this path. A borderless window can expose desktop size even with lower internal rendering resolution.

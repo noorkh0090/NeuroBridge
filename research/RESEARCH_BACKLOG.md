@@ -20,7 +20,7 @@ Windows 11, owned WGC source, D3D11/12 and PresentMon. [74](PHASE74_BACKPRESSURE
 | C10 | Presentation queue management R42 MoveToNextFrame | IMPLEMENTED 8/5 | Bounded retirement works. If busy spikes return, log fence age before changing depth. |
 | C11 | Adaptive pacing phase60/source.cpp scheduled | PROMISING 9/5 | S97 reduced age with FPS loss. Compare user-selectable in-game limits over a load transition. No process control. |
 | C12 | Dynamic interval selection ring.inl Present | NEEDS VALIDATION 8/4 | Smooth recovered events with extra age. Replay interval decisions with hysteresis only after paired manual data. |
-| C13 | Client vs internal resolution, gaming.py output | READY TO IMPLEMENT 10/3 | Borderless may expose desktop pixels. Warn on no enlargement and test windowed vs borderless geometry without guessing internal scale. |
+| C13 | Client vs internal resolution, gaming.py output | IMPLEMENTED 10/3 | Phase 78D reports WGC and client dimensions at the output ceiling. Internal render scale remains unknown. |
 | C14 | Matched manual comparison, gaming.py SourceEvents | READY TO IMPLEMENT 10/4 | Elden Ring feedback lacks matched timing. Check process and preview event coverage separately on one repeatable route before tuning. |
 
 ## Reconstruction and renderer boundaries

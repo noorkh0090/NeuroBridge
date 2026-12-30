@@ -101,7 +101,10 @@ All performance and interoperability claims must be validated experimentally.
 
 ## 7. Safety and System Boundaries
 - Follow the [emergency and measurement policy](docs/ENGINEERING_WORKFLOW.md#experiment-gates).
-  Keep cooldowns, ACPI watchdogs, critical stops and cancellation. Retain buffers through terminal confirmation.
+  Ordinary interactive play (gaming, play and continuous selected-window modes)
+  never requires sensors, thermal polling, temperature stops, FPS limits or cooldowns.
+  Preserve cancellation, device errors and OS/hardware protections. For automated
+  research, timed benchmarks and qualification keep cooldowns, ACPI watchdogs, critical stops and cancellation. Retain buffers through terminal confirmation.
   Keep HWiNFO optional. Do not restore historical startup or warning thresholds, thermal FPS limits
   or throttle-based correctness failures. Report completed measurements even with throttling
   or missing optional sensors. Prior holds never decide a new run. Check current emergencies.

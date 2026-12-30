@@ -78,7 +78,7 @@ def check(live):
         raise RuntimeError("Restore the pinned ESPCN model. SHA-256 mismatch.")
     live.load_fused_kernel()
     print("Release executables present | ESPCN hash OK | Fused DLL and SIMD OK")
-    print("Device execution is not tested here. Live sessions check the watchdog.")
+    print("Device execution is not tested here. Timed trials use the watchdog.")
 
 
 def output_size(source, monitor):
@@ -462,15 +462,16 @@ def menu(live):
             continue
         if "--spatial" not in args:
             binaries("--fused-color" in args)
-        if monotonic() < next_start:
+        if "--continuous" not in args and monotonic() < next_start:
             print("Wait for the 25-second cooldown before another trial.")
             continue
-        if choose("Start after qualification? n/y", ("n", "y")) == "n":
+        if choose("Start session? n/y" if "--continuous" in args else "Start after qualification? n/y", ("n", "y")) == "n":
             continue
         code = live.main(args, selected_owner=row[1])
         if code:
             return code
-        next_start = monotonic() + 25
+        if "--continuous" not in args:
+            next_start = monotonic() + 25
 
 
 def main(argv):

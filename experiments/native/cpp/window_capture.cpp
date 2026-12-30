@@ -84,7 +84,8 @@ struct CounterQuery {
         return code == ERROR_SUCCESS ? result : nullptr;
     }
 
-    CounterQuery() {
+    explicit CounterQuery(bool enabled=true) {
+        if (!enabled) return;
         if ((codes["open"] = PdhOpenQueryW(nullptr, 0, &query)) != ERROR_SUCCESS) return;
         high = add(L"\\Thermal Zone Information(*)\\High Precision Temperature");
         coarse = add(L"\\Thermal Zone Information(*)\\Temperature");
@@ -602,7 +603,7 @@ struct Settings {
     int spatial_rate{30}, phase_rate{30};
     bool phase{};
     DWORD target_pid{};
-    bool enabled{}, thermal_only{}, lifecycle{}, info{}, fixture_source{}, exit_hotkey{};
+    bool interactive{}, enabled{}, thermal_only{}, lifecycle{}, info{}, fixture_source{}, exit_hotkey{};
 };
 
 Settings arguments(int argc, wchar_t** argv) {
@@ -624,6 +625,7 @@ Settings arguments(int argc, wchar_t** argv) {
         else if (option == L"--fixture-source") s.fixture_source = true;
         else if (option == L"--thermal-only") s.thermal_only = true;
         else if (option == L"--exit-hotkey") s.exit_hotkey = true;
+        else if (option == L"--interactive-window") s.interactive = true;
         else if (option == L"--window-info") s.info = true;
         else if (option == L"--window-handle" || option == L"--window-pid") {
             const auto value = next();
@@ -661,6 +663,8 @@ Settings arguments(int argc, wchar_t** argv) {
     require(!s.paint_log || s.fixture_source, "Paint log requires the controlled fixture.");
     require(!s.early || !s.mailbox.empty(), "Early admission requires a live mailbox.");
     require(!s.bgr || !s.mailbox.empty(), "BGR24 v1 requires a live mailbox.");
+    require(!s.interactive || (s.target && s.exit_hotkey && !s.seconds && !s.fixture_source && !s.thermal_only),
+            "Interactive mode requires continuous external gameplay.");
     require(!s.exit_hotkey || s.target, "Exit hotkey requires an external source.");
     require(int(s.enabled) + int(s.thermal_only) + int(s.fixture_source) + int(!!s.target) == 1,
             "Select exactly one capture, fixture, or thermal mode.");
@@ -833,7 +837,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
     // A finite sentinel keeps the IPC nanosecond conversion valid.
     const double deadline = config.seconds ? begin + config.seconds : 9e9;
     double next_draw = setup + 1.0 / config.fps;
-    double next_sample = setup + 1;
+    double next_sample = config.interactive ? deadline : setup + 1;
     bool resized = false;
     double close_deadline = 0;
     winrt::handle timer{CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
@@ -874,7 +878,7 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
             break;
         }
         if (fixture && !IsWindow(fixture->hwnd()) && !close_deadline) close_deadline = now + 0.5;
-        if (now >= next_sample) {
+        if (!config.interactive && now >= next_sample) {
             if (readings.size() >= 128) readings.erase(readings.begin());
             readings.push_back(sample(pdh));
             if (!readings.back().safe()) { status = "thermal_stop"; break; }
@@ -1159,7 +1163,7 @@ int execute(const Settings& config) {
     winrt::handle stop_event{config.stop_event.empty() ? nullptr :
         OpenEventW(SYNCHRONIZE, FALSE, config.stop_event.c_str())};
     require(config.stop_event.empty() || bool(stop_event), "Could not open capture stop event.");
-    CounterQuery pdh;
+    CounterQuery pdh(!config.interactive);
     std::vector<Reading> readings;
     readings.reserve(20);
     const char* status = "completed";
@@ -1168,7 +1172,7 @@ int execute(const Settings& config) {
     std::unique_ptr<LiveMailbox> mailbox;
     Run run;
     std::cout << std::boolalpha;
-    for (int i = 0; i < (config.thermal_only ? 5 : 1); ++i) {
+    for (int i = 0; !config.interactive && i < (config.thermal_only ? 5 : 1); ++i) {
         if (i) Sleep(1000);
         readings.push_back(sample(pdh));
         const auto& reading = readings.back();
@@ -1203,8 +1207,10 @@ int execute(const Settings& config) {
             if (capture)
                 run_capture(config, fixture.get(), *capture, pdh, run, readings, status, mailbox.get(), stop_event.get());
             if (readings.size() >= 128) readings.erase(readings.begin());
-            readings.push_back(sample(pdh));
-            if (!readings.back().safe()) status = "thermal_stop";
+            if (!config.interactive) {
+                readings.push_back(sample(pdh));
+                if (!readings.back().safe()) status = "thermal_stop";
+            }
             const bool dimensions = capture && (config.lifecycle
                 ? run.verified_sizes.count({640, 360}) && run.verified_sizes.count({1280, 720}) && run.window_closed
                 : capture->recreations == 0 && run.last_width == config.width && run.last_height == config.height);
@@ -1333,7 +1339,7 @@ int execute(const Settings& config) {
         out << std::quoted(winrt::to_string(zone));
         comma = true;
     }
-    out << "],\"thermal_affected\":" << std::boolalpha << pdh.thermal_affected
+    out << "],\"thermal_affected\":" << std::boolalpha << (config.interactive ? "null" : pdh.thermal_affected ? "true" : "false")
         << ",\"thermal_limits_c\":{\"abort_at_or_above\":" << abort_limit_c << "},\"telemetry\":[";
     for (size_t i = 0; i < readings.size(); ++i) {
         if (i) out << ',';

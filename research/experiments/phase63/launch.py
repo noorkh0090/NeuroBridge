@@ -38,6 +38,8 @@ def build(force=False):
         dll=ct.CDLL(str(binary))
     dll.start63.restype=ct.c_char_p
     dll.start63.argtypes=[ct.c_void_p,ct.c_uint,ct.c_void_p,ct.c_wchar_p,ct.c_char_p,ct.c_void_p,ct.c_void_p]
+    dll.interactive63.restype=ct.c_char_p
+    dll.interactive63.argtypes=dll.start63.argtypes
     dll.stop63.restype=None
     dll.clock56.restype=ct.c_double
     return dll
@@ -84,7 +86,7 @@ def configuration(size,out,mode,level,policy=2,depth=1):
     return (ct.c_int*9)(*size,*out,LEVELS.index(level),policy,depth,mode!="S",mode=="H")
 
 
-def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips=False,verify=False):
+def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips=False,verify=False,interactive=False):
     config=configuration(size,out,mode,level,policy,depth)
     if verify:
         if mode!="S" or level!="monitor" or out!=(1920,1080) or not 256<=policy<280 or policy%4==1:
@@ -101,7 +103,8 @@ def session(dll,hwnd,pid,size,out,mode,level,policy=2,depth=1,observe=None,flips
     errors=[]
     def run():
         try:
-            err=dll.start63(hwnd,pid,config,shader,net,None if rows is None else rows.ctypes.data,summary)
+            start=dll.interactive63 if interactive else dll.start63
+            err=start(hwnd,pid,config,shader,net,None if rows is None else rows.ctypes.data,summary)
             if err:
                 errors.append(RuntimeError(err.decode(errors="replace")))
         except Exception as exc:
@@ -167,7 +170,7 @@ def interactive(level):
     if len(choices)>1:
         PREF.write_text(mode)
     print(f"{title} | {nb.dims(size)} -> {nb.dims(out)} | {MODES[mode]} | {level} | Ctrl+Alt+F10 to exit")
-    session(dll,hwnd,pid,size,out,mode,level)
+    session(dll,hwnd,pid,size,out,mode,level,interactive=True)
 
 
 if __name__=="__main__":

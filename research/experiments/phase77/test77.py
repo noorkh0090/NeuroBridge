@@ -144,7 +144,8 @@ class Launcher(unittest.TestCase):
     def test_focus_loss_cancels_and_omits_identity(self):
         dll=Mock()
         thread=Mock()
-        def session(*args):
+        def session(*args,**kwargs):
+            self.assertTrue(kwargs["interactive"])
             self.assertEqual(args[5:9],("S","play",88,2))
             args[9](thread)
         with patch.object(gaming,"validate"), patch.object(gaming,"Guard"), \
@@ -156,7 +157,31 @@ class Launcher(unittest.TestCase):
             self.assertFalse(r["complete"])
             self.assertNotIn("private",str(r))
             observer.assert_not_called()
+            gaming.Guard.assert_not_called()
+            gaming.passive_gate.assert_not_called()
             dll.state63.assert_not_called()
+
+    def test_desktop_borderless(self):
+        size=(1920,1080)
+        with patch.object(gaming.nb,"client_size",return_value=size), \
+             patch.object(gaming.windows,"source_geometry",return_value=(size,size,(0,0,*size))), \
+             patch("builtins.print") as report:
+            gaming.explain_size((1,2,"",size))
+            self.assertIn("WGC 1920",str(report.call_args_list))
+            self.assertIn("Internal render resolution is unavailable",str(report.call_args_list))
+            with self.assertRaises(ValueError):
+                gaming.output(size,size,"easu")
+
+    def test_missing_sensor_only_blocks_qualification(self):
+        with patch.object(gaming,"validate"), patch.object(gaming,"Guard",side_effect=RuntimeError("sensor")), \
+             patch.object(gaming.nb,"client_size",return_value=(1920,1080)), \
+             patch.object(gaming,"focus_source"), patch.object(gaming.launch,"session") as session:
+            row=(1,2,"",(1280,720))
+            gaming.run(row,"rcas",stats=True,dll=Mock(),recover=True)
+            self.assertTrue(session.call_args.kwargs["interactive"])
+            with self.assertRaisesRegex(RuntimeError,"sensor"):
+                gaming.run(row,"rcas",seconds=10,dll=Mock())
+            session.assert_called_once()
 
     def test_watchdog_failure_prevents_capture(self):
         with patch.object(gaming,"validate"), patch.object(gaming,"Guard"), \
@@ -164,5 +189,5 @@ class Launcher(unittest.TestCase):
              patch.object(gaming.nb,"client_size",return_value=(1920,1080)), \
              patch.object(gaming.launch,"session") as session:
             with self.assertRaisesRegex(RuntimeError,"unsafe"):
-                gaming.run((1,2,"",(1280,720)),"pass",dll=Mock())
+                gaming.run((1,2,"",(1280,720)),"pass",dll=Mock(),qualification=True)
             session.assert_not_called()

@@ -107,7 +107,7 @@ void execute(Gpu& g){
 std::atomic<bool> quit63{false},started63{false};
 std::atomic<unsigned long long> received63{0},submitted63{0};
 template<Level L>
-void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,double* summary){
+void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,double* summary,bool interactive){
     constexpr bool detail=L>=Async;
     const PreviewProfile profile{cfg.policy};
 #ifdef NB_QUEUE73
@@ -122,7 +122,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     if(cfg.ow<=0||cfg.oh<=0||depth<1||depth>2||cfg.w<1||cfg.h<1||cfg.ow>1920||cfg.oh>1080||
        ((detail||cfg.neural)&&(cfg.w!=1280||cfg.h!=720||cfg.ow!=1920||cfg.oh!=1080)))
         throw std::runtime_error("Unsupported configuration");
-    if(!safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
+    if(!interactive && !safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
     DWORD owner=0;
     if(!GetWindowThreadProcessId(hwnd,&owner)||owner!=pid||!IsWindowVisible(hwnd))
         throw std::runtime_error("Invalid source HWND");
@@ -378,7 +378,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         }
         auto tick=GetTickCount64();
         if(tick>=safetyDue){
-            if(!safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
+            if(!interactive && !safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
             MONITORINFO current{sizeof(MONITORINFO)};
             if(gaming && (MonitorFromWindow(hwnd,MONITOR_DEFAULTTONEAREST)!=monitor ||
                GetDpiForWindow(hwnd)!=dpi || !GetMonitorInfoW(monitor,&current) ||
@@ -577,8 +577,10 @@ API int state63(double* v){
     v[0]=double(received63.load());v[1]=double(submitted63.load());
     return started63?1:0;
 }
-API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
-                        double* trace,double* summary) try {
+static const char* startSession(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
+                        double* trace,double* summary,bool interactive) try {
+    if(interactive && (cfg->level>Monitor || cfg->level<Play || trace || cfg->hybrid==78))
+        throw std::runtime_error("Diagnostics require the guarded session");
     pause78=0;quit63=false;started63=false;received63=0;submitted63=0;
     std::string failed;
     std::thread worker([&]{
@@ -586,7 +588,7 @@ API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,co
         try {
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             winrt::init_apartment(); initialized=true;
-            if(!safety63()) throw std::runtime_error("ACPI emergency or unavailable");
+            if(!interactive && !safety63()) throw std::runtime_error("ACPI emergency or unavailable");
             pipe56=std::make_unique<Pipeline>();
             auto& p=*pipe56;
             create_matching_device(p.core,p.core.get_default_context("GPU"),p.match);
@@ -601,7 +603,7 @@ API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,co
             }
             auto fn=cfg->level==Play?loop63<Play>:cfg->level==Monitor?loop63<Monitor>:
                     cfg->level==Async?loop63<Async>:loop63<Blocking>;
-            fn(hwnd,pid,*cfg,model,trace,summary);
+            fn(hwnd,pid,*cfg,model,trace,summary,interactive);
         }catch(const winrt::hresult_error& e){ failed=winrt::to_string(e.message()); }
          catch(const std::exception& e){ failed=e.what(); }
         UnregisterHotKey(nullptr,63);
@@ -615,3 +617,12 @@ API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,co
     if(!failed.empty()) throw std::runtime_error(failed);
     return nullptr;
 } FAIL
+
+API const char* start63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
+                        double* trace,double* summary){
+    return startSession(hwnd,pid,cfg,shader,model,trace,summary,false);
+}
+API const char* interactive63(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* shader,const char* model,
+                              double* trace,double* summary){
+    return startSession(hwnd,pid,cfg,shader,model,trace,summary,true);
+}

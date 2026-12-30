@@ -120,15 +120,16 @@ def focus_source(row,guard,stack,timeout=12):
             raise KeyboardInterrupt
         if now>=deadline:
             raise RuntimeError("Windows did not give the source focus. Select it with Alt+Tab during startup.")
-        guard.check()
-        if now>=next_sample:
+        if guard is not None:
+            guard.check()
+        if guard is not None and now>=next_sample:
             guard.read()
             guard.check()
             next_sample=now+1
         time.sleep(.05)
 
 
-def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,recover=False,resumed=False,verify=False):
+def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,recover=False,resumed=False,verify=False,qualification=False):
     validate(row)
     hwnd,pid,_,size=row
     target=output(size,nb.client_size(hwnd,monitor=True),mode)
@@ -149,8 +150,10 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                 backend=None if native else backend, preference=None if native else preference_name,
                 source_present_events=None,display_fps=None)
     with ExitStack() as stack:
-        guard=stack.enter_context(Guard({},sample_cpu=True))
-        passive_gate(guard,[])
+        guard=None
+        if timed or qualification or verify:
+            guard=stack.enter_context(Guard({},sample_cpu=True))
+            passive_gate(guard,[])
         pm=None
         if timed or (native and stats):
             try:
@@ -193,7 +196,8 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
             msg=wt.MSG()
             while not thread or thread.is_alive():
                 now=time.monotonic()
-                guard.check()
+                if guard is not None:
+                    guard.check()
                 if native:
                     if user.PeekMessageW(ct.byref(msg),None,0x312,0x312,1):
                         break
@@ -211,8 +215,9 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                     qpc_start=tick.value/runtime.FREQ.value
                 elapsed=now-begin
                 if now-previous>=1 or (timed and elapsed>=seconds):
-                    sample=guard.read()
-                    guard.check()
+                    if guard is not None:
+                        sample=guard.read()
+                        guard.check()
                     previous=now
                     if begin is not None:
                         if timed:
@@ -247,14 +252,15 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
             observe(None)
         else:
             launch.session(dll,hwnd,pid,size,target,"S","monitor" if stats or timed else "play",
-                           policy,2,observe,**({"verify":True} if verify else {}))
+                           policy,2,observe,verify=verify,interactive=guard is None)
             if verify:
                 result["exact_replay"]=True
             if recover:
                 result["pause"]=dll.reason78()
             elif "wgc" not in result:
                 raise RuntimeError("Preview closed during startup. Restore and reselect the window.")
-        guard.check()
+        if guard is not None:
+            guard.check()
         if timed and pm and qpc_start is not None:
             end=qpc_start+seconds
             # Drain after preview teardown, outside the timed window.
@@ -313,13 +319,13 @@ def await_source(row):
                 raise ct.WinError()
 
 
-def play(row,mode,stats=False,dll=None,backend="HWND",smooth=False):
+def play(row,mode,stats=False,dll=None,backend="HWND",smooth=False,qualification=False):
     if dll is None:
         dll=gaming_dll()
     resumes=0
     while True:
         result=run(row,mode,stats=stats,dll=dll,backend=backend,smooth=smooth,
-                   recover=True,resumed=resumes>0)
+                   recover=True,resumed=resumes>0,qualification=qualification)
         result["resumes"]=resumes
         if not result["pause"]:
             return result
@@ -328,6 +334,24 @@ def play(row,mode,stats=False,dll=None,backend="HWND",smooth=False):
         if row is None:
             return result
         resumes+=1
+
+
+def explain_size(row):
+    hwnd,pid,_,size=row
+    monitor=nb.client_size(hwnd,monitor=True)
+    if all(a>b for a,b in zip(nb.output_size(size,monitor),size)):
+        return
+    capture="unavailable"
+    try:
+        client,wgc,_=windows.source_geometry(nb.RELEASE/"native_window_capture.exe",hwnd,pid)
+        if client!=size:
+            raise ValueError("Client changed. Refresh the list.")
+        capture=nb.dims(wgc)
+    except (OSError,RuntimeError,subprocess.TimeoutExpired) as ex:
+        print("Capture query unavailable. Run nb build.",ex)
+    print(f"Client {nb.dims(size)} | WGC {capture} | monitor {nb.dims(monitor)}")
+    print("Internal render resolution is unavailable. Borderless may already expose desktop pixels.")
+    print("No external enlargement possible. Choose Native or switch to a 1280x720 or 1600x900 window.")
 
 
 def main():
@@ -341,6 +365,7 @@ def main():
         try:
             row=choose(rows,answer)
             validate(row)
+            explain_size(row)
             mode={"1":"native","2":"pass","3":"sharp","4":"easu","5":"rcas"}.get(input(
                 "1 Native | 2 Stretch | 3 GPU Sharp | 4 AMD FSR 1 EASU | 5 EASU + RCAS [3]: ").strip() or "3")
             if mode is None:

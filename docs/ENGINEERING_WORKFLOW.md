@@ -18,6 +18,14 @@ No skill authorizes implementation, device work, publication or a change to safe
 
 ## Experiment gates
 
+These gates apply to qualification, timed benchmarks, stress tests and automated
+fixtures, including continuous-mode lifecycle tests. Interactive gameplay (GPU
+or NPU, including optional counters) has no application thermal guard, sensor
+dependency, temperature-driven pacing or cooldown. Keep the research entry
+points guarded by default. Preserve device loss, timeouts, cancellation,
+safe resource retirement and OS, processor and driver protections in both.
+
+
 For controlled live qualification follow [the existing procedure](USAGE.md#practical-qualification)
 and [current readiness decision](GAMING_TESTS.md). Keep at least 25 seconds between cases.
 Guarded paths validate the ACPI watchdog once before work and throughout execution.
