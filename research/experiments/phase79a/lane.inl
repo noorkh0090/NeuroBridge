@@ -18,7 +18,14 @@ auto prepare79=[&](int k){
     double start=now();
     due79=(std::floor(start/step79)+1)*step79;
     if(slot.log) slot.log[5]=due79;
-    if(s.active) return; // No new pack. Sharp still owns this frame.
+    if(s.active){
+        // A late request keeps both tensors. Retire the new D3D11 copy even
+        // if cancellation prevents the queued Sharp draw.
+        HR(g.queue->Signal(g.fence.Get(),++g.serial));
+        slot.done=g.serial;
+        slot.copied=serial;
+        return;
+    }
     slot.requestId=0;
     g.allocator=slot.packAllocator;
     g.list=slot.packList;

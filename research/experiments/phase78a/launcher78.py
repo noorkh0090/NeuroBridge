@@ -121,12 +121,15 @@ def trial(stage, host, b, check):
     timed = key not in ACTIONS and key!="cycle"
     mode = key.removeprefix("legacy-") if timed else "sharp"
     style = "decorated" if key in ("sharp","focus","easu") else "borderless"
-    if stage=="neural": style="borderless"
-    size = (1600,900) if key=="rcas" and stage!="neural" else (1280,720)
+    compare=stage in ("neural","smooth79")
+    if compare:
+        style="borderless"
+        b["source_millihz"]=30000 if stage=="smooth79" else 41952
+    size = (1600,900) if key=="rcas" and not compare else (1280,720)
     b.update(action=key, style=style)
     print("Owned launcher:", key, style, flush=True)
     command = [gaming.launch.BUILD/"Release/source73.exe", gaming.runtime.SHADER,
-               str(size[0]), "0", "0", "41952", "0", style]
+               str(size[0]), "0", "0", str(b.get("source_millihz",41952)), "0", style]
     check()
     with subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as child:
         host.process = child
@@ -157,8 +160,8 @@ def trial(stage, host, b, check):
             begin=time.monotonic()
             try:
                 row=gaming.choose(choices,"1")
-                if stage=="neural":
-                    result=gaming.run(row,mode,2,dll=host.dll,qualification=True,
+                if compare:
+                    result=gaming.run(row,mode,2,dll=host.dll,qualification=True,smooth=stage=="smooth79",
                                       fixture=child,legacy=key.startswith("legacy-"),verify=key in ("sharp","easu","rcas"))
                 elif key in ("cycle","close"):
                     result=gaming.play(row,mode,dll=host.dll,qualification=True)
@@ -171,7 +174,7 @@ def trial(stage, host, b, check):
                 b.update(session_s=time.monotonic()-begin,
                          child_alive=child.poll() is None,final_client=gaming.nb.client_size(hwnd))
             b.update(result)
-            if stage=="neural":
+            if compare:
                 print(key, result.get("summary", result.get("source_present_events")),flush=True)
             if timed and not b["complete"]:
                 raise RuntimeError("Timed pass interrupted")
@@ -221,11 +224,13 @@ def report(path,data):
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage",choices=(*STAGES,*ACTIONS,"sharp","integrated","cycle","neural"))
+    parser.add_argument("stage",choices=(*STAGES,*ACTIONS,"sharp","integrated","cycle","neural","smooth79"))
     stage = parser.parse_args().stage
     jobs=("easu","rcas","cycle") if stage=="integrated" else STAGES.get(stage,(stage,))
     if stage=="neural":
         # One short guarded block per configuration. Preserve timed and continuous controls.
         jobs=("A","C","D","H","sharp","easu","rcas","legacy-A","legacy-C","legacy-D","legacy-H","native")
+    if stage=="smooth79":
+        jobs=("A","C","D","H","sharp")
     suite78.control.base.campaign(stage,[[(m,m not in ACTIONS and m!="cycle")] for m in jobs],
-                                  trial,report,"79a" if stage=="neural" else "78b_launcher" if stage in ("integrated","cycle","close","sharp") else "78a_launcher")
+                                  trial,report,"79a" if stage in ("neural","smooth79") else "78b_launcher" if stage in ("integrated","cycle","close","sharp") else "78a_launcher")

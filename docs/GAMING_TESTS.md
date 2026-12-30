@@ -20,6 +20,19 @@ Timed trials retain the research safeguards. A desktop-sized borderless client
 may already be at the output ceiling. The capture size includes any decorations.
 Internal render size is unknown. Choose Native or use a smaller window.
 
+## Experimental neural preview (feature branch)
+
+For a **1280x720 client and 1920x1080 output**, run `.\nb.cmd gaming` and
+select **6 Compact**, **7 Multi-task**, **8 Residual** or **9 Hybrid**.
+These choices need an available OpenVINO NPU and matching assets. Standard
+HWND only. Choose **2 Smooth** for an initial test. Enter starts continuous
+play, **T** requests a guarded ten-second sample. Inspect neural_positive,
+positive and matched in the saved summary. Missing display evidence is unknown.
+The NPU must compile and execute. Late or unavailable per-frame detail uses
+GPU Sharp and can account for the entire run. The legacy reference remains
+`.\nb.cmd play`. For regular play keep options 3-5.
+See [measured limitations](../research/PHASE_79A.md).
+
 ## Earlier experimental Elden Ring trial
 
 1. On a 1920×1080 display, start the game yourself in **Windowed, 1280×720**. Use a controller or relative mouse input. Leave hardware protections enabled.

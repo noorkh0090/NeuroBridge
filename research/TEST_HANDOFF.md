@@ -1,4 +1,11 @@
-# Phase 78C handoff
+# Gaming integration handoff
+
+## Phase 79A - feature branch
+
+See [neural gaming](PHASE_79A.md) for guarded fixture commands, clock
+semantics, results and limitations. Phase 78D remains isolated in PR #1.
+Keep GPU gaming as the default. No demonstrated neural advantage. Live
+game validation and uninterrupted lifecycle qualification remain open.
 
 ## 78D - interactive policy and Alpha
 

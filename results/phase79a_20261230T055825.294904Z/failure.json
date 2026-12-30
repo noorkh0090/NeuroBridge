@@ -1,0 +1,10 @@
+{
+  "complete": false,
+  "case": "A",
+  "exit_code": -1073741819,
+  "module": "D3D12Core.dll",
+  "exception": "c0000005",
+  "offset": "0000000000207b59",
+  "measurement": null,
+  "finding": "Monitor replay called snapshot without allocating the required GPU timestamp heap. No usable timing data."
+}

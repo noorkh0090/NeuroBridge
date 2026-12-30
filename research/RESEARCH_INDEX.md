@@ -1,5 +1,7 @@
 # NeuroBridge native runtime research
 
+[Phase 79A](PHASE_79A.md) tests same-frame neural contributions in the optional gaming preview.
+
 [Phase 78C integration](BRANCH_INTEGRATION.md#alpha-review) ? [Reference recovery](EXTERNAL_REFERENCES.md#portable-recovery) ? [Research backlog](RESEARCH_BACKLOG.md) ? [Test handoff](TEST_HANDOFF.md)
 
 [Phase 78B gaming](TEST_HANDOFF.md) integrates live AMD FSR 1, compares preview backends and checks focus, resizing and shutdown. [Quick start](../docs/GAMING_TESTS.md#quick-start).

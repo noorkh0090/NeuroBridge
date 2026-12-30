@@ -87,7 +87,7 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 | X14 | Vulkan and DirectX interop R16 external memory | DEFERRED 4/8 | Extra API transitions. Validate adapter, handle type and one semaphore round trip first. |
 | X15 | Tencent NCNN Vulkan, Net::create_extractor | DEFERRED 4/6 | GPU runtime only a candidate. Compare one graph and transfer count if DirectML coverage fails. |
 | X16 | Alibaba MNN Interpreter::createSession | DEFERRED 3/6 | Windows provider value unknown. Check operator coverage before adding dependencies. |
-| X17 | Parallel GPU and NPU asynchronous side lane, phase63 Lane63 | PROMISING 9/8 | Ordered retirement couples presentation. Replay deadlines with one retained slot and current-ID fallback before live work. |
+| X17 | Parallel GPU and NPU asynchronous side lane, phase63 Lane63 | NEEDS VALIDATION 9/8 | [79A](PHASE_79A.md) separated retirement from presentation. Count positive same-frame contributions under contention before adoption. |
 | X18 | Adaptive workload balancing and dynamic model selection phase59 | DEFERRED 6/8 | Compute crossover did not repeat. Require repeatable load thresholds and simulate hysteresis from measured traces. |
 | X19 | Shared-memory bandwidth management phase55 buffers | PROMISING 7/6 | Logical bytes differ from bus traffic. Compare matched map sizes with independent renderer p95. |
 | X20 | Power-aware scheduling R3 CtlPowerTelemetryTest | BLOCKED 5/6 | Rail attribution uncertain. Validate units and timestamps before computing energy per useful ID. |

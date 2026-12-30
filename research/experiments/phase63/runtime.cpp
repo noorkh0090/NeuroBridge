@@ -279,6 +279,35 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
             SetEvent(box->wake.get());
         });
     }
+#ifdef NB_QUEUE73
+    if(modern){
+        // Pay cold plugin costs before opening WGC. A known zero input avoids
+        // reading an uninitialized shared heap. No timings count these requests.
+        const auto bytes=UINT(lanes[0].net->slot.input.get_byte_size());
+        auto zero=g.resource(bytes,D3D12_HEAP_TYPE_UPLOAD,D3D12_RESOURCE_STATE_GENERIC_READ);
+        void* ptr=nullptr;
+        HR(zero->Map(0,nullptr,&ptr));
+        memset(ptr,0,bytes);
+        zero->Unmap(0,nullptr);
+        g.begin(0,0);
+        for(auto& lane:lanes){
+            auto input=lane.net->slot.in.buffer.Get();
+            g.barrier(input,UAV,Dst);
+            g.list->CopyBufferRegion(input,0,zero.Get(),0,bytes);
+            g.barrier(input,Dst,UAV);
+        }
+        execute(g);
+        for(auto& lane:lanes){
+            if(quit63) return;
+            auto& s=lane.net->slot;
+            s.completed=0;
+            s.req.start_async();
+            s.active=true;
+            s.drain();
+            s.completed=0;
+        }
+    }
+#endif
     int poolDepth=4;
 #ifdef NB_QUEUE73
     if(cfg.policy>=83&&cfg.policy<=85) poolDepth=2;
@@ -584,7 +613,14 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     if(gaming){
         retire74(0);retire74(1);
         if(cfg.hybrid==78) replay74();
-        if(modern && L==Monitor && !interactive && last79>=0) replay74();
+        if(modern && L==Monitor && !interactive && last79>=0){
+            for(int k=0;k<2;++k){
+                auto& s=lanes[k].net->slot;
+                s.drain();
+                if(auto r=slots74[k].requestLog) r[4]=s.completed.load();
+            }
+            replay74();
+        }
     }
     else if(probe) finish74();
 #endif

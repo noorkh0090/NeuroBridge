@@ -64,6 +64,13 @@ auto retire74=[&](int k){
 };
 int last79=-1;
 bool learned79=false;
+Resource proof79;
+bool captured79=false;
+if(modern && fixture){
+    // One controlled sample. Preserve BGRA input and RGBA result together.
+    HR(g.d->CreateCommittedResource(&props,D3D12_HEAP_FLAG_NONE,&desc,
+        D3D12_RESOURCE_STATE_COMMON,nullptr,IID_PPV_ARGS(&proof79)));
+}
 auto compose74=[&](int k,double* row,int index,bool learned){
     auto& slot=slots74[k];
     auto& lane=lanes[k];
@@ -84,6 +91,20 @@ auto compose74=[&](int k,double* row,int index,bool learned){
     D3D12_BOX area{0,0,0,sc.Width,sc.Height,1};
     g.list->CopyTextureRegion(&to,0,0,0,&from,&area);
     g.barrier(dst,Dst,D3D12_RESOURCE_STATE_PRESENT);
+    if(learned && proof79 && !captured79){
+        auto image=lane.image.Get();
+        auto spare=g.tex[Native].Get();
+        auto common=D3D12_RESOURCE_STATE_COMMON;
+        g.barrier(image,common,Src);
+        g.barrier(proof79.Get(),common,Dst);
+        g.list->CopyResource(proof79.Get(),image);
+        g.barrier(proof79.Get(),Dst,common);
+        g.barrier(image,Src,common);
+        g.barrier(spare,UAV,Dst);
+        g.list->CopyResource(spare,src);
+        g.barrier(spare,Dst,UAV);
+        captured79=true;
+    }
     g.barrier(src,Src,state);
     if(!gaming) g.stamp(3*index+2);
     if(!gaming) g.list->ResolveQueryData(g.queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,3*index,3,g.times.Get(),24*index);
@@ -176,7 +197,15 @@ auto replay74=[&]{
     // Drain-only check against the blocking scaler replay on the retained input.
     g.pixels=g.resource(Width*Height*4,D3D12_HEAP_TYPE_READBACK,Dst);
     std::vector<unsigned char> actual(Width*Height*4),expected(actual.size());
-    g.snapshot(Final,Width,Height,actual.data());
+    if(captured79){
+        // No descriptor updates until both flights have retired.
+        auto cpu=g.heap->GetCPUDescriptorHandleForHeapStart();
+        cpu.ptr+=2*Enhanced*g.stride;
+        g.d->CreateShaderResourceView(proof79.Get(),nullptr,cpu);
+        last79=0;
+        learned79=true;
+    }
+    g.snapshot(captured79?Native:Final,Width,Height,actual.data());
     g.begin(0,0);
     if(modern){
         // Only after GPU drain. Re-run the legacy synchronous pack/infer/combine

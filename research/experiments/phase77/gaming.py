@@ -178,6 +178,8 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
     if neural:
         method=f"{launch.MODES[mode]} | {backend} | {preference_name} | experimental"
         print("NPU required. Late results use GPU Sharp." if not legacy else "Legacy blocking preview.")
+        if not legacy:
+            print("Experimental 60 Hz clock." if smooth else "Experimental 120 Hz clock. May fall back on every frame.")
     print(f"{method} | client {nb.dims(size)} | output {nb.dims(target)} | Ctrl+Alt+F10 or Ctrl+C")
     if not resumed and fixture is None:
         print("Focus the selected window within 12 seconds.")
@@ -227,7 +229,7 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
             if not native:
                 if neural:
                     result["execution_device"]="NPU"
-                    print("NPU execution device verified.")
+                    print("NPU device verified. Contribution depends on deadlines.")
                 g=(ct.c_int*6)()
                 dll.geometry77.restype=None
                 dll.geometry77(g)
@@ -303,7 +305,8 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                 n=dll.read79(data)
                 result["attempts"]=[list(data[i]) for i in range(n)]
                 if neural and not legacy and n:
-                    result["replay"]="neural" if data[n-1][9] else "Sharp"
+                    learned=any(data[i][9] for i in range(n)) if fixture else data[n-1][9]
+                    result["replay"]="neural" if learned else "Sharp"
             if verify:
                 result["exact_replay"]=True
             if recover:

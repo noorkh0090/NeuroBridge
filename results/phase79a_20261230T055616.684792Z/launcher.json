@@ -1,0 +1,27 @@
+{
+  "stage": "neural",
+  "complete": false,
+  "trials": [
+    {
+      "queue": 0,
+      "mode": "A",
+      "observer": true,
+      "phase_ms": 0,
+      "action": "A",
+      "style": "borderless",
+      "selected_client": [
+        1280,
+        720
+      ],
+      "discovered": true,
+      "focused_at_selection": false,
+      "session_s": 12.172000000020489,
+      "child_alive": true,
+      "final_client": [
+        1280,
+        720
+      ]
+    }
+  ],
+  "error": "RuntimeError: Windows did not give the source focus. Select it with Alt+Tab during startup."
+}

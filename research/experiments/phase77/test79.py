@@ -1,4 +1,6 @@
 """Offline model, monitor and presentation contract checks."""
+import gzip
+import json
 import unittest
 from unittest.mock import Mock, patch
 
@@ -57,6 +59,21 @@ class Integration(unittest.TestCase):
             attempts=[[1,1,2,3,4,5,6,7,1,1,1],[2,7,8,9,16,10,11,12,1,0,1],
                       [3,15,16,17,18,19,20,21,0,1,1]],
             preview_events=[[11,6,0,0,1,3,1],[11,11,0,0,1,3,1]])
+
+    def test_recompute_owned_measurements(self):
+        # Require only the published evidence. Do not depend on private sessions.
+        for directory in ("phase79a_20261230T055952.373749Z","phase79a_20261230T060614.540629Z"):
+            with gzip.open(gaming.runtime.ROOT/"results"/directory/"raw.json.gz","rt") as f:
+                raw=json.load(f)
+            for group in raw["rounds"]:
+                for b in group["blocks"]:
+                    if b.get("summary"):
+                        self.assertEqual(summarize(b),b["summary"])
+                        self.assertTrue(b["preview_released"] and b["child_exited"])
+                        if b["summary"]["neural_submitted"]:
+                            self.assertEqual(b["execution_device"],"NPU")
+                            if not b["action"].startswith("legacy-"):
+                                self.assertEqual(b["replay"],"neural")
 
     def test_fallback_not_counted_and_missing_etw_is_unknown(self):
         trial=self.trace()
