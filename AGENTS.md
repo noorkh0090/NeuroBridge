@@ -147,8 +147,22 @@ Before finishing a task, provide a concise report containing:
 - Known limitations, assumptions, and blockers.
 - Stop after the requested scope; do not start the next phase automatically.
 
-## Optional offline analysis
-Start with PROJECT_MAP.md and verify SESSION_STATE.md against HEAD. For saved reports use
-`.\nb.cmd analyze` or `.\nb.cmd compare` with explicit matched paths. If AgentBridge is
-absent, inspect the original JSON directly. Never filter twice, infer success from a
-preview or require analysis tools for builds, games or tests. Keep private logs local.
+## Tool selection for Codex
+Apply these defaults during ordinary tasks without asking the user to name a tool.
+Do not run setup checks, benchmarks or configuration scans unless requested.
+
+- For routine Git summaries use `rtk git status` and `rtk git diff` when RTK is
+  available. Use raw Git for exact paths, complete patch review and before staging.
+- Use PROJECT_MAP.md for navigation and targeted searches for callers. Check
+  SESSION_STATE.md against HEAD when resuming. Read only relevant sections first.
+- For saved NeuroBridge measurements use AgentBridge via `.\nb.cmd analyze FILE`
+  or `.\nb.cmd compare BEFORE AFTER` with explicit matched paths. Inspect original
+  JSON for missing metrics, unexpected results or unsupported layouts.
+- Preserve build and test commands, full local logs and original exit codes.
+  Preview long UTF-8 logs with `& "$HOME\.agentbridge\bin\agentbridge.exe" log PATH`.
+  Inspect raw failures and skipped diagnostics before deciding. Run required tests.
+- For other large non-sensitive reads prefer Context Mode MCP ctx_execute or
+  ctx_batch_execute with a specific question. Keep private data local.
+- Choose one route per operation. Never feed one summary into another. If a tool
+  is missing, fails or omits needed evidence, use the original source directly.
+  Never require these tools to run a build, game or test.
