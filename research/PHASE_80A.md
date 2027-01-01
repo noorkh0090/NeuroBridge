@@ -1,11 +1,52 @@
 # Phase 80A — Internal rendering on an owned D3D11 source
 
-**Build verified. Hardware qualification blocked before the first draw.**
+**User-requested follow-up on 1 January 2027.** All 14 guarded cases completed on 0e6af0d. Display qualification remains open.
+
+**Earlier attempt.**
 The [900p preflight](../results/phase80a_20270101T144130.854105Z/summary.json)
 returned a valid 96.05 °C ACPI zone maximum at the existing 95 °C emergency
 limit. CPU core and package temperatures were unavailable. The campaign
-stopped without a retry. No GPU duration, displayed FPS, image, NPU
-contribution or 15% win can be reported for this prototype.
+stopped before rendering. A later user-requested run passed fresh checks.
+The highest recorded watchdog zone in the new campaign was 78.05 C.
+All cases reported insufficient optional thermal coverage. No energy or
+thermal stability claim follows.
+
+## Hardware results
+
+[Screen](../results/phase80a_20270101T145923.173946Z/summary.json) and
+[reverse confirmation](../results/phase80a_20270101T150151.781175Z/summary.json)
+used 12 warm-up and 120 measured frames each at interval zero. Values
+below are means of the two runs. Gain compares mean submission rates
+with native. GPU time covers scene, resolve, HUD and backbuffer copy.
+
+| Input | Submissions/s (runs) | Gain | Scene / full GPU ms | Return jitter ms | Matched age ms | SSIM |
+|---|---|---:|---:|---:|---:|---:|
+| 1080p | 20.69 / 20.69 | reference | 48.11 / 48.37 | 9.25 | 191.48 | reference |
+| 900p | 28.56 / 28.22 | +37.2% | 33.71 / 34.51 | 7.08 | 61.98 | 0.9485 |
+| 864p | 30.74 / 30.96 | +49.1% | 30.99 / 31.77 | 5.68 | 57.03 | 0.9437 |
+| 720p | 43.15 / 43.48 | +109.3% | 21.71 / 22.45 | 6.43 | 43.79 | 0.9184 |
+
+The 15% submission target held in both heavy runs at all three reduced
+sizes. EASU averaged 0.49-0.54 ms. The [interval-one run](../results/phase80a_20270101T150554.175816Z/summary.json)
+returned 20.28 / 28.35 / 43.53 submissions/s at 1080 / 900 / 720p.
+The [light scene](../results/phase80a_20270101T150413.539714Z/summary.json)
+reversed the result at 62.07 / 60.56 / 59.62 submissions/s and
+1.71 / 2.03 / 1.91 ms full GPU time. Resolve cost exceeded scene savings.
+
+Only 105-118 of 120 calls joined per loaded run and 7-13 in light
+runs. Matched age is conditional on positive events and includes queued
+work. No case established full displayed FPS or causal latency savings.
+No NPU or external comparison ran. The savings belong to the lower scene
+resolution in this owned GPU renderer.
+
+All four sampled IDs per size matched byte-for-byte between loaded rounds.
+HUD comparisons passed. [900p](../results/phase80a_20270101T145923.173946Z/native_vs_1600.png)
+retains more fine texture than [720p](../results/phase80a_20270101T145923.173946Z/native_vs_1280.png).
+Mean temporal error over two adjacent changes was 3.05 / 3.24 / 4.07 luma
+levels at 900 / 864 / 720p. This short sequence cannot qualify flicker.
+[864p](../results/phase80a_20270101T145923.173946Z/native_vs_1536.png)
+is a useful experimental compromise near 30 submissions/s. Keep native
+for light work. Improve event coverage before a displayed-performance decision.
 
 ## What changed
 
@@ -22,14 +63,14 @@ Present follow. No WGC, preview window, neural calls or in-loop readback.
 The Python supervisor retains the installed OpenVINO dependency for LUID
 discovery. Gameplay, its policy and all existing menu options are unchanged.
 
-| Preset | Internal | Scene pixels | Fewer pixels vs native | GPU / display / fidelity |
+| Preset | Internal | Scene pixels | Fewer pixels vs native | Verified compute invocations |
 |---|---|---:|---:|---|
-| Native | 1920×1080 | 2,073,600 | — | Unrun |
-| Ultra Quality | 1600×900 | 1,440,000 | 30.56% | Blocked |
-| Quality | 1536×864 | 1,327,104 | 36% | Unrun |
-| Balanced | 1280×720 | 921,600 | 55.56% | Unrun |
+| Native | 1920×1080 | 2,073,600 | 0% | 4,212,480 |
+| Ultra Quality | 1600×900 | 1,440,000 | 30.56% | 3,475,200 |
+| Quality | 1536×864 | 1,327,104 | 36% | 3,211,008 |
+| Balanced | 1280×720 | 921,600 | 55.56% | 2,400,000 |
 
-These are arithmetic counts. The shaders trace geometry in compute.
+Pixel savings are calculated. Invocation counts come from the GPU replay. The shaders trace geometry in compute.
 Changing a raster viewport or resizing the backbuffer alone would not save
 this work. Texture dimensions, dispatch grids, constants and shader bounds
 change together. The renderer checks client, texture and viewport dimensions.
@@ -101,7 +142,7 @@ buffer reflection. The original courtyard signed divide and remainder
 generated X3556 warnings. The core suite and Phases 54, 60, 62, 63, 73–77,
 78a, 79b and 80a passed 186 tests including eight new checks.
 
-**Next implementation decision** — qualify this GPU control first.
+**Reproduction only.** The GPU screen and confirmation are complete.
 Start a new guarded screen only when safe. Run each later command separately
 after reviewing the preceding result. Stop on failure. Ctrl+C cancels.
 

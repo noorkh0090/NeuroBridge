@@ -1,6 +1,6 @@
 # NeuroBridge native runtime research
 
-[Phase 80A](PHASE_80A.md) isolates internal scene scaling with a native HUD and one Present. Release built, hardware validation pending.
+[Phase 80A](PHASE_80A.md) isolates internal scene scaling with a native HUD and one Present. Loaded GPU savings verified. Display coverage incomplete.
 
 [Phase 79B](PHASE_79B.md) measures the capture fence and tests opt-in Residual scheduling.
 

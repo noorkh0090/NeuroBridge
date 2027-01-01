@@ -2,9 +2,10 @@
 
 ## Phase 80A - owned renderer
 
-[Build, evidence and manual qualification](PHASE_80A.md). The 900p passive
-gate stopped at 96.05 C ACPI. No draws ran. Keep GPU and 8R gameplay
-unchanged. A future screen needs fresh safety checks and matched imagery.
+[Build, evidence and manual qualification](PHASE_80A.md). After the initial passive stop,
+14 cases completed. 864p gained 49.1% in loaded submission rate. Light work
+favored native. Recover missing PresentMon joins before inferring display
+gains. GPU-only fixture, optional thermal coverage insufficient. Keep 8R unchanged.
 
 ## Phase 79B - experimental scheduler
 
