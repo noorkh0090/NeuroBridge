@@ -1,0 +1,14 @@
+interface:
+  display_name: AgentBridge Token Saver
+  short_description: Trim coding context, audit usage and preserve test evidence
+  default_prompt: Use $agentbridge-token-saver to reduce redundant context without
+    changing model, reasoning or required checks.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
