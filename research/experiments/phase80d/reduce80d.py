@@ -1,5 +1,6 @@
 """Offline, strict timeline audit. No hardware, no synthetic fill for missing events."""
 from pathlib import Path
+from hashlib import sha256
 import json
 import sys
 
@@ -33,39 +34,55 @@ def timeline(folder,c):
     hz=c["qpc_hz"]
     n=c["count"]
     total=n+c["warm"]+c["tail"]
-    if (x.shape!=(total,27) or t.shape!=(total,16) or not 0<=arm<len(ARMS) or ARMS[arm]!=c["arm"]
+    fused=c.get("fused",False)
+    if (x.shape not in ((total,27),(total,28)) or t.shape!=(total,16) or not 0<=arm<len(ARMS) or ARMS[arm]!=c["arm"]
             or not np.array_equal(x[:,0],np.arange(1,total+1))
             or np.any(np.diff(x[:,1])<0) or np.any((x[:,2]<0)|(x[:,2]>2))
             or np.any((x[:,16]!=0)&(x[:,16]!=x[:,0]))
-            or np.any((x[:,17]!=0)&(x[:,17]!=x[:,16]))):
+            or np.any((x[:,17]!=0)&(x[:,17]!=x[:,16]))
+            or np.any((x[:,16]>0)&(x[:,2]==0))
+            or np.any((x[:,17]>0)&(arm not in (5,6)))):
         raise ValueError("Invalid frame, generation, slot or result identity")
     ordered(np.column_stack([t[:,10],x[:,18],t[:,11],x[:,19:23],t[:,12],
-                             x[:,23],t[:,13],x[:,24:],t[:,14:]]))
+                             x[:,23],t[:,13],x[:,24:27],t[:,14:]]))
     ordered(np.column_stack([t[:,2],x[:,11:14],t[:,3],x[:,14],t[:,4],x[:,15],t[:,5]]))
-    if arm>=1:
-        ordered(np.column_stack([t[:,2],x[:,3:5],x[:,11]]))
+    if 1<=arm<=5:
+        ordered(np.column_stack([t[:,2],x[:,3:5],x[:,12 if fused else 11]]))
     active=x[:,2]>0
     for k in (1,2):
         frames=x[x[:,2]==k]
         if len(frames)>1:
             last=frames[:-1]
-            used=frames[1:,0]-1
-            if (np.any(t[used,7]+last[:,0]>used+1)
-                    or np.any(last[:,10]>frames[1:,3])):
+            if x.shape[1]==28 and np.any(last[:,0]>frames[1:,27]):
+                raise ValueError("Live graphics owner on slot reuse")
+            if np.any(last[:,10]>frames[1:,3]):
                 raise ValueError("Unretired slot")
-    if arm>=3:
-        ordered(x[active][:,[4,5,11]])
+    if 3<=arm<=5:
+        if np.any(x[active][:,[5,6,10]]<=0):
+            raise ValueError("Missing fence or terminal")
+        ordered(x[active][:,[4,5,12 if fused else 11]])
         ordered(x[active][:,[4,6,10]])
         ordered(x[x[:,16]>0][:,[10,15]])
+    issued=x[:,7]>0
+    if arm in (4,5):
+        ordered(x[issued][:,[6,7,8,10]])
+        ordered(x[issued][:,[7,9,10]])
+        if (np.any((x[:,16]>0)&~issued) or np.any(issued&~active)
+                or np.any(issued&(x[:,9]<=0))
+                or (arm==5 and not np.array_equal(x[:,16],x[:,17]))):
+            raise ValueError("Missing or shadow result")
+    elif np.any(issued):
+        raise ValueError("Unexpected inference")
     # The two clocks have independent epochs. Reject cross-domain
     # comparisons on drift. Compare only same-clock quantities otherwise.
     drift=(q1-q0)*1000/hz-(g1-g0)*1000/ghz
     window=slice(c["warm"],c["warm"]+n)
     a=x[window]
     b=t[window]
-    gpu=a[:,18:]
+    gpu=a[:,18:27]
     slot=a[:,2]>0
     wake=a[:,6]>0
+    requests=a[:,7]>0
     def delta(end,begin,mask=slice(None)):
         return stats((end-begin)[mask]*1000./ghz)
     def cpu(i,j,mask=slice(None)):
@@ -75,22 +92,82 @@ def timeline(folder,c):
                 shadow=delta(gpu[:,4],gpu[:,3]),color_velocity=delta(b[:,12],gpu[:,4]),
                 temporal=delta(gpu[:,5],b[:,12]),particles_dof=delta(b[:,13],gpu[:,5]),
                 post=delta(gpu[:,7],gpu[:,6]),ui_gap=delta(gpu[:,8],gpu[:,7]))
+    if fused:
+        del passes["ssao"],passes["pack_region"]
+        passes["ssao_with_features"]=delta(gpu[:,1],b[:,11])
     host=dict(flush=cpu(4,3,a[:,3]>0),publish=cpu(5,4,wake),flush_to_worker=cpu(6,4,wake),
               worker_to_ao=cpu(11,6,wake),worker_to_shading=cpu(12,6,wake),
               worker_to_dof=cpu(13,6,wake),worker_to_post=cpu(14,6,wake),
               worker_to_scaler=cpu(15,6,wake))
     shown=positive_ids(c,t)
     selected=set(a[:,17])-{0}
-    result=dict(vrs_tier=tier,tile_size=tile,additional_rates=bool(rates),
+    result=dict(fused=fused,retirement_trace=x.shape[1]==28,vrs_tier=tier,tile_size=tile,additional_rates=bool(rates),
                 gpu_pass_ms=passes,host_ms=host,packed=int(slot.sum()),
                 woke=int(wake.sum()),hits=int(np.count_nonzero(a[:,16])),
                 consumed=len(selected),positive_consumed=len(selected & shown),
                 generation_changes=int(np.count_nonzero(np.diff(x[:,1]))))
+    values=[s["values"] for s in c.get("samples",[]) if
+            b[0,0]/hz<=s["monotonic_ns"]/1e9<b[-1,6]/hz]
+    result["sampled_pdh_watts"]=stats(v["package_power_watts"] for v in values
+                                      if v.get("package_power_watts") is not None)
+    result["sampled_engines_pct"]={
+        key:stats(v["busiest_instance_percent"][key] for v in values
+                  if v["busiest_instance_percent"].get(key) is not None)
+        for key in ("renderer_gpu","renderer_npu")}
+    if arm in (4,5):
+        name,device,ms=(folder/"device.txt").read_text().splitlines()
+        if device.split(".")[0]!="NPU" or not name:
+            raise ValueError("Unexpected execution device")
+        result.update(device=name,execution=device,compile_ms=float(ms),
+                      requests=int(requests.sum()),unused=int(requests.sum())-len(selected),
+                      skipped_before_submit=int((slot&~requests).sum()),
+                      deadline_misses=int((requests&(a[:,16]==0)).sum()),
+                      fallback=n-len(selected) if arm==5 else None)
+        host.update(start_async=cpu(8,7,requests),request_to_callback=cpu(9,7,requests),
+                    callback_to_terminal=cpu(10,9,requests),wake_to_submit=cpu(7,6,requests),
+                    request_to_terminal=cpu(10,7,requests),slack=cpu(15,10,requests))
     if abs(drift)<1:
         pack_end=(gpu[:,1]-g0)*1000./ghz
         host["pack_end_to_wake"]=stats(((a[:,6]-q0)*1000./hz-pack_end)[wake])
         host["pack_end_to_scaler"]=stats(((a[:,15]-q0)*1000./hz-pack_end)[slot])
+        if np.any(requests):
+            # Conservative request envelope after start_async returned and before
+            # callback. Clock calibration does not resolve device-internal scheduling.
+            start=(a[:,8]-q0)*1000./hz
+            end=(a[:,9]-q0)*1000./hz
+            gpu_start=(gpu[:,2]-g0)*1000./ghz
+            gpu_end=(b[:,13]-g0)*1000./ghz
+            both=np.maximum(0,np.minimum(end,gpu_end)-np.maximum(start,gpu_start))
+            result["request_scene_intersection_ms"]=stats(both[requests])
+            # Check actual GPU progress inside the request, with a drift margin.
+            marks=(gpu[:,3:6]-g0)*1000./ghz
+            crossed=(marks>start[:,None]+abs(drift))&(marks<end[:,None]-abs(drift))
+            result["gpu_boundary_inside_request"]=int(np.sum(crossed.any(axis=1)&requests))
+            result["shading_recorded_before_terminal"]=int(np.sum(requests&(a[:,12]<a[:,10])))
+            result["dof_recorded_before_terminal"]=int(np.sum(requests&(a[:,13]<a[:,10])))
+            result["post_recorded_before_terminal"]=int(np.sum(requests&(a[:,14]<a[:,10])))
+            result["enclosed_requests"]=int(np.sum(requests&(start>=gpu_start)&(end<=gpu_end)&(end>start)))
+            host["pack_end_to_submit"]=stats(((a[:,7]-q0)*1000./hz-pack_end)[requests])
     return result
+
+
+def snapshots(folder,c):
+    from fit80d import tiles,check_tile
+    model_file=Path(__file__).with_name("gain.json")
+    model=json.loads(model_file.read_text())
+    _,t=read(folder/"early.txt")
+    records=[]
+    for (x,y),offset in zip(tiles(folder),(0,1,2,20)):
+        row=t[c["count"]+c["warm"]+offset]
+        if (bool(row[17])!=(y is not None)
+                or bool(row[2] and c["arm"]!="gpu")!=(x is not None)):
+            raise ValueError("Diagnostic tensor ownership mismatch")
+        records.append(dict(frame=int(row[0]),consumer_id=int(row[17]),
+                         input_sha256=sha256(x.tobytes()).hexdigest() if x is not None else None,
+                         map_sha256=sha256(y.tobytes()).hexdigest() if y is not None else None,
+                         max_abs_vs_numpy=check_tile(x,y,model) if x is not None and y is not None else None))
+    return dict(model_sha256=sha256(model_file.read_bytes().replace(b"\\r\\n",b"\\n")).hexdigest(),
+                excluded_snapshots=records)
 
 
 def case_result(folder):
@@ -100,6 +177,8 @@ def case_result(folder):
     row=dict(prev.summary(folder),arm=c["arm"])
     if c["complete"] and c["arm"]!="original":
         row.update(timeline(folder,c))
+        if (folder/"tiles.bin").is_file():
+            row.update(snapshots(folder,c))
     return row
 
 
@@ -113,10 +192,11 @@ def publish(folder, reference=None):
         native=reference
     control=next((p for p,r in zip(paths,rows) if r["width"]==1280 and r["arm"] in
                   ("original","intact") and r["complete"]),None)
+    gpu=next((p for p,r in zip(paths,rows) if r["arm"]=="gpu" and r["complete"]),None)
     for path,row in zip(paths,rows):
         if not row["complete"]:
             continue
-        if native and path!=native:
+        if native and path!=native and row["stage"]!="fit":
             a,b=prev.load(path),prev.load(native)
             # Only the suffix after all four captures differs between 80C and D.
             if not prev.compatible(dict(a,tail=b["tail"]),b):
@@ -125,6 +205,10 @@ def publish(folder, reference=None):
             row["quality"]=prev.assess(native,path)
         if control and control!=path and row["width"]==1280:
             row["changed_vs_host720"]=[m["changed_rgb10_pixels"] for m in prev.assess(control,path)]
+        if gpu and row["arm"]=="hybrid":
+            comparison=prev.assess(gpu,path)
+            used=[s["consumer_id"]>0 for s in row["excluded_snapshots"]]
+            row["learned_gpu_reference"]=[r if active else None for r,active in zip(comparison,used)]
     out=ROOT/"results"/folder.name
     out.mkdir()
     (out/"summary.json").write_text(json.dumps(dict(valar=REV,output=[1920,1080],cases=rows),

@@ -3,7 +3,10 @@
 
 // Host and worker write disjoint fields. Read traces only after worker join.
 namespace early {
-enum Arm : UINT { Intact, Split, Pack, Signal, Shadow };
+enum Arm : UINT { Intact, Split, Pack, Signal, Shadow, Hybrid, GpuMap, Fixed };
+inline bool needsSplit(UINT a){return a>=Split && a<=Hybrid;}
+inline bool needsPack(UINT a){return a>=Pack && a<=GpuMap;}
+inline bool usesNpu(UINT a){return a==Shadow || a==Hybrid;}
 struct Record {
     UINT64 id, generation, slot;
     UINT64 beforeFlush, afterFlush, published, wake, submit, returned, callback, terminal;

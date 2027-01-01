@@ -16,13 +16,14 @@ def extend(app, lib):
 #include "DepthBuffer.h"
 #include "timing.hpp"'''
     update("ModelViewer/ModelViewer.cpp",
+           ("float x=-880.f+5.f*t;", "float x=(early::trace().calibrate?-570.f:-880.f)+5.f*t;"),
            ('#include "probe.hpp"',includes+f'\n#pragma comment(lib,"{(lib/"early80.lib").as_posix()}")'),
            ('ScopedTimer _prof(L"Depth Pre-Pass", gfxContext);',
             'early::trace().mark(gfxContext.GetCommandList(),0);\n            ScopedTimer _prof(L"Depth Pre-Pass", gfxContext);'),
            ('SSAO::Render(gfxContext, m_Camera);','''auto& work=early::trace();
 #ifdef QUERY_PSINVOCATIONS
         // A pipeline statistics query cannot straddle a command list reset.
-        if(work.arm>=early::Split){
+        if(early::needsSplit(work.arm)){
             gfxContext.EndQuery(Renderer::m_queryHeap,D3D12_QUERY_TYPE_PIPELINE_STATISTICS,0);
             gfxContext.ResolveQueryData(Renderer::m_queryHeap,D3D12_QUERY_TYPE_PIPELINE_STATISTICS,0,1,
                                         Renderer::m_queryResult,sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS));
@@ -30,7 +31,7 @@ def extend(app, lib):
 #endif
         work.produce(gfxContext,g_SceneDepthBuffer,(m_Camera.GetFarClip()-m_Camera.GetNearClip())/m_Camera.GetNearClip());
 #ifdef QUERY_PSINVOCATIONS
-        if(work.arm>=early::Split)
+        if(early::needsSplit(work.arm))
             gfxContext.BeginQuery(Renderer::m_queryHeap,D3D12_QUERY_TYPE_PIPELINE_STATISTICS,0);
 #endif
         SSAO::Render(gfxContext, m_Camera);
@@ -48,7 +49,7 @@ def extend(app, lib):
            ("D3D12_RANGE range = { 0,sizeof(*pResult) };",
             "D3D12_RANGE range = { 0,2*sizeof(*pResult) };"),
            ("m_queryResult->Unmap(0, nullptr);",'''static const bool split=[](){
-        char arm[8]={}; GetEnvironmentVariableA("NB_ARM",arm,sizeof(arm)); return atoi(arm)>0;
+        char arm[8]={}; GetEnvironmentVariableA("NB_ARM",arm,sizeof(arm)); return atoi(arm)>0 && atoi(arm)<=5;
     }();
     if(split) PipelineStatistics.PSInvocations+=pResult[1].PSInvocations;
     m_queryResult->Unmap(0, nullptr);'''))
@@ -68,6 +69,26 @@ def extend(app, lib):
             'ComputeContext::Begin(L"Post Effects"); early::trace().mark(Context.GetCommandList(),6);'),
            ('Context.Finish();','early::trace().mark(Context.GetCommandList(),7); Context.Finish();'))
     update("Core/Display.cpp",('#include "probe.hpp"',includes),
+           ('#include "nbPS.h"','#include "nbPS.h"\n#include "Calibrate80.h"\n#include "Learned80.h"\n#include "Fixed80.h"'),
+           ('GraphicsPSO EasuPS(', 'GraphicsPSO GainPS(L"Gain"), FixedPS(L"Fixed"), CalPS(L"Calibration"); GraphicsPSO EasuPS('),
+           ("CreatePSO(CompositeSDRPS, g_pCompositeSDRPS);",
+            '''CreatePSO(CompositeSDRPS, g_pCompositeSDRPS);
+    if(early::trace().calibrate){ CreatePSO(CalPS, Calibrate80); }
+    if(early::trace().arm==early::Fixed){ CreatePSO(FixedPS, Fixed80); }
+    if(early::trace().arm==early::GpuMap || early::trace().arm==early::Hybrid){ CreatePSO(GainPS, Learned80); }'''),
+           ("if(!use) Context.SetPipelineState",'''if(work.calibrate && s.width==1280 && s.frame>=s.warm+s.measured)
+            Context.SetPipelineState(CalPS);
+        else if(gain) Context.SetPipelineState(GainPS);
+        else if(work.arm==early::Fixed) Context.SetPipelineState(FixedPS);
+        else if(!use) Context.SetPipelineState'''),
+           ('s.mark(list,4);','''s.mark(list,4);
+        if(gain){
+            work.sample(list,gain,1);
+            work.barrier(list,gain,D3D12_RESOURCE_STATE_UNORDERED_ACCESS,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+            list->SetGraphicsRootShaderResourceView(2,gain->GetGPUVirtualAddress());
+        }'''),
+           ('s.mark(list,5);','''if(gain) work.barrier(list,gain,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+        s.mark(list,5);'''),
            ("s.frame>=s.total()-24","s.frame>=s.total()-104"),
            ("probe::session().init(g_Device,g_CommandManager.GetCommandQueue(),s_SwapChain1);",
             '''probe::session().init(g_Device,g_CommandManager.GetCommandQueue(),s_SwapChain1);
@@ -75,4 +96,4 @@ def extend(app, lib):
            ("bool use=s.mode==1||s.mode==3;",
             '''bool use=s.mode==1||s.mode==3;
         auto& work=early::trace();
-        early::take80(&work.current(),work.generation);'''))
+        auto gain=early::take80(&work.current(),work.generation);'''))

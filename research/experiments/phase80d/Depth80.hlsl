@@ -20,9 +20,11 @@ float4 tile(uint2 p) {
     return v;
 }
 
+#ifndef GPU_ONLY
 [numthreads(8,5,1)]
 void main(uint3 id:SV_DispatchThreadID){
     uint2 p=id.xy*uint2(16,8);
     uint4 pair=f32tof16(tile(p)) | (f32tof16(tile(p+uint2(8,0)))<<16);
     [unroll] for(uint c=0;c<4;c++) features.Store(4*(id.x+80*id.y+c*7200),pair[c]);
 }
+#endif

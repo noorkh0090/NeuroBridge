@@ -2,6 +2,8 @@
 import unittest
 from unittest.mock import patch
 
+import json
+import fit80d
 import bench80d
 import reduce80d as d
 import numpy as np
@@ -30,7 +32,9 @@ class PipelineTests(unittest.TestCase):
             self.r[i,18:]+=i*100
 
     def reduce(self):
-        with patch.object(d,"read",side_effect=[([3,2,8,1],self.r),([1000,0,0,300,300],self.t)]):
+        with patch.object(d.Path,"read_text",return_value="Intel AI Boost\nNPU.0\n100"), \
+             patch.object(d,"read",side_effect=[([bench80d.ARMS.index(self.c["arm"]),2,8,1],self.r),
+                                                ([1000,0,0,300,300],self.t)]):
             return d.timeline(d.Path(),self.c)
 
     def test_boundaries(self):
@@ -65,6 +69,55 @@ class PipelineTests(unittest.TestCase):
         self.r[0,16]=0
         with self.assertRaises(ValueError):
             self.reduce()
+
+    def hybrid(self):
+        self.c["arm"]="hybrid"
+        self.r[:,7:11]=np.arange(3)[:,None]*100+[11,12,22,23]
+        self.r[:,17]=self.r[:,16]
+
+    def test_miss_and_missing_event(self):
+        self.hybrid()
+        self.r[2,9:11]=[240,241]
+        self.r[2,16:18]=0
+        r=self.reduce()
+        self.assertEqual((r["consumed"],r["fallback"],r["positive_consumed"]),(2,1,1))
+        self.assertEqual((r["deadline_misses"],r["unused"]),(1,1))
+        self.assertEqual(r["gpu_boundary_inside_request"],3)
+        self.assertEqual(r["enclosed_requests"],2)
+
+    def test_callback_after_selection(self):
+        self.hybrid()
+        self.r[1,10]=150
+        with self.assertRaises(ValueError):
+            self.reduce()
+
+    def test_wrong_inference(self):
+        self.hybrid()
+        self.r[1,17]=1
+        with self.assertRaises(ValueError):
+            self.reduce()
+
+    def test_distinct_replays(self):
+        baseline=list(bench80d.cases("compare"))
+        paired=list(bench80d.cases("paired"))
+        self.assertEqual([(c["arm"],c["width"],c["count"]) for c in baseline],
+                         [(c["arm"],c["width"],c["count"]) for c in reversed(paired)])
+
+    def test_guidance_oracle(self):
+        model=json.loads((bench80d.HERE/"gain.json").read_text())
+        self.assertEqual(model["valar"],bench80d.REV)
+        self.assertEqual(model["stem"],fit80d.STEM.tolist())
+        self.assertEqual(model["bias"],fit80d.BIAS.tolist())
+        x=np.zeros((90,160,4),np.float16)
+        y=fit80d.predict(x,model["head"])[...,None]
+        self.assertEqual((x.nbytes,y.nbytes),(115200,28800))
+        self.assertEqual(fit80d.check_tile(x,y,model),0.)
+        y[45,40]=0.
+        with self.assertRaises(ValueError):
+            fit80d.check_tile(x,y,model)
+        x[0,0,0]=1
+        with self.assertRaises(ValueError):
+            fit80d.features(x)
 
     def test_ambiguous_display(self):
         self.c["events"]*=2

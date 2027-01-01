@@ -49,17 +49,35 @@ def put(path, data):
 def shader(name, profile):
     dxc=sorted(Path(os.environ["ProgramFiles(x86)"]).glob("Windows Kits/10/bin/*/x64/dxc.exe"))[-1]
     tmp=DEST/(name+".tmp")
-    subprocess.run([dxc,"-I",APP/"Core/Shaders","-T",profile,"-HV","2018","-E","main",
+    subprocess.run([dxc,"-I",APP/"Core/Shaders","-I",DEST,"-T",profile,"-HV","2018","-E","main",
                     "-O3","-Vn",name,"-Fh",tmp,HERE/(name+".hlsl")],check=True)
     put(APP/"Core"/(name+".h"),tmp.read_bytes())
 
 
+def weights():
+    model=json.loads((HERE/"gain.json").read_text())
+    lines=[]
+    for key in ("stem","bias","head"):
+        data=model[key]
+        if key=="stem":
+            data=[k for row in data for k in row]
+        lines.append(f'static const float {key}80[{len(data)}]={{'+
+                     ','.join(f'{v}f' for v in data)+'};')
+    lines.append(f'static const float fixed80={model["fixed"]}f;')
+    put(DEST/"weights80.h",("\n".join(lines)+"\n").encode())
+
+
 def build():
     prepare()
+    weights()
     root=Path(base.launch.ov.__file__).parent
     dll=base.native_tools.configure(HERE,DEST/"lane",root/"cmake")
     subprocess.run(["cmake","--build",dll,"--config","Release","--parallel","1"],check=True)
     shader("Depth80","cs_6_2")
+    shader("Gpu80","cs_6_2")
+    shader("Learned80","ps_6_2")
+    shader("Fixed80","ps_6_2")
+    shader("Calibrate80","ps_6_2")
     for header in ("early.hpp","timing.hpp"):
         put(APP/"Core"/header,(HERE/header).read_bytes())
     from adapter import extend

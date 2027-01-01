@@ -11,8 +11,10 @@ sys.path.insert(0, str(HERE.parent / "phase80c"))
 import suite80c as host
 from upstream80c import ROOT, REV
 
-ARMS=("intact","split","pack","signal")
-STAGES={"screen":ARMS, "reverse":ARMS[::-1]}
+ARMS=("intact","split","pack","signal","shadow","hybrid","gpu","fixed")
+STAGES={"screen":ARMS[:4], "reverse":ARMS[:4][::-1],
+        "probe":("shadow",), "compare":("intact","gpu","hybrid","fixed"),
+        "paired":("fixed","hybrid","gpu","intact"), "life":("hybrid",)}
 
 
 def cases(stage):
@@ -20,10 +22,15 @@ def cases(stage):
         for i,w in enumerate((1280,1920,1600,1536)):
             yield dict(next(host.cases("confirm")), stage=stage, index=i, width=w,
                        mode=0 if w==1920 else 2, arm="original", valar=REV)
+    elif stage=="fit":
+        for i,(w,arm) in enumerate(((1920,"intact"),(1280,"pack"))):
+            yield dict(next(host.cases("confirm")),stage=stage,index=i,width=w,
+                       mode=0 if w==1920 else 2,arm=arm,valar=REV,tail=128,count=32)
     else:
         for i,arm in enumerate(STAGES[stage]):
             yield dict(next(host.cases("confirm")),stage=stage,index=i,width=1280,
-                       mode=2,arm=arm,valar=REV,tail=128)
+                       mode=2,arm=arm,valar=REV,tail=128,
+                       life=int(stage=="life"), count=64 if stage in ("probe","life") else 192)
 
 
 def campaign(stage):
@@ -50,6 +57,7 @@ def campaign(stage):
                     raise RuntimeError("Requires a 1080p60 desktop")
                 if runtime:
                     runtime["extra"]["NB_ARM"]=str(ARMS.index(c["arm"]))
+                    runtime["extra"]["NB_CAL"]=str(int(stage=="fit"))
                 host.run(folder,c,check,owner,**runtime)
             c["complete"]=True
             print(stage,c["arm"],c["width"],c["coverage"],len(c["events"]),flush=True)
@@ -62,5 +70,5 @@ def campaign(stage):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage",choices=["stock","build",*STAGES])
+    parser.add_argument("stage",choices=["stock","build","fit",*STAGES])
     campaign(parser.parse_args().stage)

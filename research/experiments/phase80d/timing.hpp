@@ -1,6 +1,7 @@
 #pragma once
 #include "early.hpp"
 #include "Depth80.h"
+#include "Gpu80.h"
 
 // The host retains its native graphics queue, state tracker, PS statistics
 // and final presentation fence. This second query heap measures pass boundaries.
@@ -10,10 +11,14 @@ using probe::check;
 struct Trace {
     static constexpr UINT Count=9;
     UINT arm=probe::option("NB_ARM");
+    UINT calibrate=probe::option("NB_CAL");
     UINT64 generation=1;
     D3D12_FEATURE_DATA_D3D12_OPTIONS6 vrs{};
     ComPtr<ID3D12QueryHeap> queries;
     ComPtr<ID3D12Resource> times;
+    ComPtr<ID3D12Resource> samples;
+    static constexpr UINT Input=4*90*160*2, Output=90*160*2;
+    UINT copied[2]={};
     RootSignature sig;
     ComputePSO pack{L"Depth features"};
     Record records[probe::Session::Max]={};
@@ -30,17 +35,41 @@ struct Trace {
         D3D12_HEAP_PROPERTIES mem={D3D12_HEAP_TYPE_READBACK};
         check(SUCCEEDED(device->CreateCommittedResource(&mem,D3D12_HEAP_FLAG_NONE,&b,
                 D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&times))),115);
-        if(arm>=Pack){
+        if(needsPack(arm)){
+            b.Width=4*(Input+Output);
+            check(SUCCEEDED(device->CreateCommittedResource(&mem,D3D12_HEAP_FLAG_NONE,&b,
+                    D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&samples))),118);
             sig.Reset(3,0);
             sig[0].InitAsConstants(0,1);
             sig[1].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV,0,1);
             sig[2].InitAsBufferUAV(0);
             sig.Finalize(L"Early depth");
             pack.SetRootSignature(sig);
-            pack.SetComputeShader(Depth80,sizeof(Depth80));
+            if(arm==GpuMap) pack.SetComputeShader(Gpu80,sizeof(Gpu80));
+            else pack.SetComputeShader(Depth80,sizeof(Depth80));
             pack.Finalize();
         }
         init80(device,q,arm);
+    }
+    static void barrier(ID3D12GraphicsCommandList* list,ID3D12Resource* r,
+                        D3D12_RESOURCE_STATES from,D3D12_RESOURCE_STATES to){
+        D3D12_RESOURCE_BARRIER b={};
+        b.Type=D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        b.Transition={r,D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES,from,to};
+        list->ResourceBarrier(1,&b);
+    }
+    void sample(ID3D12GraphicsCommandList* list,ID3D12Resource* buffer,UINT out){
+        auto& s=probe::session();
+        if(s.frame<s.warm+s.measured) return;
+        UINT at=s.frame-s.warm-s.measured;
+        if(at==20) at=3;
+        else if(at>2) return;
+        constexpr auto uav=D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+        constexpr auto read=D3D12_RESOURCE_STATE_COPY_SOURCE;
+        barrier(list,buffer,uav,read);
+        list->CopyBufferRegion(samples.Get(),at*(Input+Output)+(out?Input:0),buffer,0,out?Output:Input);
+        barrier(list,buffer,read,uav);
+        copied[out]|=1u<<at;
     }
     void mark(ID3D12GraphicsCommandList* list,UINT k){
         UINT at=probe::session().frame*Count;
@@ -54,7 +83,7 @@ struct Trace {
         r.id=s.frame+1;
         r.generation=generation;
         ID3D12Resource* input=nullptr;
-        if(arm>=Pack) input=reserve80(&r,s.fence->GetCompletedValue());
+        if(needsPack(arm)) input=reserve80(&r,s.fence->GetCompletedValue());
         if(input){
             auto& ctx=gfx.GetComputeContext();
             ctx.TransitionResource(depth,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
@@ -71,20 +100,36 @@ struct Trace {
             barrier.Type=D3D12_RESOURCE_BARRIER_TYPE_UAV;
             barrier.UAV.pResource=input;
             list->ResourceBarrier(1,&barrier);
+            if(arm!=GpuMap) sample(list,input,0);
         }
         mark(gfx.GetCommandList(),1);
-        if(arm>=Split){
+        if(needsSplit(arm)){
             r.beforeFlush=probe::now();
             gfx.Flush(false);
             r.afterFlush=probe::now();
-            if(input) submit80(&r);
         }
+        if(input) submit80(&r);
         mark(gfx.GetCommandList(),2);
         r.ao=probe::now();
     }
     void finish(){
         auto& s=probe::session();
         close80(s.dir.c_str());
+        if(samples){
+            // Write only initialized tensor bytes for valid samples.
+            char* p;
+            check(SUCCEEDED(samples->Map(0,nullptr,(void**)&p)),119);
+            std::ofstream file(s.dir+"tiles.bin",std::ios::binary);
+            file.write((char*)copied,sizeof(copied));
+            for(UINT i=0;i<4;i++,p+=Input+Output){
+                if(copied[0]&(1<<i)) file.write(p,Input);
+                if(copied[1]&(1<<i)) file.write(p+Input,Output);
+            }
+            file.close();
+            check(file.good(),120);
+            samples->Unmap(0,nullptr);
+            samples.Reset();
+        }
         UINT64* data;
         check(SUCCEEDED(times->Map(0,nullptr,(void**)&data)),116);
         std::ofstream f(s.dir+"early.txt");
