@@ -1,0 +1,31 @@
+{
+  "valar": "b863090801b4a2d0e405b6c7ca2c980de610d547",
+  "output": [
+    1920,
+    1080
+  ],
+  "cases": [
+    {
+      "stage": "rates",
+      "index": 0,
+      "mode": 2,
+      "width": 1280,
+      "level": 2,
+      "sync": 0,
+      "limit": 0,
+      "count": 192,
+      "life": 0,
+      "complete": false,
+      "shadow": 4096,
+      "drain": 1,
+      "variant": "mapped_hero",
+      "error": "RuntimeError('Thermal emergency at 98.05 C.')",
+      "exit_code": 1,
+      "arm": "intact",
+      "failed_acpi_zone_c": 98.05000000000001,
+      "cpu_core_avg_c": null,
+      "cpu_package_c": null,
+      "raw_present_events": 0
+    }
+  ]
+}

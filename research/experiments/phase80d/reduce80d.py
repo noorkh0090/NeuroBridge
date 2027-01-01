@@ -28,7 +28,13 @@ def positive_ids(case,t):
 
 
 def timeline(folder,c):
-    (arm,tier,tile,rates),x=read(folder/"early.txt")
+    meta,x=read(folder/"early.txt")
+    arm,tier,tile,rates=meta[:4]
+    rate=c.get("rate",0)
+    if (rate!={"fullrate":1,"coarse":5,"half":4}.get(c["arm"],0) or meta[4:] not in ([],[rate])
+            or (rate and (tier!=2 or tile!=8 or len(meta)!=5
+            or not c.get("fused") or rate not in (1,4,5)))):
+        raise ValueError("Unverified shading rate")
     clock,t=read(folder/"ticks.txt")
     ghz,g0,q0,g1,q1=clock[:5]
     hz=c["qpc_hz"]
@@ -101,7 +107,7 @@ def timeline(folder,c):
               worker_to_scaler=cpu(15,6,wake))
     shown=positive_ids(c,t)
     selected=set(a[:,17])-{0}
-    result=dict(fused=fused,retirement_trace=x.shape[1]==28,vrs_tier=tier,tile_size=tile,additional_rates=bool(rates),
+    result=dict(rate=rate,fused=fused,retirement_trace=x.shape[1]==28,vrs_tier=tier,tile_size=tile,additional_rates=bool(rates),
                 gpu_pass_ms=passes,host_ms=host,packed=int(slot.sum()),
                 woke=int(wake.sum()),hits=int(np.count_nonzero(a[:,16])),
                 consumed=len(selected),positive_consumed=len(selected & shown),
@@ -175,11 +181,44 @@ def case_result(folder):
     if c.get("valar")!=REV:
         raise ValueError("Unexpected source")
     row=dict(prev.summary(folder),arm=c["arm"])
-    if c["complete"] and c["arm"]!="original":
+    if not c["complete"]:
+        failure=c.get("failure") or {}
+        row.update(failed_acpi_zone_c=failure.get("thermal_zone_max_celsius"),
+                   cpu_core_avg_c=failure.get("core_average_c"),cpu_package_c=failure.get("cpu_package_c"),
+                   raw_present_events=len(c.get("events",[])))
+    elif c["arm"]!="original":
         row.update(timeline(folder,c))
         if (folder/"tiles.bin").is_file():
             row.update(snapshots(folder,c))
     return row
+
+
+def rate_quality(reference,folder):
+    # Use the Phase 65 full-rate luma and temporal screens, with VALAR's own HUD.
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"phase65"))
+    from suite65 import quality
+    history=None
+    rows=[]
+    for i in range(4):
+        a,b=(prev.rgb(p,i) for p in (reference,folder))
+        metrics,history=quality(prev.as8(a),prev.as8(b),history if i in (1,2) else None)
+        hud=np.all(a[10:34,12:240]==1023,axis=2)
+        lost=int(np.sum(hud & ~np.all(b[10:34,12:240]==1023,axis=2)))
+        rows.append(dict(ssim=metrics["ssim"],edge_mae=metrics["edge_mae"],
+                         temporal_mae=metrics.get("temporal_mae"),white_title=int(hud.sum()),
+                         lost_title=lost,psnr_db=float(10*np.log10(255**2/metrics["mse"]))
+                         if metrics["mse"] else None))
+    return rows
+
+
+def rate_screen(metrics):
+    # A short sample screen, never a general quality guarantee.
+    return len(metrics)==4 and all(
+        m["white_title"]>0 and m["lost_title"]==0 and m["ssim"]>=.99 and
+        (m["psnr_db"] is None or m["psnr_db"]>=40) and
+        m["edge_mae"] is not None and m["edge_mae"]<=2 and
+        (i not in (1,2) or (m["temporal_mae"] is not None and m["temporal_mae"]<=1))
+        for i,m in enumerate(metrics))
 
 
 def publish(folder, reference=None):
@@ -205,10 +244,22 @@ def publish(folder, reference=None):
             row["quality"]=prev.assess(native,path)
         if control and control!=path and row["width"]==1280:
             row["changed_vs_host720"]=[m["changed_rgb10_pixels"] for m in prev.assess(control,path)]
+            if row.get("rate"):
+                row["rate_quality"]=rate_quality(control,path)
         if gpu and row["arm"]=="hybrid":
             comparison=prev.assess(gpu,path)
             used=[s["consumer_id"]>0 for s in row["excluded_snapshots"]]
             row["learned_gpu_reference"]=[r if active else None for r,active in zip(comparison,used)]
+    if rows[0]["stage"]=="rates":
+        baseline=next((r for r in rows if r["arm"]=="fullrate" and r["complete"]),None)
+        for row in rows:
+            if not row.get("rate"):
+                continue
+            row["exact_control"]=bool(baseline and baseline.get("changed_vs_host720")==[0]*4)
+            row["passes_sample_screen"]=row["exact_control"] and rate_screen(row.get("rate_quality",[]))
+            if baseline and baseline["ps_invocations"] and row["ps_invocations"]:
+                row["ps_reduction_pct_vs_fullrate"]=100*(1-row["ps_invocations"]["mean"]/
+                                                         baseline["ps_invocations"]["mean"])
     out=ROOT/"results"/folder.name
     out.mkdir()
     (out/"summary.json").write_text(json.dumps(dict(valar=REV,output=[1920,1080],cases=rows),

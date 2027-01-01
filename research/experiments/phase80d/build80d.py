@@ -46,7 +46,7 @@ def put(path, data):
         path.write_bytes(data)
 
 
-def fused_shader(local):
+def fused_shader(name, defines):
     path=APP/"Core/Shaders/AoPrepareDepthBuffers1CS.hlsl"
     template=path.read_text()
     tag="[RootSignature(SSAO_RootSig)]"
@@ -54,9 +54,10 @@ def fused_shader(local):
         raise ValueError("Unknown VALAR depth kernel")
     source=template.replace(tag,'#include "Fused80.hlsli"')
     source=source.rstrip().removesuffix("}")+"    exportDepth(Gid.xy, GTid.xy);\n}\n"
-    name="Local80" if local else "Fused80"
+    if "RATE" in defines:
+        source=source.replace("float ZMagic;","float ZMagic; uint NbRate;")
     path=DEST/(name+".hlsl")
-    put(path,(("#define GPU_ONLY\n" if local else "")+source).encode())
+    put(path,("".join("#define "+item+"\n" for item in defines)+source).encode())
     shader(name,"cs_6_2",path)
 
 
@@ -87,8 +88,9 @@ def build():
     root=Path(base.launch.ov.__file__).parent
     dll=base.native_tools.configure(HERE,DEST/"lane",root/"cmake")
     subprocess.run(["cmake","--build",dll,"--config","Release","--parallel","1"],check=True)
-    fused_shader(False)
-    fused_shader(True)
+    fused_shader("Fused80",[])
+    fused_shader("Local80",["GPU_ONLY"])
+    fused_shader("Rate80",["RATE","RATE_ONLY"])
     shader("Depth80","cs_6_2")
     shader("Gpu80","cs_6_2")
     shader("Learned80","ps_6_2")

@@ -4,6 +4,7 @@
 #include "Gpu80.h"
 #include "Fused80.h"
 #include "Local80.h"
+#include "Rate80.h"
 
 // The host retains its native graphics queue, state tracker, PS statistics
 // and final presentation fence. This second query heap measures pass boundaries.
@@ -15,6 +16,7 @@ struct Trace {
     UINT arm=probe::option("NB_ARM");
     UINT calibrate=probe::option("NB_CAL");
     UINT64 generation=1;
+    UINT rate=probe::option("NB_RATE");
     bool fused=probe::option("NB_FUSE")!=0;
     ID3D12Resource* input=nullptr;
     bool produced=false;
@@ -31,9 +33,18 @@ struct Trace {
 
     void init(ID3D12Device* device, ID3D12CommandQueue* q){
         auto& s=probe::session();
-        check(!fused || (needsPack(arm) && s.level>0),122);
+        check(!fused || ((needsPack(arm) || rate) && s.level>0),122);
         check(arm<Pack || (s.width==1280 && s.mode==2),112);
         check(SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS6,&vrs,sizeof(vrs))),113);
+        check(rate==(arm==FullRate?1u:arm==Coarse?5u:arm==Half?4u:0u),129);
+        if(rate){
+            check(fused && s.level==2 && s.width==1280 && s.mode==2 &&
+                  vrs.VariableShadingRateTier==D3D12_VARIABLE_SHADING_RATE_TIER_2 &&
+                  vrs.ShadingRateImageTileSize==8,126);
+            D3D12_FEATURE_DATA_FORMAT_SUPPORT fmt={DXGI_FORMAT_R8_UINT};
+            check(SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_FORMAT_SUPPORT,&fmt,sizeof(fmt))) &&
+                  (fmt.Support2&D3D12_FORMAT_SUPPORT2_UAV_TYPED_STORE),127);
+        }
         D3D12_QUERY_HEAP_DESC h={D3D12_QUERY_HEAP_TYPE_TIMESTAMP,s.total()*Count};
         check(SUCCEEDED(device->CreateQueryHeap(&h,IID_PPV_ARGS(&queries))),114);
         auto b=s.stamps->GetDesc();
@@ -45,6 +56,8 @@ struct Trace {
             b.Width=4*(Input+Output);
             check(SUCCEEDED(device->CreateCommittedResource(&mem,D3D12_HEAP_FLAG_NONE,&b,
                     D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&samples))),118);
+        }
+        if(needsPack(arm) || rate){
             if(fused){
                 // Preserve the first four SSAO parameters, bind the export at u5.
                 sig.Reset(5,0);
@@ -52,7 +65,8 @@ struct Trace {
                 sig[1].InitAsConstantBuffer(1);
                 sig[2].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV,0,5);
                 sig[3].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV,0,5);
-                sig[4].InitAsBufferUAV(5);
+                if(rate) sig[4].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV,6,1);
+                else sig[4].InitAsBufferUAV(5);
             }else{
                 sig.Reset(3,0);
                 sig[0].InitAsConstants(0,1);
@@ -61,7 +75,8 @@ struct Trace {
             }
             sig.Finalize(L"Early depth");
             pack.SetRootSignature(sig);
-            if(fused && arm==GpuMap) pack.SetComputeShader(Local80,sizeof(Local80));
+            if(rate) pack.SetComputeShader(Rate80,sizeof(Rate80));
+            else if(fused && arm==GpuMap) pack.SetComputeShader(Local80,sizeof(Local80));
             else if(fused) pack.SetComputeShader(Fused80,sizeof(Fused80));
             else if(arm==GpuMap) pack.SetComputeShader(Gpu80,sizeof(Gpu80));
             else pack.SetComputeShader(Depth80,sizeof(Depth80));
@@ -118,8 +133,8 @@ struct Trace {
             ctx.Dispatch(10,18,1);
             produced=true;
         }
+        if(input || rate) check(produced,124);
         if(input){
-            check(produced,124);
             auto list=gfx.GetCommandList();
             // A UAV barrier publishes the placed buffer. No GPU access again
             // before the worker terminates and the frame fence retires.
@@ -161,7 +176,7 @@ struct Trace {
         check(SUCCEEDED(times->Map(0,nullptr,(void**)&data)),116);
         std::ofstream f(s.dir+"early.txt");
         f<<arm<<" "<<int(vrs.VariableShadingRateTier)<<" "<<vrs.ShadingRateImageTileSize
-         <<" "<<vrs.AdditionalShadingRatesSupported<<"\n";
+         <<" "<<vrs.AdditionalShadingRatesSupported<<" "<<rate<<"\n";
         for(UINT i=0;i<s.total();++i){
             const auto& r=records[i];
             f<<r.id<<" "<<r.generation<<" "<<r.slot<<" "<<r.beforeFlush<<" "<<r.afterFlush<<" "

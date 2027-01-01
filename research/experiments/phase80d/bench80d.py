@@ -11,13 +11,14 @@ sys.path.insert(0, str(HERE.parent / "phase80c"))
 import suite80c as host
 from upstream80c import ROOT, REV
 
-ARMS=("intact","split","pack","signal","shadow","hybrid","gpu","fixed")
+ARMS=("intact","split","pack","signal","shadow","hybrid","gpu","fixed","fullrate","coarse","half")
 STAGES={"screen":ARMS[:4], "reverse":ARMS[:4][::-1],
         "probe":("shadow",), "compare":("intact","gpu","hybrid","fixed"),
         "paired":("fixed","hybrid","gpu","intact"), "life":("hybrid",),
         "fusion":("intact","signal","gpu","hybrid"),
         "fusion-ba":("hybrid","gpu","signal","intact"),
-        "visible":("intact","hybrid","gpu")}
+        "visible":("intact","hybrid","gpu"),
+        "rates":("intact","fullrate","coarse","half")}
 
 
 def cases(stage):
@@ -32,9 +33,10 @@ def cases(stage):
     else:
         for i,arm in enumerate(STAGES[stage]):
             replay="visible" if stage=="visible" else "confirm"
+            rate={"fullrate":1,"half":4,"coarse":5}.get(arm,0)
             yield dict(next(host.cases(replay)),stage=stage,index=i,width=1280,
                        mode=2,arm=arm,valar=REV,tail=128,
-                       fused=(stage.startswith("fusion") or stage=="visible") and arm!="intact",
+                       rate=rate, fused=bool(rate) or ((stage.startswith("fusion") or stage=="visible") and arm!="intact"),
                        life=int(stage=="life"), count=64 if stage in ("probe","life") else 192)
 
 
@@ -61,6 +63,7 @@ def campaign(stage):
                 if not d or d["primary_wh"]!=[1920,1080] or d["refresh_hz"]!=60:
                     raise RuntimeError("Requires a 1080p60 desktop")
                 if runtime:
+                    runtime["extra"]["NB_RATE"]=str(c.get("rate",0))
                     runtime["extra"]["NB_FUSE"]=str(int(c.get("fused", False)))
                     runtime["extra"]["NB_ARM"]=str(ARMS.index(c["arm"]))
                     runtime["extra"]["NB_CAL"]=str(int(stage=="fit"))

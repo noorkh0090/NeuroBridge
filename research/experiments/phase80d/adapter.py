@@ -17,14 +17,21 @@ def extend(app, lib):
 #include "timing.hpp"'''
     update("Core/SSAO.cpp",('#include "CommandContext.h"','#include "CommandContext.h"\n#include "CommandListManager.h"\n'+includes),
            ("// Phase 1:  Decompress, linearize, downsample, and deinterleave the depth buffer",'''auto& exporter=early::trace();
-    const bool share=exporter.fused && exporter.input;
+    const bool share=exporter.fused && (exporter.input || !early::needsPack(exporter.arm));
     if(share){
         probe::check(!AsyncCompute && Depth.GetWidth()==1280 && Depth.GetHeight()==720 &&
                      g_DepthTiled2.GetWidth()==80 && g_DepthTiled2.GetHeight()==45,125);
         Context.SetRootSignature(exporter.sig);
     }'''),
            ("Context.SetPipelineState(s_DepthPrepare1CS);",'''if(share){
-        Context.GetCommandList()->SetComputeRootUnorderedAccessView(4,exporter.input->GetGPUVirtualAddress());
+        if(exporter.rate){
+            probe::check(g_VRSTier2Buffer.GetWidth()==160 && g_VRSTier2Buffer.GetHeight()==90,128);
+            Context.TransitionResource(g_VRSTier2Buffer,D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+            Context.SetDynamicDescriptor(4,0,g_VRSTier2Buffer.GetUAV());
+            Context.SetConstant(0,1,exporter.rate==1?0u:exporter.rate);
+        }
+        if(exporter.input)
+            Context.GetCommandList()->SetComputeRootUnorderedAccessView(4,exporter.input->GetGPUVirtualAddress());
         Context.SetPipelineState(exporter.pack);
     }else Context.SetPipelineState(s_DepthPrepare1CS);'''),
            ("Context.Dispatch2D(g_DepthTiled2.GetWidth() * 8, g_DepthTiled2.GetHeight() * 8);",
@@ -63,6 +70,20 @@ def extend(app, lib):
             '''shadowSorter.RenderMeshes(MeshSorter::kZPass, gfxContext, globals);
                 work.mark(gfxContext.GetCommandList(),4);
                 work.current().shading=probe::now();'''),
+           ('                sorter.RenderMeshes(MeshSorter::kOpaque, gfxContext, globals);',
+            '''                auto list80=gfxContext.GetCommandList();
+                if(work.rate && work.produced){
+                    D3D12_SHADING_RATE_COMBINER c[]={D3D12_SHADING_RATE_COMBINER_PASSTHROUGH,
+                                                    D3D12_SHADING_RATE_COMBINER_OVERRIDE};
+                    gfxContext.TransitionResource(g_VRSTier2Buffer,D3D12_RESOURCE_STATE_SHADING_RATE_SOURCE,true);
+                    list80->RSSetShadingRate(D3D12_SHADING_RATE_1X1,c);
+                    list80->RSSetShadingRateImage(g_VRSTier2Buffer.GetResource());
+                }
+                sorter.RenderMeshes(MeshSorter::kOpaque, gfxContext, globals);
+                if(work.rate && work.produced){
+                    list80->RSSetShadingRateImage(nullptr);
+                    list80->RSSetShadingRate(D3D12_SHADING_RATE_1X1,nullptr);
+                }'''),
            ('TemporalEffects::ResolveImage(gfxContext);','''TemporalEffects::ResolveImage(gfxContext);
     early::trace().mark(gfxContext.GetCommandList(),5);'''),
            ('if (DepthOfField::Enable)','early::trace().current().dof=probe::now();\n    if (DepthOfField::Enable)'))

@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import json
 import fit80d
+import compare80d as comparison
 import bench80d
 import reduce80d as d
 import numpy as np
@@ -140,6 +141,52 @@ class PipelineTests(unittest.TestCase):
         x[0,0,0]=1
         with self.assertRaises(ValueError):
             fit80d.features(x)
+
+    def test_tier_requires_runtime_evidence(self):
+        self.c.update(arm="coarse",fused=True,rate=5)
+        with self.assertRaisesRegex(ValueError,"shading rate"):
+            self.reduce()
+        for tier,tile,rate in [(1,8,5),(2,16,5),(2,8,4)]:
+            with patch.object(d,"read",return_value=([9,tier,tile,1,rate],self.r)):
+                with self.assertRaisesRegex(ValueError,"shading rate"):
+                    d.timeline(d.Path(),self.c)
+
+    def test_rate_arms(self):
+        arms=list(bench80d.cases("rates"))
+        self.assertEqual([(a["arm"],a["rate"]) for a in arms],
+                         [("intact",0),("fullrate",1),("coarse",5),("half",4)])
+        self.assertTrue(all(a["level"]==2 and a["width"]==1280 for a in arms))
+
+    def test_tile_policy(self):
+        z=np.array([[.03,.032],[.03,.09],[.092,.093],[.14,.141],[.16,.161],[.16,.17]])
+        self.assertEqual(comparison.eligible(z).tolist(),[True,False,False,False,True,False])
+
+    def test_no_credit_when_not_shown(self):
+        self.hybrid()
+        self.c["events"]=[]
+        r=self.reduce()
+        self.assertEqual((r["consumed"],r["positive_consumed"]),(3,0))
+
+    def test_screen_rejects_degraded_or_incomplete_samples(self):
+        a=[dict(white_title=413,lost_title=0,ssim=.99,edge_mae=2,psnr_db=40,
+                temporal_mae=1 if i in (1,2) else None) for i in range(4)]
+        self.assertTrue(d.rate_screen(a))
+        self.assertFalse(d.rate_screen(a[:3]))
+        for field,value in (("lost_title",1),("temporal_mae",None),("ssim",.989),
+                            ("edge_mae",2.001),("psnr_db",39.99)):
+            self.assertFalse(d.rate_screen(a[:1]+[dict(a[1],**{field:value})]+a[2:]))
+
+    def test_failed_trial(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            p=d.Path(tmp)
+            c=dict(next(bench80d.cases("rates")),failure={"thermal_zone_max_celsius":98.05},
+                   error="emergency",exit_code=1,events=[])
+            (p/"raw.json").write_text(json.dumps(c))
+            row=d.case_result(p)
+            self.assertEqual(row["failed_acpi_zone_c"],98.05)
+            self.assertIsNone(row["cpu_package_c"])
+            self.assertNotIn("submitted_hz",row)
 
     def test_ambiguous_display(self):
         self.c["events"]*=2
