@@ -1,5 +1,11 @@
 # Gaming integration handoff
 
+## Phase 80A - owned renderer
+
+[Build, evidence and manual qualification](PHASE_80A.md). The 900p passive
+gate stopped at 96.05 C ACPI. No draws ran. Keep GPU and 8R gameplay
+unchanged. A future screen needs fresh safety checks and matched imagery.
+
 ## Phase 79B - experimental scheduler
 
 [Evidence and commands](PHASE_79B.md). 8R is opt-in. Compare with 8 and

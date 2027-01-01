@@ -1,0 +1,35 @@
+{
+  "output": [
+    1920,
+    1080
+  ],
+  "warmup": 12,
+  "planned_frames": 120,
+  "cases": [
+    {
+      "stage": "screen",
+      "preset": "Ultra Quality",
+      "width": 1600,
+      "light": 0,
+      "sync": 0,
+      "complete": false,
+      "display": {
+        "primary_wh": [
+          1920,
+          1080
+        ],
+        "refresh_hz": 60
+      },
+      "sequence": 0,
+      "error": "RuntimeError('Thermal emergency at 96.05 C.')",
+      "passive": {
+        "safety_valid": true,
+        "thermal_zone_max_celsius": 96.05000000000001,
+        "core_average_c": null,
+        "cpu_package_c": null,
+        "thermal_throttling": null,
+        "thermal_state": "excluded"
+      }
+    }
+  ]
+}

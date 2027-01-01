@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.26)
+project(render80 LANGUAGES CXX)
+add_executable(render80 render.cpp)
+target_compile_features(render80 PRIVATE cxx_std_17)
+target_compile_options(render80 PRIVATE /EHsc)
+target_compile_definitions(render80 PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(render80 PRIVATE d3d11 dxgi d3dcompiler user32 psapi)
