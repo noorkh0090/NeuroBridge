@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.26)
+project(neural62 LANGUAGES CXX)
+add_subdirectory(../phase61 inherited61)
+target_compile_definitions(source60 PRIVATE NB_SOURCE62)
+target_sources(guide61 PRIVATE guide62.cpp)
+set_source_files_properties(../phase61/guide.cpp TARGET_DIRECTORY guide61 PROPERTIES HEADER_FILE_ONLY TRUE)
+set_target_properties(guide61 PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")

@@ -1,0 +1,251 @@
+[
+  {
+    "system_ram_used_bytes": 12317085696,
+    "process_working_set_bytes": 77127680,
+    "system_cpu_utilization_percent": null,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 90.91832537313432,
+    "thermal_zone_max_celsius": 88.05000000000001,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0,
+    "hwinfo_poll_unix_s": 1797599449,
+    "core_average_c": 72.92857142857143,
+    "cpu_coverage": true,
+    "cpu_safety_max_c": 101.0,
+    "cpu_sensor_counts": [
+      14,
+      0,
+      1,
+      2,
+      15
+    ],
+    "core_max_c": 99.0,
+    "cpu_package_c": 101.0,
+    "package_readings_c": [
+      101.0,
+      75.0
+    ],
+    "hottest_core_reading_c": 99.0,
+    "thermal_throttling": true,
+    "hwinfo_package_watts": [
+      20.586899870738264
+    ],
+    "core_clocks_mhz": {
+      "1:100663296:e-core 0 clock": 1995.14,
+      "1:100663297:e-core 1 clock": 1995.14,
+      "1:100663298:e-core 2 clock": 1795.6260000000002,
+      "1:100663299:e-core 3 clock": 1795.6260000000002,
+      "1:100663300:e-core 4 clock": 1795.6260000000002,
+      "1:100663301:e-core 5 clock": 1795.6260000000002,
+      "1:100663302:e-core 6 clock": 1795.6260000000002,
+      "1:100663303:e-core 7 clock": 1795.6260000000002,
+      "1:100663304:p-core 8 clock": 1795.6260000000002,
+      "1:100663305:p-core 9 clock": 4189.794,
+      "1:100663306:p-core 10 clock": 1995.14,
+      "1:100663307:p-core 11 clock": 4289.551,
+      "1:100663308:e-core (lp) 12 clock": 1100.0,
+      "1:100663309:e-core (lp) 13 clock": 1100.0,
+      "1:100663320:e-core 0 t0 effective clock": 168.46553678788996,
+      "1:100663322:e-core 1 t0 effective clock": 25.366025091514242,
+      "1:100663324:e-core 2 t0 effective clock": 55.09125858050621,
+      "1:100663326:e-core 3 t0 effective clock": 40.92382458085588,
+      "1:100663328:e-core 4 t0 effective clock": 571.2597779331808,
+      "1:100663330:e-core 5 t0 effective clock": 122.31725921195644,
+      "1:100663332:e-core 6 t0 effective clock": 117.99513959770793,
+      "1:100663334:e-core 7 t0 effective clock": 81.62381677031783,
+      "1:100663336:p-core 8 t0 effective clock": 335.463782150913,
+      "1:100663337:p-core 8 t1 effective clock": 338.82349477505875,
+      "1:100663338:p-core 9 t0 effective clock": 1072.0333188037232,
+      "1:100663339:p-core 9 t1 effective clock": 0.5083711106018791,
+      "1:100663340:p-core 10 t0 effective clock": 1281.5844570612155,
+      "1:100663341:p-core 10 t1 effective clock": 0.8252899132937468,
+      "1:100663342:p-core 11 t0 effective clock": 1635.0352305913545,
+      "1:100663343:p-core 11 t1 effective clock": 0.6828458013441081,
+      "1:100663344:e-core (lp) 12 t0 effective clock": 7.067257744187032,
+      "1:100663346:e-core (lp) 13 t0 effective clock": 4.168890745195063
+    },
+    "critical_temperature": false,
+    "core_temperatures_c": {
+      "2:16777216:e-core 0": 64.0,
+      "2:16777217:e-core 1": 63.0,
+      "2:16777218:e-core 2": 63.0,
+      "2:16777219:e-core 3": 64.0,
+      "2:16777220:e-core 4": 76.0,
+      "2:16777221:e-core 5": 76.0,
+      "2:16777222:e-core 6": 76.0,
+      "2:16777223:e-core 7": 76.0,
+      "2:16777224:p-core 8": 68.0,
+      "2:16777225:p-core 9": 99.0,
+      "2:16777226:p-core 10": 68.0,
+      "2:16777227:p-core 11": 98.0,
+      "2:16777228:e-core (lp) 12": 65.0,
+      "2:16777229:e-core (lp) 13": 65.0
+    },
+    "throttle_flags": [
+      {
+        "label": "e-core 0 thermal throttling",
+        "group": 2,
+        "id": 134217728,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "e-core 1 thermal throttling",
+        "group": 2,
+        "id": 134217729,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "e-core 2 thermal throttling",
+        "group": 2,
+        "id": 134217730,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "e-core 3 thermal throttling",
+        "group": 2,
+        "id": 134217731,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "e-core 4 thermal throttling",
+        "group": 2,
+        "id": 134217732,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "e-core 5 thermal throttling",
+        "group": 2,
+        "id": 134217733,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "e-core 6 thermal throttling",
+        "group": 2,
+        "id": 134217734,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "e-core 7 thermal throttling",
+        "group": 2,
+        "id": 134217735,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "p-core 8 thermal throttling",
+        "group": 2,
+        "id": 134217736,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": true,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "p-core 9 thermal throttling",
+        "group": 2,
+        "id": 134217737,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": true,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "p-core 10 thermal throttling",
+        "group": 2,
+        "id": 134217738,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": true,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "p-core 11 thermal throttling",
+        "group": 2,
+        "id": 134217739,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": true,
+        "interpretation": "current",
+        "historical_max": true
+      },
+      {
+        "label": "e-core (lp) 12 thermal throttling",
+        "group": 2,
+        "id": 134217740,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": false
+      },
+      {
+        "label": "e-core (lp) 13 thermal throttling",
+        "group": 2,
+        "id": 134217741,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": false,
+        "interpretation": "current",
+        "historical_max": false
+      },
+      {
+        "label": "package/ring thermal throttling",
+        "group": 2,
+        "id": 134217770,
+        "kind": 8,
+        "unit": "yes/no",
+        "current": true,
+        "interpretation": "current",
+        "historical_max": true
+      }
+    ],
+    "throttle_ambiguous": false,
+    "throttle_known": true,
+    "fan_rpm": null,
+    "fresh_publication": true,
+    "sample_ns": 71423131698400,
+    "core_90_seconds": {
+      "2:16777225:p-core 9": 0.0,
+      "2:16777227:p-core 11": 0.0
+    },
+    "cpu_indicator": "emergency",
+    "safety_max_c": 101.0,
+    "thermal_state": "excluded"
+  }
+]

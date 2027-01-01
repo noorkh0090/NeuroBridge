@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.26)
+project(raster65 LANGUAGES CXX)
+add_library(raster65 SHARED raster.cpp)
+target_compile_features(raster65 PRIVATE cxx_std_17)
+target_compile_options(raster65 PRIVATE /EHsc)
+target_compile_definitions(raster65 PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(raster65 PRIVATE d3d12 d3dcompiler dxgi)

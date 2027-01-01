@@ -3,9 +3,63 @@ setlocal
 pushd "%~dp0" || exit /b 1
 if /i "%~1"=="analyze" goto agentbridge
 if /i "%~1"=="compare" goto agentbridge
-echo Usage: nb analyze [FILE] or nb compare [BEFORE AFTER]
-popd
-exit /b 2
+if /i "%~1"=="refs" (
+    if exist ".venv\Scripts\python.exe" (
+        ".venv\Scripts\python.exe" -X utf8 -B research\refs.py %2 %3 %4
+    ) else (
+        python -X utf8 -B research\refs.py %2 %3 %4
+    )
+    goto finish
+)
+if /i "%~1"=="gaming" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase77\gaming.py
+    goto finish
+)
+for %%m in (play monitor research63) do if /i "%~1"=="%%m" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase63\launch.py %%m
+    goto finish
+)
+if /i "%~1"=="research62" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase62\suite62.py
+    goto finish
+)
+if /i "%~1"=="research61" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase61\suite61.py
+    goto finish
+)
+if /i "%~1"=="research60" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase60\suite60.py
+    goto finish
+)
+if /i "%~1"=="research59" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase59\suite59.py
+    goto finish
+)
+if /i "%~1"=="research58" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase58\suite58.py
+    goto finish
+)
+if /i "%~1"=="research57" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase57\suite57.py
+    goto finish
+)
+if /i "%~1"=="research56" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase56\suite56.py
+    goto finish
+)
+if /i "%~1"=="research55" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase55\suite55.py
+    goto finish
+)
+if /i "%~1"=="research54" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase54\suite.py
+    goto finish
+)
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -X utf8 -B experiments\nb.py %*
+) else (
+    python -X utf8 -B experiments\nb.py %*
+)
 goto finish
 :agentbridge
 if not exist "%USERPROFILE%\.agentbridge\bin\agentbridge.exe" (

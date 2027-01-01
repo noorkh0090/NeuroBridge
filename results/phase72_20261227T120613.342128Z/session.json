@@ -1,0 +1,173 @@
+{
+  "profile": "isolated",
+  "offline": false,
+  "chains_reused": 720,
+  "completed": [
+    "expiry"
+  ],
+  "comparisons": {
+    "expiry": {
+      "control": "native",
+      "session": {
+        "system_cpu_utilization_percent": {
+          "n": 25,
+          "mean": 26.946282993623463,
+          "peak": 74.55156950672645
+        },
+        "renderer_working_set_bytes": {
+          "n": 25,
+          "mean": 3532015370.24,
+          "peak": 4284055552
+        },
+        "available_ram_bytes": {
+          "n": 25,
+          "mean": 1968144384,
+          "peak": 4808253440
+        },
+        "gpu_clock_mhz": null,
+        "hwinfo_package_watts": null,
+        "package_power_watts": {
+          "n": 25,
+          "mean": 34.968609433495665,
+          "peak": 50.63549839672529
+        },
+        "thermal_zone_max_celsius": {
+          "n": 25,
+          "mean": 66.81000000000002,
+          "peak": 79.05000000000001
+        },
+        "gpu_3d": {
+          "n": 25,
+          "mean": 48.331359957671886,
+          "peak": 98.35675549571593
+        },
+        "gpu_compute": {
+          "n": 25,
+          "mean": 0.0,
+          "peak": 0.0
+        },
+        "gpu_copy": {
+          "n": 25,
+          "mean": 0.0,
+          "peak": 0.0
+        },
+        "gpu_videodecode": {
+          "n": 25,
+          "mean": 10.51090201320213,
+          "peak": 12.505534738396411
+        },
+        "gpu_videoencode": null,
+        "renderer_gpu": {
+          "n": 24,
+          "mean": 48.935798764594274,
+          "peak": 98.35675549571593
+        },
+        "renderer_npu": {
+          "n": 12,
+          "mean": 2.703701061869551,
+          "peak": 5.134798327196542
+        }
+      },
+      "display": {
+        "primary_wh": [
+          1920,
+          1080
+        ],
+        "refresh_hz": 60
+      },
+      "arms": {
+        "native": {
+          "frame": {
+            "mean": 19.836405808333332,
+            "n": 120,
+            "p50": 19.712448,
+            "p95": 21.251354,
+            "p99": 22.638542
+          },
+          "variance_ms2": 0.8249067077448051,
+          "vs_control": {
+            "mean_ms": 0.0,
+            "p95_ms": 0.0,
+            "round_p95_ms": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "variance_ms2": 0.0
+          },
+          "request_mean_ms": null,
+          "deadline_hits": null,
+          "eligible": true
+        },
+        "original": {
+          "frame": {
+            "mean": 20.313297733333332,
+            "n": 120,
+            "p50": 20.288333,
+            "p95": 22.16526,
+            "p99": 22.855469
+          },
+          "variance_ms2": 1.0297494952941288,
+          "vs_control": {
+            "mean_ms": 0.4768919250000003,
+            "p95_ms": 0.9139060000000008,
+            "round_p95_ms": [
+              0.264323000000001,
+              1.6820839999999997,
+              0.7540629999999986,
+              -1.025938,
+              0.7498959999999997,
+              0.475833999999999
+            ],
+            "variance_ms2": 0.20484278754932372
+          },
+          "request_mean_ms": 2.2512369369369374,
+          "deadline_hits": {
+            "dof": 0
+          },
+          "eligible": true
+        },
+        "expire": {
+          "frame": {
+            "mean": 20.25391973333333,
+            "n": 120,
+            "p50": 20.107604,
+            "p95": 21.987188,
+            "p99": 22.993958
+          },
+          "variance_ms2": 1.0635214944858624,
+          "vs_control": {
+            "mean_ms": 0.41751392499999795,
+            "p95_ms": 0.7358340000000005,
+            "round_p95_ms": [
+              0.7833330000000025,
+              0.33744800000000197,
+              1.318020999999998,
+              -0.42213600000000184,
+              0.666563,
+              0.012812999999997743
+            ],
+            "variance_ms2": 0.2386147867410573
+          },
+          "request_mean_ms": null,
+          "deadline_hits": {
+            "dof": 0
+          },
+          "eligible": true
+        }
+      }
+    }
+  },
+  "declared": "No intentional video, recording or Skydive",
+  "stage": "complete",
+  "builds": {
+    "expiry": {
+      "VRS-DoF.exe": "a2e5316e671a6b088ff61a838f3b47edc2d2faefc07f1e2c7f0f33b7346091a6",
+      "encoder69.dll": "677a55c524230f5ca4c4827c1a1d80b306133f000203625ebb52c7a8529094b0",
+      "encoder.hlsl": "f22def114ec761258b61a91c46b9d0d7de8cdbedb8ea61aeec98ace3056462e3"
+    }
+  }
+}

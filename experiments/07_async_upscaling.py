@@ -58,7 +58,7 @@ class Slot:
     in_flight: bool = False
 
 
-def allocate(width: int, height: int, depth: int, asynchronous: bool):
+def allocate(width: int, height: int, depth: int, asynchronous: bool, buffer_type=image.OptimizedBuffers):
     provenance = json.loads((image.MODEL_DIR / "provenance.json").read_text(encoding="utf-8"))
     path = image.MODEL_DIR / provenance["file"]
     with path.open("rb") as stream:
@@ -77,7 +77,7 @@ def allocate(width: int, height: int, depth: int, asynchronous: bool):
         raise RuntimeError(f"Unexpected execution devices: {devices}")
     slots = []
     for _ in range(depth):
-        buffers = image.OptimizedBuffers(np.empty((height, width, 3), dtype=np.uint8))
+        buffers = buffer_type(np.empty((height, width, 3), dtype=np.uint8))
         request = compiled.create_infer_request()
         request.set_input_tensor(buffers.input_tensor)
         request.set_output_tensor(buffers.output_tensor)
@@ -123,7 +123,7 @@ def complete(slot: Slot) -> int:
     return slot.completion.timestamp_ns
 
 
-def process(reader, writer, slots, asynchronous, stop):
+def process(reader, writer, slots, asynchronous, stop, check=lambda: None):
     timings = {name: Timings() for name in STAGES}
     source_hash, output_hash = hashlib.sha256(), hashlib.sha256()
     count = 0
@@ -178,6 +178,7 @@ def process(reader, writer, slots, asynchronous, stop):
                         continue
                     if stop.is_set() or not prepare(slot, perf_counter_ns() - started):
                         break
+                    check()
                     submit(slot)
                     ordered.put_nowait(slot)
                     started = perf_counter_ns()
@@ -210,49 +211,12 @@ def process(reader, writer, slots, asynchronous, stop):
     else:
         slot = slots[0]
         while not stop.is_set() and prepare(slot):
+            check()
             inference_start = perf_counter_ns()
             slot.request.infer()
             finish(slot, inference_start, perf_counter_ns())
 
     return count, source_hash.hexdigest(), output_hash.hexdigest(), timings
-
-
-def windows_monitor(luids, stop, warnings):
-    import ctypes as ct
-    from ctypes import wintypes as wt
-    from windows_telemetry import TEMP, WindowsTelemetry, bind
-
-    class ThermalMonitor(WindowsTelemetry):
-        def __init__(self):
-            super().__init__(luids)
-            add = bind(ct.WinDLL("pdh"), "PdhAddEnglishCounterW",
-                       wt.DWORD, wt.HANDLE, wt.LPCWSTR, ct.c_size_t, ct.POINTER(wt.HANDLE))
-            self.thermal_paths = {}
-            for metric, counter in (("throttle_reasons", "Throttle Reasons"),
-                                    ("passive_limit_percent", "% Passive Limit")):
-                path = rf"\Thermal Zone Information(*)\{counter}"
-                handle = wt.HANDLE()
-                status = add(self.counters.query, path, 0, ct.byref(handle))
-                self.thermal_paths[metric] = {"path": path, "pdh_status": f"0x{status:08X}"}
-                if status == 0:
-                    self.counters.handles[metric] = handle
-
-        def read(self):
-            sample = super().read()
-            sample["throttle_reasons"] = max((value for _, value in self.counters.values("throttle_reasons")),
-                                             default=None)
-            sample["passive_limit_percent"] = min(
-                (value for _, value in self.counters.values("passive_limit_percent")), default=None)
-            for metric, warned in ((TEMP, lambda value: value >= 95),
-                                   ("throttle_reasons", lambda value: value != 0),
-                                   ("passive_limit_percent", lambda value: value < 100)):
-                value = sample[metric]
-                if value is not None and warned(value):
-                    warnings.append(f"{metric}={value:g}")
-                    stop.set()
-            return sample
-
-    return ThermalMonitor()
 
 
 def run(args) -> None:
@@ -264,15 +228,17 @@ def run(args) -> None:
     directory = args.output_dir / f"async_upscaling_{timestamp:%Y%m%dT%H%M%S.%fZ}_{label}_{mode}_{uuid4().hex[:8]}"
     stop = Event()
     interrupted = Event()
-    warnings = []
+    monitor = window = None
 
     def interrupt(_signal, _frame):
         interrupted.set()
         stop.set()
 
     def check_stop():
-        if warnings:
-            raise RuntimeError(f"Thermal warning, stopped: {', '.join(dict.fromkeys(warnings))}")
+        if monitor:
+            monitor.check()
+            if window and window.error:
+                raise RuntimeError("Thermal safety sampling failed") from window.error
         if interrupted.is_set():
             raise KeyboardInterrupt
 
@@ -286,17 +252,28 @@ def run(args) -> None:
             width, height = (int(reader.get(prop)) for prop in (cv2.CAP_PROP_FRAME_WIDTH, cv2.CAP_PROP_FRAME_HEIGHT))
             if not math.isfinite(fps) or fps <= 0 or min(width, height) <= 0 or width * height > image.MAX_PIXELS:
                 raise ValueError("Source FPS or static dimensions are invalid for the ESPCN workspace.")
-            slots, metadata, luids = allocate(width, height, args.queue_depth or 1, bool(args.queue_depth))
-            monitor = (stack.enter_context(windows_monitor(luids, stop, warnings))
-                       if sys.platform == "win32" else None)
-            initial = monitor.read() if monitor else None
+            initial = None
+            if sys.platform == "win32":
+                from thermal_guard import Guard, passive_gate
+                monitor = stack.enter_context(Guard({}, sample_cpu=True))
+                passive = []
+                passive_gate(monitor, passive, stop)
+                initial = passive[-1]
             check_stop()
+            slots, metadata, luids = allocate(width, height, args.queue_depth or 1, bool(args.queue_depth))
+            if monitor:
+                from windows_telemetry import NPU, engine_prefix
+                monitor.engine_prefixes[NPU] = engine_prefix(luids.get("NPU", ""))
+                monitor.read()
+                check_stop()
             if not read_frame(reader, slots[0].buffers.image):
                 raise RuntimeError("Could not decode the warm-up frame.")
             warm_start = perf_counter_ns()
             for slot in slots:
                 np.copyto(slot.buffers.image, slots[0].buffers.image)
                 for _ in range(video.WARMUP):
+                    if monitor:
+                        monitor.read()
                     check_stop()
                     slot.buffers.preprocess()
                     if args.queue_depth:
@@ -325,7 +302,7 @@ def run(args) -> None:
             start = perf_counter_ns()
             if window:
                 window.begin(start, 2**63 - 1)
-            count, source_sha, output_sha, timings = process(reader, writer, slots, bool(args.queue_depth), stop)
+            count, source_sha, output_sha, timings = process(reader, writer, slots, bool(args.queue_depth), stop, check_stop)
             finalize = perf_counter_ns()
             if writer is not None:
                 writer.release()
@@ -338,7 +315,7 @@ def run(args) -> None:
             resources.update(initial=initial, before_processing=before, after_processing=after,
                              metadata=monitor.describe({"video": {"telemetry": resources}}),
                              thermal_counter_registration=monitor.thermal_paths,
-                             thermal_abort_temperature_c=95)
+                             thermal_abort_temperature_c=95, thermal_screen=monitor.screen(window.samples))
         check_stop()
         if not count or (count_expected > 0 and count != count_expected):
             raise RuntimeError(f"Decoded {count} of {count_expected} reported source frames.")

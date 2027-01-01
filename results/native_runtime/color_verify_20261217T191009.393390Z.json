@@ -1,0 +1,91 @@
+{
+  "utc": "2026-12-17T19:10:09.393390+00:00",
+  "mode": "verify",
+  "synthetic_cpu_only": true,
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "seed": 42,
+  "cases": [
+    {
+      "input_wh": [
+        640,
+        360
+      ],
+      "workspace_bytes_excluding_source": [
+        35020800,
+        23961600
+      ],
+      "capture_three_buffers_bytes": 2073600,
+      "explicit_per_frame_scratch_bytes": 0,
+      "estimated_logical_bytes": {
+        "pack": 1612800,
+        "publication": 1382400,
+        "consume": 1382400,
+        "post_after_resize": 67276800
+      },
+      "pixel_differences": {
+        "rgb": 0,
+        "bgr": 0,
+        "live": 0,
+        "reused": 0
+      },
+      "pitch": 2588,
+      "negative_detected": true
+    },
+    {
+      "input_wh": [
+        960,
+        540
+      ],
+      "workspace_bytes_excluding_source": [
+        78796800,
+        53913600
+      ],
+      "capture_three_buffers_bytes": 4665600,
+      "explicit_per_frame_scratch_bytes": 0,
+      "estimated_logical_bytes": {
+        "pack": 3628800,
+        "publication": 3110400,
+        "consume": 3110400,
+        "post_after_resize": 151372800
+      },
+      "pixel_differences": {
+        "rgb": 0,
+        "bgr": 0,
+        "live": 0,
+        "reused": 0
+      },
+      "pitch": 3868,
+      "negative_detected": true
+    },
+    {
+      "input_wh": [
+        641,
+        361
+      ],
+      "workspace_bytes_excluding_source": [
+        35172952,
+        24065704
+      ],
+      "capture_three_buffers_bytes": 2082609,
+      "explicit_per_frame_scratch_bytes": 0,
+      "estimated_logical_bytes": {
+        "pack": 1619807,
+        "publication": 1388406,
+        "consume": 1388406,
+        "post_after_resize": 67569092
+      },
+      "pixel_differences": {
+        "rgb": 0,
+        "bgr": 0,
+        "live": 0,
+        "reused": 0
+      },
+      "pitch": 2592,
+      "negative_detected": true
+    }
+  ],
+  "passive": [],
+  "safety": [],
+  "status": "passed"
+}

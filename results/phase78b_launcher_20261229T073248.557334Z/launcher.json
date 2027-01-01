@@ -1,0 +1,60 @@
+{
+  "stage": "close",
+  "complete": true,
+  "trials": [
+    {
+      "queue": 0,
+      "mode": "sharp",
+      "observer": false,
+      "phase_ms": 0,
+      "action": "close",
+      "style": "borderless",
+      "selected_client": [
+        1280,
+        720
+      ],
+      "discovered": true,
+      "focused_at_selection": true,
+      "focus_preserved": true,
+      "visible_output": [
+        1920,
+        1080
+      ],
+      "session_s": 1.0470000000059372,
+      "child_alive": true,
+      "final_client": null,
+      "client": [
+        1280,
+        720
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "requested_s": 0,
+      "complete": false,
+      "backend": "HWND",
+      "preference": "Low Latency",
+      "source_present_events": null,
+      "display_fps": null,
+      "wgc": [
+        1280,
+        720
+      ],
+      "crop": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "elapsed_s": 0.5939999999973224,
+      "pause": 0,
+      "resumes": 0,
+      "stop_ms": 156.00000000267755,
+      "transition_verified": true,
+      "preview_released": true,
+      "child_exited": true
+    }
+  ],
+  "error": null
+}

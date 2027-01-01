@@ -27,9 +27,9 @@ A game still renders its own window. An external upscaler can help if rendering 
 
 ![Implemented main prototype. A D3D11 capture sends RGB through host memory for NPU upscaling and a separate DXGI preview.](docs/assets/pipeline.svg)
 
-On `main`, native C++ captures a selected window. Python prepares its luminance channel for a pretrained 2× ESPCN model in OpenVINO, checks NPU execution and restores color. A second C++ process presents the result. [Follow a frame through the queues](docs/ARCHITECTURE.md#live-capture-to-espcn-bridge).
+The diagram tracks the original [ESPCN bridge](docs/ARCHITECTURE.md#live-capture-to-espcn-bridge). Native C++ captures a selected client area, Python processes luminance on the NPU and a second C++ process presents the restored color image.
 
-The [research snapshot](https://github.com/noorkh0090/NeuroBridge/tree/5fe7beaa3f80c66be929b0db9e79f2e8bc6ce196) explores GPU-resident processing, shared Direct3D 12 resources and smaller learned filters. Its experiments and launcher are separate from this checkout.
+The newer [GPU research path](research/PHASE77_END_TO_END.md) keeps captured textures on the GPU. D3D11 signals a shared fence, D3D12 scales the latest client image, and a separate preview presents it. The game remains untouched. The manual GPU trial leaves inference disabled.
 
 ## What we measured
 
@@ -38,11 +38,13 @@ Each row compares two configurations within one experiment. Timing boundaries di
 | Experiment | Observed trade-off |
 |---|---|
 | [Concurrent inference](results/parallel_benchmark_20261211T091601.716253Z_c2131e3f.json) | NPU throughput fell from **5,631.8 to 3,869.1 requests/s** (−31.3%) when the GPU ran the synthetic network alongside it. |
-| [Shared memory](https://github.com/noorkh0090/NeuroBridge/blob/5fe7beaa3f80c66be929b0db9e79f2e8bc6ce196/research/PHASE_55_SHARED_MEMORY.md) | Mean GPU → NPU → GPU round trip fell from **6.059 ms staged to 3.610 ms shared** for a 5.53 MB FP16 payload. At 8 KiB the gap was only 0.002 ms. |
-| [Frame pacing](https://github.com/noorkh0090/NeuroBridge/blob/5fe7beaa3f80c66be929b0db9e79f2e8bc6ce196/docs/BENCHMARKS.md#phase-51-tail-latency) | At a 30/s cap, moving from one request to two with early demand raised preview submissions from **20.9 to 29.2/s**. The cost was higher p95 frame age, up from 32.21 to 44.37 ms. |
-| [Compact guidance](https://github.com/noorkh0090/NeuroBridge/blob/5fe7beaa3f80c66be929b0db9e79f2e8bc6ce196/research/PHASE_61_COMPACT_GUIDANCE.md) | With identical learned coefficients under GPU load, source-to-preview time averaged **11.21 ms on GPU and 12.71 ms on NPU**. |
+| [Shared memory](research/PHASE_55_SHARED_MEMORY.md) | Mean GPU → NPU → GPU round trip fell from **6.059 ms staged to 3.610 ms shared** for a 5.53 MB FP16 payload. At 8 KiB the gap was only 0.002 ms. |
+| [Frame pacing](docs/BENCHMARKS.md#phase-51-tail-latency) | At a 30/s cap, moving from one request to two with early demand raised preview submissions from **20.9 to 29.2/s**. The cost was higher p95 frame age, up from 32.21 to 44.37 ms. |
+| [Compact guidance](research/PHASE_61_COMPACT_GUIDANCE.md) | With identical learned coefficients under GPU load, source-to-preview time averaged **11.21 ms on GPU and 12.71 ms on NPU**. |
 
-**Game observation.** Two 30-second sessions reported as [Silksong](https://github.com/noorkh0090/NeuroBridge/blob/5fe7beaa3f80c66be929b0db9e79f2e8bc6ce196/research/REAL_GAME_PERFORMANCE_AUDIT.md) captured about 59 frames/s but submitted **38.47** and **23.90** previews/s. The records omit window identity and lack a matched native baseline. The experiment could not establish a gaming speedup.
+**Owned renderer.** [Phase 77](research/PHASE77_END_TO_END.md) recorded 20 positive OS display events/s at native 1080p, 44.17 at native 720p and 35.50 with 720p to 1080p GPU Sharp. Compared with native 720p, Sharp added 117.38 ms of mean event age free-running and 44.45 ms under matched source pacing. Rendering fewer pixels trades detail for speed. [Timing definitions](research/LATENCY_BOUNDARIES.md) distinguish submissions, OS events and physical display.
+
+**Game observation.** Two 30-second sessions reported as [Silksong](research/REAL_GAME_PERFORMANCE_AUDIT.md) captured about 59 frames/s but submitted **38.47** and **23.90** previews/s. The records omit window identity and lack a matched native baseline. The experiment could not establish a gaming speedup.
 
 <details>
 <summary>Timing boundaries, sample sizes and caveats</summary>
@@ -56,41 +58,42 @@ Each row compares two configurations within one experiment. Timing boundaries di
 
 ## Current direction
 
-In one [interrupted diagnostic sweep](https://github.com/noorkh0090/NeuroBridge/blob/5fe7beaa3f80c66be929b0db9e79f2e8bc6ce196/research/PHASE64_TECHNOLOGY_AUDIT.md#where-time-went), 57 successful GPU Sharp frames averaged 133.24 ms from source submission to preview return. **104.50 ms elapsed before the capture callback.** That interval includes upstream work. Its cause is still open.
+[Phase 78A](research/PHASE78A_EXTERNAL.md) found that even a stationary fullscreen preview increased outstanding source work from roughly one frame to three. Changing the preview sync interval improved positive display events but increased mean age. The default stays unchanged. [Phase 78B](research/TEST_HANDOFF.md) integrates AMD EASU and optional RCAS. DirectComposition did not reduce the source queue. Early Elden Ring feedback is subjective. No controlled gaming advantage has been established.
 
 ![Proposed design. A GPU spatial path can complete independently. Optional NPU guidance must match the frame and arrive on time.](docs/assets/proposed.svg)
 
-1. **Locate the delay.** Compare native rendering, capture alone and GPU preview with controlled presentation queue depths.
+1. **Separate capture from display.** Isolate composition and window coverage under matched load.
 2. **Test optional guidance.** Keep a GPU result available and discard late neural advice. Require better pacing, quality or energy per useful frame against the strongest GPU control.
-3. **Measure work removed.** Study variable rate shading in an owned renderer. Applying it inside arbitrary games would require access beyond external window capture.
+3. **Measure work removed.** [Owned-renderer shading](research/PHASE72_CONTROLLED_VALIDATION.md) can explore savings inaccessible through external capture. Current-frame depth offload missed its deadlines.
 
-[Architecture alternatives](https://github.com/noorkh0090/NeuroBridge/blob/5fe7beaa3f80c66be929b0db9e79f2e8bc6ce196/research/ARCHITECTURE_REASSESSMENT.md) · [Experiment plan](https://github.com/noorkh0090/NeuroBridge/blob/5fe7beaa3f80c66be929b0db9e79f2e8bc6ce196/research/NEXT_EXPERIMENTS.md)
+[Architecture alternatives](research/ARCHITECTURE_REASSESSMENT.md) · [Experiment plan](research/NEXT_EXPERIMENTS.md)
 
 ## Quick start
 
 The recorded system ran Windows 11 on an Intel Core Ultra 5 125H with integrated Arc graphics, Intel AI Boost and 16 GB dual-channel DDR5. Compatibility on other systems is unverified.
 
-From the repository root in PowerShell, check an existing Python environment. The recorded versions were Python 3.14.7 and OpenVINO 2026.5.1.
+From the repository root in PowerShell, use the [Windows setup](docs/USAGE.md#terminal-launcher). Recent research used Python 3.11.9 in `.venv` and OpenVINO 2026.5.1. The original [hardware probe](docs/USAGE.md#run-the-experiments) used Python 3.14.7. Discovery alone cannot verify inference.
 
 ```powershell
-python --version
-python -m pip show openvino numpy
-python -c "import openvino as ov; print(ov.Core().available_devices)"
+.\nb.cmd check
+.\nb.cmd list
+.\nb.cmd gaming
 ```
 
-Look for GPU and NPU entries. Device discovery alone cannot confirm inference. For a first execution, follow the [hardware probe guide](docs/USAGE.md#run-the-experiments).
+**Manual GPU trial (pending fixture checks)**
+Pick a window, choose **3 Sharp** or **4 AMD EASU**, then press Enter twice for Low Latency and continuous play. Ctrl+Alt+F10 exits. [Quick start and options](docs/GAMING_TESTS.md#quick-start). No game starts automatically.
 
 <details>
-<summary>Build and run the selected-window prototype on main</summary>
+<summary>Build, research modes and safety</summary>
 
-Use the [native build instructions](docs/USAGE.md#run-native-capture-on-the-built-in-test-window) and [presenter setup](docs/USAGE.md#present-the-controlled-live-espcn-output). Rebuild both Release targets before using [selected-window capture](docs/USAGE.md#upscale-a-selected-window) or [continuous operation](docs/USAGE.md#continuous-operation).
+The gaming experiment builds its own Release targets. For the original launcher use `.\nb.cmd build`, then `.\nb.cmd` or `nb` in the [activated environment](docs/USAGE.md#terminal-launcher). [NPU Detail](docs/USAGE.md#external-game-mode) provides Q1 and Q2 modes. The [performance matrix](docs/USAGE.md#performance-matrix) uses a controlled source. Output is limited to the monitor or 1080p. Full-input 2x ESPCN remains a [legacy comparison](docs/USAGE.md#legacy-espcn-research-flags).
 
-This checkout requires HWiNFO sensor sharing and valid ACPI readings for live operation. Its [720p qualification attempt](docs/BENCHMARKS.md#720p-at-30-fps-and-depth-1) stopped before capture. Follow the [qualification procedure](docs/USAGE.md#practical-qualification) on a controlled source before considering a game trial.
+Follow the [native build instructions](docs/USAGE.md#run-native-capture-on-the-built-in-test-window) and [presenter setup](docs/USAGE.md#present-the-controlled-live-espcn-output) for [continuous ESPCN](docs/USAGE.md#continuous-operation). Guarded runs require working ACPI readings. HWiNFO is optional. An earlier [720p attempt](docs/BENCHMARKS.md#720p-at-30-fps-and-depth-1) stopped before capture. Follow the [qualification procedure](docs/USAGE.md#practical-qualification). [Sanitized results](results/) are tracked for review.
 
 </details>
 
 ## Collaborate
 
-Start with the [documentation and research index](docs/README.md). Reproductions, timing audits and image-quality reviews are especially useful. Include the revision, hardware, driver versions, workload, comparison baseline and measurement boundaries. Share sanitized results and keep private window content out of reports.
+For the proposed alpha, see [integration status](research/BRANCH_INTEGRATION.md#alpha-review). Research snapshots are optional. Start with the [documentation and research index](docs/README.md). Reproductions, timing audits and image-quality reviews are especially useful. Include the revision, hardware, driver versions, workload, comparison baseline and measurement boundaries. Share sanitized results and keep private window content out of reports.
 
 [MIT license](LICENSE) · [Static banner](docs/assets/neurobridge-banner.png)

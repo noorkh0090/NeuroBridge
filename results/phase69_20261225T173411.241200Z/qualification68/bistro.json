@@ -1,0 +1,32 @@
+{
+  "complete": false,
+  "passive": [
+    {
+      "system_ram_used_bytes": 11551735808,
+      "process_working_set_bytes": 78807040,
+      "system_cpu_utilization_percent": 40.0,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 0.0,
+      "thermal_zone_max_celsius": 96.05000000000001,
+      "pdh_read_start_unix_ns": 1798220382275808400,
+      "pdh_read_end_unix_ns": 1798220382279417000,
+      "safety_valid": true,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0,
+      "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+      "fan_rpm": null,
+      "core_clocks_mhz": null,
+      "core_average_c": null,
+      "core_max_c": null,
+      "cpu_package_c": null,
+      "hwinfo_package_watts": null,
+      "critical_temperature": null,
+      "thermal_throttling": null,
+      "cpu_safety_max_c": null,
+      "safety_max_c": 96.05000000000001,
+      "thermal_state": "excluded"
+    }
+  ],
+  "error": "RuntimeError: Thermal emergency at 96.05 C."
+}

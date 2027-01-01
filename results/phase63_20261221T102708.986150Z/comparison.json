@@ -1,0 +1,359 @@
+[
+ {
+  "complete": false,
+  "mode": "S",
+  "level": "native1080",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49700972.4104,
+   49702372.4104
+  ],
+  "metrics": {
+   "source_frames": 28,
+   "source_fps": 20.0,
+   "source_period": [
+    51.30957,
+    50.2439,
+    82.7991,
+    103.4427
+   ],
+   "source_gpu": [
+    50.72641,
+    50.51599,
+    54.41292,
+    59.57547
+   ]
+  }
+ },
+ {
+  "complete": false,
+  "mode": "S",
+  "level": "native720",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49703581.4456,
+   49704981.4456
+  ],
+  "metrics": {
+   "source_frames": 62,
+   "source_fps": 44.285714285714285,
+   "source_period": [
+    22.86245,
+    22.9115,
+    24.4791,
+    25.6525
+   ],
+   "source_gpu": [
+    22.85996,
+    22.76109,
+    24.57234,
+    25.75417
+   ]
+  }
+ },
+ {
+  "complete": false,
+  "mode": "S",
+  "level": "blocking",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49707031.7386,
+   49708431.7386
+  ],
+  "lost": 0,
+  "metrics": {
+   "source_frames": 59,
+   "source_fps": 42.142857142857146,
+   "source_period": [
+    23.8077,
+    23.8237,
+    25.7177,
+    30.6011
+   ],
+   "source_gpu": [
+    23.64849,
+    23.64573,
+    24.8149,
+    24.86724
+   ],
+   "dequeued": 60,
+   "skips": 3,
+   "unique": 56,
+   "duplicates": 0,
+   "unidentified": 0,
+   "in_window": 57,
+   "discard_wait": [
+    11.74193,
+    14.1769,
+    14.7349,
+    14.7349
+   ],
+   "dequeue_wait": [
+    6.69195,
+    0.7977,
+    17.5792,
+    32.4445
+   ],
+   "request_to_retire": null,
+   "total": [
+    132.70646,
+    132.0711,
+    152.6151,
+    155.2028
+   ],
+   "submission_period": [
+    24.85958,
+    19.0591,
+    45.2367,
+    49.6142
+   ]
+  }
+ },
+ {
+  "complete": false,
+  "mode": "S",
+  "level": "async",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49710298.9024,
+   49711698.9024
+  ],
+  "lost": 0,
+  "metrics": {
+   "source_frames": 59,
+   "source_fps": 42.142857142857146,
+   "source_period": [
+    23.91107,
+    23.966,
+    25.5817,
+    26.1286
+   ],
+   "source_gpu": [
+    23.7932,
+    23.82193,
+    25.43443,
+    26.00401
+   ],
+   "dequeued": 58,
+   "skips": 2,
+   "unique": 57,
+   "duplicates": 0,
+   "unidentified": 0,
+   "in_window": 56,
+   "discard_wait": null,
+   "dequeue_wait": [
+    5.43299,
+    0.8575,
+    16.6063,
+    17.2249
+   ],
+   "request_to_retire": null,
+   "total": [
+    133.24215,
+    133.2151,
+    144.7542,
+    150.9976
+   ],
+   "submission_period": [
+    24.69834,
+    20.4803,
+    33.4265,
+    34.3624
+   ]
+  }
+ },
+ {
+  "complete": false,
+  "mode": "S",
+  "level": "monitor",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49713398.4484,
+   49714798.4484
+  ],
+  "session_dequeues": 75,
+  "session_submissions": 71,
+  "metrics": {
+   "source_frames": 59,
+   "source_fps": 42.142857142857146,
+   "source_period": [
+    23.87153,
+    23.8285,
+    26.0714,
+    27.7931
+   ],
+   "source_gpu": [
+    23.7912,
+    23.71052,
+    25.62932,
+    27.64469
+   ]
+  }
+ },
+ {
+  "complete": false,
+  "mode": "S",
+  "level": "play",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49716549.7851,
+   49717949.7851
+  ],
+  "metrics": {
+   "source_frames": 57,
+   "source_fps": 40.714285714285715,
+   "source_period": [
+    24.78704,
+    24.3152,
+    28.325,
+    39.6364
+   ],
+   "source_gpu": [
+    24.15165,
+    24.03302,
+    26.9575,
+    28.38781
+   ]
+  }
+ },
+ {
+  "complete": false,
+  "mode": "A",
+  "level": "blocking",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49720281.9242,
+   49721681.9242
+  ],
+  "lost": 0,
+  "metrics": {
+   "source_frames": 59,
+   "source_fps": 42.142857142857146,
+   "source_period": [
+    23.78259,
+    23.6686,
+    27.3668,
+    30.4607
+   ],
+   "source_gpu": [
+    23.61617,
+    23.44896,
+    25.2588,
+    27.53464
+   ],
+   "dequeued": 58,
+   "skips": 30,
+   "unique": 28,
+   "duplicates": 0,
+   "unidentified": 0,
+   "in_window": 29,
+   "discard_wait": [
+    11.77889,
+    14.1461,
+    17.4547,
+    25.1262
+   ],
+   "dequeue_wait": [
+    22.63644,
+    17.447,
+    34.3595,
+    47.2562
+   ],
+   "request_to_retire": [
+    2.41312,
+    2.4037,
+    3.3517,
+    3.5538
+   ],
+   "total": [
+    156.55425,
+    157.1446,
+    169.3827,
+    170.6452
+   ],
+   "submission_period": [
+    50.13313,
+    48.8679,
+    82.3905,
+    84.6819
+   ]
+  }
+ },
+ {
+  "complete": false,
+  "mode": "A",
+  "level": "async",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49723499.8779,
+   49724899.8779
+  ],
+  "lost": 0,
+  "metrics": {
+   "source_frames": 57,
+   "source_fps": 40.714285714285715,
+   "source_period": [
+    24.40687,
+    24.3642,
+    26.9755,
+    28.2024
+   ],
+   "source_gpu": [
+    24.23528,
+    24.04714,
+    26.69167,
+    28.42412
+   ],
+   "dequeued": 58,
+   "skips": 17,
+   "unique": 41,
+   "duplicates": 0,
+   "unidentified": 0,
+   "in_window": 41,
+   "discard_wait": null,
+   "dequeue_wait": [
+    17.20765,
+    15.6138,
+    34.069,
+    35.8539
+   ],
+   "request_to_retire": [
+    2.33706,
+    2.3929,
+    2.6462,
+    2.8198
+   ],
+   "total": [
+    153.09668,
+    154.2035,
+    169.1691,
+    177.3668
+   ],
+   "submission_period": [
+    34.73779,
+    32.9383,
+    49.7247,
+    51.1549
+   ]
+  }
+ },
+ {
+  "complete": false,
+  "mode": "A",
+  "level": "monitor",
+  "policy": 2,
+  "depth": 1,
+  "bounds": [
+   49726815.1333,
+   49728215.1333
+  ]
+ }
+]

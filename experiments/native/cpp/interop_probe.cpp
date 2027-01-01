@@ -1,33 +1,6 @@
-#include "benchmark_io.hpp"
-
-#include <Windows.h>
-#include <d3d12.h>
-#include <dxgi1_4.h>
-#include <wrl/client.h>
-
-#include <openvino/core/type/float16.hpp>
-#include <openvino/opsets/opset13.hpp>
-#include <openvino/runtime/intel_gpu/remote_properties.hpp>
-#include <openvino/runtime/intel_npu/level_zero/level_zero.hpp>
-
-#include <algorithm>
-#include <array>
-#include <cmath>
-#include <cstring>
-#include <iostream>
-#include <memory>
-#include <numeric>
-#include <vector>
+#include "interop_common.hpp"
 
 namespace {
-
-namespace gpu_api = ov::intel_gpu;
-namespace npu_api = ov::intel_npu;
-namespace fs = std::filesystem;
-using Microsoft::WRL::ComPtr;
-using Clock = std::chrono::steady_clock;
-using neurobridge::json_string;
-const auto fp16 = ov::element::f16;
 constexpr int warmups = 3;
 constexpr int samples = 24;
 
@@ -64,42 +37,6 @@ std::string properties(const ov::AnyMap& params) {
     return description;
 }
 
-template <typename Function>
-double time_ms(Function operation) {
-    const auto started = Clock::now();
-    operation();
-    return std::chrono::duration<double, std::milli>(Clock::now() - started).count();
-}
-
-std::shared_ptr<ov::Model> add_one(const ov::Shape& shape) {
-    using namespace ov::opset13;
-    auto input = std::make_shared<Parameter>(fp16, shape);
-    auto one = Constant::create(fp16, ov::Shape{}, {1.0f});
-    auto output = std::make_shared<Add>(input, one);
-    return std::make_shared<ov::Model>(ov::OutputVector{output}, ov::ParameterVector{input}, "fp16_add_one");
-}
-
-struct Compiled {
-    ov::CompiledModel model;
-    std::vector<std::string> devices;
-    double compilation_ms;
-};
-
-Compiled compile(ov::Core& core, const std::shared_ptr<ov::Model>& model, const ov::RemoteContext& context,
-                 const std::string& target) {
-    Compiled result;
-    result.compilation_ms = time_ms([&] {
-        result.model = core.compile_model(model, context, ov::hint::performance_mode(ov::hint::PerformanceMode::LATENCY));
-    });
-    result.devices = result.model.get_property(ov::execution_devices);
-    if (result.devices.empty() || !std::all_of(result.devices.begin(), result.devices.end(), [&](const auto& device) {
-            return device == target || device.rfind(target + ".", 0) == 0;
-        })) {
-        throw std::runtime_error("Compiled model did not report the requested " + target + " execution device.");
-    }
-    return result;
-}
-
 float pattern(std::size_t index, int iteration) {
     return static_cast<float>(static_cast<int>((index + 11 * iteration) % 251) - 125);
 }
@@ -123,42 +60,9 @@ void verify(const ov::Tensor& tensor, const ov::Shape& shape, int iteration, int
     }
 }
 
-void require_success(HRESULT status, const char* operation) {
-    if (FAILED(status)) {
-        std::ostringstream message;
-        message << operation << " failed with HRESULT 0x" << std::hex << static_cast<unsigned long>(status);
-        throw std::runtime_error(message.str());
-    }
-}
-
-struct WindowsHandle {
-    HANDLE value = nullptr;
-    ~WindowsHandle() {
-        if (value) {
-            CloseHandle(value);
-        }
-    }
-};
-
-struct D3DResource {
-    ComPtr<ID3D12Device> device;
-    ComPtr<ID3D12Resource> buffer;
-    WindowsHandle handle;
-};
-
 std::string allocate_shared_buffer(ov::Core& core, const ov::RemoteContext& gpu, D3DResource& resource,
                                    std::size_t bytes) {
-    const auto ov_luid = core.get_property(gpu.get_device_name(), ov::device::luid);
-    LUID luid{};
-    static_assert(sizeof(luid) == ov::device::LUID::MAX_LUID_SIZE);
-    std::memcpy(&luid, ov_luid.luid.data(), sizeof(luid));
-    ComPtr<IDXGIFactory4> factory;
-    require_success(CreateDXGIFactory1(IID_PPV_ARGS(&factory)), "CreateDXGIFactory1");
-    ComPtr<IDXGIAdapter1> adapter;
-    require_success(factory->EnumAdapterByLuid(luid, IID_PPV_ARGS(&adapter)), "EnumAdapterByLuid");
-    require_success(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&resource.device)),
-                    "D3D12CreateDevice");
-
+    create_matching_device(core, gpu, resource);
     D3D12_HEAP_PROPERTIES heap{};
     heap.Type = D3D12_HEAP_TYPE_DEFAULT;
     heap.CreationNodeMask = heap.VisibleNodeMask = 1;
@@ -395,9 +299,191 @@ std::string stage(ov::Core& core, ov::RemoteContext& gpu, npu_api::level_zero::Z
     return out.str();
 }
 
+void self_test_heap(const ov::Shape& shape) {
+    auto reject = [](auto operation) {
+        try { operation(); } catch (const std::runtime_error&) { return; }
+        throw std::runtime_error("Negative control escaped detection");
+    };
+    auto desc = placed_desc();
+    validate_layout(desc, 0, payload, page);
+    reject([&] { validate_layout(desc, 1, payload, page); });
+    reject([&] { validate_layout(desc, 0, payload - 1, page); });
+    reject([&] { validate_layout(desc, 0, payload, page / 2); });
+    desc.Flags = D3D12_RESOURCE_FLAG_NONE;
+    reject([&] { validate_layout(desc, 0, payload, page); });
+    ov::Tensor output(fp16, shape);
+    auto* data = output.data<ov::float16>();
+    for (int i = 0; i < 8; ++i) {
+        fill(data, output.get_size(), i);
+        for (size_t k = 0; k < output.get_size(); ++k)
+            data[k] = ov::float16(static_cast<float>(data[k]) + 2.f);
+        verify(output, shape, i, 2);
+        reject([&] { verify(output, shape, i + 1, 2); });
+        data[output.get_size() - 1] = ov::float16(500.f);
+        reject([&] { verify(output, shape, i, 2); });
+    }
+    // Exercise partial construction cleanup with a kernel event, no graphics device.
+    const auto name = L"Local\\NeuroBridgeCleanup_" + std::to_wstring(GetCurrentProcessId());
+    reject([&] {
+        D3DResource partial;
+        partial.handle.value = CreateEventW(nullptr, TRUE, FALSE, name.c_str());
+        if (!partial.handle.value || GetLastError() == ERROR_ALREADY_EXISTS)
+            throw std::logic_error("Handle fixture setup failed");
+        throw std::runtime_error("Simulated import failure");
+    });
+    WindowsHandle observer;
+    observer.value = OpenEventW(SYNCHRONIZE, FALSE, name.c_str());
+    if (observer.value || GetLastError() != ERROR_FILE_NOT_FOUND)
+        throw std::runtime_error("Partial construction leaked an NT handle");
+}
+
+// The parent checks the existing live safety guard before permitting each operation.
+void admission() {
+    std::cout << "ready" << std::endl;
+    std::string response;
+    if (!std::getline(std::cin, response) || response != "go") throw std::runtime_error("Admission stopped");
+}
+
+int heap_trial(const std::string& mode) {
+    const ov::Shape shape{1, 32768};
+    const bool shared = mode == "A1";
+    std::ostringstream out;
+    out << "{\"mode\":\"" << mode << "\",\"openvino\":";
+    json_string(out, ov::get_openvino_version().buildNumber);
+    out << ",\"physical_zero_copy\":\"unverified\",\"fp16_shape\":[1,32768],\"bytes\":" << payload;
+    const char* stage = "software";
+    int verified = 0;
+    try {
+        self_test_heap(shape);
+        out << ",\"software_checks\":\"passed\"";
+        if (mode != "software") {
+            stage = "contexts";
+            admission();
+            ov::Core core;
+            auto gpu = core.get_default_context("GPU");
+            npu_api::level_zero::ZeroContext npu(core);
+            const auto gpu_context = properties(gpu.get_params());
+            const auto npu_context = properties(npu.get_params());
+            const auto version = core.get_property("NPU", npu_api::driver_version);
+            out << ",\"npu_driver\":" << version << ",\"gpu_context\":";
+            json_string(out, gpu_context);
+            out << ",\"npu_context\":";
+            json_string(out, npu_context);
+            stage = "compile GPU";
+            admission();
+            auto model = add_one(shape);
+            auto gm = compile(core, model, gpu, "GPU");
+            stage = "compile NPU";
+            admission();
+            auto nm = compile(core, model, npu, "NPU");
+            out << ",\"gpu_device\":";
+            json_string(out, gm.devices.front());
+            out << ",\"npu_device\":";
+            json_string(out, nm.devices.front());
+            out << ",\"gpu_compile_ms\":" << gm.compilation_ms << ",\"npu_compile_ms\":" << nm.compilation_ms;
+            // Reverse destruction: requests, imports, NT handle, placed resource, heap, device.
+            D3DResource r;
+            ov::Tensor source(fp16, shape), output(fp16, shape), staging;
+            ov::RemoteTensor produced, consumed;
+            stage = "adapter";
+            admission();
+            create_matching_device(core, gpu, r);
+            out << ",\"gpu_luid_match\":true";
+            stage = "allocation";
+            if (shared) {
+                allocate_heap(r);
+                out << ",\"heap_handle_created\":true,\"offset\":0,\"alignment\":" << page;
+                stage = "heap import";
+                auto attempt = [&](const char* device, auto import_tensor) {
+                    admission();
+                    try {
+                        import_tensor();
+                        out << ",\"" << device << "_import\":true";
+                        return true;
+                    } catch (const ov::Exception& e) {
+                        out << ",\"" << device << "_import\":false,\"" << device << "_error\":";
+                        json_string(out, e.what());
+                        return false;
+                    }
+                };
+                const bool gpu_ok = attempt("gpu", [&] {
+                    produced = gpu.create_tensor(fp16, shape, {{gpu_api::shared_mem_type.name(),
+                        gpu_api::SharedMemType::BUFFER_FROM_HANDLE}, {gpu_api::os_handle.name(), r.handle.value}});
+                });
+                const bool npu_ok = attempt("npu", [&] {
+                    consumed = npu.create_tensor(fp16, shape, r.handle.value, npu_api::MemType::SHARED_BUF,
+                                                 npu_api::TensorType::INPUT);
+                });
+                if (!gpu_ok || !npu_ok) throw std::runtime_error("Dual import failed");
+            } else {
+                staging = ov::Tensor(fp16, shape);
+                produced = gpu.create_tensor(fp16, shape);
+                consumed = npu.create_l0_host_tensor(fp16, shape, npu_api::TensorType::INPUT);
+            }
+            stage = "layout";
+            for (const auto* tensor : {&produced, &consumed}) {
+                if (tensor->get_element_type() != fp16 || tensor->get_shape() != shape ||
+                    tensor->get_byte_size() != payload || tensor->get_strides() != ov::Strides{payload, 2})
+                    throw std::runtime_error("Unexpected FP16 remote tensor layout");
+            }
+            stage = "bind";
+            auto producer = gm.model.create_infer_request();
+            auto consumer = nm.model.create_infer_request();
+            producer.set_input_tensor(source);
+            producer.set_output_tensor(produced);
+            consumer.set_input_tensor(consumed);
+            consumer.set_output_tensor(output);
+            std::vector<double> gpu_ms, npu_ms, copy_ms;
+            for (int i = 0; i < 8; ++i) {
+                fill(source.data<ov::float16>(), source.get_size(), i);
+                stage = "GPU write";
+                admission();
+                const double write = time_ms([&] { producer.infer(); });
+                if (!shared) {
+                    stage = "staging";
+                    const double copy = time_ms([&] { produced.copy_to(staging); consumed.copy_from(staging); });
+                    verify(staging, shape, i, 1);
+                    if (i >= 2) copy_ms.push_back(copy);
+                }
+                stage = "NPU read";
+                admission();
+                const double read = time_ms([&] { consumer.infer(); });
+                stage = "verify";
+                verify(output, shape, i, 2);
+                ++verified;
+                if (i >= 2) {
+                    gpu_ms.push_back(write);
+                    npu_ms.push_back(read);
+                }
+            }
+            out << ",\"application_bridge_copies_per_pattern\":" << (shared ? 0 : 2) << ",\"gpu_ms\":";
+            timing_json(out, gpu_ms);
+            out << ",\"npu_ms\":";
+            timing_json(out, npu_ms);
+            out << ",\"staging_ms\":";
+            if (shared) out << "null"; else timing_json(out, copy_ms);
+        }
+        std::cout << out.str() << ",\"verified_device_patterns\":" << verified << ",\"status\":\"passed\"}\n";
+        return 0;
+    } catch (const std::exception& e) {
+        out << ",\"verified_device_patterns\":" << verified << ",\"status\":\"failed\",\"stage\":";
+        json_string(out, stage);
+        out << ",\"error\":";
+        json_string(out, e.what());
+        std::cout << out.str() << "}\n";
+        return 1;
+    }
+}
+
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc != 1) {
+        if (argc == 2 && std::string(argv[1]) == "--heap-self-test") return heap_trial("software");
+        if (argc == 2 && std::string(argv[1]) == "--heap-staged") return heap_trial("A0");
+        if (argc == 2 && std::string(argv[1]) == "--heap-shared") return heap_trial("A1");
+        return 2;
+    }
     try {
         const auto started = std::chrono::system_clock::now();
         ov::Core core;

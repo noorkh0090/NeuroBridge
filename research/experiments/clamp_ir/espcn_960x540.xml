@@ -1,0 +1,858 @@
+<?xml version="1.0"?>
+<net name="onnx_Frontend_IR" version="11">
+	<layers>
+		<layer id="0" name="input" type="Parameter" version="opset1">
+			<data shape="1,1,540,960" element_type="f32" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="input" />
+			</rt_info>
+			<output>
+				<port id="0" precision="FP32" names="input">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="1" name="feature_maps.0.weight" type="Const" version="opset1">
+			<data element_type="f32" shape="64, 1, 5, 5" offset="0" size="6400" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="feature_maps.0.weight" />
+			</rt_info>
+			<output>
+				<port id="0" precision="FP32" names="feature_maps.0.weight">
+					<dim>64</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+					<dim>5</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="2" name="/feature_maps/feature_maps.0/Conv/WithoutBiases" type="Convolution" version="opset1">
+			<data strides="1, 1" dilations="1, 1" pads_begin="2, 2" pads_end="2, 2" auto_pad="explicit" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="/feature_maps/feature_maps.0/Conv/WithoutBiases" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+				<port id="1" precision="FP32">
+					<dim>64</dim>
+					<dim>1</dim>
+					<dim>5</dim>
+					<dim>5</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="3" name="feature_maps.0.bias" type="Const" version="opset1">
+			<data element_type="f32" shape="64" offset="6400" size="256" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="feature_maps.0.bias" />
+			</rt_info>
+			<output>
+				<port id="0" precision="FP32" names="feature_maps.0.bias">
+					<dim>64</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="4" name="Constant_1071" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="6656" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Constant_1071" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="5" name="ShapeOf_1077" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="6664" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1077" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="6" name="ShapeOf_1069" type="ShapeOf" version="opset3">
+			<data output_type="i64" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1069" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="I64">
+					<dim>4</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="7" name="ShapeOf_1070" type="ShapeOf" version="opset3">
+			<data output_type="i64" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1070" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>4</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="8" name="Constant_1072" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="6672" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Constant_1072" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="9" name="Subtract_1073" type="Subtract" version="opset1">
+			<data auto_broadcast="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Subtract_1073" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="10" name="Broadcast_1074" type="Broadcast" version="opset3">
+			<data mode="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Broadcast_1074" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="I64">
+					<dim>2</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="11" name="Concat_1078" type="Concat" version="opset1">
+			<data axis="0" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Concat_1078" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="2" precision="I64">
+					<dim>2</dim>
+				</port>
+			</input>
+			<output>
+				<port id="3" precision="I64">
+					<dim>4</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="12" name="Reshape_1079" type="Reshape" version="opset1">
+			<data special_zero="false" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Reshape_1079" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>64</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>4</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>1</dim>
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="13" name="/feature_maps/feature_maps.0/Conv" type="Add" version="opset1">
+			<data auto_broadcast="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="/feature_maps/feature_maps.0/Conv" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+				<port id="1" precision="FP32">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>1</dim>
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32" names="/feature_maps/feature_maps.0/Conv_output_0">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="14" name="/feature_maps/feature_maps.1/Tanh" type="Tanh" version="opset1">
+			<rt_info>
+				<attribute name="fused_names" version="0" value="/feature_maps/feature_maps.1/Tanh" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="FP32" names="/feature_maps/feature_maps.1/Tanh_output_0">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="15" name="feature_maps.2.weight" type="Const" version="opset1">
+			<data element_type="f32" shape="32, 64, 3, 3" offset="6680" size="73728" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="feature_maps.2.weight" />
+			</rt_info>
+			<output>
+				<port id="0" precision="FP32" names="feature_maps.2.weight">
+					<dim>32</dim>
+					<dim>64</dim>
+					<dim>3</dim>
+					<dim>3</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="16" name="/feature_maps/feature_maps.2/Conv/WithoutBiases" type="Convolution" version="opset1">
+			<data strides="1, 1" dilations="1, 1" pads_begin="1, 1" pads_end="1, 1" auto_pad="explicit" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="/feature_maps/feature_maps.2/Conv/WithoutBiases" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>64</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+				<port id="1" precision="FP32">
+					<dim>32</dim>
+					<dim>64</dim>
+					<dim>3</dim>
+					<dim>3</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="17" name="feature_maps.2.bias" type="Const" version="opset1">
+			<data element_type="f32" shape="32" offset="80408" size="128" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="feature_maps.2.bias" />
+			</rt_info>
+			<output>
+				<port id="0" precision="FP32" names="feature_maps.2.bias">
+					<dim>32</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="18" name="Constant_1087" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="6656" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Constant_1087" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="19" name="ShapeOf_1093" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="80536" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1093" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="20" name="ShapeOf_1085" type="ShapeOf" version="opset3">
+			<data output_type="i64" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1085" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="I64">
+					<dim>4</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="21" name="ShapeOf_1086" type="ShapeOf" version="opset3">
+			<data output_type="i64" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1086" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>4</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="22" name="Constant_1088" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="6672" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Constant_1088" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="23" name="Subtract_1089" type="Subtract" version="opset1">
+			<data auto_broadcast="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Subtract_1089" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="24" name="Broadcast_1090" type="Broadcast" version="opset3">
+			<data mode="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Broadcast_1090" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="I64">
+					<dim>2</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="25" name="Concat_1094" type="Concat" version="opset1">
+			<data axis="0" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Concat_1094" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="2" precision="I64">
+					<dim>2</dim>
+				</port>
+			</input>
+			<output>
+				<port id="3" precision="I64">
+					<dim>4</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="26" name="Reshape_1095" type="Reshape" version="opset1">
+			<data special_zero="false" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Reshape_1095" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>32</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>4</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>1</dim>
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="27" name="/feature_maps/feature_maps.2/Conv" type="Add" version="opset1">
+			<data auto_broadcast="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="/feature_maps/feature_maps.2/Conv" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+				<port id="1" precision="FP32">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>1</dim>
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32" names="/feature_maps/feature_maps.2/Conv_output_0">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="28" name="/feature_maps/feature_maps.3/Tanh" type="Tanh" version="opset1">
+			<rt_info>
+				<attribute name="fused_names" version="0" value="/feature_maps/feature_maps.3/Tanh" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="FP32" names="/feature_maps/feature_maps.3/Tanh_output_0">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="29" name="sub_pixel.0.weight" type="Const" version="opset1">
+			<data element_type="f32" shape="4, 32, 3, 3" offset="80544" size="4608" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="sub_pixel.0.weight" />
+			</rt_info>
+			<output>
+				<port id="0" precision="FP32" names="sub_pixel.0.weight">
+					<dim>4</dim>
+					<dim>32</dim>
+					<dim>3</dim>
+					<dim>3</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="30" name="/sub_pixel/sub_pixel.0/Conv/WithoutBiases" type="Convolution" version="opset1">
+			<data strides="1, 1" dilations="1, 1" pads_begin="1, 1" pads_end="1, 1" auto_pad="explicit" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="/sub_pixel/sub_pixel.0/Conv/WithoutBiases" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>32</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+				<port id="1" precision="FP32">
+					<dim>4</dim>
+					<dim>32</dim>
+					<dim>3</dim>
+					<dim>3</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="31" name="sub_pixel.0.bias" type="Const" version="opset1">
+			<data element_type="f32" shape="4" offset="85152" size="16" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="sub_pixel.0.bias" />
+			</rt_info>
+			<output>
+				<port id="0" precision="FP32" names="sub_pixel.0.bias">
+					<dim>4</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="32" name="Constant_1103" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="6656" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Constant_1103" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="33" name="ShapeOf_1109" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="85168" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1109" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="34" name="ShapeOf_1101" type="ShapeOf" version="opset3">
+			<data output_type="i64" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1101" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="I64">
+					<dim>4</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="35" name="ShapeOf_1102" type="ShapeOf" version="opset3">
+			<data output_type="i64" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="ShapeOf_1102" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>4</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="36" name="Constant_1104" type="Const" version="opset1">
+			<data element_type="i64" shape="1" offset="6672" size="8" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Constant_1104" />
+			</rt_info>
+			<output>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="37" name="Subtract_1105" type="Subtract" version="opset1">
+			<data auto_broadcast="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Subtract_1105" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="I64">
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="38" name="Broadcast_1106" type="Broadcast" version="opset3">
+			<data mode="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Broadcast_1106" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="I64">
+					<dim>2</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="39" name="Concat_1110" type="Concat" version="opset1">
+			<data axis="0" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Concat_1110" />
+			</rt_info>
+			<input>
+				<port id="0" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>1</dim>
+				</port>
+				<port id="2" precision="I64">
+					<dim>2</dim>
+				</port>
+			</input>
+			<output>
+				<port id="3" precision="I64">
+					<dim>4</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="40" name="Reshape_1111" type="Reshape" version="opset1">
+			<data special_zero="false" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="Reshape_1111" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>4</dim>
+				</port>
+				<port id="1" precision="I64">
+					<dim>4</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>1</dim>
+					<dim>1</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="41" name="/sub_pixel/sub_pixel.0/Conv" type="Add" version="opset1">
+			<data auto_broadcast="numpy" />
+			<rt_info>
+				<attribute name="fused_names" version="0" value="/sub_pixel/sub_pixel.0/Conv" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+				<port id="1" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>1</dim>
+					<dim>1</dim>
+				</port>
+			</input>
+			<output>
+				<port id="2" precision="FP32" names="/sub_pixel/sub_pixel.0/Conv_output_0">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="42" name="clip_subpixels" type="Clamp" version="opset1">
+			<data min="0" max="1" />
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="43" name="output" type="DepthToSpace" version="opset1">
+			<data block_size="2" mode="depth_first" />
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>4</dim>
+					<dim>540</dim>
+					<dim>960</dim>
+				</port>
+			</input>
+			<output>
+				<port id="1" precision="FP32" names="output">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>1080</dim>
+					<dim>1920</dim>
+				</port>
+			</output>
+		</layer>
+		<layer id="44" name="output/sink_port_0" type="Result" version="opset1" output_names="output">
+			<rt_info>
+				<attribute name="fused_names" version="0" value="output/sink_port_0" />
+			</rt_info>
+			<input>
+				<port id="0" precision="FP32">
+					<dim>1</dim>
+					<dim>1</dim>
+					<dim>1080</dim>
+					<dim>1920</dim>
+				</port>
+			</input>
+		</layer>
+	</layers>
+	<edges>
+		<edge from-layer="0" from-port="0" to-layer="2" to-port="0" />
+		<edge from-layer="1" from-port="0" to-layer="2" to-port="1" />
+		<edge from-layer="2" from-port="2" to-layer="6" to-port="0" />
+		<edge from-layer="2" from-port="2" to-layer="13" to-port="0" />
+		<edge from-layer="3" from-port="0" to-layer="12" to-port="0" />
+		<edge from-layer="4" from-port="0" to-layer="10" to-port="0" />
+		<edge from-layer="4" from-port="0" to-layer="11" to-port="0" />
+		<edge from-layer="5" from-port="0" to-layer="11" to-port="1" />
+		<edge from-layer="6" from-port="1" to-layer="7" to-port="0" />
+		<edge from-layer="7" from-port="1" to-layer="9" to-port="0" />
+		<edge from-layer="8" from-port="0" to-layer="9" to-port="1" />
+		<edge from-layer="9" from-port="2" to-layer="10" to-port="1" />
+		<edge from-layer="10" from-port="2" to-layer="11" to-port="2" />
+		<edge from-layer="11" from-port="3" to-layer="12" to-port="1" />
+		<edge from-layer="12" from-port="2" to-layer="13" to-port="1" />
+		<edge from-layer="13" from-port="2" to-layer="14" to-port="0" />
+		<edge from-layer="14" from-port="1" to-layer="16" to-port="0" />
+		<edge from-layer="15" from-port="0" to-layer="16" to-port="1" />
+		<edge from-layer="16" from-port="2" to-layer="20" to-port="0" />
+		<edge from-layer="16" from-port="2" to-layer="27" to-port="0" />
+		<edge from-layer="17" from-port="0" to-layer="26" to-port="0" />
+		<edge from-layer="18" from-port="0" to-layer="25" to-port="0" />
+		<edge from-layer="18" from-port="0" to-layer="24" to-port="0" />
+		<edge from-layer="19" from-port="0" to-layer="25" to-port="1" />
+		<edge from-layer="20" from-port="1" to-layer="21" to-port="0" />
+		<edge from-layer="21" from-port="1" to-layer="23" to-port="0" />
+		<edge from-layer="22" from-port="0" to-layer="23" to-port="1" />
+		<edge from-layer="23" from-port="2" to-layer="24" to-port="1" />
+		<edge from-layer="24" from-port="2" to-layer="25" to-port="2" />
+		<edge from-layer="25" from-port="3" to-layer="26" to-port="1" />
+		<edge from-layer="26" from-port="2" to-layer="27" to-port="1" />
+		<edge from-layer="27" from-port="2" to-layer="28" to-port="0" />
+		<edge from-layer="28" from-port="1" to-layer="30" to-port="0" />
+		<edge from-layer="29" from-port="0" to-layer="30" to-port="1" />
+		<edge from-layer="30" from-port="2" to-layer="34" to-port="0" />
+		<edge from-layer="30" from-port="2" to-layer="41" to-port="0" />
+		<edge from-layer="31" from-port="0" to-layer="40" to-port="0" />
+		<edge from-layer="32" from-port="0" to-layer="38" to-port="0" />
+		<edge from-layer="32" from-port="0" to-layer="39" to-port="0" />
+		<edge from-layer="33" from-port="0" to-layer="39" to-port="1" />
+		<edge from-layer="34" from-port="1" to-layer="35" to-port="0" />
+		<edge from-layer="35" from-port="1" to-layer="37" to-port="0" />
+		<edge from-layer="36" from-port="0" to-layer="37" to-port="1" />
+		<edge from-layer="37" from-port="2" to-layer="38" to-port="1" />
+		<edge from-layer="38" from-port="2" to-layer="39" to-port="2" />
+		<edge from-layer="39" from-port="3" to-layer="40" to-port="1" />
+		<edge from-layer="40" from-port="2" to-layer="41" to-port="1" />
+		<edge from-layer="41" from-port="2" to-layer="42" to-port="0" />
+		<edge from-layer="42" from-port="1" to-layer="43" to-port="0" />
+		<edge from-layer="43" from-port="1" to-layer="44" to-port="0" />
+	</edges>
+	<rt_info />
+</net>

@@ -1,0 +1,51 @@
+{
+  "complete": false,
+  "trials": [
+    {
+      "queue": 0,
+      "mode": "native",
+      "observer": true,
+      "phase_ms": 0,
+      "client": [
+        1280,
+        720
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "requested_s": 2,
+      "complete": true,
+      "source_present_events": 36,
+      "display_fps": null,
+      "elapsed_s": 2.125,
+      "samples": [
+        {
+          "system_cpu_utilization_percent": 9.803921568627452,
+          "process_working_set_bytes": 81784832,
+          "package_power_watts": 30.53296460013544,
+          "thermal_zone_max_celsius": 68.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 4.685835995740149,
+          "process_working_set_bytes": 81793024,
+          "package_power_watts": 37.31808738834958,
+          "thermal_zone_max_celsius": 73.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 8.045977011494253,
+          "process_working_set_bytes": 81817600,
+          "package_power_watts": 40.14496978599546,
+          "thermal_zone_max_celsius": 73.05000000000001
+        }
+      ]
+    },
+    {
+      "queue": 0,
+      "mode": "pass",
+      "observer": true,
+      "phase_ms": 0
+    }
+  ],
+  "error": "RuntimeError: Source never received focus."
+}

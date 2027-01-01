@@ -1,0 +1,90 @@
+{
+  "diagnostics": {
+    "sdk": "10.0.26100.0",
+    "profile": "ps_6_0",
+    "inputs": "representative material macros",
+    "compiled": [
+      {
+        "material": "STANDARD",
+        "alpha_test": 0,
+        "bytes": 18784,
+        "sha256": "e3cd3cecfd64c5b1335a6c4896e48c8e3a389c03d10a994b78009e63631beb67"
+      },
+      {
+        "material": "STANDARD",
+        "alpha_test": 1,
+        "bytes": 18980,
+        "sha256": "20c392e7ef00332c57766fff0b02f060713e310b6d66403d84c6c08485917c8d"
+      },
+      {
+        "material": "SPECGLOSS",
+        "alpha_test": 0,
+        "bytes": 16344,
+        "sha256": "f2f9416d8ef2876227786a658797aec7e27eacd8cf74e442129e683e6000302d"
+      },
+      {
+        "material": "SPECGLOSS",
+        "alpha_test": 1,
+        "bytes": 16496,
+        "sha256": "6d858c7c4d837641492cea17fb999672801e7d970c5d372f8059deccfc8a44f2"
+      },
+      {
+        "material": "BASIC",
+        "alpha_test": 0,
+        "bytes": 13444,
+        "sha256": "9a22e90981ef8abe822ae76e8235cf66114167f5721f5e8dfa911e82a6def7e8"
+      },
+      {
+        "material": "BASIC",
+        "alpha_test": 1,
+        "bytes": 13556,
+        "sha256": "c3c097e6936d39d639ff581578c7cd96a50bac838546f1fd5c3a838c8e66ffa8"
+      }
+    ],
+    "filament_mask_consumer": false
+  },
+  "consumer": {
+    "sdk": "10.0.26100.0",
+    "profile": "ps_6_0",
+    "inputs": "representative material macros",
+    "compiled": [
+      {
+        "material": "STANDARD",
+        "alpha_test": 0,
+        "bytes": 19740,
+        "sha256": "dc40856febc25e3fd0750cee102513f330fcecaf56f23817e6584831dd12a3ae"
+      },
+      {
+        "material": "STANDARD",
+        "alpha_test": 1,
+        "bytes": 19928,
+        "sha256": "ca5d023daa95d341f72db418ffdc9f0cf6e6383da6328b79af87def17660a612"
+      },
+      {
+        "material": "SPECGLOSS",
+        "alpha_test": 0,
+        "bytes": 17284,
+        "sha256": "d98b5b2bdc375e71d65fc44f741c22cdddbb70fce0d933d76368ba032bfdb27d"
+      },
+      {
+        "material": "SPECGLOSS",
+        "alpha_test": 1,
+        "bytes": 17428,
+        "sha256": "938254cb165d2612ebef40a2374e636b2884a6e6e56469c01b1976b4f021eb6a"
+      },
+      {
+        "material": "BASIC",
+        "alpha_test": 0,
+        "bytes": 13444,
+        "sha256": "9a22e90981ef8abe822ae76e8235cf66114167f5721f5e8dfa911e82a6def7e8"
+      },
+      {
+        "material": "BASIC",
+        "alpha_test": 1,
+        "bytes": 13556,
+        "sha256": "c3c097e6936d39d639ff581578c7cd96a50bac838546f1fd5c3a838c8e66ffa8"
+      }
+    ],
+    "filament_mask_consumer": true
+  }
+}

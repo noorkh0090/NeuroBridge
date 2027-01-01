@@ -1,0 +1,295 @@
+{
+  "time": "2026-12-20T11:55:04.501200+00:00",
+  "source": "comparison_20261220T114636.629766Z",
+  "scope": "Recorded returns including drain. Slow frames at or above nearest-rank P95. Readback ends at IPC publication. Input ends at submission. Ack starts at output ready. Present starts at acknowledgement. No new hardware measurements.",
+  "cases": {
+    "baseline_q1": {
+      "returns": 210,
+      "tail_count": 11,
+      "age_over_45": 2,
+      "age_at_admission_over_20": 0,
+      "both": 0,
+      "occupied_two": 0,
+      "stages_ms": {
+        "age": {
+          "mean": 29.558860952362775,
+          "p95": 32.212300000712276,
+          "slow_frame_mean": 37.05096363648772
+        },
+        "readback": {
+          "mean": 5.157335714233064,
+          "p95": 6.210400000214577,
+          "slow_frame_mean": 5.50576363639398
+        },
+        "queue": {
+          "mean": 0.10620190487021491,
+          "p95": 0.1477000005543232,
+          "slow_frame_mean": 0.1160999998788942
+        },
+        "input": {
+          "mean": 1.475629999932079,
+          "p95": 1.7891000006347895,
+          "slow_frame_mean": 1.833236363631758
+        },
+        "request": {
+          "mean": 16.862848571448453,
+          "p95": 17.384700000286102,
+          "slow_frame_mean": 17.21612727252597
+        },
+        "order": {
+          "mean": 0.13163857147807168,
+          "p95": 0.18040000088512897,
+          "slow_frame_mean": 0.15819090943444858
+        },
+        "post": {
+          "mean": 3.0518885714312396,
+          "p95": 3.955399999395013,
+          "slow_frame_mean": 4.1427727270532735
+        },
+        "ack": {
+          "mean": 0.9241599999545586,
+          "p95": 0.8928999993950129,
+          "slow_frame_mean": 4.905254545367577
+        },
+        "present": {
+          "mean": 1.849157619015092,
+          "p95": 2.2899000011384487,
+          "slow_frame_mean": 3.173518182201819
+        }
+      },
+      "map_wait": {
+        "samples": 210,
+        "mean": 1.166921,
+        "p50": 1.1265,
+        "p95": 1.6339,
+        "p99": 1.8245,
+        "median": 1.12725,
+        "max": 2.1554
+      },
+      "verified": [
+        {
+          "source_marker": 1,
+          "output_resolution_wh": [
+            1280,
+            720
+          ],
+          "bgr_sha256": "1e77b36345cbe7a5c3c97e0ffc4ed22f3c8956a88ff045083831dfbbe0e72b1d",
+          "max_abs_pixel_difference": 0
+        },
+        {
+          "source_marker": 64,
+          "output_resolution_wh": [
+            1280,
+            720
+          ],
+          "bgr_sha256": "3b74cafea9bd31eb83a101b8b1e6d7618d7599845a232aa8212bb26b76cfd1e3",
+          "max_abs_pixel_difference": 0
+        }
+      ],
+      "session": {
+        "useful_fps": 20.9,
+        "python_peak_sample_bytes": 193126400,
+        "npu_engine_percent": 29.739140519313025,
+        "capture_gpu_engine_percent": 1.5951523,
+        "presenter_gpu_engine_percent": 1.6439907327940442,
+        "cpu_percent": 10.737092568688285,
+        "package_w": 15.28111978616858,
+        "replaced": 0,
+        "accepted_per_readback": 1.0,
+        "estimated_package_j_per_submission": 0.7311540567544775
+      }
+    },
+    "overlap_q1": {
+      "returns": 239,
+      "tail_count": 12,
+      "age_over_45": 0,
+      "age_at_admission_over_20": 0,
+      "both": 0,
+      "occupied_two": 0,
+      "stages_ms": {
+        "age": {
+          "mean": 28.983376150670225,
+          "p95": 31.456000002101064,
+          "slow_frame_mean": 33.15694166704392
+        },
+        "readback": {
+          "mean": 5.205271129741891,
+          "p95": 6.246799999848008,
+          "slow_frame_mean": 6.157966666544477
+        },
+        "queue": {
+          "mean": 0.1002330544198158,
+          "p95": 0.1439999993890524,
+          "slow_frame_mean": 0.10889166686683893
+        },
+        "input": {
+          "mean": 1.5012037657107768,
+          "p95": 1.9163000006228685,
+          "slow_frame_mean": 1.8264583333705862
+        },
+        "request": {
+          "mean": 16.599333054319835,
+          "p95": 17.290699999779463,
+          "slow_frame_mean": 17.583633333444595
+        },
+        "order": {
+          "mean": 0.12901255234327774,
+          "p95": 0.18400000035762787,
+          "slow_frame_mean": 0.1433583333467444
+        },
+        "post": {
+          "mean": 2.989405439309308,
+          "p95": 3.6660000011324883,
+          "slow_frame_mean": 3.7947833333164454
+        },
+        "ack": {
+          "mean": 0.6929677824127375,
+          "p95": 0.8000000007450581,
+          "slow_frame_mean": 0.9728583331840733
+        },
+        "present": {
+          "mean": 1.7659493724125823,
+          "p95": 2.221799999475479,
+          "slow_frame_mean": 2.568991666970154
+        }
+      },
+      "map_wait": {
+        "samples": 240,
+        "mean": 1.103758,
+        "p50": 1.0606,
+        "p95": 1.5184,
+        "p99": 1.67,
+        "median": 1.06115,
+        "max": 2.1274
+      },
+      "verified": [
+        {
+          "source_marker": 1,
+          "output_resolution_wh": [
+            1280,
+            720
+          ],
+          "bgr_sha256": "7af1ec854f8934e9b53959d960215d976bcb3ad9211a1c8e96f5539865905806",
+          "max_abs_pixel_difference": 0
+        },
+        {
+          "source_marker": 54,
+          "output_resolution_wh": [
+            1280,
+            720
+          ],
+          "bgr_sha256": "ad12041af10a2b21d5728188b7850ff5e356b43b5b21904f0ddd4f6fea683617",
+          "max_abs_pixel_difference": 0
+        }
+      ],
+      "session": {
+        "useful_fps": 23.8,
+        "python_peak_sample_bytes": 296972288,
+        "npu_engine_percent": 33.22282975049184,
+        "capture_gpu_engine_percent": 1.7258344,
+        "presenter_gpu_engine_percent": 1.942139737902973,
+        "cpu_percent": 12.971207147381978,
+        "package_w": 16.38478639505456,
+        "replaced": 0,
+        "accepted_per_readback": 0.9958333333333333,
+        "estimated_package_j_per_submission": 0.688436403153553
+      }
+    },
+    "overlap_q2": {
+      "returns": 292,
+      "tail_count": 15,
+      "age_over_45": 13,
+      "age_at_admission_over_20": 12,
+      "both": 9,
+      "occupied_two": 38,
+      "stages_ms": {
+        "age": {
+          "mean": 30.539266095924102,
+          "p95": 44.374399999156594,
+          "slow_frame_mean": 49.17557333310445
+        },
+        "readback": {
+          "mean": 5.5018784247389805,
+          "p95": 6.364800000563264,
+          "slow_frame_mean": 6.451026666536928
+        },
+        "queue": {
+          "mean": 1.607123972592901,
+          "p95": 12.816899999976158,
+          "slow_frame_mean": 14.515146666641037
+        },
+        "input": {
+          "mean": 1.598311301339928,
+          "p95": 2.025000000372529,
+          "slow_frame_mean": 2.139493333051602
+        },
+        "request": {
+          "mean": 15.577675342444994,
+          "p95": 17.282400000840425,
+          "slow_frame_mean": 16.36539333363374
+        },
+        "order": {
+          "mean": 0.21412979456124037,
+          "p95": 1.0587000008672476,
+          "slow_frame_mean": 0.2292000001917283
+        },
+        "post": {
+          "mean": 3.115564383547243,
+          "p95": 3.778200000524521,
+          "slow_frame_mean": 3.282293333361546
+        },
+        "ack": {
+          "mean": 1.1098756849357527,
+          "p95": 4.011600000783801,
+          "slow_frame_mean": 3.65285999973615
+        },
+        "present": {
+          "mean": 1.814707191763063,
+          "p95": 2.302699998021126,
+          "slow_frame_mean": 2.54015999995172
+        }
+      },
+      "map_wait": {
+        "samples": 296,
+        "mean": 1.210988,
+        "p50": 1.1737,
+        "p95": 1.6449,
+        "p99": 1.8464,
+        "median": 1.17465,
+        "max": 3.4111
+      },
+      "verified": [
+        {
+          "source_marker": 1,
+          "output_resolution_wh": [
+            1280,
+            720
+          ],
+          "bgr_sha256": "d99f8ea8f26fee613513ce2b2881c21371045ab390cbc9b7c3b721655539141a",
+          "max_abs_pixel_difference": 0
+        },
+        {
+          "source_marker": 44,
+          "output_resolution_wh": [
+            1280,
+            720
+          ],
+          "bgr_sha256": "55dc1793ab11be776d9265e88e80e73ef5f21de6e1ec083bb1a3bd85176b9279",
+          "max_abs_pixel_difference": 0
+        }
+      ],
+      "session": {
+        "useful_fps": 29.2,
+        "python_peak_sample_bytes": 471420928,
+        "npu_engine_percent": 37.93705896366665,
+        "capture_gpu_engine_percent": 2.3279613,
+        "presenter_gpu_engine_percent": 2.386681730069611,
+        "cpu_percent": 12.791529632662616,
+        "package_w": 15.268264659821698,
+        "replaced": 0,
+        "accepted_per_readback": 0.9864864864864865,
+        "estimated_package_j_per_submission": 0.527807817576094
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "stage": "timed",
+  "complete": false,
+  "trials": [
+    {
+      "queue": 0,
+      "mode": "native",
+      "observer": true,
+      "phase_ms": 0,
+      "action": "native",
+      "style": "borderless",
+      "discovered": true,
+      "client": [
+        1280,
+        720
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "requested_s": 2,
+      "complete": true,
+      "source_present_events": 84,
+      "display_fps": null,
+      "elapsed_s": 2.0,
+      "samples": [
+        {
+          "system_cpu_utilization_percent": 4.157043879907621,
+          "process_working_set_bytes": 78757888,
+          "package_power_watts": 37.579030456301496,
+          "thermal_zone_max_celsius": 71.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 3.389830508474576,
+          "process_working_set_bytes": 78905344,
+          "package_power_watts": 34.39136915462742,
+          "thermal_zone_max_celsius": 71.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 4.761904761904762,
+          "process_working_set_bytes": 79183872,
+          "package_power_watts": 38.80562433945203,
+          "thermal_zone_max_celsius": 71.05000000000001
+        }
+      ],
+      "positive_source_events": 82,
+      "bracketed": true,
+      "ambiguous": false,
+      "observed_process_presents_s": 42.0,
+      "preview_released": true,
+      "child_exited": true
+    },
+    {
+      "queue": 0,
+      "mode": "pass",
+      "observer": true,
+      "phase_ms": 7,
+      "action": "pass",
+      "style": "borderless",
+      "discovered": true,
+      "client": [
+        1280,
+        720
+      ],
+      "output": [
+        1920,
+        1080
+      ],
+      "requested_s": 2,
+      "complete": true,
+      "source_present_events": 84,
+      "display_fps": null,
+      "wgc": [
+        1280,
+        720
+      ],
+      "crop": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "elapsed_s": 2.0160000000032596,
+      "samples": [
+        {
+          "system_cpu_utilization_percent": 5.9672762271414825,
+          "process_working_set_bytes": 222142464,
+          "package_power_watts": 36.635153860122124,
+          "thermal_zone_max_celsius": 77.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 2.4564994882292734,
+          "process_working_set_bytes": 224485376,
+          "package_power_watts": 35.622701391099085,
+          "thermal_zone_max_celsius": 77.05000000000001
+        },
+        {
+          "system_cpu_utilization_percent": 1.2106537530266344,
+          "process_working_set_bytes": 224813056,
+          "package_power_watts": 34.71268889141745,
+          "thermal_zone_max_celsius": 77.05000000000001
+        }
+      ],
+      "dequeues": 86,
+      "submissions": 85,
+      "positive_source_events": 2,
+      "bracketed": false,
+      "ambiguous": false,
+      "observed_process_presents_s": null,
+      "preview_released": true,
+      "child_exited": true
+    },
+    {
+      "queue": 0,
+      "mode": "sharp",
+      "observer": true,
+      "phase_ms": 14,
+      "action": "sharp",
+      "style": "decorated",
+      "discovered": true
+    }
+  ],
+  "error": "ValueError: Window changed. Restore it and refresh the list."
+}

@@ -1,0 +1,26 @@
+{
+  "tier": 2,
+  "scenes": {
+    "court": {
+      "best_control": "full",
+      "deletion_ms": 0.5943229166666667,
+      "oracle_gap_ms": 0.06656249999999997,
+      "budget_for_one_ms_gain_ms": -0.9334375,
+      "adaptive_minus_oracle_ms": 0.15796875,
+      "native_pixels": 2073600,
+      "tested_tiles": 32400,
+      "train_screen": false
+    },
+    "quay": {
+      "best_control": "contrast",
+      "deletion_ms": 0.4778645833333333,
+      "oracle_gap_ms": 0.11932291666666667,
+      "budget_for_one_ms_gain_ms": -0.8806770833333333,
+      "adaptive_minus_oracle_ms": 0.11932291666666667,
+      "native_pixels": 2073600,
+      "tested_tiles": 32400,
+      "train_screen": false
+    }
+  },
+  "correction": "Tier 2 enforced by init65. Raw tier field misformatted."
+}

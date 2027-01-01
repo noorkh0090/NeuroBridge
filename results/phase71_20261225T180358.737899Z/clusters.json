@@ -1,0 +1,50 @@
+{
+  "scope": "offline geometric screen, synthetic views, no raster or timing",
+  "grid_xyz": [
+    32,
+    18,
+    8
+  ],
+  "light_count": 14,
+  "mask_bytes": 18432,
+  "min_range": 200.0,
+  "max_range": 200.0,
+  "views": [
+    {
+      "camera_world": [
+        3,
+        -7,
+        1.65
+      ],
+      "checks": 580608,
+      "omitted_required": 0,
+      "corrupt_mask_misses": 523735,
+      "excluded_pairs": 2347,
+      "total_pairs": 64512
+    },
+    {
+      "camera_world": [
+        6,
+        -7,
+        1.65
+      ],
+      "checks": 580608,
+      "omitted_required": 0,
+      "corrupt_mask_misses": 536378,
+      "excluded_pairs": 430,
+      "total_pairs": 64512
+    },
+    {
+      "camera_world": [
+        9,
+        -7,
+        1.65
+      ],
+      "checks": 580608,
+      "omitted_required": 0,
+      "corrupt_mask_misses": 540518,
+      "excluded_pairs": 414,
+      "total_pairs": 64512
+    }
+  ]
+}

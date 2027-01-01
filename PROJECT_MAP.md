@@ -2,7 +2,8 @@
 
 - [Usage](docs/USAGE.md) covers environment setup and experiments.
 - [Parallel benchmark](experiments/03_parallel_benchmark.py) writes timestamped JSON under results/.
-- This branch runs experiments directly. The root nb.cmd only dispatches offline analysis.
+- nb.cmd retains the existing experiments/nb.py launcher and research shortcuts.
+- The gaming shortcut runs research/experiments/phase77/gaming.py. See research/BRANCH_INTEGRATION.md.
 - [Report fields](RESULTS_SCHEMA.md) documents agentbridge.toml. [Handoff](SESSION_STATE.md) tracks verification.
 
 ## Optional saved-report analysis

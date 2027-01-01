@@ -1,0 +1,134 @@
+{
+  "source": "comparison_20261220T113227.722849Z",
+  "utc": "2026-12-20T11:42:56.395958+00:00",
+  "scope": "Historical only. No demand publication, slot release or presenter ack times. Energy is a sampled package proxy.",
+  "cases": {
+    "spatial_strict": {
+      "capture_fps": 42.2,
+      "useful_fps": 20.9,
+      "request_mean_ms": null,
+      "software_age_mean_ms": 0.92171,
+      "software_age_p95_ms": 2.6048,
+      "npu_engine_percent": null,
+      "replaced": null,
+      "demand": null,
+      "pacing": {
+        "trace_complete": true,
+        "recorded": 422,
+        "decisions": {
+          "submitted": 209,
+          "pacing": 213
+        },
+        "occupied_30hz_bins_without_attempt": 83,
+        "interval_count": 208,
+        "mean_interval_ms": 47.90958701923077,
+        "jitter_std_ms": 8.366345612204922,
+        "intervals_over_50ms": 83
+      },
+      "python_working_set_change_bytes": 782336,
+      "estimated_package_j_per_submission": 0.5586070625535036
+    },
+    "spatial_phase": {
+      "capture_fps": 42.9,
+      "useful_fps": 28.8,
+      "request_mean_ms": null,
+      "software_age_mean_ms": 1.15224,
+      "software_age_p95_ms": 6.0266,
+      "npu_engine_percent": null,
+      "replaced": null,
+      "demand": null,
+      "pacing": {
+        "trace_complete": true,
+        "recorded": 429,
+        "decisions": {
+          "submitted": 288,
+          "pacing": 141
+        },
+        "occupied_30hz_bins_without_attempt": 5,
+        "interval_count": 287,
+        "mean_interval_ms": 34.75561637630663,
+        "jitter_std_ms": 11.293589916576966,
+        "intervals_over_50ms": 43
+      },
+      "python_working_set_change_bytes": 749568,
+      "estimated_package_j_per_submission": 0.42741619844087914
+    },
+    "detail_strict": {
+      "capture_fps": 44.3,
+      "useful_fps": 17.2,
+      "request_mean_ms": 16.950779069767435,
+      "software_age_mean_ms": 29.600922,
+      "software_age_p95_ms": 32.4469,
+      "npu_engine_percent": 24.430638094216413,
+      "replaced": 0,
+      "demand": {
+        "no_demand": {
+          "total": 271,
+          "before_callback": 104,
+          "after_ready": 167,
+          "after_present_start": 164,
+          "after_return": 161
+        },
+        "matched_readbacks": 172,
+        "ack_recorded": false,
+        "releases_recorded": false,
+        "next_grant_minus_ready_mean_ms": null,
+        "grant_pairs": 0
+      },
+      "pacing": {
+        "trace_complete": true,
+        "recorded": 443,
+        "decisions": {
+          "readback": 172,
+          "no_demand": 271
+        },
+        "occupied_30hz_bins_without_attempt": 126,
+        "interval_count": 171,
+        "mean_interval_ms": 57.90345672514747,
+        "jitter_std_ms": 11.055431220733414,
+        "intervals_over_50ms": 118
+      },
+      "python_working_set_change_bytes": 6619136,
+      "estimated_package_j_per_submission": 0.8886350399599358
+    },
+    "detail_phase": {
+      "capture_fps": 42.6,
+      "useful_fps": 20.4,
+      "request_mean_ms": 16.939934146341457,
+      "software_age_mean_ms": 30.170219,
+      "software_age_p95_ms": 32.8273,
+      "npu_engine_percent": 29.243820207575215,
+      "replaced": 0,
+      "demand": {
+        "no_demand": {
+          "total": 123,
+          "after_ready": 61,
+          "after_present_start": 58,
+          "after_return": 55,
+          "before_callback": 62
+        },
+        "matched_readbacks": 205,
+        "ack_recorded": false,
+        "releases_recorded": false,
+        "next_grant_minus_ready_mean_ms": null,
+        "grant_pairs": 0
+      },
+      "pacing": {
+        "trace_complete": true,
+        "recorded": 426,
+        "decisions": {
+          "readback": 205,
+          "pacing": 98,
+          "no_demand": 123
+        },
+        "occupied_30hz_bins_without_attempt": 91,
+        "interval_count": 203,
+        "mean_interval_ms": 48.80056699507599,
+        "jitter_std_ms": 9.67873073604582,
+        "intervals_over_50ms": 93
+      },
+      "python_working_set_change_bytes": 6520832,
+      "estimated_package_j_per_submission": 0.6942306409735481
+    }
+  }
+}

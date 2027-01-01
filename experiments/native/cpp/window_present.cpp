@@ -84,7 +84,7 @@ struct Mailbox {
 
     enum class Read { busy, empty, frame };
 
-    Read read(Header& header, std::vector<uint8_t>& bgr, double& copied_ms) {
+    Read read(Header& header, std::vector<uint8_t>& bgr, double& copied_ms, double& ack) {
         const auto state = WaitForSingleObject(lock.value, 0);
         if (state == WAIT_TIMEOUT) return Read::busy;
         if (state == WAIT_ABANDONED) ReleaseMutex(lock.value);
@@ -97,52 +97,14 @@ struct Mailbox {
             copied_ms = (qpc() - start) * 1000;
             header.acknowledged = header.sequence;
             std::memcpy(view, &header, sizeof(header));
+            ack = qpc();
         }
         ReleaseMutex(lock.value);
         return fresh ? Read::frame : Read::empty;
     }
 };
 
-LRESULT CALLBACK window_proc(HWND window, UINT msg, WPARAM wp, LPARAM lp) {
-    if (msg == WM_DESTROY) {
-        PostQuitMessage(0);
-        return 0;
-    }
-    if (msg == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
-    return DefWindowProcW(window, msg, wp, lp);
-}
-
-struct Window {
-    HWND hwnd{};
-    Window(Size surface, bool general, bool borderless) {
-        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        HINSTANCE instance = GetModuleHandleW(nullptr);
-        WNDCLASSW cls{};
-        cls.lpfnWndProc = window_proc;
-        cls.hInstance = instance;
-        cls.lpszClassName = L"NeuroBridgeESPCNOutput";
-        check(RegisterClassW(&cls), "Could not register output window.");
-        const DWORD style = borderless ? WS_POPUP : WS_OVERLAPPEDWINDOW;
-        RECT rect{0, 0, surface.width, surface.height};
-        if (general) {
-            RECT work{};
-            if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0)) {
-                const auto scale = std::min({1.0, std::max(320L, work.right - work.left - 32) / double(surface.width),
-                                             std::max(240L, work.bottom - work.top - 70) / double(surface.height)});
-                rect.right = std::max(1L, LONG(rect.right * scale));
-                rect.bottom = std::max(1L, LONG(rect.bottom * scale));
-            }
-        }
-        AdjustWindowRect(&rect, style, FALSE);
-        // Place the output next to the capture fixture. Capture remains bound to the source HWND.
-        hwnd = CreateWindowExW(WS_EX_NOACTIVATE, cls.lpszClassName, L"NeuroBridge ESPCN Output", style,
-            borderless ? 0 : general ? CW_USEDEFAULT : 647, borderless ? 0 : general ? CW_USEDEFAULT : 16,
-            rect.right - rect.left, rect.bottom - rect.top, nullptr, nullptr, instance, nullptr);
-        check(hwnd, "Could not create output window.");
-        ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-    }
-    ~Window() { if (IsWindow(hwnd)) DestroyWindow(hwnd); }
-};
+#include "output_window.hpp"
 
 struct Graphics {
     ComPtr<ID3D11Device> device;
@@ -198,8 +160,8 @@ bool marker_valid(const std::vector<uint8_t>& pixels, uint64_t marker) {
 
 struct Sample {
     uint64_t marker;
-    double start, end, deadline;
-    double copy, queue, wait, convert, upload, call, output_to_submit, capture_to_submit, age;
+    double start, end, deadline, dequeue;
+    double copy, queue, wait, convert, upload, call, output_to_submit, capture_to_submit, age, ack, published;
 };
 
 void stats(std::ostream& out, const std::deque<Sample>& samples, double Sample::*member) {
@@ -215,7 +177,9 @@ void stats(std::ostream& out, const std::deque<Sample>& samples, double Sample::
     std::sort(values.begin(), values.end());
     const auto p = [&](int percent) { return values[(values.size() * percent + 99) / 100 - 1]; };
     out << "{\"samples\":" << values.size() << ",\"mean\":" << total / values.size()
-        << ",\"p50\":" << p(50) << ",\"p95\":" << p(95) << ",\"p99\":" << p(99) << '}';
+        << ",\"p50\":" << p(50) << ",\"p95\":" << p(95) << ",\"p99\":" << p(99)
+            << ",\"median\":" << (values[(values.size()-1)/2] + values[values.size()/2]) / 2
+            << ",\"max\":" << values.back() << '}';
 }
 
 void save_bmp(const std::filesystem::path& path, const std::vector<uint8_t>& pixels, Size surface) {
@@ -246,10 +210,10 @@ void save_bmp(const std::filesystem::path& path, const std::vector<uint8_t>& pix
 }
 
 int run(const std::wstring& name, const std::filesystem::path& output, bool image, bool simulate,
-        Size surface, bool general, bool borderless) {
+        Size surface, bool general, bool borderless, HWND source) {
     check(!std::filesystem::exists(output), "Presentation result already exists.");
     Mailbox mailbox(name, surface.bytes());
-    Window window(surface, general, borderless);
+    Window window(surface, general, borderless, source);
     Graphics gpu(window.hwnd, surface);
     ComPtr<ID3D11Texture2D> sample_staging;
     if (image) {
@@ -290,6 +254,11 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
             DispatchMessageW(&msg);
         }
         if (closed) break;
+        if (source) {
+            const bool show = GetForegroundWindow() == source && !IsIconic(source) && IsWindowVisible(source);
+            if (show != bool(IsWindowVisible(window.hwnd)))
+                ShowWindow(window.hwnd, show ? SW_SHOWNOACTIVATE : SW_HIDE);
+        }
         RECT current{};
         GetClientRect(window.hwnd, &current);
         if (current.right != earlier.right || current.bottom != earlier.bottom) ++client_size_changes;
@@ -315,8 +284,8 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
         }
         if (pending && capacity && !IsIconic(window.hwnd) && qpc() >= simulated_until) {
             Header h{};
-            double copied = 0;
-            const auto read = mailbox.read(h, bgr, copied);
+            double copied = 0, ack = 0;
+            const auto read = mailbox.read(h, bgr, copied, ack);
             if (read == Mailbox::Read::empty) pending = false;
             if (read == Mailbox::Read::frame) {
                 pending = false;
@@ -347,11 +316,11 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
                 ++submitted;
                 if (submit_end < h.deadline) ++in_window;
                 if (samples.size() == 8192) samples.pop_front();
-                samples.push_back({h.marker, present_start, submit_end, h.deadline, copied,
+                samples.push_back({h.marker, present_start, submit_end, h.deadline, h.dequeue, copied,
                     (copied_at - h.published) * 1000, capacity_ms, (converted - copied_at) * 1000,
                     (submit_start - converted) * 1000, (submit_end - present_start) * 1000,
                     (submit_end - h.output_ready) * 1000, (submit_end - h.dequeue) * 1000,
-                    general ? std::numeric_limits<double>::quiet_NaN() : (submit_end - h.paint) * 1000});
+                    general ? std::numeric_limits<double>::quiet_NaN() : (submit_end - h.paint) * 1000, ack, h.published});
                 if (general && !first_sequence) {
                     first_sequence = h.sequence;
                     first_marker = h.marker;
@@ -459,7 +428,9 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
     comma = false;
     for (const auto& s : samples) {
         if (comma) out << ',';
-        out << "{\"marker\":" << s.marker << ",\"start_qpc_s\":" << s.start
+        out << std::setprecision(9) << "{\"marker\":" << s.marker << ",\"dequeue_qpc_s\":" << s.dequeue
+            << ",\"published_qpc_s\":" << s.published << ",\"ack_qpc_s\":" << s.ack
+            << ",\"start_qpc_s\":" << s.start
             << ",\"return_qpc_s\":" << s.end << ",\"in_window\":"
             << (s.end < s.deadline ? "true" : "false") << '}';
         comma = true;
@@ -471,17 +442,20 @@ int run(const std::wstring& name, const std::filesystem::path& output, bool imag
 
 int wmain(int argc, wchar_t** argv) {
     try {
-        check(argc == 5 || argc == 7 || (argc == 8 && std::wstring(argv[7]) == L"borderless"),
-              "Usage: native_window_present mailbox result-json sample(0/1) stall(0/1) [width height [borderless]]");
+        check(argc == 5 || argc == 7 || ((argc == 8 || argc == 9) && std::wstring(argv[7]) == L"borderless"),
+              "Usage: native_window_present mailbox result-json sample(0/1) stall(0/1) [width height [borderless [source-hwnd]]]");
         Size surface{};
         if (argc >= 7) {
             surface = {std::stoi(argv[5]), std::stoi(argv[6])};
             check(surface.width >= 32 && surface.width <= 3840 && surface.height >= 32 && surface.height <= 2160 &&
                   surface.width % 2 == 0 && surface.height % 2 == 0 &&
-                  size_t(surface.width) * surface.height <= 4 * 1024 * 1024, "Output dimensions exceed the workspace.");
+                  (size_t(surface.width) * surface.height <= 4 * 1024 * 1024 ||
+                   (surface.width == 3200 && surface.height == 1800)), "Output dimensions exceed the workspace.");
         }
+        const HWND source = argc == 9 ? reinterpret_cast<HWND>(std::stoull(argv[8])) : nullptr;
+        check(argc != 9 || IsWindow(source), "Invalid game source window.");
         return run(argv[1], argv[2], std::wstring(argv[3]) == L"1", std::wstring(argv[4]) == L"1",
-                   surface, argc >= 7, argc == 8);
+                   surface, argc >= 7, argc >= 8, source);
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

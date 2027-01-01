@@ -1,0 +1,476 @@
+{
+  "utc": "2026-12-18T12:30:23.115516+00:00",
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "synthetic_luma": true,
+  "validation": [
+    {
+      "input_wh": [
+        640,
+        360
+      ],
+      "memory": {
+        "control": {
+          "workspace": 35020800,
+          "slot": 35712000,
+          "slots_q2": 71424000,
+          "post_bytes": 76492800,
+          "frame_bytes": 126720000,
+          "bytes_s": {
+            "30": 3801600000,
+            "45": 5702400000,
+            "60": 7603200000
+          }
+        },
+        "fused": {
+          "workspace": 20275200,
+          "slot": 20966400,
+          "slots_q2": 41932800,
+          "post_bytes": 23040928,
+          "frame_bytes": 73268128,
+          "bytes_s": {
+            "30": 2198043840,
+            "45": 3297065760,
+            "60": 4396087680
+          }
+        }
+      },
+      "distinct_storage": true,
+      "inputs_preserved": true,
+      "negative_detected": true,
+      "cases": {
+        "black": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "822e3a311bc34185394aeb709bb83310f1243089b95cdadc218eee179b1d6f78",
+          "candidate": "822e3a311bc34185394aeb709bb83310f1243089b95cdadc218eee179b1d6f78"
+        },
+        "white": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "690b027fa57a99a59540cc81a75f751a0074e0e49a13fc08134bacfebffc1321",
+          "candidate": "690b027fa57a99a59540cc81a75f751a0074e0e49a13fc08134bacfebffc1321"
+        },
+        "saturated_bars": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "24bc740dab046686c2daa43672a55dfd06f5fcbdc028c1f5a1619cce42abcd35",
+          "candidate": "24bc740dab046686c2daa43672a55dfd06f5fcbdc028c1f5a1619cce42abcd35"
+        },
+        "gradient": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "bfd57c5963b12330331548d2c9ba0eea52263304427318e68c8415940d077249",
+          "candidate": "bfd57c5963b12330331548d2c9ba0eea52263304427318e68c8415940d077249"
+        },
+        "checker_stripes": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "679850b51d46da782bcc071f378e13b3fb2e98f126d3a3248351e54526a0b201",
+          "candidate": "679850b51d46da782bcc071f378e13b3fb2e98f126d3a3248351e54526a0b201"
+        },
+        "hud": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "077cc1521083a283bf47991b36aa3bd4118d680dfa78327597d7c44fff80bc7b",
+          "candidate": "077cc1521083a283bf47991b36aa3bd4118d680dfa78327597d7c44fff80bc7b"
+        },
+        "random_0": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "1f6d6726264b0d534799351df9967a938942b20501d90de16f459e0a175ade76",
+          "candidate": "1f6d6726264b0d534799351df9967a938942b20501d90de16f459e0a175ade76"
+        },
+        "random_1": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "057e803d8f0eb26c502493380b0b8748581b8be0f44ffc62e798ca3934b8f91c",
+          "candidate": "057e803d8f0eb26c502493380b0b8748581b8be0f44ffc62e798ca3934b8f91c"
+        },
+        "rounding": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "a0fc0e3d3386437ba68bed3c152c44ee0d8b8f5c7a7791dee7f7dca456dd151a",
+          "candidate": "a0fc0e3d3386437ba68bed3c152c44ee0d8b8f5c7a7791dee7f7dca456dd151a"
+        },
+        "astronaut_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "cc5aa55cd5ace9981739d84b5700066342fa4d211c1a3b7f779363a4cb0eef4c",
+          "candidate": "cc5aa55cd5ace9981739d84b5700066342fa4d211c1a3b7f779363a4cb0eef4c"
+        },
+        "brick_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "768c4fd282a1e62769e977a901654fbe944e8f3a35b3a628ef72af31ae579fcf",
+          "candidate": "768c4fd282a1e62769e977a901654fbe944e8f3a35b3a628ef72af31ae579fcf"
+        },
+        "canyon_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "63bb10c15c05897a29050259a855d39781c13209cdb5573a68d560b002e8f174",
+          "candidate": "63bb10c15c05897a29050259a855d39781c13209cdb5573a68d560b002e8f174"
+        },
+        "chelsea_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "e127ae54a9c54dbe7112e1a3a7453c9aac90a722517ac1c48e198e2778656f36",
+          "candidate": "e127ae54a9c54dbe7112e1a3a7453c9aac90a722517ac1c48e198e2778656f36"
+        },
+        "neon_corridor_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            720,
+            1280,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "a9832bdc8d3737b18be1a454f576b7d6be20c60449340412f420d621883b73d7",
+          "candidate": "a9832bdc8d3737b18be1a454f576b7d6be20c60449340412f420d621883b73d7"
+        }
+      }
+    },
+    {
+      "input_wh": [
+        960,
+        540
+      ],
+      "memory": {
+        "control": {
+          "workspace": 78796800,
+          "slot": 80352000,
+          "slots_q2": 160704000,
+          "post_bytes": 172108800,
+          "frame_bytes": 285120000,
+          "bytes_s": {
+            "30": 8553600000,
+            "45": 12830400000,
+            "60": 17107200000
+          }
+        },
+        "fused": {
+          "workspace": 45619200,
+          "slot": 47174400,
+          "slots_q2": 94348800,
+          "post_bytes": 51840928,
+          "frame_bytes": 164852128,
+          "bytes_s": {
+            "30": 4945563840,
+            "45": 7418345760,
+            "60": 9891127680
+          }
+        }
+      },
+      "distinct_storage": true,
+      "inputs_preserved": true,
+      "negative_detected": true,
+      "cases": {
+        "black": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "1f56bd4f609fab80a2b9cce7487d5c08de2768476849e1353881ca748d8d3b6a",
+          "candidate": "1f56bd4f609fab80a2b9cce7487d5c08de2768476849e1353881ca748d8d3b6a"
+        },
+        "white": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "0184a5e1653c1f01fdb573c25c7a80905cf4c5b9f184f2ef44815b88f98b2855",
+          "candidate": "0184a5e1653c1f01fdb573c25c7a80905cf4c5b9f184f2ef44815b88f98b2855"
+        },
+        "saturated_bars": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "3e8ac8b8856acb41a22fd8f3a035c17a5b32831340fec785a565ba13c3658001",
+          "candidate": "3e8ac8b8856acb41a22fd8f3a035c17a5b32831340fec785a565ba13c3658001"
+        },
+        "gradient": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "607039709552269ace2c6aaab0ca5f7743a0ee92ca826778269f1ca039915dc5",
+          "candidate": "607039709552269ace2c6aaab0ca5f7743a0ee92ca826778269f1ca039915dc5"
+        },
+        "checker_stripes": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "620b0dd0aef828b9451227a428771fa5bc61454b37e84818dd43aaf9a62ee1a4",
+          "candidate": "620b0dd0aef828b9451227a428771fa5bc61454b37e84818dd43aaf9a62ee1a4"
+        },
+        "hud": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "5a561aaa902695499e96a7714fbda8f12f797e9cc7f2d59c3887371560eb2bc1",
+          "candidate": "5a561aaa902695499e96a7714fbda8f12f797e9cc7f2d59c3887371560eb2bc1"
+        },
+        "random_0": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "f534763e50ec02b34731ad2ca67ff0f38a81cc51bb538de2ab520521e71e8a28",
+          "candidate": "f534763e50ec02b34731ad2ca67ff0f38a81cc51bb538de2ab520521e71e8a28"
+        },
+        "random_1": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "6fed6dd2dce6ca7598c13e0138936966aff610f72591c64fbad71307c8c5eb6c",
+          "candidate": "6fed6dd2dce6ca7598c13e0138936966aff610f72591c64fbad71307c8c5eb6c"
+        },
+        "rounding": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "48ebdc5b9e2360d3cbf701f53802d69ebe43386bf51a0852323401c7a295d234",
+          "candidate": "48ebdc5b9e2360d3cbf701f53802d69ebe43386bf51a0852323401c7a295d234"
+        },
+        "astronaut_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "cac1069e8b77494f4bf7d9f543f49921f225338d2757f86bb9ff5e994e14500a",
+          "candidate": "cac1069e8b77494f4bf7d9f543f49921f225338d2757f86bb9ff5e994e14500a"
+        },
+        "brick_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "125c0abcb831a8a1c28c6f623adf83d44aafd0d6aa5e088887ea0c910c274be6",
+          "candidate": "125c0abcb831a8a1c28c6f623adf83d44aafd0d6aa5e088887ea0c910c274be6"
+        },
+        "canyon_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "c95e602d6381c0a72011d8a5acf3f1c7db6a8a70f1d3117eef85afcf42f0d4d9",
+          "candidate": "c95e602d6381c0a72011d8a5acf3f1c7db6a8a70f1d3117eef85afcf42f0d4d9"
+        },
+        "chelsea_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "611e65a1463bddeddc92b7e7e251ad570d79b2ea07b4953afba56a36f51f4214",
+          "candidate": "611e65a1463bddeddc92b7e7e251ad570d79b2ea07b4953afba56a36f51f4214"
+        },
+        "neon_corridor_input": {
+          "changed_pixels": 0,
+          "changed_channels": 0,
+          "max_error": 0,
+          "mean_error": 0.0,
+          "shape": [
+            1080,
+            1920,
+            3
+          ],
+          "dtype": "uint8",
+          "reference": "39e579531a270416e89c82d8fd801baf6f75b5aea39d9447cf82857c94ac63b5",
+          "candidate": "39e579531a270416e89c82d8fd801baf6f75b5aea39d9447cf82857c94ac63b5"
+        }
+      }
+    }
+  ],
+  "timings": [],
+  "exact": true
+}

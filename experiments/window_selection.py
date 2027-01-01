@@ -30,7 +30,7 @@ def identity(hwnd):
     return pid.value
 
 
-def choose_window():
+def visible_windows():
     windows = []
 
     @WindowCallback
@@ -39,17 +39,37 @@ def choose_window():
             pid = identity(hwnd)
         except ValueError:
             return True
-        name = ct.create_unicode_buffer(256)
-        if get_title(hwnd, name, len(name)):
+        name = ct.create_unicode_buffer(1024)
+        # Never offer a truncated prefix as an exact title match.
+        if 0 < get_title(hwnd, name, len(name)) < len(name) - 1:
             title = "".join(ch if ch.isprintable() else " " for ch in name.value).strip()
             if title:
                 windows.append((hwnd, pid, title))
         return True
 
     if not enum_windows(collect, 0):
-        raise ct.WinError(ct.get_last_error())
+        error = ct.get_last_error()
+        if error:
+            raise ct.WinError(error)
+        raise RuntimeError("Cannot enumerate windows. Run from an interactive Windows desktop.")
     if not windows:
         raise RuntimeError("No eligible titled windows are visible on this desktop.")
+    return windows
+
+
+def titled_window(title):
+    matches = [(hwnd, pid) for hwnd, pid, name in visible_windows()
+               if name.casefold() == title.strip().casefold()]
+    if len(matches) != 1:
+        raise ValueError("Expected one exact visible title. Check --list-windows for missing or duplicate names.")
+    hwnd, pid = matches[0]
+    if identity(hwnd) != pid:
+        raise ValueError("The selected window changed owner.")
+    return hwnd, pid
+
+
+def choose_window():
+    windows = visible_windows()
     for index, (_, _, title) in enumerate(windows, 1):
         print(f"{index:>3}  {title}")
     try:
@@ -66,12 +86,29 @@ def choose_window():
     return hwnd, pid
 
 
-def source_size(executable, hwnd, pid):
+def source_geometry(executable, hwnd, pid):
     result = subprocess.run([str(executable.resolve()), "--window-handle", str(hwnd),
                              "--window-pid", str(pid), "--window-info"],
                             capture_output=True, text=True, timeout=5, check=False)
     if result.returncode:
         detail = result.stderr.strip()
         raise RuntimeError(f"Windows Graphics Capture could not inspect the selected window. {detail}")
-    width, height = json.loads(result.stdout)["resolution_wh"]
-    return width, height
+    return validate_geometry(json.loads(result.stdout))
+
+
+def validate_geometry(info):
+    try:
+        w, h = info["resolution_wh"]
+        cw, ch = info["client_wh"]
+        x, y, width, height = info["crop_xywh"]
+    except (KeyError, TypeError, ValueError) as error:
+        raise RuntimeError("Missing capture geometry. Run nb build.") from error
+    if (not all(type(v) is int for v in (w, h, cw, ch, x, y, width, height))
+            or min(x, y) < 0 or min(cw, ch) <= 0 or (width, height) != (cw, ch)
+            or x + width > w or y + height > h):
+        raise ValueError("Invalid client crop bounds. Restore the source and select it again.")
+    return (cw, ch), (w, h), (x, y, width, height)
+
+
+def source_size(executable, hwnd, pid):
+    return source_geometry(executable, hwnd, pid)[0]

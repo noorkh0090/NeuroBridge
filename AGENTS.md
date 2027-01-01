@@ -1,10 +1,18 @@
 # NeuroBridge — Agent Instructions
 
 ## 1. Project Mission
-NeuroBridge is an experimental heterogeneous computing project for practical
-AI acceleration across CPU, GPU, and NPU, initially targeting real-time frame
-interpolation and super-resolution without requiring native game integration.
-Success means measurable user benefit, not merely high NPU utilization.
+GPU + NPU must deliver a better gaming experience than GPU alone.
+Compare against native bypass and the strongest practical GPU-only alternative under
+matched conditions. Measure responsiveness, frame pacing, quality and energy per useful
+frame. Identify rendering work removed or replaced and include transfer and contention
+costs. Utilization alone is not success. Prefer GPU alone when the NPU adds no net value.
+Deploy independently through capturable game windows. Require no source changes,
+game plugins, injection, process modification, game-specific support, built-in
+DLSS/FSR/XeSS, engine motion vectors or depth. Use owned renderers for experiments
+only. Research alternatives within this external deployment boundary.
+Preserve current runtime contracts unless explicitly changing them within scope.
+The current game launcher caps output at the smaller of the monitor and 1920x1080
+and treats fixed 2x ESPCN as legacy research. Declare processing sizes and method.
 All performance and interoperability claims must be validated experimentally.
 
 ## 2. Target Environment
@@ -12,9 +20,9 @@ All performance and interoperability claims must be validated experimentally.
 - Integrated Intel Arc GPU (7 Xe cores); Intel AI Boost NPU (11 TOPS).
 - 16 GB DDR5 dual-channel shared system memory.
 - Initial environment: Python 3.14.7 and OpenVINO 2026.5.1.
-- CPU, GPU, and NPU discovery has succeeded; inference is not yet validated.
-- Verify the active interpreter, installed packages, and device properties locally.
-- Python is for experiments; introduce C++ only when the assigned task needs it.
+- Historical inference results are in docs/BENCHMARKS.md. Verify current capabilities
+  for the specific workload when authorized and safe.
+- Choose languages, frameworks and runtimes by demonstrated value. No migration is required.
 - Do not assume specific power limits, driver capabilities, or API support.
 
 ## 3. Task Scope and Context Discipline
@@ -42,6 +50,27 @@ All performance and interoperability claims must be validated experimentally.
 - Do not add dependencies or download large models unless required by the task.
 
 ## 5. Hardware and Performance Rules
+- Before optimizing, check what hardware, drivers, the OS and the engine already
+  do automatically. Distinguish capability, driver availability, application
+  activation and observed execution. Prioritize unused capabilities or measured
+  incremental gains. Avoid duplicating optimized functionality without evidence.
+- Consult [the backlog](research/RESEARCH_BACKLOG.md) and
+  [external registry](research/EXTERNAL_REFERENCES.md) before building equivalents.
+  Update affected idea IDs with evidence when implemented, rejected or deferred.
+  Use `nb.cmd refs` for optional snapshots. Inspect existing solutions and reuse proven components
+  when their contracts, deployment costs and licenses fit. Keep technology choices open.
+- Preserve successful baselines. Separate blocked attempts from measured failures.
+  Judge hybrid changes by end-to-end gaming benefit against the optimized GPU-only path.
+- For renderer ablations, verify the targeted work is active and repeat the intact
+  control. Treat deleted effects as diagnostics until a quality-matched replacement
+  demonstrates full-frame savings including synchronization and fallback.
+- Follow [the engineering workflow](docs/ENGINEERING_WORKFLOW.md) for experiments.
+  Inspect existing code and measurements, search relevant Intel sources, isolate
+  a measurable bottleneck and select the simplest justified approach.
+- Preserve an independent control. Change one variable, verify correctness and
+  ownership, then compare matched runs when safe. Reject regressions and record limits.
+- Select only relevant repository skills under `.agents/skills/`. Treat downloaded
+  sources under `NPU&&GPU/` as read-only evidence. Never run their automation or publish them.
 - Explicitly select the requested inference device for device-specific tests.
 - Never silently substitute CPU, GPU, AUTO, or HETERO for an NPU-only test.
 - Verify compilation and real inference; device discovery alone is insufficient.
@@ -71,10 +100,18 @@ All performance and interoperability claims must be validated experimentally.
 - If hardware or telemetry is unavailable, report it as unavailable, not zero.
 
 ## 7. Safety and System Boundaries
+- Follow the [emergency and measurement policy](docs/ENGINEERING_WORKFLOW.md#experiment-gates).
+  Ordinary interactive play (gaming, play and continuous selected-window modes)
+  never requires sensors, thermal polling, temperature stops, FPS limits or cooldowns.
+  Preserve cancellation, device errors and OS/hardware protections. For automated
+  research, timed benchmarks and qualification keep cooldowns, ACPI watchdogs, critical stops and cancellation. Retain buffers through terminal confirmation.
+  Keep HWiNFO optional. Do not restore historical startup or warning thresholds, thermal FPS limits
+  or throttle-based correctness failures. Report completed measurements even with throttling
+  or missing optional sensors. Prior holds never decide a new run. Check current emergencies.
 - Do not modify BIOS, registry, drivers, power limits, firmware, or system settings.
 - Do not bypass hardware protections, thermal limits, or anti-cheat mechanisms.
-- Prefer external capture and offline games for initial graphics experiments.
-- Do not inject into game processes unless explicitly authorized and appropriate.
+- Prefer controlled scenes in an owned renderer or authorized offline test environments.
+- Do not inject into or modify game processes.
 - Make stress tests bounded, configurable, and interruptible with Ctrl+C.
 - Release resources and stop workers cleanly on interruption or failure.
 - Do not install system-wide software, request elevation, or expose secrets.
@@ -82,7 +119,7 @@ All performance and interoperability claims must be validated experimentally.
 
 ## 8. Verification and Documentation
 - Run focused syntax checks and lightweight tests for changed code.
-- When hardware is available, run a small real-device smoke test if safe.
+- Run a small hardware smoke test only when relevant, in scope and safe.
 - Validate outputs, shapes, and numerical sanity where relevant.
 - Do not run prolonged stress tests or launch games automatically without permission.
 - Record exact commands, actual outcomes, and tests that could not be executed.
@@ -92,7 +129,15 @@ All performance and interoperability claims must be validated experimentally.
 
 ## 9. Git and Repository Hygiene
 - Check repository status before editing; do not discard unrelated changes.
-- Do not commit, push, switch branches, or rewrite history without permission.
+- For user-requested development phases, after completion and validation, inspect
+  git status and git diff. Stage only relevant project changes and review the staged diff.
+  Exclude credentials, private data, build artifacts and unrelated local files.
+  Commit descriptively and push the active research or feature branch to its matching
+  origin branch unless directed otherwise. Never force push or push directly to main.
+  Integrate through reviewed PRs. See [branch strategy](research/BRANCH_INTEGRATION.md).
+  Verify the remote branch SHA equals local HEAD and report the pushed hash and
+  GitHub URL. Report the exact reason for any failure. Do not claim an unverified push.
+- Do not switch branches or rewrite history without permission.
 - Keep virtual environments, caches, large models, binaries, and raw benchmark logs
   out of version control unless explicitly selected for publication.
 - Preserve existing repository conventions; add directories only when needed.

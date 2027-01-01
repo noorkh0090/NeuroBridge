@@ -1,0 +1,5137 @@
+{
+  "complete": true,
+  "display": {
+    "primary_wh": [
+      1920,
+      1080
+    ],
+    "refresh_hz": 60
+  },
+  "mapped_devices": [
+    "GPU",
+    "NPU"
+  ],
+  "passive": [
+    {
+      "system_ram_used_bytes": 11487064064,
+      "process_working_set_bytes": 78897152,
+      "system_cpu_utilization_percent": 0.0,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 0.0,
+      "thermal_zone_max_celsius": 58.05000000000001,
+      "pdh_read_start_unix_ns": 1798372432480149800,
+      "pdh_read_end_unix_ns": 1798372432480149800,
+      "safety_valid": true,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0,
+      "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+      "fan_rpm": null,
+      "core_clocks_mhz": null,
+      "core_average_c": null,
+      "core_max_c": null,
+      "cpu_package_c": null,
+      "hwinfo_package_watts": null,
+      "critical_temperature": null,
+      "thermal_throttling": null,
+      "cpu_safety_max_c": null,
+      "safety_max_c": 58.05000000000001,
+      "thermal_state": "acpi_only",
+      "renderer_working_set_bytes": null,
+      "available_ram_bytes": 5080973312,
+      "busiest_instance_percent": {
+        "gpu_3d": 0.0,
+        "gpu_videodecode": 0.0,
+        "gpu_copy": 0.0,
+        "gpu_compute": 0.0,
+        "gpu_videoencode": null,
+        "renderer_gpu": null,
+        "renderer_npu": null
+      },
+      "gpu_clock_mhz": null
+    }
+  ],
+  "exit": 0,
+  "samples": [
+    {
+      "monotonic_ns": 19893182536600,
+      "offset_seconds": 1.0102,
+      "values": {
+        "system_ram_used_bytes": 12258037760,
+        "process_working_set_bytes": 79196160,
+        "system_cpu_utilization_percent": 28.524229074889867,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 34.62930217067263,
+        "thermal_zone_max_celsius": 58.05000000000001,
+        "pdh_read_start_unix_ns": 1798372433495409500,
+        "pdh_read_end_unix_ns": 1798372433502413100,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 58.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 751919104,
+        "available_ram_bytes": 4309999616,
+        "busiest_instance_percent": {
+          "gpu_3d": 4.819835939869236,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": null,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19894301922200,
+      "offset_seconds": 2.1295856,
+      "values": {
+        "system_ram_used_bytes": 13479419904,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 43.28824141519251,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 41.23886124785906,
+        "thermal_zone_max_celsius": 58.05000000000001,
+        "pdh_read_start_unix_ns": 1798372434523262800,
+        "pdh_read_end_unix_ns": 1798372434621363900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 58.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 2217713664,
+        "available_ram_bytes": 3088617472,
+        "busiest_instance_percent": {
+          "gpu_3d": 2.5940637921804175,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 0.4046504449152953,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19895192961100,
+      "offset_seconds": 3.0206245,
+      "values": {
+        "system_ram_used_bytes": 13727244288,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 73.7841043890866,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 46.92763747728877,
+        "thermal_zone_max_celsius": 58.05000000000001,
+        "pdh_read_start_unix_ns": 1798372435508814200,
+        "pdh_read_end_unix_ns": 1798372435512819900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 58.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 2605441024,
+        "available_ram_bytes": 2840793088,
+        "busiest_instance_percent": {
+          "gpu_3d": 2.5675161802123947,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 0.0,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19896205976500,
+      "offset_seconds": 4.0336399,
+      "values": {
+        "system_ram_used_bytes": 14107602944,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 72.3568281938326,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 49.92123338292768,
+        "thermal_zone_max_celsius": 58.05000000000001,
+        "pdh_read_start_unix_ns": 1798372436508582000,
+        "pdh_read_end_unix_ns": 1798372436525797300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 58.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 2982899712,
+        "available_ram_bytes": 2460434432,
+        "busiest_instance_percent": {
+          "gpu_3d": 5.7136930483667445,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 3.8937024297719764,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19897229184200,
+      "offset_seconds": 5.0568476,
+      "values": {
+        "system_ram_used_bytes": 14316609536,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 81.68701442841288,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 53.48430727919115,
+        "thermal_zone_max_celsius": 58.05000000000001,
+        "pdh_read_start_unix_ns": 1798372437509234100,
+        "pdh_read_end_unix_ns": 1798372437549160200,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 58.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 3242143744,
+        "available_ram_bytes": 2251427840,
+        "busiest_instance_percent": {
+          "gpu_3d": 3.691822488434257,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 0.0,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19898192090700,
+      "offset_seconds": 6.0197541,
+      "values": {
+        "system_ram_used_bytes": 14284886016,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 60.090702947845806,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 43.46935594431602,
+        "thermal_zone_max_celsius": 58.05000000000001,
+        "pdh_read_start_unix_ns": 1798372438508503400,
+        "pdh_read_end_unix_ns": 1798372438511497800,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 58.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 3465449472,
+        "available_ram_bytes": 2283151360,
+        "busiest_instance_percent": {
+          "gpu_3d": 5.267943391396526,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 5.267943391396526,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19899186906800,
+      "offset_seconds": 7.0145702,
+      "values": {
+        "system_ram_used_bytes": 14263353344,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 54.017857142857146,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 42.6714747365528,
+        "thermal_zone_max_celsius": 58.05000000000001,
+        "pdh_read_start_unix_ns": 1798372439504186400,
+        "pdh_read_end_unix_ns": 1798372439507193400,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 58.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 3711676416,
+        "available_ram_bytes": 2304684032,
+        "busiest_instance_percent": {
+          "gpu_3d": 7.766698838887478,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 7.766698838887478,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19900183718100,
+      "offset_seconds": 8.0113815,
+      "values": {
+        "system_ram_used_bytes": 13967687680,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 44.84304932735426,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 41.67799079178377,
+        "thermal_zone_max_celsius": 58.05000000000001,
+        "pdh_read_start_unix_ns": 1798372440500434900,
+        "pdh_read_end_unix_ns": 1798372440503435200,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 58.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 3765329920,
+        "available_ram_bytes": 2600349696,
+        "busiest_instance_percent": {
+          "gpu_3d": 12.199958142973365,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 12.199958142973365,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19901181692700,
+      "offset_seconds": 9.0093561,
+      "values": {
+        "system_ram_used_bytes": 14025740288,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 15.842696629213483,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.18361789115965,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372441499072200,
+        "pdh_read_end_unix_ns": 1798372441502069600,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 3838025728,
+        "available_ram_bytes": 2542297088,
+        "busiest_instance_percent": {
+          "gpu_3d": 67.03441780113761,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 67.03441780113761,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19902183565200,
+      "offset_seconds": 10.0112286,
+      "values": {
+        "system_ram_used_bytes": 14187089920,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 32.21850613154961,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 38.72134647788018,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372442499011000,
+        "pdh_read_end_unix_ns": 1798372442504003900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4146114560,
+        "available_ram_bytes": 2380947456,
+        "busiest_instance_percent": {
+          "gpu_3d": 35.45366976458959,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 35.45366976458959,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19903178966400,
+      "offset_seconds": 11.0066298,
+      "values": {
+        "system_ram_used_bytes": 14048432128,
+        "process_working_set_bytes": 79200256,
+        "system_cpu_utilization_percent": 18.912797281993203,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.819411328429815,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372443495443500,
+        "pdh_read_end_unix_ns": 1798372443499454800,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4146417664,
+        "available_ram_bytes": 2519605248,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.07985237334191,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.07985237334191,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19904187241600,
+      "offset_seconds": 12.014905,
+      "values": {
+        "system_ram_used_bytes": 14047002624,
+        "process_working_set_bytes": 79204352,
+        "system_cpu_utilization_percent": 6.732891832229581,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.026367213044534,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372444504414300,
+        "pdh_read_end_unix_ns": 1798372444507430200,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4146581504,
+        "available_ram_bytes": 2521034752,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.87970078024063,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.87970078024063,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19905182938000,
+      "offset_seconds": 13.0106014,
+      "values": {
+        "system_ram_used_bytes": 14046326784,
+        "process_working_set_bytes": 79204352,
+        "system_cpu_utilization_percent": 5.723905723905724,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.644737175152684,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372445500686300,
+        "pdh_read_end_unix_ns": 1798372445503677500,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4147351552,
+        "available_ram_bytes": 2521710592,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.21720574300994,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.21720574300994,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19906179337900,
+      "offset_seconds": 14.0070013,
+      "values": {
+        "system_ram_used_bytes": 14050713600,
+        "process_working_set_bytes": 79204352,
+        "system_cpu_utilization_percent": 5.357142857142857,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.1060397649873,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372446497507400,
+        "pdh_read_end_unix_ns": 1798372446500017100,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4152524800,
+        "available_ram_bytes": 2517323776,
+        "busiest_instance_percent": {
+          "gpu_3d": 93.14242044033779,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 93.14242044033779,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19907196829900,
+      "offset_seconds": 15.0244933,
+      "values": {
+        "system_ram_used_bytes": 14106140672,
+        "process_working_set_bytes": 79171584,
+        "system_cpu_utilization_percent": 6.82068206820682,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 26.900125733581575,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372447509505800,
+        "pdh_read_end_unix_ns": 1798372447517506800,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4208017408,
+        "available_ram_bytes": 2461896704,
+        "busiest_instance_percent": {
+          "gpu_3d": 34.972594473427755,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 34.972594473427755,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19908189002900,
+      "offset_seconds": 16.0166663,
+      "values": {
+        "system_ram_used_bytes": 14111641600,
+        "process_working_set_bytes": 79171584,
+        "system_cpu_utilization_percent": 9.898762654668166,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.75069109360657,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372448505498900,
+        "pdh_read_end_unix_ns": 1798372448509850400,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4208324608,
+        "available_ram_bytes": 2456395776,
+        "busiest_instance_percent": {
+          "gpu_3d": 88.80435153340815,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 88.80435153340815,
+          "renderer_npu": 1.8524229239367636
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19909179884100,
+      "offset_seconds": 17.0075475,
+      "values": {
+        "system_ram_used_bytes": 14111956992,
+        "process_working_set_bytes": 79171584,
+        "system_cpu_utilization_percent": 4.8478015783540025,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.403082098281097,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372449497807500,
+        "pdh_read_end_unix_ns": 1798372449500813300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4208857088,
+        "available_ram_bytes": 2456080384,
+        "busiest_instance_percent": {
+          "gpu_3d": 82.62042675030732,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 82.62042675030732,
+          "renderer_npu": 5.215343291391408
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19910192283100,
+      "offset_seconds": 18.0199465,
+      "values": {
+        "system_ram_used_bytes": 14111170560,
+        "process_working_set_bytes": 79171584,
+        "system_cpu_utilization_percent": 6.600660066006601,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.511295049335722,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372450507496000,
+        "pdh_read_end_unix_ns": 1798372450511495200,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4208992256,
+        "available_ram_bytes": 2456866816,
+        "busiest_instance_percent": {
+          "gpu_3d": 81.13246808297806,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 81.13246808297806,
+          "renderer_npu": 5.510026112013755
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19911185281500,
+      "offset_seconds": 19.0129449,
+      "values": {
+        "system_ram_used_bytes": 14110756864,
+        "process_working_set_bytes": 79171584,
+        "system_cpu_utilization_percent": 10.250569476082005,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.142382589151605,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372451502504000,
+        "pdh_read_end_unix_ns": 1798372451505511000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4209127424,
+        "available_ram_bytes": 2457280512,
+        "busiest_instance_percent": {
+          "gpu_3d": 78.45643452112948,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 78.45643452112948,
+          "renderer_npu": 5.324660706245578
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19912181809400,
+      "offset_seconds": 20.0094728,
+      "values": {
+        "system_ram_used_bytes": 14125182976,
+        "process_working_set_bytes": 79171584,
+        "system_cpu_utilization_percent": 5.038335158817087,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.05093509591061,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372452498893900,
+        "pdh_read_end_unix_ns": 1798372452502480300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4209184768,
+        "available_ram_bytes": 2442854400,
+        "busiest_instance_percent": {
+          "gpu_3d": 79.83731884603229,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 79.83731884603229,
+          "renderer_npu": 5.8050334341625405
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19913191718900,
+      "offset_seconds": 21.0193823,
+      "values": {
+        "system_ram_used_bytes": 14111559680,
+        "process_working_set_bytes": 79171584,
+        "system_cpu_utilization_percent": 6.7114093959731544,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.32413070068146,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372453507750100,
+        "pdh_read_end_unix_ns": 1798372453511769500,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4209319936,
+        "available_ram_bytes": 2456477696,
+        "busiest_instance_percent": {
+          "gpu_3d": 81.95929623382429,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 81.95929623382429,
+          "renderer_npu": 5.3907487979061415
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19914187567800,
+      "offset_seconds": 22.0152312,
+      "values": {
+        "system_ram_used_bytes": 14118293504,
+        "process_working_set_bytes": 79171584,
+        "system_cpu_utilization_percent": 6.179775280898877,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.35137765136977,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372454501820000,
+        "pdh_read_end_unix_ns": 1798372454507835600,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4209565696,
+        "available_ram_bytes": 2449743872,
+        "busiest_instance_percent": {
+          "gpu_3d": 85.1216398363938,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 85.1216398363938,
+          "renderer_npu": 2.968905908930549
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19915192788900,
+      "offset_seconds": 23.0204523,
+      "values": {
+        "system_ram_used_bytes": 14120058880,
+        "process_working_set_bytes": 75558912,
+        "system_cpu_utilization_percent": 8.176795580110497,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 34.07790363108518,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372455509135800,
+        "pdh_read_end_unix_ns": 1798372455513151000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4209655808,
+        "available_ram_bytes": 2447978496,
+        "busiest_instance_percent": {
+          "gpu_3d": 94.89225722459629,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 94.89225722459629,
+          "renderer_npu": 3.526044166089721
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19916185016800,
+      "offset_seconds": 24.0126802,
+      "values": {
+        "system_ram_used_bytes": 14117101568,
+        "process_working_set_bytes": 75743232,
+        "system_cpu_utilization_percent": 5.4626532887402455,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.442196112561646,
+        "thermal_zone_max_celsius": 78.05000000000001,
+        "pdh_read_start_unix_ns": 1798372456501555300,
+        "pdh_read_end_unix_ns": 1798372456505002500,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 78.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4210245632,
+        "available_ram_bytes": 2450935808,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.60264686455677,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.60264686455677,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19917179215900,
+      "offset_seconds": 25.0068793,
+      "values": {
+        "system_ram_used_bytes": 14124285952,
+        "process_working_set_bytes": 75849728,
+        "system_cpu_utilization_percent": 6.285714285714286,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.50931151563922,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372457494269100,
+        "pdh_read_end_unix_ns": 1798372457499256300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4210548736,
+        "available_ram_bytes": 2443751424,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.20446758668966,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.20446758668966,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19918192770000,
+      "offset_seconds": 26.0204334,
+      "values": {
+        "system_ram_used_bytes": 14093598720,
+        "process_working_set_bytes": 75993088,
+        "system_cpu_utilization_percent": 8.296943231441048,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.18011079920974,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372458507713700,
+        "pdh_read_end_unix_ns": 1798372458512715200,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4210683904,
+        "available_ram_bytes": 2474438656,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.60448476609315,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.60448476609315,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19919185224600,
+      "offset_seconds": 27.012888,
+      "values": {
+        "system_ram_used_bytes": 14100840448,
+        "process_working_set_bytes": 76120064,
+        "system_cpu_utilization_percent": 6.892655367231638,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.951748439859905,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372459501402500,
+        "pdh_read_end_unix_ns": 1798372459505401500,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4210974720,
+        "available_ram_bytes": 2467196928,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.35718063844536,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.35718063844536,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19920194799100,
+      "offset_seconds": 28.0224625,
+      "values": {
+        "system_ram_used_bytes": 14099632128,
+        "process_working_set_bytes": 76247040,
+        "system_cpu_utilization_percent": 5.7986870897155365,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.21754832586852,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372460509383100,
+        "pdh_read_end_unix_ns": 1798372460514391600,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4211179520,
+        "available_ram_bytes": 2468405248,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.42658737678086,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.42658737678086,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19921190529200,
+      "offset_seconds": 29.0181926,
+      "values": {
+        "system_ram_used_bytes": 14098833408,
+        "process_working_set_bytes": 76369920,
+        "system_cpu_utilization_percent": 9.45945945945946,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.19850249590628,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372461507314000,
+        "pdh_read_end_unix_ns": 1798372461511326900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4211449856,
+        "available_ram_bytes": 2469203968,
+        "busiest_instance_percent": {
+          "gpu_3d": 96.42557415548512,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 96.42557415548512,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19922186998200,
+      "offset_seconds": 30.0146616,
+      "values": {
+        "system_ram_used_bytes": 14095699968,
+        "process_working_set_bytes": 76492800,
+        "system_cpu_utilization_percent": 8.816964285714286,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.32261218794508,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372462503477400,
+        "pdh_read_end_unix_ns": 1798372462506476300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4211654656,
+        "available_ram_bytes": 2472337408,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.14064981708825,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.14064981708825,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19923182618200,
+      "offset_seconds": 31.0102816,
+      "values": {
+        "system_ram_used_bytes": 14086307840,
+        "process_working_set_bytes": 76619776,
+        "system_cpu_utilization_percent": 10.896708286038592,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 35.01693808656169,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372463499557400,
+        "pdh_read_end_unix_ns": 1798372463502554300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4212199424,
+        "available_ram_bytes": 2481729536,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.43617982491367,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.43617982491367,
+          "renderer_npu": 2.101005943297727
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19924179900900,
+      "offset_seconds": 32.0075643,
+      "values": {
+        "system_ram_used_bytes": 14095818752,
+        "process_working_set_bytes": 76742656,
+        "system_cpu_utilization_percent": 4.709748083242059,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.48045666123796,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372464495644700,
+        "pdh_read_end_unix_ns": 1798372464499839200,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4212539392,
+        "available_ram_bytes": 2472218624,
+        "busiest_instance_percent": {
+          "gpu_3d": 89.60941475712019,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 89.60941475712019,
+          "renderer_npu": 1.9404624474180125
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19925190276400,
+      "offset_seconds": 33.0179398,
+      "values": {
+        "system_ram_used_bytes": 14081552384,
+        "process_working_set_bytes": 76869632,
+        "system_cpu_utilization_percent": 6.200676437429538,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.537688691848142,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372465505929800,
+        "pdh_read_end_unix_ns": 1798372465510929600,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4212674560,
+        "available_ram_bytes": 2486484992,
+        "busiest_instance_percent": {
+          "gpu_3d": 80.73566560567903,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 80.73566560567903,
+          "renderer_npu": 5.427665913314964
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19926182906000,
+      "offset_seconds": 34.0105694,
+      "values": {
+        "system_ram_used_bytes": 14078853120,
+        "process_working_set_bytes": 76992512,
+        "system_cpu_utilization_percent": 6.131549609810479,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.797724541978507,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372466498563600,
+        "pdh_read_end_unix_ns": 1798372466503567000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4212805632,
+        "available_ram_bytes": 2489184256,
+        "busiest_instance_percent": {
+          "gpu_3d": 81.2841095046687,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 81.2841095046687,
+          "renderer_npu": 5.4958043070011415
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19927186830600,
+      "offset_seconds": 35.014494,
+      "values": {
+        "system_ram_used_bytes": 14090809344,
+        "process_working_set_bytes": 77127680,
+        "system_cpu_utilization_percent": 6.584821428571429,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.728998034390983,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372467504136000,
+        "pdh_read_end_unix_ns": 1798372467507132000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4213010432,
+        "available_ram_bytes": 2477228032,
+        "busiest_instance_percent": {
+          "gpu_3d": 78.44570433346388,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 78.44570433346388,
+          "renderer_npu": 5.545078970248113
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19928183605500,
+      "offset_seconds": 36.0112689,
+      "values": {
+        "system_ram_used_bytes": 14072528896,
+        "process_working_set_bytes": 77250560,
+        "system_cpu_utilization_percent": 5.061867266591676,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 29.323533642683024,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372468498570200,
+        "pdh_read_end_unix_ns": 1798372468502569000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4214198272,
+        "available_ram_bytes": 2495508480,
+        "busiest_instance_percent": {
+          "gpu_3d": 80.45442322880689,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 80.45442322880689,
+          "renderer_npu": 5.619104813571376
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19929179718400,
+      "offset_seconds": 37.0073818,
+      "values": {
+        "system_ram_used_bytes": 14083379200,
+        "process_working_set_bytes": 77377536,
+        "system_cpu_utilization_percent": 6.451612903225806,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.783951953935848,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372469496569900,
+        "pdh_read_end_unix_ns": 1798372469500575000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4214226944,
+        "available_ram_bytes": 2484658176,
+        "busiest_instance_percent": {
+          "gpu_3d": 79.22062501621994,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 79.22062501621994,
+          "renderer_npu": 5.345141887317201
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19930188787000,
+      "offset_seconds": 38.0164504,
+      "values": {
+        "system_ram_used_bytes": 14089977856,
+        "process_working_set_bytes": 77500416,
+        "system_cpu_utilization_percent": 7.734806629834254,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.198972557245238,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372470505587700,
+        "pdh_read_end_unix_ns": 1798372470509576900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4214218752,
+        "available_ram_bytes": 2478059520,
+        "busiest_instance_percent": {
+          "gpu_3d": 85.17456282733565,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 85.17456282733565,
+          "renderer_npu": 2.9348243410572143
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19931182604100,
+      "offset_seconds": 39.0102675,
+      "values": {
+        "system_ram_used_bytes": 14098464768,
+        "process_working_set_bytes": 77627392,
+        "system_cpu_utilization_percent": 6.0200668896321075,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.09498727157475,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372471499562200,
+        "pdh_read_end_unix_ns": 1798372471502561500,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4214423552,
+        "available_ram_bytes": 2469572608,
+        "busiest_instance_percent": {
+          "gpu_3d": 96.0135395827559,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 96.0135395827559,
+          "renderer_npu": 3.6031004819540144
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19932193464400,
+      "offset_seconds": 40.0211278,
+      "values": {
+        "system_ram_used_bytes": 14098972672,
+        "process_working_set_bytes": 77754368,
+        "system_cpu_utilization_percent": 7.795100222717149,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.976124156362474,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372472509324200,
+        "pdh_read_end_unix_ns": 1798372472513913700,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4214591488,
+        "available_ram_bytes": 2469064704,
+        "busiest_instance_percent": {
+          "gpu_3d": 96.03922508472293,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 96.03922508472293,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19933186690100,
+      "offset_seconds": 41.0143535,
+      "values": {
+        "system_ram_used_bytes": 14096781312,
+        "process_working_set_bytes": 77860864,
+        "system_cpu_utilization_percent": 9.977578475336323,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.785046822233497,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372473502780100,
+        "pdh_read_end_unix_ns": 1798372473507250100,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4214870016,
+        "available_ram_bytes": 2471256064,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.81415409729641,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.81415409729641,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19934180431100,
+      "offset_seconds": 42.0080945,
+      "values": {
+        "system_ram_used_bytes": 14096433152,
+        "process_working_set_bytes": 77991936,
+        "system_cpu_utilization_percent": 6.172839506172839,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.28286295373743,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372474496248900,
+        "pdh_read_end_unix_ns": 1798372474500604500,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4215005184,
+        "available_ram_bytes": 2471604224,
+        "busiest_instance_percent": {
+          "gpu_3d": 96.88043172116602,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 96.88043172116602,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19935186018800,
+      "offset_seconds": 43.0136822,
+      "values": {
+        "system_ram_used_bytes": 14098599936,
+        "process_working_set_bytes": 78114816,
+        "system_cpu_utilization_percent": 6.222222222222222,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.89956826490313,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372475502711200,
+        "pdh_read_end_unix_ns": 1798372475506711900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4215308288,
+        "available_ram_bytes": 2469437440,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.16135418087693,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.16135418087693,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19936181389600,
+      "offset_seconds": 44.009053,
+      "values": {
+        "system_ram_used_bytes": 14099640320,
+        "process_working_set_bytes": 78172160,
+        "system_cpu_utilization_percent": 6.861642294713161,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.08990553028715,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372476498738000,
+        "pdh_read_end_unix_ns": 1798372476502187800,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4215513088,
+        "available_ram_bytes": 2468397056,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.55248553552977,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.55248553552977,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19937191258300,
+      "offset_seconds": 45.0189217,
+      "values": {
+        "system_ram_used_bytes": 14050242560,
+        "process_working_set_bytes": 78233600,
+        "system_cpu_utilization_percent": 7.623318385650224,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.464096959443786,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372477506753800,
+        "pdh_read_end_unix_ns": 1798372477510749700,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4215783424,
+        "available_ram_bytes": 2517794816,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.43681597054332,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.43681597054332,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19938186114800,
+      "offset_seconds": 46.0137782,
+      "values": {
+        "system_ram_used_bytes": 14060888064,
+        "process_working_set_bytes": 78356480,
+        "system_cpu_utilization_percent": 6.8771138669673055,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.339472828779186,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372478503135300,
+        "pdh_read_end_unix_ns": 1798372478507133300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4215988224,
+        "available_ram_bytes": 2507149312,
+        "busiest_instance_percent": {
+          "gpu_3d": 96.85712751591635,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 96.85712751591635,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19939183515500,
+      "offset_seconds": 47.0111789,
+      "values": {
+        "system_ram_used_bytes": 14060605440,
+        "process_working_set_bytes": 78422016,
+        "system_cpu_utilization_percent": 7.903402854006586,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.46612197173438,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372479499618300,
+        "pdh_read_end_unix_ns": 1798372479504134100,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4216119296,
+        "available_ram_bytes": 2507431936,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.59132870304862,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.59132870304862,
+          "renderer_npu": 1.9452113081708369
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19940191652700,
+      "offset_seconds": 48.0193161,
+      "values": {
+        "system_ram_used_bytes": 14065610752,
+        "process_working_set_bytes": 78508032,
+        "system_cpu_utilization_percent": 6.564551422319475,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.00005436117936,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372480507740900,
+        "pdh_read_end_unix_ns": 1798372480511729700,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4216389632,
+        "available_ram_bytes": 2502426624,
+        "busiest_instance_percent": {
+          "gpu_3d": 90.83584675117888,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 90.83584675117888,
+          "renderer_npu": 2.1282431323333095
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19941190423200,
+      "offset_seconds": 49.0180866,
+      "values": {
+        "system_ram_used_bytes": 14057033728,
+        "process_working_set_bytes": 78630912,
+        "system_cpu_utilization_percent": 14.074914869466514,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.35732188969568,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372481506781100,
+        "pdh_read_end_unix_ns": 1798372481510780300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4216594432,
+        "available_ram_bytes": 2511003648,
+        "busiest_instance_percent": {
+          "gpu_3d": 80.0447469481208,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 80.0447469481208,
+          "renderer_npu": 5.248627632801963
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19942186616000,
+      "offset_seconds": 50.0142794,
+      "values": {
+        "system_ram_used_bytes": 14067830784,
+        "process_working_set_bytes": 78757888,
+        "system_cpu_utilization_percent": 9.742441209406495,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 29.55424078243178,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372482502550300,
+        "pdh_read_end_unix_ns": 1798372482506544800,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4216725504,
+        "available_ram_bytes": 2500206592,
+        "busiest_instance_percent": {
+          "gpu_3d": 79.98934754570182,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 79.98934754570182,
+          "renderer_npu": 5.5898498102261955
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19943181118000,
+      "offset_seconds": 51.0087814,
+      "values": {
+        "system_ram_used_bytes": 14064689152,
+        "process_working_set_bytes": 78880768,
+        "system_cpu_utilization_percent": 4.35754189944134,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 29.557435267251268,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372483497738500,
+        "pdh_read_end_unix_ns": 1798372483501727800,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4216860672,
+        "available_ram_bytes": 2503348224,
+        "busiest_instance_percent": {
+          "gpu_3d": 79.57775350792473,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 79.57775350792473,
+          "renderer_npu": 5.13615179686656
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19944189960700,
+      "offset_seconds": 52.0176241,
+      "values": {
+        "system_ram_used_bytes": 14076231680,
+        "process_working_set_bytes": 78983168,
+        "system_cpu_utilization_percent": 6.6371681415929205,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.266505485795484,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372484505747400,
+        "pdh_read_end_unix_ns": 1798372484510443000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4216991744,
+        "available_ram_bytes": 2491805696,
+        "busiest_instance_percent": {
+          "gpu_3d": 78.65174603121064,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 78.65174603121064,
+          "renderer_npu": 5.824472383130744
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19945182660800,
+      "offset_seconds": 53.0103242,
+      "values": {
+        "system_ram_used_bytes": 14073356288,
+        "process_working_set_bytes": 79110144,
+        "system_cpu_utilization_percent": 5.365296803652968,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 29.76807599338589,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372485498770300,
+        "pdh_read_end_unix_ns": 1798372485502767300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4217126912,
+        "available_ram_bytes": 2494681088,
+        "busiest_instance_percent": {
+          "gpu_3d": 79.82062649310504,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 79.82062649310504,
+          "renderer_npu": 5.328437038058236
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19946177072300,
+      "offset_seconds": 54.0047357,
+      "values": {
+        "system_ram_used_bytes": 14075150336,
+        "process_working_set_bytes": 79237120,
+        "system_cpu_utilization_percent": 5.082872928176796,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 29.82542473435335,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372486494769300,
+        "pdh_read_end_unix_ns": 1798372486497769600,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4217257984,
+        "available_ram_bytes": 2492887040,
+        "busiest_instance_percent": {
+          "gpu_3d": 82.6610468484406,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 82.6610468484406,
+          "renderer_npu": 3.6316401924098316
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19947186584500,
+      "offset_seconds": 55.0142479,
+      "values": {
+        "system_ram_used_bytes": 14080212992,
+        "process_working_set_bytes": 79360000,
+        "system_cpu_utilization_percent": 9.775280898876405,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 31.406696820783484,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372487504157800,
+        "pdh_read_end_unix_ns": 1798372487507162000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4217597952,
+        "available_ram_bytes": 2487824384,
+        "busiest_instance_percent": {
+          "gpu_3d": 94.09070937503252,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 94.09070937503252,
+          "renderer_npu": 3.609938096183977
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19948184345800,
+      "offset_seconds": 56.0120092,
+      "values": {
+        "system_ram_used_bytes": 14080561152,
+        "process_working_set_bytes": 79482880,
+        "system_cpu_utilization_percent": 7.056229327453142,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 32.78203454387928,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372488500659100,
+        "pdh_read_end_unix_ns": 1798372488504674100,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4217733120,
+        "available_ram_bytes": 2487476224,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.39033958109236,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.39033958109236,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19949178970800,
+      "offset_seconds": 57.0066342,
+      "values": {
+        "system_ram_used_bytes": 14068809728,
+        "process_working_set_bytes": 79564800,
+        "system_cpu_utilization_percent": 5.045871559633028,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.720066961328367,
+        "thermal_zone_max_celsius": 90.05000000000001,
+        "pdh_read_start_unix_ns": 1798372489496320500,
+        "pdh_read_end_unix_ns": 1798372489499320600,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 90.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4217864192,
+        "available_ram_bytes": 2499227648,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.40553364828645,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.40553364828645,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19950192446200,
+      "offset_seconds": 58.0201096,
+      "values": {
+        "system_ram_used_bytes": 14077661184,
+        "process_working_set_bytes": 79699968,
+        "system_cpu_utilization_percent": 9.56989247311828,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.05902204139646,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372490508977500,
+        "pdh_read_end_unix_ns": 1798372490511981400,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4218130432,
+        "available_ram_bytes": 2490376192,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.55215240698479,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.55215240698479,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19951189732300,
+      "offset_seconds": 59.0173957,
+      "values": {
+        "system_ram_used_bytes": 14044078080,
+        "process_working_set_bytes": 79822848,
+        "system_cpu_utilization_percent": 9.491525423728813,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 33.22849905324548,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372491507421900,
+        "pdh_read_end_unix_ns": 1798372491510426900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4218261504,
+        "available_ram_bytes": 2523959296,
+        "busiest_instance_percent": {
+          "gpu_3d": 97.15402279786436,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 97.15402279786436,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19952193147300,
+      "offset_seconds": 60.0208107,
+      "values": {
+        "system_ram_used_bytes": 14067159040,
+        "process_working_set_bytes": 79974400,
+        "system_cpu_utilization_percent": 11.61504424778761,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 26.13570371555428,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372492505842400,
+        "pdh_read_end_unix_ns": 1798372492512854900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4237000704,
+        "available_ram_bytes": 2500878336,
+        "busiest_instance_percent": {
+          "gpu_3d": 33.96362554655078,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 33.96362554655078,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19953186425700,
+      "offset_seconds": 61.0140891,
+      "values": {
+        "system_ram_used_bytes": 14064975872,
+        "process_working_set_bytes": 80097280,
+        "system_cpu_utilization_percent": 9.67379077615298,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 22.724530038185055,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372493503802400,
+        "pdh_read_end_unix_ns": 1798372493506803000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4236963840,
+        "available_ram_bytes": 2503061504,
+        "busiest_instance_percent": {
+          "gpu_3d": 27.5983005330875,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 27.5983005330875,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19954183539700,
+      "offset_seconds": 62.0112031,
+      "values": {
+        "system_ram_used_bytes": 14069276672,
+        "process_working_set_bytes": 80240640,
+        "system_cpu_utilization_percent": 11.20976692563818,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 27.025722631403955,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372494500133800,
+        "pdh_read_end_unix_ns": 1798372494504131300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4237230080,
+        "available_ram_bytes": 2498760704,
+        "busiest_instance_percent": {
+          "gpu_3d": 30.579413636868214,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 30.579413636868214,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19955185442300,
+      "offset_seconds": 63.0131057,
+      "values": {
+        "system_ram_used_bytes": 14061821952,
+        "process_working_set_bytes": 75907072,
+        "system_cpu_utilization_percent": 9.213483146067416,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 26.683209710554245,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372495499054600,
+        "pdh_read_end_unix_ns": 1798372495505035800,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4228931584,
+        "available_ram_bytes": 2506215424,
+        "busiest_instance_percent": {
+          "gpu_3d": 36.4037068804654,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 36.4037068804654,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19956184049300,
+      "offset_seconds": 64.0117127,
+      "values": {
+        "system_ram_used_bytes": 14037217280,
+        "process_working_set_bytes": 76091392,
+        "system_cpu_utilization_percent": 13.873473917869035,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 28.88170199448258,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372496499756100,
+        "pdh_read_end_unix_ns": 1798372496503755900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4238413824,
+        "available_ram_bytes": 2530820096,
+        "busiest_instance_percent": {
+          "gpu_3d": 32.4888890443354,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 32.4888890443354,
+          "renderer_npu": 0.0
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19957195506000,
+      "offset_seconds": 65.0231694,
+      "values": {
+        "system_ram_used_bytes": 14028623872,
+        "process_working_set_bytes": 75698176,
+        "system_cpu_utilization_percent": 10.758776896942242,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 26.41189158529888,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372497508970800,
+        "pdh_read_end_unix_ns": 1798372497515971300,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4230115328,
+        "available_ram_bytes": 2539413504,
+        "busiest_instance_percent": {
+          "gpu_3d": 27.7791633435383,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 27.7791633435383,
+          "renderer_npu": 1.3424992719586823
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19958190132400,
+      "offset_seconds": 66.0177958,
+      "values": {
+        "system_ram_used_bytes": 14025261056,
+        "process_working_set_bytes": 75161600,
+        "system_cpu_utilization_percent": 10.011123470522802,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 25.47621368156959,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372498496634200,
+        "pdh_read_end_unix_ns": 1798372498510639800,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4238413824,
+        "available_ram_bytes": 2542776320,
+        "busiest_instance_percent": {
+          "gpu_3d": 32.2623983029036,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 32.2623983029036,
+          "renderer_npu": 0.2893799648746729
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19959183019700,
+      "offset_seconds": 67.0106831,
+      "values": {
+        "system_ram_used_bytes": 14037585920,
+        "process_working_set_bytes": 74092544,
+        "system_cpu_utilization_percent": 9.32297447280799,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 24.510145706043936,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372499499276600,
+        "pdh_read_end_unix_ns": 1798372499503277100,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4230250496,
+        "available_ram_bytes": 2530451456,
+        "busiest_instance_percent": {
+          "gpu_3d": 29.44220192563171,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 29.44220192563171,
+          "renderer_npu": 1.7871376674275894
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19960177429700,
+      "offset_seconds": 68.0050931,
+      "values": {
+        "system_ram_used_bytes": 14036824064,
+        "process_working_set_bytes": 73113600,
+        "system_cpu_utilization_percent": 10.267857142857142,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 24.978266293640445,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372500495029900,
+        "pdh_read_end_unix_ns": 1798372500498030000,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4230234112,
+        "available_ram_bytes": 2531213312,
+        "busiest_instance_percent": {
+          "gpu_3d": 35.97089761088414,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 35.97089761088414,
+          "renderer_npu": 2.06327209761695
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19961180218800,
+      "offset_seconds": 69.0078822,
+      "values": {
+        "system_ram_used_bytes": 14042177536,
+        "process_working_set_bytes": 72089600,
+        "system_cpu_utilization_percent": 11.791383219954648,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 23.16606664558804,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372501495155300,
+        "pdh_read_end_unix_ns": 1798372501500164100,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 4230230016,
+        "available_ram_bytes": 2525859840,
+        "busiest_instance_percent": {
+          "gpu_3d": 36.408854329667065,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 36.408854329667065,
+          "renderer_npu": 2.202253837368794
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19962179970800,
+      "offset_seconds": 70.0076342,
+      "values": {
+        "system_ram_used_bytes": 12284665856,
+        "process_working_set_bytes": 71503872,
+        "system_cpu_utilization_percent": 12.157721796276013,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 24.709400184320515,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372502496293900,
+        "pdh_read_end_unix_ns": 1798372502499679900,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 2403483648,
+        "available_ram_bytes": 4283371520,
+        "busiest_instance_percent": {
+          "gpu_3d": 10.581352072530217,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 10.581352072530217,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    },
+    {
+      "monotonic_ns": 19963177818200,
+      "offset_seconds": 71.0054816,
+      "values": {
+        "system_ram_used_bytes": 10705854464,
+        "process_working_set_bytes": 71630848,
+        "system_cpu_utilization_percent": 12.773302646720369,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 30.615546265160116,
+        "thermal_zone_max_celsius": 85.05000000000001,
+        "pdh_read_start_unix_ns": 1798372503495286600,
+        "pdh_read_end_unix_ns": 1798372503498073400,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+        "fan_rpm": null,
+        "core_clocks_mhz": null,
+        "core_average_c": null,
+        "core_max_c": null,
+        "cpu_package_c": null,
+        "hwinfo_package_watts": null,
+        "critical_temperature": null,
+        "thermal_throttling": null,
+        "cpu_safety_max_c": null,
+        "safety_max_c": 85.05000000000001,
+        "thermal_state": "acpi_only",
+        "renderer_working_set_bytes": 951668736,
+        "available_ram_bytes": 5862182912,
+        "busiest_instance_percent": {
+          "gpu_3d": 3.855693840405441,
+          "gpu_videodecode": 0.0,
+          "gpu_copy": 0.0,
+          "gpu_compute": 0.0,
+          "gpu_videoencode": null,
+          "renderer_gpu": 0.0,
+          "renderer_npu": null
+        },
+        "gpu_clock_mhz": null
+      }
+    }
+  ],
+  "failure": null,
+  "post": {
+    "system_ram_used_bytes": 9835958272,
+    "process_working_set_bytes": 72073216,
+    "system_cpu_utilization_percent": 18.956043956043956,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 33.15508899610034,
+    "thermal_zone_max_celsius": 85.05000000000001,
+    "pdh_read_start_unix_ns": 1798372503871923000,
+    "pdh_read_end_unix_ns": 1798372503875922800,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0,
+    "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+    "fan_rpm": null,
+    "core_clocks_mhz": null,
+    "core_average_c": null,
+    "core_max_c": null,
+    "cpu_package_c": null,
+    "hwinfo_package_watts": null,
+    "critical_temperature": null,
+    "thermal_throttling": null,
+    "cpu_safety_max_c": null,
+    "safety_max_c": 85.05000000000001,
+    "thermal_state": "acpi_only",
+    "renderer_working_set_bytes": 40960,
+    "available_ram_bytes": 6732079104,
+    "busiest_instance_percent": {
+      "gpu_3d": 1.985416173264188,
+      "gpu_videodecode": 0.0,
+      "gpu_copy": 0.0,
+      "gpu_compute": 0.0,
+      "gpu_videoencode": null,
+      "renderer_gpu": null,
+      "renderer_npu": null
+    },
+    "gpu_clock_mhz": null
+  },
+  "coverage": "insufficient_coverage",
+  "execution": "NPU.0",
+  "compile_ms": 45.8351,
+  "best_ao": "low_unblurred",
+  "results": {
+    "native": {
+      "ASSAO": {
+        "mean": 1.6743016583333334,
+        "n": 120,
+        "p50": 1.56151,
+        "p95": 2.187969,
+        "p99": 2.323021
+      },
+      "Forward": {
+        "mean": 9.927061191666667,
+        "n": 120,
+        "p50": 9.756719,
+        "p95": 11.408385,
+        "p99": 13.098958
+      },
+      "GenerateAndBlur": {
+        "mean": 0.80784545,
+        "n": 120,
+        "p50": 0.72276,
+        "p95": 1.284375,
+        "p99": 1.391979
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.48675261666666664,
+        "n": 120,
+        "p50": 0.479219,
+        "p95": 0.533958,
+        "p99": 0.583698
+      },
+      "WholeFrame": {
+        "mean": 20.84852473333333,
+        "n": 120,
+        "p50": 20.564115,
+        "p95": 22.796927,
+        "p99": 26.390938
+      },
+      "ZPrePass": {
+        "mean": 5.1330607583333325,
+        "n": 120,
+        "p50": 5.125573,
+        "p95": 5.844219,
+        "p99": 6.607396
+      },
+      "host": {
+        "mean": 21.239096666666665,
+        "n": 120,
+        "p50": 20.7276,
+        "p95": 25.8428,
+        "p99": 33.0786
+      },
+      "rounds": [
+        {
+          "mean": 22.864294299999997,
+          "n": 20,
+          "p50": 22.102083,
+          "p95": 26.390938,
+          "p99": 30.919948
+        },
+        {
+          "mean": 20.364078150000005,
+          "n": 20,
+          "p50": 20.436667,
+          "p95": 21.24724,
+          "p99": 21.691719
+        },
+        {
+          "mean": 20.1692448,
+          "n": 20,
+          "p50": 19.984844,
+          "p95": 21.24974,
+          "p99": 22.420104
+        },
+        {
+          "mean": 20.429390550000004,
+          "n": 20,
+          "p50": 20.538333,
+          "p95": 21.518229,
+          "p99": 21.554062
+        },
+        {
+          "mean": 20.653578099999997,
+          "n": 20,
+          "p50": 20.468385,
+          "p95": 22.168125,
+          "p99": 22.677656
+        },
+        {
+          "mean": 20.610562499999997,
+          "n": 20,
+          "p50": 20.621875,
+          "p95": 21.618594,
+          "p99": 23.061458
+        }
+      ],
+      "quality": {
+        "mse": 0.0,
+        "ssim": 1.0,
+        "edge_mae": 0.0,
+        "temporal_mae": 0.0,
+        "psnr": null,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": -0.7871940166666676,
+        "p95": -0.9943230000000014
+      },
+      "vs_best_percent": -3.9239371893344948,
+      "variance_ms2": 2.653082166914129,
+      "round_variance_ms2": [
+        7.468787159481311,
+        0.5486033449448275,
+        0.6911782460775597,
+        0.5044794759197476,
+        0.9530985633979906,
+        0.7226058678516497
+      ],
+      "vs_native": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "low": {
+      "ASSAO": {
+        "mean": 1.2485945916666665,
+        "n": 120,
+        "p50": 1.158906,
+        "p95": 1.836562,
+        "p99": 2.190052
+      },
+      "Forward": {
+        "mean": 9.715647133333334,
+        "n": 120,
+        "p50": 9.561146,
+        "p95": 10.752135,
+        "p99": 11.544427
+      },
+      "GenerateAndBlur": {
+        "mean": 0.6653971333333334,
+        "n": 120,
+        "p50": 0.582552,
+        "p95": 1.218594,
+        "p99": 1.483229
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.4841480166666667,
+        "n": 120,
+        "p50": 0.477396,
+        "p95": 0.52349,
+        "p99": 0.551354
+      },
+      "WholeFrame": {
+        "mean": 20.087385383333338,
+        "n": 120,
+        "p50": 20.135677,
+        "p95": 21.886719,
+        "p99": 22.185
+      },
+      "ZPrePass": {
+        "mean": 5.041897566666666,
+        "n": 120,
+        "p50": 5.090052,
+        "p95": 5.702604,
+        "p99": 5.938802
+      },
+      "host": {
+        "mean": 20.248380833333332,
+        "n": 120,
+        "p50": 20.0068,
+        "p95": 23.1457,
+        "p99": 24.0785
+      },
+      "rounds": [
+        {
+          "mean": 20.403296900000004,
+          "n": 20,
+          "p50": 20.464479,
+          "p95": 22.101667,
+          "p99": 22.185
+        },
+        {
+          "mean": 20.012119700000003,
+          "n": 20,
+          "p50": 19.88,
+          "p95": 21.504323,
+          "p99": 21.886719
+        },
+        {
+          "mean": 20.168585949999997,
+          "n": 20,
+          "p50": 20.30099,
+          "p95": 21.380312,
+          "p99": 22.76901
+        },
+        {
+          "mean": 19.994885400000005,
+          "n": 20,
+          "p50": 19.607135,
+          "p95": 21.921042,
+          "p99": 22.103333
+        },
+        {
+          "mean": 19.998140650000003,
+          "n": 20,
+          "p50": 19.97224,
+          "p95": 21.54474,
+          "p99": 21.966615
+        },
+        {
+          "mean": 19.947283699999996,
+          "n": 20,
+          "p50": 20.229687,
+          "p95": 21.033021,
+          "p99": 21.048125
+        }
+      ],
+      "quality": {
+        "mse": 1.0102144926786423,
+        "ssim": 0.9957650899887085,
+        "edge_mae": 0.570257231593132,
+        "temporal_mae": 0.3737029731273651,
+        "psnr": 48.086667661974055,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": -0.02605466666667411,
+        "p95": -0.0841150000000006
+      },
+      "vs_best_percent": -0.12987506678721103,
+      "variance_ms2": 0.9099561447886697,
+      "round_variance_ms2": [
+        0.80432863763579,
+        0.9065922685699093,
+        0.9156762697962477,
+        1.0284304119003402,
+        1.0384976185798283,
+        0.6180037697554099
+      ],
+      "vs_native": [
+        4.289270999999999,
+        -0.25708299999999795,
+        -0.1305720000000008,
+        -0.4028129999999983,
+        0.623384999999999,
+        0.5855730000000001
+      ]
+    },
+    "low_unblurred": {
+      "ASSAO": {
+        "mean": 1.0933789166666665,
+        "n": 120,
+        "p50": 1.015469,
+        "p95": 1.6625,
+        "p99": 2.000521
+      },
+      "Forward": {
+        "mean": 9.829138891666668,
+        "n": 120,
+        "p50": 9.733698,
+        "p95": 10.794375,
+        "p99": 11.629427
+      },
+      "GenerateAndBlur": {
+        "mean": 0.49741539166666665,
+        "n": 120,
+        "p50": 0.440312,
+        "p95": 0.943073,
+        "p99": 1.125313
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.48250133333333334,
+        "n": 120,
+        "p50": 0.479271,
+        "p95": 0.520885,
+        "p99": 0.525677
+      },
+      "WholeFrame": {
+        "mean": 20.061330716666664,
+        "n": 120,
+        "p50": 20.09401,
+        "p95": 21.802604,
+        "p99": 22.415885
+      },
+      "ZPrePass": {
+        "mean": 5.069153258333333,
+        "n": 120,
+        "p50": 5.134896,
+        "p95": 5.777708,
+        "p99": 6.130156
+      },
+      "host": {
+        "mean": 20.295119999999997,
+        "n": 120,
+        "p50": 20.2438,
+        "p95": 22.5636,
+        "p99": 25.4238
+      },
+      "rounds": [
+        {
+          "mean": 20.39005725,
+          "n": 20,
+          "p50": 20.347917,
+          "p95": 21.782552,
+          "p99": 21.894323
+        },
+        {
+          "mean": 19.955658950000004,
+          "n": 20,
+          "p50": 19.980625,
+          "p95": 21.519375,
+          "p99": 22.415885
+        },
+        {
+          "mean": 20.0202447,
+          "n": 20,
+          "p50": 20.117604,
+          "p95": 21.278073,
+          "p99": 21.625938
+        },
+        {
+          "mean": 19.894049349999996,
+          "n": 20,
+          "p50": 19.839375,
+          "p95": 21.868958,
+          "p99": 21.89526
+        },
+        {
+          "mean": 19.81196095,
+          "n": 20,
+          "p50": 19.876042,
+          "p95": 21.199948,
+          "p99": 21.802604
+        },
+        {
+          "mean": 20.2960131,
+          "n": 20,
+          "p50": 20.087187,
+          "p95": 21.986719,
+          "p99": 23.427344
+        }
+      ],
+      "quality": {
+        "mse": 0.9685104340314865,
+        "ssim": 0.9959225505590439,
+        "edge_mae": 0.5494483262300491,
+        "temporal_mae": 0.37042221426963806,
+        "psnr": 48.26976057012689,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": 0.0,
+        "p95": 0.0
+      },
+      "vs_best_percent": 0.0,
+      "variance_ms2": 0.9769401015022532,
+      "round_variance_ms2": [
+        0.5849329153934878,
+        1.1048445523446477,
+        0.7195603000725106,
+        1.0518758574797267,
+        0.8370947644262474,
+        1.2971723453352904
+      ],
+      "vs_native": [
+        4.608385999999999,
+        -0.2721349999999987,
+        -0.02833299999999994,
+        -0.3507289999999976,
+        0.9681770000000007,
+        -0.36812499999999915
+      ]
+    },
+    "medium_unblurred": {
+      "ASSAO": {
+        "mean": 1.5272066083333333,
+        "n": 120,
+        "p50": 1.420052,
+        "p95": 2.182969,
+        "p99": 2.261094
+      },
+      "Forward": {
+        "mean": 9.739500466666668,
+        "n": 120,
+        "p50": 9.662344,
+        "p95": 10.514219,
+        "p99": 11.612865
+      },
+      "GenerateAndBlur": {
+        "mean": 0.663141925,
+        "n": 120,
+        "p50": 0.590938,
+        "p95": 1.162135,
+        "p99": 1.294792
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.4779413833333334,
+        "n": 120,
+        "p50": 0.474635,
+        "p95": 0.509896,
+        "p99": 0.533698
+      },
+      "WholeFrame": {
+        "mean": 20.41677650833333,
+        "n": 120,
+        "p50": 20.419688,
+        "p95": 21.897604,
+        "p99": 22.516927
+      },
+      "ZPrePass": {
+        "mean": 5.0447365416666665,
+        "n": 120,
+        "p50": 5.094115,
+        "p95": 5.724063,
+        "p99": 5.873125
+      },
+      "host": {
+        "mean": 20.566849166666668,
+        "n": 120,
+        "p50": 20.4457,
+        "p95": 24.0923,
+        "p99": 24.7946
+      },
+      "rounds": [
+        {
+          "mean": 20.517906250000003,
+          "n": 20,
+          "p50": 20.570417,
+          "p95": 21.603229,
+          "p99": 21.63224
+        },
+        {
+          "mean": 20.2216198,
+          "n": 20,
+          "p50": 20.354219,
+          "p95": 21.405052,
+          "p99": 21.659948
+        },
+        {
+          "mean": 20.524080750000003,
+          "n": 20,
+          "p50": 20.593177,
+          "p95": 22.322292,
+          "p99": 22.516927
+        },
+        {
+          "mean": 20.3981251,
+          "n": 20,
+          "p50": 20.324479,
+          "p95": 21.284479,
+          "p99": 22.469792
+        },
+        {
+          "mean": 20.626518250000004,
+          "n": 20,
+          "p50": 20.500729,
+          "p95": 22.198333,
+          "p99": 24.846042
+        },
+        {
+          "mean": 20.2124089,
+          "n": 20,
+          "p50": 20.347552,
+          "p95": 21.577031,
+          "p99": 21.720156
+        }
+      ],
+      "quality": {
+        "mse": 0.5101568549871445,
+        "ssim": 0.9970035552978516,
+        "edge_mae": 0.4374177008867264,
+        "temporal_mae": 0.29246117174625397,
+        "psnr": 51.05376634217273,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": -0.3554457916666678,
+        "p95": -0.09500000000000242
+      },
+      "vs_best_percent": -1.7717956833809063,
+      "variance_ms2": 0.8675809163057335,
+      "round_variance_ms2": [
+        0.567479935486187,
+        0.6053778046373606,
+        0.8271945197700875,
+        0.5456721926259904,
+        1.781821436514888,
+        0.7320064504970906
+      ],
+      "vs_native": [
+        4.7877089999999995,
+        -0.15781199999999984,
+        -1.0725520000000017,
+        0.23375000000000057,
+        -0.03020800000000179,
+        0.04156300000000002
+      ]
+    },
+    "high": {
+      "ASSAO": {
+        "mean": 2.1704561833333336,
+        "n": 120,
+        "p50": 2.040833,
+        "p95": 2.805885,
+        "p99": 3.076927
+      },
+      "Forward": {
+        "mean": 9.7670903,
+        "n": 120,
+        "p50": 9.670729,
+        "p95": 10.543073,
+        "p99": 10.959479
+      },
+      "GenerateAndBlur": {
+        "mean": 1.1938068833333333,
+        "n": 120,
+        "p50": 1.115521,
+        "p95": 1.633802,
+        "p99": 1.938854
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.48064106666666667,
+        "n": 120,
+        "p50": 0.475417,
+        "p95": 0.522552,
+        "p99": 0.532448
+      },
+      "WholeFrame": {
+        "mean": 21.094776025,
+        "n": 120,
+        "p50": 21.06625,
+        "p95": 22.39724,
+        "p99": 23.485885
+      },
+      "ZPrePass": {
+        "mean": 5.030008208333333,
+        "n": 120,
+        "p50": 5.093073,
+        "p95": 5.668125,
+        "p99": 5.844219
+      },
+      "host": {
+        "mean": 21.26319,
+        "n": 120,
+        "p50": 21.0245,
+        "p95": 25.2476,
+        "p99": 27.1089
+      },
+      "rounds": [
+        {
+          "mean": 21.629156300000002,
+          "n": 20,
+          "p50": 21.580885,
+          "p95": 23.485885,
+          "p99": 23.49724
+        },
+        {
+          "mean": 21.024278550000002,
+          "n": 20,
+          "p50": 21.018229,
+          "p95": 22.320833,
+          "p99": 22.800625
+        },
+        {
+          "mean": 20.96665885,
+          "n": 20,
+          "p50": 21.06625,
+          "p95": 21.71526,
+          "p99": 21.891615
+        },
+        {
+          "mean": 21.020622299999996,
+          "n": 20,
+          "p50": 20.828333,
+          "p95": 22.161458,
+          "p99": 22.412656
+        },
+        {
+          "mean": 21.066354249999996,
+          "n": 20,
+          "p50": 20.991771,
+          "p95": 22.236406,
+          "p99": 23.065052
+        },
+        {
+          "mean": 20.8615859,
+          "n": 20,
+          "p50": 20.847812,
+          "p95": 22.136667,
+          "p99": 22.238125
+        }
+      ],
+      "quality": {
+        "mse": 0.19728949666023254,
+        "ssim": 0.9985951483249664,
+        "edge_mae": 0.21328894048929214,
+        "temporal_mae": 0.19904706627130508,
+        "psnr": 55.17976396061358,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": -1.033445308333338,
+        "p95": -0.5946360000000013
+      },
+      "vs_best_percent": -5.151429498516599,
+      "variance_ms2": 0.7376441906218244,
+      "round_variance_ms2": [
+        0.8785459050133104,
+        0.7725455225566475,
+        0.37304250178252796,
+        0.7158521460872099,
+        0.6652853905638871,
+        0.6529632882838899
+      ],
+      "vs_native": [
+        2.9050529999999988,
+        -1.073592999999999,
+        -0.4655200000000015,
+        -0.643228999999998,
+        -0.06828099999999893,
+        -0.5180729999999976
+      ]
+    },
+    "noAO": {
+      "DepthOfField": {
+        "mean": 1.854924025,
+        "n": 120,
+        "p50": 1.790156,
+        "p95": 2.436615,
+        "p99": 2.531094
+      },
+      "Forward": {
+        "mean": 9.820067224999999,
+        "n": 120,
+        "p50": 9.6625,
+        "p95": 11.319896,
+        "p99": 12.154271
+      },
+      "WholeFrame": {
+        "mean": 18.931486083333333,
+        "n": 120,
+        "p50": 18.861823,
+        "p95": 21.024583,
+        "p99": 22.01125
+      },
+      "ZPrePass": {
+        "mean": 5.082945316666667,
+        "n": 120,
+        "p50": 5.115833,
+        "p95": 5.735104,
+        "p99": 6.332448
+      },
+      "host": {
+        "mean": 19.136150833333332,
+        "n": 120,
+        "p50": 18.887,
+        "p95": 22.6571,
+        "p99": 25.1925
+      },
+      "rounds": [
+        {
+          "mean": 19.1534947,
+          "n": 20,
+          "p50": 19.220833,
+          "p95": 21.39401,
+          "p99": 21.762396
+        },
+        {
+          "mean": 18.86587765,
+          "n": 20,
+          "p50": 18.612969,
+          "p95": 21.98901,
+          "p99": 22.01125
+        },
+        {
+          "mean": 18.74029685,
+          "n": 20,
+          "p50": 18.620729,
+          "p95": 21.024583,
+          "p99": 22.105625
+        },
+        {
+          "mean": 19.131973950000003,
+          "n": 20,
+          "p50": 18.916146,
+          "p95": 20.528958,
+          "p99": 20.958437
+        },
+        {
+          "mean": 18.913286399999997,
+          "n": 20,
+          "p50": 18.967969,
+          "p95": 20.166198,
+          "p99": 20.825729
+        },
+        {
+          "mean": 18.78398695,
+          "n": 20,
+          "p50": 18.612656,
+          "p95": 20.499479,
+          "p99": 20.962292
+        }
+      ],
+      "quality": {
+        "mse": 7.519907355308533,
+        "ssim": 0.9817680865526199,
+        "edge_mae": 1.5495849549770355,
+        "temporal_mae": 0.6152835786342621,
+        "psnr": 39.36867870718572,
+        "eligible": false
+      },
+      "vs_best_ms": {
+        "mean": 1.129844633333331,
+        "p95": 0.778020999999999
+      },
+      "vs_best_percent": 5.631952582261516,
+      "variance_ms2": 1.2179594549981094,
+      "round_variance_ms2": [
+        1.3822462532148097,
+        1.9572305146114277,
+        1.2796352215277274,
+        0.7467544046443466,
+        0.68591947520964,
+        1.103542637951348
+      ],
+      "vs_native": [
+        4.996927999999997,
+        -0.7417699999999989,
+        0.22515699999999939,
+        0.9892710000000022,
+        2.0019269999999985,
+        1.1191150000000007
+      ]
+    },
+    "noDoF": {
+      "ASSAO": {
+        "mean": 1.6360247666666665,
+        "n": 120,
+        "p50": 1.547448,
+        "p95": 2.205365,
+        "p99": 2.37474
+      },
+      "Forward": {
+        "mean": 9.730493033333333,
+        "n": 120,
+        "p50": 9.664792,
+        "p95": 10.651406,
+        "p99": 11.065625
+      },
+      "GenerateAndBlur": {
+        "mean": 0.7876891833333334,
+        "n": 120,
+        "p50": 0.715,
+        "p95": 1.326562,
+        "p99": 1.462656
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.48074745,
+        "n": 120,
+        "p50": 0.476719,
+        "p95": 0.515313,
+        "p99": 0.522604
+      },
+      "WholeFrame": {
+        "mean": 18.616491766666666,
+        "n": 120,
+        "p50": 18.571198,
+        "p95": 20.087813,
+        "p99": 20.546875
+      },
+      "ZPrePass": {
+        "mean": 5.059752166666667,
+        "n": 120,
+        "p50": 5.123073,
+        "p95": 5.820156,
+        "p99": 6.09224
+      },
+      "host": {
+        "mean": 18.875238333333332,
+        "n": 120,
+        "p50": 18.8947,
+        "p95": 22.1069,
+        "p99": 23.2994
+      },
+      "rounds": [
+        {
+          "mean": 18.957197999999998,
+          "n": 20,
+          "p50": 18.864531,
+          "p95": 20.515365,
+          "p99": 20.615313
+        },
+        {
+          "mean": 18.3641589,
+          "n": 20,
+          "p50": 18.272187,
+          "p95": 19.189427,
+          "p99": 19.383125
+        },
+        {
+          "mean": 18.915867199999997,
+          "n": 20,
+          "p50": 19.036927,
+          "p95": 20.415365,
+          "p99": 20.546875
+        },
+        {
+          "mean": 18.53234105,
+          "n": 20,
+          "p50": 18.39526,
+          "p95": 19.69526,
+          "p99": 20.021458
+        },
+        {
+          "mean": 18.39596355,
+          "n": 20,
+          "p50": 18.495833,
+          "p95": 19.338177,
+          "p99": 19.606406
+        },
+        {
+          "mean": 18.5334219,
+          "n": 20,
+          "p50": 18.36,
+          "p95": 19.695729,
+          "p99": 20.237708
+        }
+      ],
+      "quality": {
+        "mse": 140.84549808502197,
+        "ssim": 0.8421199768781662,
+        "edge_mae": 3.8879887014627457,
+        "temporal_mae": 3.1624743938446045,
+        "psnr": 26.643373908956352,
+        "eligible": false
+      },
+      "vs_best_ms": {
+        "mean": 1.4448389499999976,
+        "p95": 1.7147909999999982
+      },
+      "vs_best_percent": 7.202109223989046,
+      "variance_ms2": 0.7419711261150456,
+      "round_variance_ms2": [
+        0.903530783039599,
+        0.41830950111229015,
+        1.0173156040104607,
+        0.6464887157074475,
+        0.4304017306274474,
+        0.7037875188673903
+      ],
+      "vs_native": [
+        5.875572999999999,
+        2.057813000000003,
+        0.8343749999999979,
+        1.8229690000000005,
+        2.829947999999998,
+        1.9228650000000016
+      ]
+    },
+    "concurrent": {
+      "ASSAO": {
+        "mean": 1.660506066666667,
+        "n": 120,
+        "p50": 1.579167,
+        "p95": 2.177552,
+        "p99": 2.443333
+      },
+      "Forward": {
+        "mean": 9.695587683333335,
+        "n": 120,
+        "p50": 9.688177,
+        "p95": 10.363333,
+        "p99": 10.890104
+      },
+      "GenerateAndBlur": {
+        "mean": 0.7949305333333333,
+        "n": 120,
+        "p50": 0.73599,
+        "p95": 1.179896,
+        "p99": 1.616719
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.487897575,
+        "n": 120,
+        "p50": 0.479844,
+        "p95": 0.533229,
+        "p99": 0.578698
+      },
+      "WholeFrame": {
+        "mean": 20.534051691666665,
+        "n": 120,
+        "p50": 20.596094,
+        "p95": 21.949271,
+        "p99": 22.282344
+      },
+      "ZPrePass": {
+        "mean": 5.087830266666667,
+        "n": 120,
+        "p50": 5.146302,
+        "p95": 5.764583,
+        "p99": 6.157552
+      },
+      "drain": {
+        "mean": 0.029080833333333334,
+        "n": 120,
+        "p50": 0.0228,
+        "p95": 0.0469,
+        "p99": 0.1833
+      },
+      "host": {
+        "mean": 20.755906666666665,
+        "n": 120,
+        "p50": 20.6323,
+        "p95": 23.6899,
+        "p99": 25.3641
+      },
+      "request": {
+        "mean": 2.1930950000000005,
+        "n": 120,
+        "p50": 2.3243,
+        "p95": 2.6305,
+        "p99": 3.747
+      },
+      "rounds": [
+        {
+          "mean": 20.41703925,
+          "n": 20,
+          "p50": 20.193698,
+          "p95": 21.76974,
+          "p99": 21.949271
+        },
+        {
+          "mean": 20.511473900000006,
+          "n": 20,
+          "p50": 20.379271,
+          "p95": 21.758906,
+          "p99": 22.194635
+        },
+        {
+          "mean": 20.685145799999997,
+          "n": 20,
+          "p50": 20.663073,
+          "p95": 22.007708,
+          "p99": 22.282344
+        },
+        {
+          "mean": 20.305151099999996,
+          "n": 20,
+          "p50": 20.338698,
+          "p95": 21.23724,
+          "p99": 21.286094
+        },
+        {
+          "mean": 20.5976406,
+          "n": 20,
+          "p50": 20.62526,
+          "p95": 21.894635,
+          "p99": 22.174167
+        },
+        {
+          "mean": 20.6878595,
+          "n": 20,
+          "p50": 20.659063,
+          "p95": 21.983021,
+          "p99": 22.38099
+        }
+      ],
+      "quality": {
+        "mse": 1.8566743392511853e-05,
+        "ssim": 0.9999998211860657,
+        "edge_mae": 1.1578280918911332e-05,
+        "temporal_mae": 2.5077161353692645e-05,
+        "psnr": 95.4434462571677,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": -0.47272097500000143,
+        "p95": -0.14666700000000077
+      },
+      "vs_best_percent": -2.3563789544991236,
+      "variance_ms2": 0.6132510699941967,
+      "round_variance_ms2": [
+        0.6010380614436873,
+        0.64460136825949,
+        0.7369332455475601,
+        0.45195560844099003,
+        0.5312408698020401,
+        0.5966102966843502
+      ],
+      "vs_native": [
+        4.621198,
+        -0.5116659999999982,
+        -0.7579680000000018,
+        0.2809890000000017,
+        0.2734899999999989,
+        -0.36442699999999917
+      ]
+    },
+    "extract": {
+      "ASSAO": {
+        "mean": 1.6710503416666669,
+        "n": 120,
+        "p50": 1.618906,
+        "p95": 2.189323,
+        "p99": 2.477917
+      },
+      "Forward": {
+        "mean": 9.779267341666666,
+        "n": 120,
+        "p50": 9.691042,
+        "p95": 10.511458,
+        "p99": 10.753021
+      },
+      "GenerateAndBlur": {
+        "mean": 0.7536180666666666,
+        "n": 120,
+        "p50": 0.719375,
+        "p95": 0.842135,
+        "p99": 1.338281
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.5499083583333333,
+        "n": 120,
+        "p50": 0.551042,
+        "p95": 0.567344,
+        "p99": 0.579062
+      },
+      "WholeFrame": {
+        "mean": 23.164286858333337,
+        "n": 120,
+        "p50": 23.047865,
+        "p95": 25.233802,
+        "p99": 26.098177
+      },
+      "ZPrePass": {
+        "mean": 4.971391466666668,
+        "n": 120,
+        "p50": 5.052656,
+        "p95": 5.625208,
+        "p99": 5.874896
+      },
+      "extract": {
+        "mean": 0.21374258333333335,
+        "n": 120,
+        "p50": 0.198333,
+        "p95": 0.252448,
+        "p99": 0.553958
+      },
+      "fence_in": {
+        "mean": 17.369125,
+        "n": 120,
+        "p50": 17.3436,
+        "p95": 18.9337,
+        "p99": 19.4138
+      },
+      "host": {
+        "mean": 23.282298333333333,
+        "n": 120,
+        "p50": 23.1673,
+        "p95": 25.1553,
+        "p99": 26.7634
+      },
+      "pack": {
+        "mean": 0.016203131666666665,
+        "n": 120,
+        "p50": 0.0158854,
+        "p95": 0.0176042,
+        "p99": 0.0242708
+      },
+      "span": {
+        "mean": 17.427849999999996,
+        "n": 120,
+        "p50": 17.3911,
+        "p95": 18.9743,
+        "p99": 19.468
+      },
+      "rounds": [
+        {
+          "mean": 23.7752266,
+          "n": 20,
+          "p50": 23.556719,
+          "p95": 25.504062,
+          "p99": 27.068073
+        },
+        {
+          "mean": 23.364171849999998,
+          "n": 20,
+          "p50": 23.119271,
+          "p95": 24.800156,
+          "p99": 25.233802
+        },
+        {
+          "mean": 22.73058075,
+          "n": 20,
+          "p50": 22.8425,
+          "p95": 24.149479,
+          "p99": 26.098177
+        },
+        {
+          "mean": 23.105822800000002,
+          "n": 20,
+          "p50": 22.976562,
+          "p95": 25.00375,
+          "p99": 25.865677
+        },
+        {
+          "mean": 23.15917695,
+          "n": 20,
+          "p50": 23.102292,
+          "p95": 25.17651,
+          "p99": 25.579948
+        },
+        {
+          "mean": 22.850742200000003,
+          "n": 20,
+          "p50": 22.939948,
+          "p95": 23.820417,
+          "p99": 23.84776
+        }
+      ],
+      "quality": {
+        "mse": 1.4226466248601355e-05,
+        "ssim": 0.9999998509883881,
+        "edge_mae": 1.1571044524316676e-05,
+        "temporal_mae": 2.266589490318438e-05,
+        "psnr": 96.59983322998656,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": -3.1029561416666738,
+        "p95": -3.431198000000002
+      },
+      "vs_best_percent": -15.467349526762863,
+      "variance_ms2": 1.1740285523420548,
+      "round_variance_ms2": [
+        1.6264635487508385,
+        0.8456249997327276,
+        1.1810536880187876,
+        1.1003725614060604,
+        1.1009882261391486,
+        0.48661151370845923
+      ],
+      "vs_native": [
+        0.8868759999999973,
+        -3.5529159999999997,
+        -2.8997390000000003,
+        -3.4855209999999985,
+        -3.0083850000000005,
+        -2.2018229999999974
+      ]
+    },
+    "shared": {
+      "ASSAO": {
+        "mean": 1.6702717166666665,
+        "n": 120,
+        "p50": 1.628073,
+        "p95": 1.813385,
+        "p99": 2.33151
+      },
+      "CMAA2": {
+        "mean": 0.42651609999999995,
+        "n": 120,
+        "p50": 0.436771,
+        "p95": 0.471875,
+        "p99": 0.487604
+      },
+      "DepthOfField": {
+        "mean": 1.841230475,
+        "n": 120,
+        "p50": 1.792969,
+        "p95": 2.224479,
+        "p99": 2.360052
+      },
+      "DoF_FarBlur": {
+        "mean": 0.6611132916666667,
+        "n": 120,
+        "p50": 0.657552,
+        "p95": 0.713542,
+        "p99": 0.947969
+      },
+      "Forward": {
+        "mean": 9.762742625,
+        "n": 120,
+        "p50": 9.706979,
+        "p95": 10.411823,
+        "p99": 10.584479
+      },
+      "GN_host": {
+        "mean": 0.00031333334166666664,
+        "n": 120,
+        "p50": 0.000300001,
+        "p95": 0.000500001,
+        "p99": 0.000500001
+      },
+      "GenerateAndBlur": {
+        "mean": 0.7516354166666667,
+        "n": 120,
+        "p50": 0.719062,
+        "p95": 0.840625,
+        "p99": 1.341615
+      },
+      "NG_record": {
+        "mean": 0.0955725,
+        "n": 120,
+        "p50": 0.0898,
+        "p95": 0.1614,
+        "p99": 0.2058
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.5517052583333334,
+        "n": 120,
+        "p50": 0.550469,
+        "p95": 0.569948,
+        "p99": 0.580052
+      },
+      "WholeFrame": {
+        "mean": 25.734067266666667,
+        "n": 120,
+        "p50": 25.723802,
+        "p95": 27.540417,
+        "p99": 28.849948
+      },
+      "ZPrePass": {
+        "mean": 4.919529933333334,
+        "n": 120,
+        "p50": 5.020365,
+        "p95": 5.466719,
+        "p99": 5.607917
+      },
+      "copy_in_scope": {
+        "mean": 0.00045703132500000005,
+        "n": 120,
+        "p50": 0.00046875,
+        "p95": 0.00046875,
+        "p99": 0.000520833
+      },
+      "copy_out_scope": {
+        "mean": 0.0026258675833333326,
+        "n": 120,
+        "p50": 0.00260417,
+        "p95": 0.0028125,
+        "p99": 0.00291667
+      },
+      "extract": {
+        "mean": 0.22808331666666667,
+        "n": 120,
+        "p50": 0.198646,
+        "p95": 0.248802,
+        "p99": 0.640521
+      },
+      "fence_in": {
+        "mean": 17.141271666666665,
+        "n": 120,
+        "p50": 17.27,
+        "p95": 18.7666,
+        "p99": 18.9761
+      },
+      "fence_out": {
+        "mean": 0.5665316666666667,
+        "n": 120,
+        "p50": 0.5139,
+        "p95": 0.7824,
+        "p99": 1.7205
+      },
+      "host": {
+        "mean": 25.845953333333334,
+        "n": 120,
+        "p50": 25.6731,
+        "p95": 27.9735,
+        "p99": 29.9948
+      },
+      "pack": {
+        "mean": 0.0162517375,
+        "n": 120,
+        "p50": 0.0159896,
+        "p95": 0.0184896,
+        "p99": 0.025
+      },
+      "reconstruct": {
+        "mean": 0.3617135166666667,
+        "n": 120,
+        "p50": 0.352969,
+        "p95": 0.365521,
+        "p99": 0.72
+      },
+      "request": {
+        "mean": 2.1428241666666663,
+        "n": 120,
+        "p50": 2.1264,
+        "p95": 2.5282,
+        "p99": 2.6279
+      },
+      "span": {
+        "mean": 20.028514166666664,
+        "n": 120,
+        "p50": 20.1348,
+        "p95": 21.8517,
+        "p99": 22.3666
+      },
+      "submit": {
+        "mean": 0.041695,
+        "n": 120,
+        "p50": 0.0302,
+        "p95": 0.0505,
+        "p99": 0.3088
+      },
+      "rounds": [
+        {
+          "mean": 25.4264297,
+          "n": 20,
+          "p50": 25.723802,
+          "p95": 26.723021,
+          "p99": 28.849948
+        },
+        {
+          "mean": 25.4531849,
+          "n": 20,
+          "p50": 25.5975,
+          "p95": 26.90724,
+          "p99": 27.823646
+        },
+        {
+          "mean": 25.844023400000005,
+          "n": 20,
+          "p50": 25.545729,
+          "p95": 27.540417,
+          "p99": 31.336198
+        },
+        {
+          "mean": 25.498320350000004,
+          "n": 20,
+          "p50": 25.591406,
+          "p95": 26.734427,
+          "p99": 28.599167
+        },
+        {
+          "mean": 25.94878895,
+          "n": 20,
+          "p50": 25.985312,
+          "p95": 27.332656,
+          "p99": 28.200833
+        },
+        {
+          "mean": 26.2336563,
+          "n": 20,
+          "p50": 26.33974,
+          "p95": 27.283177,
+          "p99": 28.711875
+        }
+      ],
+      "quality": {
+        "mse": 1.3985339251121331e-05,
+        "ssim": 0.9999998360872269,
+        "edge_mae": 5.792758202005643e-06,
+        "temporal_mae": 2.1701388504880015e-05,
+        "psnr": 96.67407355079709,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": -5.672736550000003,
+        "p95": -5.737813000000003
+      },
+      "vs_best_percent": -28.27697040698888,
+      "variance_ms2": 1.4510659988936956,
+      "round_variance_ms2": [
+        1.5994021186066103,
+        1.1354991347260903,
+        2.23984097340074,
+        1.2981371736607283,
+        0.8796573011494473,
+        1.0169619519938098
+      ],
+      "vs_native": [
+        -0.3320830000000008,
+        -5.66,
+        -6.290677000000002,
+        -5.216197999999999,
+        -5.164531,
+        -5.664582999999997
+      ]
+    },
+    "staged": {
+      "ASSAO": {
+        "mean": 1.6844513833333332,
+        "n": 120,
+        "p50": 1.625729,
+        "p95": 1.908177,
+        "p99": 2.485052
+      },
+      "CMAA2": {
+        "mean": 0.4350051583333333,
+        "n": 120,
+        "p50": 0.435677,
+        "p95": 0.498542,
+        "p99": 0.67526
+      },
+      "DepthOfField": {
+        "mean": 1.8314913499999999,
+        "n": 120,
+        "p50": 1.79099,
+        "p95": 2.164375,
+        "p99": 2.281771
+      },
+      "DoF_FarBlur": {
+        "mean": 0.6529040666666667,
+        "n": 120,
+        "p50": 0.654323,
+        "p95": 0.690208,
+        "p99": 0.788437
+      },
+      "Forward": {
+        "mean": 9.813869825,
+        "n": 120,
+        "p50": 9.754792,
+        "p95": 10.59224,
+        "p99": 10.873333
+      },
+      "GN_host": {
+        "mean": 0.0366775,
+        "n": 120,
+        "p50": 0.0338,
+        "p95": 0.0555,
+        "p99": 0.0678
+      },
+      "GenerateAndBlur": {
+        "mean": 0.7608849916666667,
+        "n": 120,
+        "p50": 0.720469,
+        "p95": 0.880781,
+        "p99": 1.338281
+      },
+      "NG_record": {
+        "mean": 0.12205833333333332,
+        "n": 120,
+        "p50": 0.1208,
+        "p95": 0.1782,
+        "p99": 0.2011
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.5531810166666666,
+        "n": 120,
+        "p50": 0.55224,
+        "p95": 0.578073,
+        "p99": 0.601823
+      },
+      "WholeFrame": {
+        "mean": 25.98724175,
+        "n": 120,
+        "p50": 25.90776,
+        "p95": 28.198906,
+        "p99": 29.996302
+      },
+      "ZPrePass": {
+        "mean": 4.9375174,
+        "n": 120,
+        "p50": 5.038385,
+        "p95": 5.587708,
+        "p99": 5.746302
+      },
+      "copy_in_scope": {
+        "mean": 0.012159290833333334,
+        "n": 120,
+        "p50": 0.0117708,
+        "p95": 0.01375,
+        "p99": 0.0147917
+      },
+      "copy_out_scope": {
+        "mean": 0.0220186575,
+        "n": 120,
+        "p50": 0.0221354,
+        "p95": 0.023125,
+        "p99": 0.0236979
+      },
+      "extract": {
+        "mean": 0.20706033333333332,
+        "n": 120,
+        "p50": 0.19724,
+        "p95": 0.247917,
+        "p99": 0.254115
+      },
+      "fence_in": {
+        "mean": 17.08587083333333,
+        "n": 120,
+        "p50": 17.1377,
+        "p95": 18.6965,
+        "p99": 19.1981
+      },
+      "fence_out": {
+        "mean": 0.5736816666666666,
+        "n": 120,
+        "p50": 0.5324,
+        "p95": 0.7104,
+        "p99": 1.6289
+      },
+      "host": {
+        "mean": 26.105681666666666,
+        "n": 120,
+        "p50": 26.1064,
+        "p95": 28.4002,
+        "p99": 29.4171
+      },
+      "pack": {
+        "mean": 0.009740018083333333,
+        "n": 120,
+        "p50": 0.0096875,
+        "p95": 0.0106771,
+        "p99": 0.0109896
+      },
+      "reconstruct": {
+        "mean": 0.3650837833333334,
+        "n": 120,
+        "p50": 0.354427,
+        "p95": 0.371875,
+        "p99": 0.685573
+      },
+      "request": {
+        "mean": 2.1980566666666665,
+        "n": 120,
+        "p50": 2.1883,
+        "p95": 2.5503,
+        "p99": 3.163
+      },
+      "span": {
+        "mean": 20.113075,
+        "n": 120,
+        "p50": 20.1126,
+        "p95": 21.782,
+        "p99": 22.3365
+      },
+      "submit": {
+        "mean": 0.03578,
+        "n": 120,
+        "p50": 0.0298,
+        "p95": 0.0488,
+        "p99": 0.2053
+      },
+      "rounds": [
+        {
+          "mean": 25.30971095,
+          "n": 20,
+          "p50": 25.666927,
+          "p95": 26.326094,
+          "p99": 26.549167
+        },
+        {
+          "mean": 25.448421849999995,
+          "n": 20,
+          "p50": 25.520469,
+          "p95": 26.34526,
+          "p99": 28.636667
+        },
+        {
+          "mean": 25.622487049999997,
+          "n": 20,
+          "p50": 25.616823,
+          "p95": 27.095521,
+          "p99": 27.335469
+        },
+        {
+          "mean": 26.44439835,
+          "n": 20,
+          "p50": 26.040208,
+          "p95": 28.658385,
+          "p99": 29.996302
+        },
+        {
+          "mean": 26.927825549999994,
+          "n": 20,
+          "p50": 26.647031,
+          "p95": 29.443958,
+          "p99": 31.108906
+        },
+        {
+          "mean": 26.17060675,
+          "n": 20,
+          "p50": 25.848177,
+          "p95": 27.505573,
+          "p99": 28.100833
+        }
+      ],
+      "quality": {
+        "mse": 1.3744213106292591e-05,
+        "ssim": 0.9999998658895493,
+        "edge_mae": 1.350920001641498e-05,
+        "temporal_mae": 2.3148148557083914e-05,
+        "psnr": 96.7496048052092,
+        "eligible": true
+      },
+      "vs_best_ms": {
+        "mean": -5.925911033333335,
+        "p95": -6.396302000000002
+      },
+      "vs_best_percent": -29.538972847948585,
+      "variance_ms2": 1.7475771604207708,
+      "round_variance_ms2": [
+        0.8794614500445477,
+        1.095161332637128,
+        1.0000890746455475,
+        1.9380999868639264,
+        2.554704756756647,
+        1.0082127358490882
+      ],
+      "vs_native": [
+        0.06484399999999724,
+        -5.098019999999998,
+        -5.845781000000002,
+        -7.1401559999999975,
+        -7.275832999999999,
+        -5.886978999999997
+      ]
+    },
+    "noAO_shared": {
+      "CMAA2": {
+        "mean": 0.4456558,
+        "n": 120,
+        "p50": 0.453958,
+        "p95": 0.487031,
+        "p99": 0.511146
+      },
+      "DepthOfField": {
+        "mean": 1.8232560583333333,
+        "n": 120,
+        "p50": 1.786615,
+        "p95": 2.17,
+        "p99": 2.427135
+      },
+      "DoF_FarBlur": {
+        "mean": 0.6530516416666666,
+        "n": 120,
+        "p50": 0.653698,
+        "p95": 0.69875,
+        "p99": 0.939219
+      },
+      "Forward": {
+        "mean": 9.682928391666668,
+        "n": 120,
+        "p50": 9.60901,
+        "p95": 10.437083,
+        "p99": 10.703594
+      },
+      "GN_host": {
+        "mean": 0.00030833345,
+        "n": 120,
+        "p50": 0.000300001,
+        "p95": 0.000500001,
+        "p99": 0.000599999
+      },
+      "NG_record": {
+        "mean": 0.09440083333333332,
+        "n": 120,
+        "p50": 0.0871,
+        "p95": 0.1369,
+        "p99": 0.2667
+      },
+      "WholeFrame": {
+        "mean": 23.747371541666666,
+        "n": 120,
+        "p50": 23.789427,
+        "p95": 25.276458,
+        "p99": 26.06224
+      },
+      "ZPrePass": {
+        "mean": 4.973552541666667,
+        "n": 120,
+        "p50": 5.047292,
+        "p95": 5.517187,
+        "p99": 5.801615
+      },
+      "copy_in_scope": {
+        "mean": 0.0004587674250000001,
+        "n": 120,
+        "p50": 0.00046875,
+        "p95": 0.00046875,
+        "p99": 0.000520833
+      },
+      "copy_out_scope": {
+        "mean": 0.0026154509166666663,
+        "n": 120,
+        "p50": 0.00260417,
+        "p95": 0.00286458,
+        "p99": 0.00291667
+      },
+      "extract": {
+        "mean": 0.21317970833333336,
+        "n": 120,
+        "p50": 0.19849,
+        "p95": 0.251354,
+        "p99": 0.532344
+      },
+      "fence_in": {
+        "mean": 15.633056666666667,
+        "n": 120,
+        "p50": 15.7062,
+        "p95": 17.0581,
+        "p99": 17.5047
+      },
+      "fence_out": {
+        "mean": 0.5262100000000001,
+        "n": 120,
+        "p50": 0.5073,
+        "p95": 0.622,
+        "p99": 0.7749
+      },
+      "host": {
+        "mean": 23.825130833333333,
+        "n": 120,
+        "p50": 23.7776,
+        "p95": 25.8682,
+        "p99": 26.4724
+      },
+      "pack": {
+        "mean": 0.016178821666666666,
+        "n": 120,
+        "p50": 0.0158333,
+        "p95": 0.0179167,
+        "p99": 0.0241667
+      },
+      "reconstruct": {
+        "mean": 0.34983030833333334,
+        "n": 120,
+        "p50": 0.3525,
+        "p95": 0.365312,
+        "p99": 0.375781
+      },
+      "request": {
+        "mean": 2.036070833333333,
+        "n": 120,
+        "p50": 2.1188,
+        "p95": 2.5875,
+        "p99": 2.7955
+      },
+      "span": {
+        "mean": 18.37605333333333,
+        "n": 120,
+        "p50": 18.4431,
+        "p95": 20.0728,
+        "p99": 20.6434
+      },
+      "submit": {
+        "mean": 0.04278250000000001,
+        "n": 120,
+        "p50": 0.0325,
+        "p95": 0.0479,
+        "p99": 0.3527
+      },
+      "rounds": [
+        {
+          "mean": 23.916450599999997,
+          "n": 20,
+          "p50": 23.541771,
+          "p95": 26.06224,
+          "p99": 26.721771
+        },
+        {
+          "mean": 23.855343749999996,
+          "n": 20,
+          "p50": 24.073229,
+          "p95": 24.597917,
+          "p99": 25.915937
+        },
+        {
+          "mean": 23.70124735,
+          "n": 20,
+          "p50": 23.401458,
+          "p95": 25.14526,
+          "p99": 25.29401
+        },
+        {
+          "mean": 23.212588600000004,
+          "n": 20,
+          "p50": 23.168646,
+          "p95": 24.832031,
+          "p99": 24.856563
+        },
+        {
+          "mean": 23.779557250000003,
+          "n": 20,
+          "p50": 23.861458,
+          "p95": 25.324375,
+          "p99": 25.695156
+        },
+        {
+          "mean": 24.0190417,
+          "n": 20,
+          "p50": 24.103125,
+          "p95": 24.902656,
+          "p99": 25.008281
+        }
+      ],
+      "quality": {
+        "mse": 7.519924283027649,
+        "ssim": 0.9817680418491364,
+        "edge_mae": 1.5495810806751251,
+        "temporal_mae": 0.6152842938899994,
+        "psnr": 39.368668930992506,
+        "eligible": false
+      },
+      "vs_best_ms": {
+        "mean": -3.6860408250000027,
+        "p95": -3.473854000000003
+      },
+      "vs_best_percent": -18.373860024837203,
+      "variance_ms2": 0.9557341348585648,
+      "round_variance_ms2": [
+        1.1285955420351403,
+        0.702862887332987,
+        0.8662618418574279,
+        0.91261189653424,
+        1.1596542061534876,
+        0.5612118789945103
+      ],
+      "vs_native": [
+        0.32869799999999927,
+        -3.3506769999999975,
+        -3.895520000000001,
+        -3.313801999999999,
+        -3.15625,
+        -3.2840619999999987
+      ]
+    },
+    "noDoF_shared": {
+      "ASSAO": {
+        "mean": 1.6077604166666666,
+        "n": 120,
+        "p50": 1.527604,
+        "p95": 2.187292,
+        "p99": 2.284635
+      },
+      "CMAA2": {
+        "mean": 0.46890365,
+        "n": 120,
+        "p50": 0.475313,
+        "p95": 0.539687,
+        "p99": 0.557031
+      },
+      "Forward": {
+        "mean": 9.671362883333334,
+        "n": 120,
+        "p50": 9.552344,
+        "p95": 10.579167,
+        "p99": 10.900365
+      },
+      "GN_host": {
+        "mean": 0.0003316667583333333,
+        "n": 120,
+        "p50": 0.000300001,
+        "p95": 0.000500001,
+        "p99": 0.000599999
+      },
+      "GenerateAndBlur": {
+        "mean": 0.7726831583333333,
+        "n": 120,
+        "p50": 0.70849,
+        "p95": 1.187031,
+        "p99": 1.369688
+      },
+      "NG_record": {
+        "mean": 0.0990775,
+        "n": 120,
+        "p50": 0.0929,
+        "p95": 0.155,
+        "p99": 0.2114
+      },
+      "PrepareDepthsAndNormals": {
+        "mean": 0.46949435833333336,
+        "n": 120,
+        "p50": 0.46599,
+        "p95": 0.497917,
+        "p99": 0.519531
+      },
+      "WholeFrame": {
+        "mean": 22.597708266666665,
+        "n": 120,
+        "p50": 22.566979,
+        "p95": 24.531458,
+        "p99": 25.894948
+      },
+      "ZPrePass": {
+        "mean": 5.403318175,
+        "n": 120,
+        "p50": 5.413229,
+        "p95": 5.993594,
+        "p99": 6.434479
+      },
+      "copy_in_scope": {
+        "mean": 0.00045746535,
+        "n": 120,
+        "p50": 0.00046875,
+        "p95": 0.00046875,
+        "p99": 0.000520833
+      },
+      "copy_out_scope": {
+        "mean": 0.0025477432499999998,
+        "n": 120,
+        "p50": 0.0025,
+        "p95": 0.00270833,
+        "p99": 0.00286458
+      },
+      "extract": {
+        "mean": 0.230105025,
+        "n": 120,
+        "p50": 0.224531,
+        "p95": 0.247344,
+        "p99": 0.257448
+      },
+      "fence_in": {
+        "mean": 16.308985833333335,
+        "n": 120,
+        "p50": 16.3165,
+        "p95": 17.4312,
+        "p99": 17.6527
+      },
+      "fence_out": {
+        "mean": 0.5070574999999999,
+        "n": 120,
+        "p50": 0.4827,
+        "p95": 0.6159,
+        "p99": 1.0202
+      },
+      "host": {
+        "mean": 24.905333333333335,
+        "n": 120,
+        "p50": 24.7535,
+        "p95": 27.1884,
+        "p99": 29.3209
+      },
+      "pack": {
+        "mean": 0.015837678333333334,
+        "n": 120,
+        "p50": 0.015625,
+        "p95": 0.0175521,
+        "p99": 0.01875
+      },
+      "reconstruct": {
+        "mean": 0.32821133333333335,
+        "n": 120,
+        "p50": 0.325156,
+        "p95": 0.348438,
+        "p99": 0.367865
+      },
+      "request": {
+        "mean": 2.142995833333333,
+        "n": 120,
+        "p50": 2.1558,
+        "p95": 2.4187,
+        "p99": 3.0239
+      },
+      "span": {
+        "mean": 19.1463975,
+        "n": 120,
+        "p50": 19.1572,
+        "p95": 20.4976,
+        "p99": 21.2826
+      },
+      "submit": {
+        "mean": 0.04506083333333333,
+        "n": 120,
+        "p50": 0.0363,
+        "p95": 0.0501,
+        "p99": 0.416
+      },
+      "rounds": [
+        {
+          "mean": 22.9970625,
+          "n": 20,
+          "p50": 22.800104,
+          "p95": 25.894948,
+          "p99": 26.14875
+        },
+        {
+          "mean": 22.515531149999997,
+          "n": 20,
+          "p50": 22.613385,
+          "p95": 23.57776,
+          "p99": 25.018958
+        },
+        {
+          "mean": 22.327817650000004,
+          "n": 20,
+          "p50": 22.136615,
+          "p95": 23.920729,
+          "p99": 24.185156
+        },
+        {
+          "mean": 22.182424400000002,
+          "n": 20,
+          "p50": 21.99224,
+          "p95": 23.406354,
+          "p99": 23.62375
+        },
+        {
+          "mean": 22.51733065,
+          "n": 20,
+          "p50": 22.535781,
+          "p95": 24.454531,
+          "p99": 24.732135
+        },
+        {
+          "mean": 23.04608325,
+          "n": 20,
+          "p50": 23.167031,
+          "p95": 24.531458,
+          "p99": 24.608385
+        }
+      ],
+      "quality": {
+        "mse": 140.84549808502197,
+        "ssim": 0.8421199321746826,
+        "edge_mae": 3.887991264462471,
+        "temporal_mae": 3.1624720096588135,
+        "psnr": 26.643373908956352,
+        "eligible": false
+      },
+      "vs_best_ms": {
+        "mean": -2.536377550000001,
+        "p95": -2.728854000000002
+      },
+      "vs_best_percent": -12.643117178128243,
+      "variance_ms2": 1.0387185502564455,
+      "round_variance_ms2": [
+        1.7349263903594494,
+        1.0353552122669285,
+        0.7235105258980276,
+        0.6647833099915397,
+        0.777672072556127,
+        0.6770245864631873
+      ],
+      "vs_native": [
+        0.49598999999999904,
+        -2.33052,
+        -2.6709890000000023,
+        -1.8881249999999987,
+        -2.2864059999999995,
+        -2.912863999999999
+      ]
+    }
+  },
+  "functional_neural_replacement": false,
+  "serial_budget": {
+    "noAO_shared": {
+      "control": "low_unblurred",
+      "mean_remaining_ms": -1.6499699916666697,
+      "mean_remaining_for_1ms_gain": -2.6499699916666697,
+      "percent_vs_control": -18.373860024837203
+    },
+    "noDoF_shared": {
+      "control": "native",
+      "mean_remaining_ms": 0.39381229999999956,
+      "mean_remaining_for_1ms_gain": -0.6061877000000004,
+      "percent_vs_control": -8.38996310629442
+    }
+  }
+}

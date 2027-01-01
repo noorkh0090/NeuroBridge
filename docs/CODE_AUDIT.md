@@ -1,5 +1,58 @@
 # Engineering audit
 
+## Phase 41 thermal policy
+
+Earlier audit entries describe historical rules. The shared guard and native capture
+now validate the ACPI emergency monitor once before work. No temperature-based
+admission cap remains. The stability validator preserves correctness status for
+affected and incomplete screens. Research launchers retain measured samples
+without raising solely on those labels. Rebuild native capture to remove the old
+binary policy. See [current rules](ENGINEERING_WORKFLOW.md#experiment-gates).
+Optional SM2 loss leaves a blind spot for CPU emergencies that ACPI does not reflect.
+Software fixtures cover missing and stale SM2, partial coverage, emergency flags,
+historical maxima, cancellation, fixed pacing and result classification.
+
+Software-only verification from the repository root passed with 57 experiment
+tests and 41 research tests. No hardware trial was run.
+
+~~~powershell
+cmake --build build --config Release --target native_window_capture
+python -B -m unittest discover -s experiments/tests
+python -B -m unittest discover -s research/experiments
+~~~
+
+### Phase 41 changed files
+
+| Directory | Files |
+| --- | --- |
+| `.agents/skills/neurobridge-benchmark` | `SKILL.md` |
+| `.agents/skills/neurobridge-profile` | `SKILL.md` |
+| `.` | `AGENTS.md`, `README.md` |
+| `docs` | `ARCHITECTURE.md`, `BENCHMARKS.md`, `CODE_AUDIT.md`, `ENGINEERING_WORKFLOW.md`, `GAMING_TESTS.md`, `USAGE.md` |
+| `experiments` | `08_live_upscaling.py`, `hwinfo.py`, `thermal_guard.py` |
+| `experiments/native/cpp` | `window_capture.cpp` |
+| `experiments/tests` | `benchmark_color.py`, `test_continuous.py`, `test_core_policy.py`, `test_hwinfo.py`, `test_pacing.py`, `validate_external_window.py`, `validate_stability.py` |
+| `research` | `EXPERIMENTS_AND_BENCHMARKS.md`, `OPTIMIZATION_SUMMARY.md`, `PROPOSED_ROADMAP.md` |
+| `research/experiments` | `color_memory.py`, `cross_adapter.py`, `espcn_clamp.py`, `fused_color.py`, `tensor_ownership.py`, `test_tensor_ownership.py` |
+
+## Early admission review
+
+Readback used to precede all capacity checks. The opt-in path separates
+surface arrival from readback so the external source watchdog still observes
+activity during backpressure. Resize and closure checks remain independent
+of demand. Received counts cover dequeued surfaces in the measurement window.
+Rejected plus mapped must equal received on successful runs. Fixture duplicates
+and invalid markers can separate conversions from publications. Accepted,
+processed and submitted counts include drain. Unavailable presentation is null.
+
+Release capture built successfully. Five [focused tests](../research/experiments/test_admission.py)
+passed with `python -B research/experiments/test_admission.py`, including actual
+Win32 event and mapping operations with simulated publication. All 30 tests
+from `python -B -m unittest discover -s experiments/tests` and six from
+`python -B research/experiments/test_tensor_ownership.py` passed. Closure,
+interruption and slot draining were modeled. Actual WGC surface lifetime,
+cross-process timing and display behavior still require a safe live run.
+
 ## Scope and sequence
 
 The first pass reviewed the Python experiments from hardware detection
@@ -193,3 +246,67 @@ All 30 tests passed with `python -m unittest discover -s experiments/tests`.
 stopped before any new device work. No native capture or presenter
 process remained. Live shutdown, borderless focus, output equivalence,
 stale frames and memory growth still need safe hardware validation.
+
+## Integration audit through 81d039c
+
+The [phase 24–31 review](../research/OPTIMIZATION_SUMMARY.md) lists the evidence,
+candidate boundaries and exact regression commands. This review supersedes
+older operational advice. Historical measurements keep their original meaning.
+
+- The refactor admitted starts below 95 C even with active throttling and
+  permitted missing CPU coverage. The [blocked color case](../results/native_runtime/color_timing_20261217T192109.291319Z.json)
+  illustrates the blind spot. ACPI was 78.05 C while a CPU core and package
+  reached 98 C. An average or a thermal zone can conceal a hot core.
+- Windows 07 and supervised NPU and research paths share one guard. Require
+  SM2 CPU coverage, a progressing publisher and healthy ACPI. Fail on PDH
+  initialization errors, invalid or duplicate zone names, changed coverage,
+  polling gaps, active or unresolved throttling and passive limiting.
+  Historical SM2 maxima alone remain diagnostic. Fan data remains optional.
+  Native capture independently enforces ACPI thresholds with compile-time
+  boundary checks. It cannot verify CPU health by itself.
+- Restored three cool start readings, the 75 C gate, live 15/s reduction,
+  85 C stop and 95 C emergency. The live launcher now returns 4 on an
+  emergency instead of reporting generic failure. Native start holds return
+  3. Both stop progression. The new single-arm screen checks candidate
+  identity and rejects missing, affected or insufficient coverage.
+- A rejected research submission could previously leave a phantom pending
+  request. Mark ownership in flight after successful submission with Ctrl+C
+  deferred. Check the sampler before submission. Live shutdown retains slots
+  until terminal confirmation even when cancellation is unsupported.
+  A permanently blocked runtime call can still delay cleanup indefinitely.
+  Blocking compilation, synchronous inference and native driver calls cannot
+  be preempted by a Python poll. No recovery guarantee is implied.
+- The controlled reference uses separate synchronous storage after drain.
+  It detects processing differences on sampled inputs. An error common to
+  both paths before that boundary needs the independent padded-row packing
+  tests. Software tests cannot verify WGC delivery, driver coherency, sensor
+  update cadence or hardware cancellation.
+
+The two suites passed 44 and 32 tests. They include synthetic telemetry,
+publication progress, emergency exit classification, cooldown and screen
+stops, rejected submission, held requests, IPC and pixel checks. Six Release
+targets and the host-only heap self-test passed. No hardware qualification
+or gaming readiness follows.
+
+## Monitoring simplification and source check
+
+The base diagnostics and safety guard previously fetched the high-precision
+PDH array twice per sample. Both now use the same strict array. Ordinary
+telemetry retains its existing filtering. One CPU maximum feeds both the
+diagnostic label and the emergency check. Current recognized throttle flags
+and unresolved metadata give different stop reasons. A historical maximum
+alone leaves the fixed cap intact. The independent native watchdog and
+pre-launch checks protect different processes and remain in place.
+
+The local [Win32_TemperatureProbe](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-temperatureprobe)
+query returned zero instances. No LibreHardwareMonitor or OpenHardwareMonitor
+WMI namespace was present. The bundled Level Zero SDK 1.37.0
+`include/level_zero/zes_api.h` sensor enumeration at lines 7856-7867
+does not establish individual CPU core or CPU throttling coverage.
+Retain read-only SM2 for CPU monitoring. ACPI alone cannot qualify a run.
+
+Both [regression commands](../research/OPTIMIZATION_SUMMARY.md#software-regression-procedure)
+passed (46 and 32 tests). New checks cover a single strict array fetch,
+historical-only throttling without rate changes, absent optional diagnostics,
+collection failure and a CPU emergency with missing zone data. The
+[controlled screen](BENCHMARKS.md#720p-rgb24-qualification) stopped before launch.
