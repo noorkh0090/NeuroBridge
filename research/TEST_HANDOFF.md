@@ -1,5 +1,14 @@
 # Gaming integration handoff
 
+## Phase 80D - VALAR early depth
+
+[Commands and evidence](PHASE_80D.md). Fusion, reverse and visible completed.
+Keep host scaling. A learned gain reached composition but missed opaque shading.
+The subsequent Tier 2 `rates` control stopped at 98.05 °C ACPI. No VRS performance
+claim or automatic retry. On a future safe run use `nb.cmd research80d rates`
+alone, then reduce offline. Verify identity, PS work, title, edges and temporal
+error before any further offload. The final worker shutdown fix needs a live check.
+
 ## Phase 80C - independent D3D12 host
 
 [VALAR commands, timings and limits](PHASE_80C.md). Use `nb.cmd research80c screen`

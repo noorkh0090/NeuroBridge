@@ -1,5 +1,8 @@
 # NeuroBridge native runtime research
 
+[Phase 80D](PHASE_80D.md) measures same-frame depth guidance on Intel AI Boost.
+The host scaler remains preferred. The separate GPU VRS screen is pending.
+
 [Phase 80C](PHASE_80C.md) integrates the spatial resolve into Intel VALAR ModelViewer. Compare against the host scaler and native HUD.
 
 [Phase 80B](PHASE_80B.md) tests pre-HUD D3D12 EASU, strict PresentMon accounting and waitable admission.

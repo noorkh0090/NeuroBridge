@@ -33,7 +33,7 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 | G02 | FidelityFX CAS R28 CasFilter | PROMISING 8/4 | Linear-light path missing. Compare 900p total conversion and dispatch against EASU. |
 | G03 | NVIDIA Image Scaling R35 NVScaler | PROMISING 8/5 | One pass may replace two. Include coefficient upload and ringing in a 720p comparison. |
 | G04 | XeSS R19 xessD3D12Execute | BLOCKED 3/9 | Temporal inputs unavailable externally. Require authorized depth and vectors for an owned quality bound. |
-| G05 | VRS and adaptive shading R14 VRS.cpp, R13 VALAR API ValarLPCS | DEFERRED 3/8 | Application shading controls only. Count invocations vs material-aware Tier 1 before any new predictor. |
+| G05 | VRS and adaptive shading R14 VRS.cpp, R13 VALAR API ValarLPCS | NEEDS VALIDATION 3/8 | [80D](PHASE_80D.md) Tier 2 defocus control compiled. Guard stopped before measurement. Verify PS savings, quality and frame time against 1×1 and intact. |
 | G06 | Dynamic Checkerboard Rendering R5 CheckerboardColorResolveCS | BLOCKED 3/8 | Needs renderer sample history. Test disocclusion on a camera pan only if renderer scope changes. |
 | G07 | Deferred Coarse Pixel Shading R2 ComputeShaderTile | BLOCKED 3/8 | Requires G-buffer. Measure tile classification and edge rejection on an owned deferred pass first. |
 | G08 | Dynamic resolution GameTechDev/DynamicResolutionRendering | NEEDS VALIDATION 6/5 | [80A](PHASE_80A.md) controls static scene scale on an owned renderer. Loaded savings and HUD verified. [80B](PHASE_80B.md) resolves measured-window coverage. Test hysteresis across real load transitions before adaptive scaling. |
@@ -87,7 +87,7 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 | X14 | Vulkan and DirectX interop R16 external memory | DEFERRED 4/8 | Extra API transitions. Validate adapter, handle type and one semaphore round trip first. |
 | X15 | Tencent NCNN Vulkan, Net::create_extractor | DEFERRED 4/6 | GPU runtime only a candidate. Compare one graph and transfer count if DirectML coverage fails. |
 | X16 | Alibaba MNN Interpreter::createSession | DEFERRED 3/6 | Windows provider value unknown. Check operator coverage before adding dependencies. |
-| X17 | Parallel GPU and NPU asynchronous side lane, phase63 Lane63 | NEEDS VALIDATION 9/8 | [79B](PHASE_79B.md) gates feature work on D3D11 completion. Misses precede inference. Keep GPU defaults. |
+| X17 | Parallel GPU and NPU asynchronous side lane, phase63 Lane63 | IMPLEMENTED 9/8 | [80D](PHASE_80D.md) verified an owner-side lane. No net gain or external deployment proof. [79B](PHASE_79B.md) external misses precede inference. Keep GPU defaults. |
 | X18 | Adaptive workload balancing and dynamic model selection phase59 | DEFERRED 6/8 | Compute crossover did not repeat. Require repeatable load thresholds and simulate hysteresis from measured traces. |
 | X19 | Shared-memory bandwidth management phase55 buffers | PROMISING 7/6 | Logical bytes differ from bus traffic. Compare matched map sizes with independent renderer p95. |
 | X20 | Power-aware scheduling R3 CtlPowerTelemetryTest | BLOCKED 5/6 | Rail attribution uncertain. Validate units and timestamps before computing energy per useful ID. |
@@ -117,9 +117,10 @@ These remain owner-side experiments after the [80B raster control](PHASE_80B.md)
 
 [80C VALAR integration](PHASE_80C.md) verifies G08 fixed sizes inside an
 independent host. Adaptive scale still needs transitions and history validation.
-For G11 and X17, instrument a readiness fence after the depth pass before
-investing in a model. The final spatial pass already fuses UI. Retain the
-native shadow and shading control, and reject any same-frame deadline miss.
+G11, X17, N06 and N07 now have [80D](PHASE_80D.md) paired controls.
+NPU gains arrived for composition but missed shading and DoF, consistent
+with the G12 restriction. Depth alone left the quality gap to 900p.
+Require a later replaceable operation and matched GPU control.
 
 - G04 - `D:/Intel Projects/XeSS_SDK_3.0.2/inc/xess/xess_d3d12.h` and
   `D:/Intel Projects/XeSS-VALAR-Demo-main/XeSS-VALAR-Demo-main/Source/DemoApp.cpp`.
