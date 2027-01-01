@@ -151,7 +151,9 @@ Before finishing a task, provide a concise report containing:
 - Stop after the requested scope; do not start the next phase automatically.
 
 ## Tool selection for Codex
-Apply these defaults during ordinary tasks without asking the user to name a tool.
+Use [$agentbridge-token-saver](.agents/skills/agentbridge-token-saver/SKILL.md)
+by default for NeuroBridge work without waiting for an explicit invocation.
+Keep required checks intact. Load supporting references only as needed.
 Do not run setup checks, benchmarks or configuration scans unless requested.
 
 - For routine Git summaries use `rtk git status` and `rtk git diff` when RTK is
