@@ -1,5 +1,11 @@
 # Gaming integration handoff
 
+## Phase 79B - experimental scheduler
+
+[Evidence and commands](PHASE_79B.md). 8R is opt-in. Compare with 8 and
+3 at matched rates. Check joined event coverage first. Full traces remain
+local. Inspect copy readiness before considering changes to inference.
+
 ## Phase 79A - feature branch
 
 See [neural gaming](PHASE_79A.md) for guarded fixture commands, clock

@@ -1,0 +1,199 @@
+{
+  "stage": "profile",
+  "complete": true,
+  "qpc_hz": 10000000,
+  "hardware": {
+    "primary_wh": [
+      1920,
+      1080
+    ],
+    "refresh_hz": 60
+  },
+  "cases": [
+    {
+      "attempts": 77,
+      "submitted": 77,
+      "matched": 77,
+      "positive": 52,
+      "positive_per_s": 26.0,
+      "neural_positive": 2,
+      "neural_fraction": 0.03846,
+      "neural_submitted": 2,
+      "sharp_fallback": 75,
+      "requests": 4,
+      "unused_requests": 2,
+      "deadline_misses": 75,
+      "request_ms": {
+        "n": 4,
+        "mean": 2.1898,
+        "p50": 2.1438,
+        "p95": 2.4342,
+        "p99": 2.4342
+      },
+      "pack_to_submit_ms": {
+        "n": 4,
+        "mean": 4.83528,
+        "p50": 3.4183,
+        "p95": 7.2439,
+        "p99": 7.2439
+      },
+      "callback_to_present_ms": {
+        "n": 77,
+        "mean": 7.24789,
+        "p50": 7.3147,
+        "p95": 16.2131,
+        "p99": 39.6333
+      },
+      "callback_to_display_event_ms": {
+        "n": 52,
+        "mean": 38.82493,
+        "p50": 35.129,
+        "p95": 58.5513,
+        "p99": 95.574
+      },
+      "interval_ms": {
+        "n": 51,
+        "mean": 34.31497,
+        "p50": 33.3262,
+        "p95": 50.0982,
+        "p99": 66.6874
+      },
+      "variant": "D",
+      "preference": "Low Latency",
+      "size": [
+        1280,
+        720
+      ],
+      "target": [
+        1920,
+        1080
+      ],
+      "source_millihz": 41952,
+      "seconds": 2,
+      "execution_device": "NPU",
+      "replay": "neural",
+      "source_submissions": 85,
+      "source_per_s": 42.5,
+      "source_gpu_ms": {
+        "n": 85,
+        "mean": 23.59478,
+        "p50": 23.56266,
+        "p95": 26.63588,
+        "p99": 28.23151
+      },
+      "source_interval_ms": {
+        "n": 84,
+        "mean": 23.66262,
+        "p50": 23.8275,
+        "p95": 24.2044,
+        "p99": 30.1178
+      },
+      "fresh_lease_submissions_per_s": 38.5,
+      "joined_span_ms": 1949.3668,
+      "display_join_fraction": 1.0,
+      "fallback_fraction": 0.97403,
+      "path_changes": 4,
+      "expired": 2,
+      "unconfirmed": 0,
+      "late_retirement": 0,
+      "discarded_after_decision": 0,
+      "admission": null,
+      "packed": 77,
+      "copy_fence_incomplete": null,
+      "clock_offset_change_ms": 0.19646,
+      "copy_gpu_ms": {
+        "n": 77,
+        "mean": 0.15591,
+        "p50": 0.15333,
+        "p95": 0.17563,
+        "p99": 0.19094
+      },
+      "capture_to_enqueue_ms": {
+        "n": 77,
+        "mean": 1.48152,
+        "p50": 0.2848,
+        "p95": 8.048,
+        "p99": 32.6647
+      },
+      "queue_to_pack_ms": {
+        "n": 77,
+        "mean": 29.6581,
+        "p50": 26.14001,
+        "p95": 49.71363,
+        "p99": 73.95923
+      },
+      "dependency_to_pack_ms": {
+        "n": 77,
+        "mean": 29.93242,
+        "p50": 26.31931,
+        "p95": 50.25573,
+        "p99": 74.27903
+      },
+      "dependency_to_compose_ms": {
+        "n": 77,
+        "mean": 33.48162,
+        "p50": 29.66583,
+        "p95": 63.85566,
+        "p99": 79.11724
+      },
+      "gpu_pack_ms": {
+        "n": 77,
+        "mean": 0.76415,
+        "p50": 0.14099,
+        "p95": 0.1601,
+        "p99": 47.99734
+      },
+      "gpu_compose_ms": {
+        "n": 77,
+        "mean": 0.20645,
+        "p50": 0.20594,
+        "p95": 0.23177,
+        "p99": 0.24734
+      },
+      "remaining_at_pack_ms": {
+        "n": 77,
+        "mean": -25.64628,
+        "p50": -23.06555,
+        "p95": 0.14518,
+        "p99": 4.8558
+      },
+      "budget_ms": {
+        "n": 77,
+        "mean": 5.05029,
+        "p50": 6.20703,
+        "p95": 8.07373,
+        "p99": 8.24597
+      },
+      "callback_to_decision_ms": {
+        "n": 77,
+        "mean": 6.87451,
+        "p50": 6.9239,
+        "p95": 15.5892,
+        "p99": 39.3029
+      },
+      "inference_api_ms": {
+        "n": 4,
+        "mean": 0.0372,
+        "p50": 0.0366,
+        "p95": 0.0416,
+        "p99": 0.0416
+      },
+      "present_call_ms": {
+        "n": 77,
+        "mean": 0.19983,
+        "p50": 0.1935,
+        "p95": 0.2735,
+        "p99": 0.6423
+      },
+      "samples": 2,
+      "thermal_coverage": "insufficient_coverage",
+      "renderer_gpu_percent": 95.47014,
+      "resources": {
+        "system_cpu_utilization_percent": 19.6764,
+        "process_working_set_bytes": 255927637.33333,
+        "package_power_watts": 39.52774,
+        "thermal_zone_max_celsius": 83.05
+      }
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # NeuroBridge native runtime research
 
+[Phase 79B](PHASE_79B.md) measures the capture fence and tests opt-in Residual scheduling.
+
 [Phase 79A](PHASE_79A.md) tests same-frame neural contributions in the optional gaming preview.
 
 [Phase 78C integration](BRANCH_INTEGRATION.md#alpha-review) ? [Reference recovery](EXTERNAL_REFERENCES.md#portable-recovery) ? [Research backlog](RESEARCH_BACKLOG.md) ? [Test handoff](TEST_HANDOFF.md)

@@ -154,7 +154,7 @@ def focus_source(row,guard,stack,timeout=12):
         time.sleep(.05)
 
 
-def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,recover=False,resumed=False,verify=False,qualification=False,legacy=False,fixture=None):
+def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,recover=False,resumed=False,verify=False,qualification=False,legacy=False,fixture=None,split=False):
     validate(row)
     hwnd,pid,_,size=row
     target=output(size,nb.client_size(hwnd,monitor=True),mode)
@@ -166,6 +166,10 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
     if fixture is not None and not (qualification and timed and fixture.pid==pid and fixture.poll() is None):
         raise ValueError("Only timed child fixtures may run without focus.")
     policy=None if native else profile(mode,backend,smooth)
+    if split:
+        if mode!="D" or legacy:
+            raise ValueError("Split scheduling is only available for modern Residual.")
+        policy+=512
     if verify and policy==88:
         policy=256
     neural=mode in NEURAL.values()
@@ -175,6 +179,8 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
         policy=2
     preference_name="Smooth" if smooth else "Low Latency"
     method="Native" if native else f"GPU {mode.upper()} | {backend} | {preference_name}"
+    if split:
+        print("79B experimental compute queue with deadline admission")
     if neural:
         method=f"{launch.MODES[mode]} | {backend} | {preference_name} | experimental"
         print("NPU required. Late results use GPU Sharp." if not legacy else "Legacy blocking preview.")
@@ -191,7 +197,15 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
     with ExitStack() as stack:
         guard=None
         if timed or qualification or verify:
-            guard=stack.enter_context(Guard({},sample_cpu=True))
+            luids={}
+            if fixture is not None:
+                core=launch.ov.Core()
+                for device in ("GPU","NPU"):
+                    try:
+                        luids[device]=core.get_property(device,"DEVICE_LUID")
+                    except (ValueError,RuntimeError):
+                        luids[device]=None
+            guard=stack.enter_context(Guard(luids,sample_cpu=True))
             passive_gate(guard,[])
         pm=None
         preview=[]
@@ -269,7 +283,8 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                     if begin is not None:
                         if timed:
                             samples.append({k:sample.get(k) for k in ("system_cpu_utilization_percent",
-                                "process_working_set_bytes","package_power_watts","thermal_zone_max_celsius")})
+                                "process_working_set_bytes","package_power_watts","thermal_zone_max_celsius",
+                                "gpu_process_busiest_engine_percent","npu_process_busiest_engine_percent")})
                         if pm:
                             sample_events()
                         if native and stats and elapsed>=1:
@@ -304,6 +319,11 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                 data=((ct.c_double*11)*2048)()
                 n=dll.read79(data)
                 result["attempts"]=[list(data[i]) for i in range(n)]
+                if fixture is not None and not legacy:
+                    stages=((ct.c_double*12)*512)()
+                    dll.stages79b.restype=None
+                    dll.stages79b(stages)
+                    result["stages79b"]=[list(stages[i]) for i in range(n)]
                 if neural and not legacy and n:
                     learned=any(data[i][9] for i in range(n)) if fixture else data[n-1][9]
                     result["replay"]="neural" if learned else "Sharp"
@@ -346,7 +366,7 @@ def gaming_dll():
     if binary.exists():
         root=runtime.ROOT/"experiments/native/cpp"
         sources=[root]+[HERE.parent/f"phase{i}" for i in (55,56,57,58,63,73,74)]
-        sources.append(HERE.parent/"phase79a")
+        sources.extend([HERE.parent/"phase79a",HERE.parent/"phase79b"])
         if all(f.stat().st_mtime_ns<=binary.stat().st_mtime_ns for d in sources
                for f in d.iterdir() if f.suffix in (".cpp",".hpp",".inl",".h") or f.name=="CMakeLists.txt"):
             launch.BUILD=path
@@ -378,13 +398,13 @@ def await_source(row):
                 raise ct.WinError()
 
 
-def play(row,mode,stats=False,dll=None,backend="HWND",smooth=False,qualification=False):
+def play(row,mode,stats=False,dll=None,backend="HWND",smooth=False,qualification=False,split=False):
     if dll is None:
         dll=gaming_dll()
     resumes=0
     while True:
         result=run(row,mode,stats=stats,dll=dll,backend=backend,smooth=smooth,
-                   recover=True,resumed=resumes>0,qualification=qualification)
+                   recover=True,resumed=resumes>0,qualification=qualification,split=split)
         result["resumes"]=resumes
         if not result["pause"]:
             return result
@@ -433,7 +453,11 @@ def main():
                 print("Experimental | "+" | ".join(f"{key} {launch.MODES[m]}" for key,m in extra.items()))
             else:
                 print("Neural unavailable. Requires Intel NPU, model assets and 720p to 1080p.")
-            mode=options.get(input("Mode [3]: ").strip() or "3")
+            if "8" in extra:
+                print("8R Residual with experimental deadline admission")
+            selection=input("Mode [3]: ").strip().upper() or "3"
+            split=selection=="8R" and "8" in extra
+            mode=options.get("8" if split else selection)
             if mode is None:
                 raise ValueError("Choose a listed mode.")
             backend,smooth=("HWND",False)
@@ -445,7 +469,10 @@ def main():
             if how not in ("","s","t"):
                 raise ValueError("Choose Enter, S or T.")
             try:
-                if mode!="native" and how!="t":
+                if split:
+                    result=(run(row,mode,10,backend=backend,smooth=smooth,split=True) if how=="t"
+                            else play(row,mode,how=="s",backend=backend,smooth=smooth,split=True))
+                elif mode!="native" and how!="t":
                     result=play(row,mode,how=="s",backend=backend,smooth=smooth)
                 else:
                     result=run(row,mode,10 if how=="t" else 0,how=="s",backend=backend,smooth=smooth)

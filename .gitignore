@@ -6,3 +6,4 @@ __pycache__/
 .pytest_cache/
 .vs/
 CMakeUserPresets.json
+/results/phase79b_*/raw.json.gz

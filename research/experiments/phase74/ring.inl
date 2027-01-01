@@ -10,14 +10,15 @@ struct Flight74 {
     double* log=nullptr;
     ComPtr<ID3D12CommandAllocator> packAllocator;
     ComPtr<ID3D12GraphicsCommandList> packList;
-    UINT64 requestId=0;
+    UINT64 requestId=0,packDone=0;
+    bool awaitingCopy=false;
     double* requestLog=nullptr;
 };
 Flight74 slots74[2];
 Resource sink74;
 ComPtr<ID3D11Query> disjoint74, ticks74[512][3];
 if(probe){
-    if(!gaming){
+    if(!gaming || fixture){
         memset(metrics74,0,sizeof metrics74);
         for(auto& m:metrics74) m[6]=m[7]=m[8]=m[9]=-1;
         D3D11_QUERY_DESC q{D3D11_QUERY_TIMESTAMP_DISJOINT,0};
@@ -27,12 +28,12 @@ if(probe){
     }
     if(offscreen) sink74=g.resource(Width,D3D12_HEAP_TYPE_DEFAULT,D3D12_RESOURCE_STATE_COMMON,Height);
     if(!captureOnly&&!copyOnly){
-        if(!gaming||cfg.hybrid==78||(modern&&L==Monitor&&!interactive)){
+        if(!gaming||fixture||cfg.hybrid==78||(modern&&L==Monitor&&!interactive)){
             HR(g.queue->GetTimestampFrequency(&g.freq));
             if(!g.freq) throw std::runtime_error("Missing GPU timestamp frequency");
-            D3D12_QUERY_HEAP_DESC query{D3D12_QUERY_HEAP_TYPE_TIMESTAMP,512*3,0};
+            D3D12_QUERY_HEAP_DESC query{D3D12_QUERY_HEAP_TYPE_TIMESTAMP,UINT(fixture?512*4:512*3),0};
             HR(g.d->CreateQueryHeap(&query,IID_PPV_ARGS(&g.queries)));
-            g.times=g.resource(512*24,D3D12_HEAP_TYPE_READBACK,Dst);
+            g.times=g.resource(fixture?512*32:512*24,D3D12_HEAP_TYPE_READBACK,Dst);
         }
         slots74[0].allocator=g.allocator;
         slots74[0].list=g.list;
@@ -45,9 +46,33 @@ if(probe){
         }
     }
 }
+// Both queues are normal priority. Only reads overlap on the simultaneous-access texture.
+ComPtr<ID3D12CommandQueue> packQueue=g.queue;
+ComPtr<ID3D12Fence> packFence=g.fence;
+if(split79){
+    D3D12_COMMAND_QUEUE_DESC compute{};
+    compute.Type=D3D12_COMMAND_LIST_TYPE_COMPUTE;
+    HR(g.d->CreateCommandQueue(&compute,IID_PPV_ARGS(packQueue.ReleaseAndGetAddressOf())));
+    HR(g.d->CreateFence(0,D3D12_FENCE_FLAG_NONE,IID_PPV_ARGS(packFence.ReleaseAndGetAddressOf())));
+}
+#include "../phase79b/profile.inl"
 auto retire74=[&](int k){
     auto& slot=slots74[k];
-    if(!slot.done) return;
+    if(slot.awaitingCopy){
+        // Shutdown before admission. The direct queue already waits for the
+        // copy fence, so put a retirement marker after that dependency.
+        HR(g.queue->Signal(g.fence.Get(),++g.serial));
+        slot.done=g.serial;
+        slot.awaitingCopy=false;
+    }
+    if(!slot.done && !slot.packDone) return;
+    if(slot.packDone && packFence->GetCompletedValue()<slot.packDone){
+        HR(packFence->SetEventOnCompletion(slot.packDone,g.event.value));
+        if(WaitForSingleObject(g.event.value,3000)!=WAIT_OBJECT_0 ||
+           packFence->GetCompletedValue()<slot.packDone)
+            throw std::runtime_error("Feature texture retirement timeout");
+    }
+    slot.packDone=0;
     double start=gaming?0:now();
     if(g.fence->GetCompletedValue()<slot.done){
         HR(g.fence->SetEventOnCompletion(slot.done,g.event.value));
@@ -79,7 +104,9 @@ auto compose74=[&](int k,double* row,int index,bool learned){
     g.list=slot.list;
     g.begin(0,0);
     if(!gaming) g.stamp(3*index);
+    mark79(2);
     if(!passthrough) reconstruct(lane,learned);
+    mark79(3);
     if(!gaming) g.stamp(3*index+1);
     auto dst=offscreen?sink74.Get():back[swap->GetCurrentBackBufferIndex()].Get();
     auto src=passthrough?lane.image.Get():g.tex[Final].Get();
@@ -154,14 +181,20 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index,dou
     auto& slot=slots74[k];
     auto& lane=lanes[k];
     auto& m=metrics74[index];
-    if(slot.done) throw std::runtime_error("Premature reuse");
+    if(slot.done||slot.packDone) throw std::runtime_error("Premature reuse");
     if(!gaming){
         if(serial==1) ctx->Begin(disjoint74.Get());
         ctx->End(ticks74[index][0].Get());
         if(cfg.policy!=86) marker.issue(ctx.Get(),source,serial,row);
         ctx->End(ticks74[index][1].Get());
     }
+    if(measure79){
+        if(serial>512) throw std::runtime_error("79B copy trace capacity");
+        if(serial==1) ctx->Begin(disjoint74.Get());
+        ctx->End(ticks74[serial-1][1].Get());
+    }
     if(!captureOnly) ctx->CopySubresourceRegion(lane.writer.Get(),0,0,0,0,source,0,&region);
+    if(measure79) ctx->End(ticks74[serial-1][2].Get());
     if(!gaming) ctx->End(ticks74[index][2].Get());
     HR(writer->Signal(fence.Get(),serial));
     double t=gaming?0:now();
@@ -188,7 +221,10 @@ auto submit74=[&](Frame& frame,ID3D11Texture2D* source,double* row,int index,dou
         r[0]=double(serial); r[1]=arrival; r[2]=now();
         slot.log=r;
     }else slot.log=nullptr;
-    if(modern) prepare79(k);
+    if(modern){
+        prepare79(k);
+        if(!split79 && !slot.done) dispatch79(k);
+    }
     else compose74(k,row,index,false);
 };
 auto replay74=[&]{
@@ -205,6 +241,8 @@ auto replay74=[&]{
         last79=0;
         learned79=true;
     }
+    g.allocator=slots74[0].allocator;
+    g.list=slots74[0].list;
     g.snapshot(captured79?Native:Final,Width,Height,actual.data());
     g.begin(0,0);
     if(modern){

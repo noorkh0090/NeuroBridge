@@ -24,6 +24,11 @@ Internal render size is unknown. Choose Native or use a smaller window.
 
 For a **1280x720 client and 1920x1080 output**, run `.\nb.cmd gaming` and
 select **6 Compact**, **7 Multi-task**, **8 Residual** or **9 Hybrid**.
+For a manual scheduling comparison, use **8** for the existing Residual
+path or **8R** for [experimental copy-aware admission](../research/PHASE_79B.md).
+Keep the same presentation preference and source rate. Choose 3 for Sharp.
+Use standard HWND (no suffix). 900p remains GPU-only.
+
 These choices need an available OpenVINO NPU and matching assets. Standard
 HWND only. Choose **2 Smooth** for an initial test. Enter starts continuous
 play, **T** requests a guarded ten-second sample. Inspect neural_positive,

@@ -78,7 +78,10 @@ def configuration(size,out,mode,level,policy=2,depth=1):
         raise ValueError("Unsupported input or model.")
     if mode!="S" and (size!=(1280,720) or out!=(1920,1080)):
         raise ValueError("NPU models require a 1280x720 client and 1920x1080 output.")
-    if 256<=policy<280:
+    if policy in (768,772):
+        if mode!="D" or depth!=2 or level not in ("play","monitor"):
+            raise ValueError("Separate compute queue requires two-slot Residual.")
+    elif 256<=policy<280:
         if level not in ("play","monitor") or (mode!="S" and policy%4!=0) or depth!=2:
             raise ValueError("Use two slots and Sharp fallback for neural gaming.")
     elif level in ("play","monitor") and policy!=2 and not (mode=="S" and depth==2 and policy in (88,89)):

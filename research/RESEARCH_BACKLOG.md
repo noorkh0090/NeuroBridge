@@ -39,7 +39,7 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 | G08 | Dynamic resolution GameTechDev/DynamicResolutionRendering | DEFERRED 6/5 | Game owns scale. Compare exposed user presets with the same client area and HUD clarity. |
 | G09 | Selective regional processing R32 ResolveSamples | PROMISING 7/6 | Full-frame filtering dominates static content only if unchanged regions persist. Measure dirty area with interpolation halos. |
 | G10 | Temporal reconstruction GameTechDev/TAA | DEFERRED 5/8 | No engine vectors. Compare current frame with confidence-clamped history on disocclusions before adding a history texture. |
-| G11 | GPU workload scheduling R4 DXCrossAdapterResources | NEEDS VALIDATION 7/6 | Existing fence waits order GPU work. Timestamp copy-queue overlap on a loaded replay before changing queues. |
+| G11 | GPU workload scheduling R4 DXCrossAdapterResources | NEEDS VALIDATION 7/6 | 79B measured copy and pack. Next isolate earlier GPU texture access with R37 SimpleCapture::OnFrameArrived and R31 GraphicsCaptureFrameSource. Require same-ID pixel replay before comparing age. |
 | G12 | AO and DoF phase69 depth encoder | REJECTED WITH EVIDENCE 2/8 | Current depth misses deadlines before inference. Reopen only with earlier authorized inputs and over 1 ms removable p95. |
 | G13 | Bistro Forward phase71 lighting | BLOCKED 2/9 | Large inclusive cost does not establish removable lighting. Require renderer access and isolate punctual-light ablation before offload. |
 
@@ -87,7 +87,7 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 | X14 | Vulkan and DirectX interop R16 external memory | DEFERRED 4/8 | Extra API transitions. Validate adapter, handle type and one semaphore round trip first. |
 | X15 | Tencent NCNN Vulkan, Net::create_extractor | DEFERRED 4/6 | GPU runtime only a candidate. Compare one graph and transfer count if DirectML coverage fails. |
 | X16 | Alibaba MNN Interpreter::createSession | DEFERRED 3/6 | Windows provider value unknown. Check operator coverage before adding dependencies. |
-| X17 | Parallel GPU and NPU asynchronous side lane, phase63 Lane63 | NEEDS VALIDATION 9/8 | [79A](PHASE_79A.md) separated retirement from presentation. Count positive same-frame contributions under contention before adoption. |
+| X17 | Parallel GPU and NPU asynchronous side lane, phase63 Lane63 | NEEDS VALIDATION 9/8 | [79B](PHASE_79B.md) gates feature work on D3D11 completion. Misses precede inference. Keep GPU defaults. |
 | X18 | Adaptive workload balancing and dynamic model selection phase59 | DEFERRED 6/8 | Compute crossover did not repeat. Require repeatable load thresholds and simulate hysteresis from measured traces. |
 | X19 | Shared-memory bandwidth management phase55 buffers | PROMISING 7/6 | Logical bytes differ from bus traffic. Compare matched map sizes with independent renderer p95. |
 | X20 | Power-aware scheduling R3 CtlPowerTelemetryTest | BLOCKED 5/6 | Rail attribution uncertain. Validate units and timestamps before computing energy per useful ID. |

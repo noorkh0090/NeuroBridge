@@ -16,6 +16,8 @@ static int client77[6];
 // Monitor-only capture of successful and rejected preview attempts, joined after shutdown.
 static double log79[2048][11];
 static int count79;
+static double stages79[512][12];
+API void stages79b(double* dst){ memcpy(dst,stages79,sizeof stages79); }
 API int read79(double* dst){
     memcpy(dst,log79,sizeof log79);
     return count79;
@@ -117,6 +119,10 @@ std::atomic<unsigned long long> received63{0},submitted63{0};
 template<Level L>
 void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,double* summary,bool interactive,bool fixture){
     constexpr bool detail=L>=Async;
+    // Only the Residual opt-in carries bit 9. Normalize before interpreting
+    // the unchanged preview ABI (unrelated research policies include rates).
+    const bool split79=cfg.neural && (cfg.policy==768||cfg.policy==772);
+    if(split79) cfg.policy-=512;
     const PreviewProfile profile{cfg.policy};
 #ifdef NB_QUEUE73
     const bool gaming=cfg.policy==88||cfg.policy==89||profile.play();
@@ -612,6 +618,7 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
 #ifdef NB_QUEUE73
     if(gaming){
         retire74(0);retire74(1);
+        finish79();
         if(cfg.hybrid==78) replay74();
         if(modern && L==Monitor && !interactive && last79>=0){
             for(int k=0;k<2;++k){
@@ -659,7 +666,7 @@ static const char* startSession(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* s
             create_matching_device(p.core,p.core.get_default_context("GPU"),p.match);
             p.gpu.init(p.match.device.Get());
             if(cfg->neural){
-                if(PreviewProfile{cfg->policy}.play()){
+                if(PreviewProfile{cfg->policy}.play() || cfg->policy==768 || cfg->policy==772){
                     auto sharp=std::filesystem::path(shader).parent_path().parent_path()/L"phase63"/L"sharp.hlsl";
                     effects.sharp=effects.load(p.gpu,sharp.c_str(),"sharp");
                 }

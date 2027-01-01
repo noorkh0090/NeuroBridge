@@ -121,11 +121,14 @@ def trial(stage, host, b, check):
     timed = key not in ACTIONS and key!="cycle"
     mode = key.removeprefix("legacy-") if timed else "sharp"
     style = "decorated" if key in ("sharp","focus","easu") else "borderless"
-    compare=stage in ("neural","smooth79")
+    compare=stage in ("neural","smooth79","79b")
     if compare:
         style="borderless"
         b["source_millihz"]=30000 if stage=="smooth79" else 41952
     size = (1600,900) if key=="rcas" and not compare else (1280,720)
+    if stage=="79b":
+        b.update(source_millihz=b["rate"],style="borderless")
+        size=tuple(b["size"])
     b.update(action=key, style=style)
     print("Owned launcher:", key, style, flush=True)
     command = [gaming.launch.BUILD/"Release/source73.exe", gaming.runtime.SHADER,
@@ -161,8 +164,8 @@ def trial(stage, host, b, check):
             try:
                 row=gaming.choose(choices,"1")
                 if compare:
-                    result=gaming.run(row,mode,2,dll=host.dll,qualification=True,smooth=stage=="smooth79",
-                                      fixture=child,legacy=key.startswith("legacy-"),verify=key in ("sharp","easu","rcas"))
+                    result=gaming.run(row,mode,b.get("seconds",2),dll=host.dll,qualification=True,smooth=b.get("smooth",stage=="smooth79"),
+                                      split=b.get("split",False),fixture=child,legacy=key.startswith("legacy-"),verify=key in ("sharp","easu","rcas"))
                 elif key in ("cycle","close"):
                     result=gaming.play(row,mode,dll=host.dll,qualification=True)
                 elif key in ("easu","rcas"):
@@ -204,7 +207,9 @@ def trial(stage, host, b, check):
             try:
                 if hwnd and child.poll() is None and owner(hwnd)[0]==child.pid:
                     user.PostMessageW(wt.HWND(hwnd),16,0,0)
-                _,error = child.communicate(timeout=4)
+                source,error = child.communicate(timeout=4)
+                if stage=="79b":
+                    b["source"]=[list(map(float,line.split())) for line in source.splitlines() if line.strip()]
             finally:
                 timeout.cancel()
                 if child.poll() is None:
