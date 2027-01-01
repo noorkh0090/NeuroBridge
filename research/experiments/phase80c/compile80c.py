@@ -8,9 +8,9 @@ APP = DEST/"source"
 EXE = APP/"Build/x64/Release/Output/ModelViewer/ModelViewer.exe"
 
 
-def edit(name,*changes):
-    file = APP/name
-    original = DEST/"original"/name
+def edit(name,*changes, dest=DEST):
+    file = dest/"source"/name
+    original = dest/"original"/name
     if not original.exists():
         original.parent.mkdir(parents=True,exist_ok=True)
         original.write_bytes(file.read_bytes())
@@ -23,25 +23,28 @@ def edit(name,*changes):
         file.write_bytes(data.encode("latin1"))
 
 
-def build():
-    stamp = DEST/"prepared"
-    if not (APP/"Packages").is_dir() or not stamp.exists() or stamp.read_text()!=REV:
+def build(dest=DEST, extend=None):
+    from functools import partial
+    from patch import integrate
+    app = dest/"source"
+    stamp = dest/"prepared"
+    if not (app/"Packages").is_dir() or not stamp.exists() or stamp.read_text()!=REV:
+        if dest!=DEST:
+            raise RuntimeError("Prepare the private host tree first")
         materialize()
     vs = Path(os.environ["ProgramFiles(x86)"])/"Microsoft Visual Studio/Installer/vswhere.exe"
     ms = subprocess.check_output([vs,"-latest","-products","*","-requires","Microsoft.Component.MSBuild",
                                   "-find","MSBuild/Current/Bin/MSBuild.exe"],text=True).strip()
-    edit("PropertySheets/Desktop.props",("<FxCompile>", "<FxCompile><AdditionalOptions>-HV 2018 %(AdditionalOptions)</AdditionalOptions>"))
-    integrate()
-    subprocess.run([ms,APP/"ModelViewer/ModelViewer.sln","/p:Platform=Windows","/p:Configuration=Release",
+    patch = partial(edit,dest=dest)
+    patch("PropertySheets/Desktop.props",("<FxCompile>", "<FxCompile><AdditionalOptions>-HV 2018 %(AdditionalOptions)</AdditionalOptions>"))
+    integrate(patch,app)
+    if extend:
+        extend(app)
+    subprocess.run([ms,app/"ModelViewer/ModelViewer.sln","/p:Platform=Windows","/p:Configuration=Release",
                     "/p:PlatformToolset=v145","/p:WindowsTargetPlatformVersion=10.0","/v:q","/m:1"],
                    check=True,env=dict(os.environ,_CL_="/WX- /MP4"))
-    if not EXE.is_file():
+    if not (app/EXE.relative_to(APP)).is_file():
         raise RuntimeError("Missing VALAR executable")
-
-
-def integrate():
-    from patch import integrate as apply
-    apply(edit,APP)
 
 
 if __name__=="__main__":

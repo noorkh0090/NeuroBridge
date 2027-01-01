@@ -1,0 +1,25 @@
+#pragma once
+#include <d3d12.h>
+
+// Host and worker write disjoint fields. Read traces only after worker join.
+namespace early {
+enum Arm : UINT { Intact, Split, Pack, Signal, Shadow };
+struct Record {
+    UINT64 id, generation, slot;
+    UINT64 beforeFlush, afterFlush, published, wake, submit, returned, callback, terminal;
+    UINT64 ao, shading, dof, post, decision, hit, consumed;
+};
+#ifdef EARLY_EXPORT
+#define NB80 __declspec(dllexport)
+#else
+#define NB80 __declspec(dllimport)
+#endif
+extern "C" {
+    NB80 void init80(ID3D12Device*, ID3D12CommandQueue*, UINT arm);
+    NB80 ID3D12Resource* reserve80(Record*, UINT64 retired);
+    NB80 void submit80(Record*);
+    NB80 ID3D12Resource* take80(Record*, UINT64 generation);
+    NB80 void close80(const char* folder);
+}
+#undef NB80
+}

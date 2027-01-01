@@ -46,12 +46,14 @@ def cases(stage):
                    warm=32,tail=48,qpc_hz=base.FREQ.value,complete=False)
 
 
-def run(folder, case, check, owner):
+def run(folder, case, check, owner, *, exe=EXE, app=APP, extra=None):
     env = dict(os.environ, NB_REPORT=str(folder),NB_SHADOW=str(case["shadow"]),NB_DRAIN=str(case["drain"]))
     env.update({"NB_"+k.upper():str(case[k]) for k in ("mode","width","level","sync","limit","count","life")})
+    if extra:
+        env.update(extra)
     with Display() as pm, (folder/"host.log").open("wb") as log:
         check()
-        p = owner.process = subprocess.Popen([EXE], cwd=APP/"ModelViewer",env=env,stdin=subprocess.PIPE,
+        p = owner.process = subprocess.Popen([exe], cwd=app/"ModelViewer",env=env,stdin=subprocess.PIPE,
                                              stdout=log,stderr=log)
         try:
             pm.track(p.pid)

@@ -11,6 +11,10 @@ if /i "%~1"=="refs" (
     )
     goto finish
 )
+if /i "%~1"=="research80d" (
+    ".venv\Scripts\python.exe" -B research\experiments\phase80d\bench80d.py %2
+    goto finish
+)
 if /i "%~1"=="research80c" (
     ".venv\Scripts\python.exe" -B research\experiments\phase80c\suite80c.py %2 %3
     goto finish

@@ -1,0 +1,72 @@
+"""Patch a second private copy of the pinned VALAR checkout. Never edit 80C binaries."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/"phase80c"))
+import compile80c as prev
+import upstream80c as pin
+from suite80c import base
+
+DEST = pin.ROOT/"build/valar80d"
+APP = DEST/"source"
+EXE = APP/prev.EXE.relative_to(prev.APP)
+
+
+def prepare():
+    # Start from the upstream blobs, including unmodified versions of 80C edits.
+    marker=DEST/"prepared"
+    if marker.exists() and marker.read_text()==pin.REV:
+        return
+    prev.build()
+    tree=json.loads((pin.DEST/"upstream.json").read_bytes())
+    if tree["sha"]!=pin.REV or tree["truncated"]:
+        raise ValueError("Unknown VALAR source")
+    for entry in tree["tree"]:
+        if entry["type"]!="blob":
+            continue
+        rel=pin.safe(entry["path"])
+        src=pin.DEST/"original"/rel
+        if not src.exists():
+            src=prev.APP/rel
+        if pin.blob(src.read_bytes())!=entry["sha"]:
+            raise ValueError("Mismatched cached source: "+str(rel))
+        (APP/rel).parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(src,APP/rel)
+    shutil.copytree(prev.APP/"Packages",APP/"Packages",dirs_exist_ok=True)
+    marker.write_text(pin.REV)
+
+
+def put(path, data):
+    if not path.exists() or path.read_bytes()!=data:
+        path.write_bytes(data)
+
+
+def shader(name, profile):
+    dxc=sorted(Path(os.environ["ProgramFiles(x86)"]).glob("Windows Kits/10/bin/*/x64/dxc.exe"))[-1]
+    tmp=DEST/(name+".tmp")
+    subprocess.run([dxc,"-I",APP/"Core/Shaders","-T",profile,"-HV","2018","-E","main",
+                    "-O3","-Vn",name,"-Fh",tmp,HERE/(name+".hlsl")],check=True)
+    put(APP/"Core"/(name+".h"),tmp.read_bytes())
+
+
+def build():
+    prepare()
+    root=Path(base.launch.ov.__file__).parent
+    dll=base.native_tools.configure(HERE,DEST/"lane",root/"cmake")
+    subprocess.run(["cmake","--build",dll,"--config","Release","--parallel","1"],check=True)
+    shader("Depth80","cs_6_2")
+    for header in ("early.hpp","timing.hpp"):
+        put(APP/"Core"/header,(HERE/header).read_bytes())
+    from adapter import extend
+    prev.build(DEST,lambda app:extend(app,dll/"Release"))
+    return dict(app=APP,exe=EXE,extra={"PATH":os.pathsep.join(
+        (str(dll/"Release"),str(root/"libs"),os.environ["PATH"]))})
+
+
+if __name__=="__main__":
+    build()
