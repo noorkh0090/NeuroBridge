@@ -1,5 +1,12 @@
 # Gaming integration handoff
 
+## Phase 80C - independent D3D12 host
+
+[VALAR commands, timings and limits](PHASE_80C.md). Use `nb.cmd research80c screen`
+for the guarded replay. Compare `reverse` and `queue` for longer timing.
+Keep the host scaler as the reduced-resolution speed control. Preserve native
+when refresh-bound. No NPU, commercial-game or generic window speedup established.
+
 ## Phase 80B - raster and display
 
 [Commands and measured limits](PHASE_80B.md). Native when refresh-bound, 864p

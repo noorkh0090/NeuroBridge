@@ -115,6 +115,12 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 Use the [registry](EXTERNAL_REFERENCES.md) for snapshot provenance and licensing.
 These remain owner-side experiments after the [80B raster control](PHASE_80B.md).
 
+[80C VALAR integration](PHASE_80C.md) verifies G08 fixed sizes inside an
+independent host. Adaptive scale still needs transitions and history validation.
+For G11 and X17, instrument a readiness fence after the depth pass before
+investing in a model. The final spatial pass already fuses UI. Retain the
+native shadow and shading control, and reject any same-frame deadline miss.
+
 - G04 - `D:/Intel Projects/XeSS_SDK_3.0.2/inc/xess/xess_d3d12.h` and
   `D:/Intel Projects/XeSS-VALAR-Demo-main/XeSS-VALAR-Demo-main/Source/DemoApp.cpp`.
   Compare temporal resolve when jitter, motion and history resets are trustworthy.
