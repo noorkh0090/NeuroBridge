@@ -36,7 +36,7 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 | G05 | VRS and adaptive shading R14 VRS.cpp, R13 VALAR API ValarLPCS | DEFERRED 3/8 | Application shading controls only. Count invocations vs material-aware Tier 1 before any new predictor. |
 | G06 | Dynamic Checkerboard Rendering R5 CheckerboardColorResolveCS | BLOCKED 3/8 | Needs renderer sample history. Test disocclusion on a camera pan only if renderer scope changes. |
 | G07 | Deferred Coarse Pixel Shading R2 ComputeShaderTile | BLOCKED 3/8 | Requires G-buffer. Measure tile classification and edge rejection on an owned deferred pass first. |
-| G08 | Dynamic resolution GameTechDev/DynamicResolutionRendering | NEEDS VALIDATION 6/5 | [80A](PHASE_80A.md) controls static scene scale on an owned renderer. Loaded savings and HUD verified. Check display coverage before adaptive scaling. |
+| G08 | Dynamic resolution GameTechDev/DynamicResolutionRendering | NEEDS VALIDATION 6/5 | [80A](PHASE_80A.md) controls static scene scale on an owned renderer. Loaded savings and HUD verified. [80B](PHASE_80B.md) resolves measured-window coverage. Test hysteresis across real load transitions before adaptive scaling. |
 | G09 | Selective regional processing R32 ResolveSamples | PROMISING 7/6 | Full-frame filtering dominates static content only if unchanged regions persist. Measure dirty area with interpolation halos. |
 | G10 | Temporal reconstruction GameTechDev/TAA | DEFERRED 5/8 | No engine vectors. Compare current frame with confidence-clamped history on disocclusions before adding a history texture. |
 | G11 | GPU workload scheduling R4 DXCrossAdapterResources | NEEDS VALIDATION 7/6 | 79B measured copy and pack. Next isolate earlier GPU texture access with R37 SimpleCapture::OnFrameArrived and R31 GraphicsCaptureFrameSource. Require same-ID pixel replay before comparing age. |
@@ -113,7 +113,7 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 ## Internal rendering follow-ups
 
 Use the [registry](EXTERNAL_REFERENCES.md) for snapshot provenance and licensing.
-These remain owner-side experiments pending the 80A GPU control.
+These remain owner-side experiments after the [80B raster control](PHASE_80B.md).
 
 - G04 - `D:/Intel Projects/XeSS_SDK_3.0.2/inc/xess/xess_d3d12.h` and
   `D:/Intel Projects/XeSS-VALAR-Demo-main/XeSS-VALAR-Demo-main/Source/DemoApp.cpp`.
@@ -121,5 +121,16 @@ These remain owner-side experiments pending the 80A GPU control.
 - G08 - `D:/Intel Projects/DynamicCheckerboardRendering-master/DynamicCheckerboardRendering-master/MiniEngine/ModelViewer/Shaders/CheckerboardColorResolveCS.hlsl`.
   Test sparse shading on disocclusions after establishing spatial cost. Requires history.
 - G11 - `D:/Intel Projects/DX12-Multi-Adapter-master/DX12-Multi-Adapter-master/DX12_MASample/Source/DXCrossAdapterResources.cpp`.
-  Compare explicit cross-queue retirement if porting the owner to D3D12. A second GPU
+  Compare explicit cross-queue retirement if adding another queue to 80B. A second GPU
   device sample cannot establish NPU tensor compatibility.
+
+- G04 - [FidelityFX SDK `ffx_upscale.h`](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/blob/main/Kits/FidelityFX/upscalers/include/ffx_upscale.h).
+  Validate motionVectors and jitterOffset on a cooperating host first.
+- G05 - [VALAR API `ValarLPCS.hlsl`](https://github.com/GameTechDev/VALAR-API/blob/main/VALAR/src/ValarLPCS.hlsl)
+  and [ModelViewer](https://github.com/GameTechDev/VALAR/blob/main/ModelViewer/ModelViewer.cpp).
+  Cost the 8?8 map pass and resource barriers. Preserve fine cutouts.
+  [Khronos attachment example](https://github.com/KhronosGroup/Vulkan-Samples/blob/main/samples/extensions/fragment_shading_rate_dynamic/fragment_shading_rate_dynamic.cpp)
+  checks format features in create_shading_rate_attachment before Vulkan experiments.
+- G11 - [Intel extension loader](https://github.com/GameTechDev/d3dext-sdk/blob/d3dext-sdk-4.21.12/sdk/src/igdext_api.cpp)
+  requires explicit device context setup. [GITS CaptureLayerManager::LoadLayers](https://github.com/intel/gits/blob/3d7bb0b797510be2a687c5a4ba80a4cdc16e945c/apis/DirectX/recorder/captureLayerManager.cpp)
+  is a possible owned replay diagnostic. Neither is enabled here. Keep trace overhead separate.

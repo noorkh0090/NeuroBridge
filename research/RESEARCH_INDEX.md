@@ -1,5 +1,7 @@
 # NeuroBridge native runtime research
 
+[Phase 80B](PHASE_80B.md) tests pre-HUD D3D12 EASU, strict PresentMon accounting and waitable admission.
+
 [Phase 80A](PHASE_80A.md) isolates internal scene scaling with a native HUD and one Present. Loaded GPU savings verified. Display coverage incomplete.
 
 [Phase 79B](PHASE_79B.md) measures the capture fence and tests opt-in Residual scheduling.

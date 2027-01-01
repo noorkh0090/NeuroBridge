@@ -17,6 +17,7 @@ class Element(c.Structure):
 
 
 class Observer:
+    fields=FIELDS
     def __init__(self):
         self.pids=[]
         self.session=c.c_void_p()
@@ -27,7 +28,7 @@ class Observer:
         if "=" in enum:
             raise ValueError("Unsupported SDK enum")
         ids=re.findall(r"^\s*PM_METRIC_(\w+),",enum,re.M)
-        self.elements=(Element*len(FIELDS))(*(Element(ids.index(k)) for k in FIELDS))
+        self.elements=(Element*len(self.fields))(*(Element(ids.index(k)) for k in self.fields))
         self.api=c.CDLL(str(SDK/"PresentMonAPI2Loader.dll"))
 
     def call(self,name,*args):
@@ -39,8 +40,8 @@ class Observer:
         self.call("pmOpenSession",c.byref(self.session))
         try:
             self.call("pmRegisterFrameQuery",self.session,c.byref(self.query),self.elements,
-                      c.c_uint64(len(FIELDS)),c.byref(self.size))
-            for e,fmt in zip(self.elements,FIELDS.values()):
+                      c.c_uint64(len(self.fields)),c.byref(self.size))
+            for e,fmt in zip(self.elements,self.fields.values()):
                 if e.size!=struct.calcsize(fmt) or e.offset+e.size>self.size.value:
                     raise ValueError("Unexpected frame layout")
             self.buffer=c.create_string_buffer(512*self.size.value)
@@ -61,7 +62,7 @@ class Observer:
         rows=[]
         for i in range(count.value):
             row=[]
-            for e,fmt in zip(self.elements,FIELDS.values()):
+            for e,fmt in zip(self.elements,self.fields.values()):
                 v=struct.unpack_from(fmt,self.buffer,i*self.size.value+e.offset)[0]
                 row.append(v if math.isfinite(v) else None)
             rows.append(row)

@@ -1,7 +1,7 @@
 // Owned compute renderer. The guarded parent owns cancellation, telemetry and ETW.
 #include <windows.h>
 #include <d3d11.h>
-#include <dxgi1_3.h>
+#include <dxgi1_5.h>
 #include <d3dcompiler.h>
 #include <d3d11shader.h>
 #include <psapi.h>
@@ -72,7 +72,8 @@ int wmain(int argc,wchar_t** argv) try {
         std::cout<<"Five CS 5.0 entry points compiled and reflected\n";
         return 0;
     }
-    require(argc==6,"Use the guarded run.py entry point");
+    bool tearing=argc==7&&std::wstring(argv[6])==L"--diagnose-tearing";
+    require(argc==6||tearing,"Use the guarded run.py entry point");
     UINT w=std::stoul(argv[2]),h=w*9/16,light=std::stoul(argv[3]),sync=std::stoul(argv[4]);
     require((w==1280||w==1536||w==1600||w==W)&&light<=1&&sync<=1,"Unsupported preset");
     fs::path shaders=argv[1],out=argv[5];
@@ -106,6 +107,14 @@ int wmain(int argc,wchar_t** argv) try {
     sc.Width=W; sc.Height=H; sc.Format=DXGI_FORMAT_R8G8B8A8_UNORM;
     sc.SampleDesc.Count=1; sc.BufferUsage=DXGI_USAGE_RENDER_TARGET_OUTPUT;
     sc.BufferCount=3; sc.SwapEffect=DXGI_SWAP_EFFECT_FLIP_DISCARD;
+    if(tearing){
+        ComPtr<IDXGIFactory5> caps;
+        check(factory.As(&caps));
+        BOOL available=FALSE;
+        check(caps->CheckFeatureSupport(DXGI_FEATURE_PRESENT_ALLOW_TEARING,&available,sizeof available));
+        require(available&&!sync,"Tearing diagnostic unsupported");
+        sc.Flags=DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
+    }
     ComPtr<IDXGISwapChain1> chain;
     check(factory->CreateSwapChainForHwnd(dev.Get(),window,&sc,nullptr,nullptr,&chain));
     ComPtr<ID3D11Texture2D> back;
@@ -234,7 +243,7 @@ int wmain(int argc,wchar_t** argv) try {
         ctx->End(r.stamp[4].Get());
         ctx->End(r.disjoint.Get());
         r.submit=now();
-        require(chain->Present(sync,0)==S_OK,"Present failed");
+        require(chain->Present(sync,tearing?DXGI_PRESENT_ALLOW_TEARING:0)==S_OK,"Present failed");
         r.end=now();
     }
     double cpuMs=processCpuMs()-cpuStart;

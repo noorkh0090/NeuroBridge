@@ -1,5 +1,11 @@
 # Gaming integration handoff
 
+## Phase 80B - raster and display
+
+[Commands and measured limits](PHASE_80B.md). Native when refresh-bound, 864p
+for loaded GPU research. Count synchronized events separately from tearing.
+Keep gameplay and neural options unchanged. No automatic game integration.
+
 ## Phase 80A - owned renderer
 
 [Build, evidence and manual qualification](PHASE_80A.md). After the initial passive stop,

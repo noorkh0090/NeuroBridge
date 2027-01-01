@@ -49,9 +49,11 @@ class Owner:
             child.terminate()
 
 
-def trial(exe, folder, owner, case, check):
+def trial(exe, folder, owner, case, check, observer_factory=Observer):
     width = case["width"]
     args = [exe, HERE.parent, str(width), str(case["light"]), str(case["sync"]), folder]
+    if case.get("diagnose_tearing"):
+        args.append("--diagnose-tearing")
     check()
     with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, text=True) as p:
@@ -70,7 +72,7 @@ def trial(exe, folder, owner, case, check):
             with ExitStack() as stack:
                 case["events"] = []
                 try:
-                    pm = stack.enter_context(Observer())
+                    pm = stack.enter_context(observer_factory())
                     pm.track(p.pid)
                 except (OSError, RuntimeError, ValueError, IndexError) as exc:
                     case["observer_error"] = str(exc)
