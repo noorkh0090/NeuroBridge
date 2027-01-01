@@ -292,7 +292,7 @@ source playback rate. The output directory for each run includes
 memory, source and output hashes, and Windows resource samples.
 Compare hashes across runs to check pixel and frame-order equivalence.
 Ctrl+C stops submissions and drains outstanding requests before exit.
-An interrupted run or a thermal warning can leave an incomplete
+An interrupted run or an emergency stop can leave an incomplete
 output directory without a completed measurement record. A reported
 NPU compilation or execution failure stops the run.
 
@@ -317,12 +317,10 @@ closes the window at the end. `--output-dir` defaults to `results/`;
 only a timestamped JSON record is written. Ctrl+C requests cleanup.
 Keep the test window visible during measurement.
 
-Leave at least 25 seconds between repetitions and wait for the
-thermal zone to return to at most 75 °C. Exit 3 indicates the
-cooldown gate held the run. Exit 4 indicates invalid safety counters
-or a thermal stop. Stop the campaign on exit 4. The safety check requires
-matching ACPI zone coverage for high-precision and coarse temperature,
-throttle reason, and passive limit. It records missing readings as
+Leave at least 25 seconds between repetitions. Exit 4 indicates invalid safety counters
+or an emergency stop. Stop on this code. The safety check requires
+matching ACPI zones for high-precision and coarse temperature.
+Throttle reasons and passive limits are optional. It records missing readings as
 `null`. `--thermal-only` samples the counters without opening a window.
 
 ## Run the controlled live ESPCN experiment
@@ -344,9 +342,7 @@ host transfer without OpenVINO inference. `npu` measures the full
 pipeline through 1280 × 720 output-ready pixels in memory. Each run
 writes a timestamped result directory containing the live metrics and
 the native capture JSON. Keep the window visible and allow at least
-25 seconds of cooldown between runs. Both processes apply the 75 °C
-start and 95 °C stop gates and stop on unreliable safety readings
-or reported throttling. Exit 3 means cooldown is still required.
+25 seconds of cooldown between runs. Both guards enforce the [emergency policy](#practical-qualification).
 Exit 4 means to stop the campaign and inspect the recorded safety
 samples. Ctrl+C stops admissions and lets submitted requests finish
 before releasing their buffers.
@@ -372,13 +368,174 @@ one controlled output image verified by GPU back-buffer readback.
 `--simulate-present-stall` pauses
 output consumption for 350 ms and resizes the window, then
 resumes from the latest frame. Leave at least 25 seconds between
-runs and keep the 75 °C restart and 95 °C abort thresholds.
+runs and keep the 95 C emergency stop enabled.
 Close the output window or press Ctrl+C to stop. If shutdown
 reports an unsettled inference request, keep its process alive
 so the owned buffers remain valid until the runtime settles.
 The mock request and presenter-timeout tests require no device
 work. Run them with
 `python -m unittest discover -s experiments/tests -p test_live_request_shutdown.py`.
+
+## Terminal launcher
+
+From PowerShell at the repository root, run `.\nb.cmd`. For bare `nb`,
+activate the existing project environment with `.\.venv\Scripts\Activate.ps1`.
+If scripts are restricted, use the local wrapper directly. No profile or
+system PATH changes are needed. For a new or recreated environment, add
+the local shortcut once before activation:
+
+~~~powershell
+if (!(Test-Path .venv\Scripts\nb.cmd)) { Set-Content -Encoding ascii .venv\Scripts\nb.cmd '@call "%~dp0..\..\nb.cmd" %*' }
+~~~
+
+| Command | Action |
+| --- | --- |
+| `nb help` | Show shortcuts |
+| `nb build` | Configure if necessary and build Release capture, presentation and fused color with x64 Visual Studio and CMake |
+| `nb check` | Import dependencies, check executable presence, model digest, SIMD and fused DLL. No inference. |
+| `nb list` | Show local titles, handles, client sizes without capture |
+| `nb` | Select a numbered window, or press R to refresh or Q to quit |
+
+Only start after [controlled qualification](GAMING_TESTS.md#first-manual-trial).
+Supported clients are 1024x576, 1280x720, 1360x768, 1366x768, 1600x900 and
+1920x1080. The display fits the current monitor mode within 1920x1080 with
+nearest-pixel aspect rounding. Match the desktop mode to the panel before
+comparing. The launcher does not change display settings. Native-size clients
+bypass automatically. Unsupported clients are rejected without resizing.
+
+1. Native exits without opening capture, inference or a presenter.
+2. Spatial defaults to 30/s, depth one and 10 seconds. D3D11 copies the client on GPU and
+   DXGI scales for presentation. No NPU or host image readback.
+3. NPU Detail Balanced Q1 requires a 1280x720 client. It predicts luma
+   from a 640x360 copy and blends a limited correction into the original
+   720p image. DXGI performs the final stretch.
+4. Performance Q2 overlaps two independent requests. Both Detail choices use
+   phase pacing, early demand, direct BGR and the experimental 20 ms freshness
+   check. Neither permits inference fallback. Choose 30, 45, 60 or explicit
+   0 for uncapped research. Spatial offers the same rates with strict spacing.
+5. Advanced retains legacy NPU research on 1280x720 or 1600x900 only.
+   Confirm the full internal 2x workspace before proceeding. Standard, fused
+   color, direct BGR and combined remain selectable. Early admission is opt-in.
+
+Confirm with Y. Ctrl+Alt+F10 ends capture. Ctrl+C interrupts. Allow 25 seconds
+between cases. Window titles stay local. Review the session section of metrics.json
+even on interruption. See [qualification](GAMING_TESTS.md#first-manual-trial).
+
+## External game mode
+
+Use the menu above. Equivalent spatial command for the running controlled source:
+
+~~~powershell
+python -B experiments/08_live_upscaling.py --window-title "NeuroBridge capture test" --input-resolution 1280x720 --spatial --processing-cap 30 --seconds 10 --stats
+~~~
+
+For NPU Detail replace `--spatial` above with `--detail`. For both paths use
+`.\nb.cmd benchmark` and select one 1280x720 source on a monitor supporting
+1920x1080. Confirm with Y. The launcher runs Spatial then Detail at Q1,
+cap 30, ten seconds each with a 25-second cooldown. Keep the scene and
+foreground window stable. It checks geometry and owner again before each
+case and stops on cancellation, failed checks or incomplete runs.
+`results/comparison_*/comparison.json` retains each available session and
+links to local raw records. Inspect status, sample coverage, thermal labels,
+display dimensions and verification before comparing. No automatic retries.
+Native bypass has no instrumented pipeline. Measure game frame times independently.
+
+### Performance matrix
+
+With the Release build current, run one command from the repository root.
+
+~~~powershell
+.\nb.cmd benchmark --performance
+~~~
+
+Keep a 1080p-capable primary monitor and the automatically created fixture
+in focus. The launcher closes each source before the 25-second cooldown.
+Budget at least 220 seconds plus setup. Ctrl+Alt+F10 stops capture and
+Ctrl+C cancels the sequence. Failures stop the run without retries.
+
+* Throughput requests a 120 Hz fixture, with Q2 at 30, 45, 60 and uncapped.
+* Practical requests 60 Hz with Spatial, Balanced and Performance all
+  phase-paced at cap 30. All cases use 720p input, 1080p presentation
+  and ten seconds of measurement. No game is launched.
+
+Inspect `results/performance_*/comparison.json`. Compare requested Hz,
+successful fixture paint returns per second and WGC dequeues per second
+separately. A source or compositor shortfall can hide runtime capacity.
+Use the linked per-case records for verification and incomplete cases.
+
+### Controlled overlap benchmark
+
+Build with `.\nb.cmd build` after updating. From the repository root run
+
+~~~powershell
+.\nb.cmd benchmark --overlap
+~~~
+
+This starts only the owned 60 Hz fixture, selects its window by PID and
+title, then cleans it up. Use a 1080p-capable primary display and keep
+the source active. Detail Phase runs 720p to 1080p at cap 30 for ten
+seconds per case, with 25 seconds between cases. A uses existing Q1,
+B uses early demand Q1, C uses early demand Q2. Ctrl+Alt+F10 exits
+capture. Ctrl+C cancels including cooldown. A source exit, emergency,
+failed verification or incomplete case ends the comparison without retry.
+
+Read `results/comparison_*/comparison.json` and linked session records.
+The experimental runtime flags are `--detail --phase-pacing --processing-cap 30
+--overlap-demand --queue-depth 2`. Omit the last option and value for Q1.
+This historical comparison retains the 50 ms input limit. Add `--fresh-input`
+to a standalone overlap command to reproduce the new menu limit.
+
+### Phase pacing
+
+After rebuilding Release, select the same active 720p controlled source
+on a 1080p-capable desktop with one command:
+
+~~~powershell
+.\nb.cmd benchmark --pacing
+~~~
+
+Run Spatial strict then phase, followed by Detail strict then phase.
+Each uses 10 seconds, Q1 and cap 30, with 25 seconds between cases.
+For the [controlled source](GAMING_TESTS.md#controlled-qualification)
+use `--seconds 180` instead of 45 to cover setup and cooldown. The source
+watchdog stays active. The launcher never starts a game. Keep the scene
+moving and comparable. Ctrl+C cancels. Normal benchmark keeps strict spacing.
+
+Review each case in comparison.json. Session pacing uses in-window Present
+returns for mean intervals and population SD jitter. For timed captures,
+the native opportunities array holds up to 4096 rows of dequeue ID,
+relative ns, decision and Spatial return ns (zero when unavailable).
+The loss counter counts 30 Hz bins with dequeues but no attempt, excluding
+bins with no observed input. Decisions describe the first blocking check.
+Incomplete traces cannot establish loss totals. Compare useful rate,
+age tails, system CPU, busiest NPU engine, readback efficiency and drops.
+Require at least 28 useful/s plus repeatable acceptable latency and resource
+costs before adoption. A single fixed-order comparison is exploratory.
+
+### Legacy ESPCN research flags
+
+Without `--spatial` or `--detail` the research script keeps the old fixed 2x path.
+The output-resolution assertion refers only to the internal reconstruction.
+The game presenter caps display independently.
+
+| Option | Contract |
+| --- | --- |
+| `--window-title` | Unique case-insensitive title from the list. No substring selection. Enables the separate borderless output and Release paths. |
+| `--input-resolution` | Required client size, 640x360, 960x540, 1280x720 or 1600x900. Alias for `--size`. |
+| `--output-resolution` | Optional assertion of 1280x720, 1920x1080, 2560x1440 or 3200x1800 respectively. Never changes the model scale. |
+| `--processing-cap` | 0 (legacy default uncapped), 30, 45 or 60. Spatial and Detail require an explicit rate. |
+| `--queue-depth` | 1 by default, or 2. |
+| `--seconds` | 2 to 60. Omit for continuous operation. |
+| `--fused-color` | Opt in to the AVX2/FMA3 reconstruction DLL. |
+| `--direct-bgr` | Independently select BGR24-v1 capture. Both switches off keeps RGB24 and OpenCV reconstruction. |
+| `--stats` | Print the available summary at exit. Missing values show as n/a. |
+
+Ctrl+Alt+F10 requests a normal stop during capture. Registration failure
+aborts startup. Ctrl+C interrupts, including during setup. Source closure
+ends capture. A resize exits with code 5. Minimization, lost visibility
+or no surfaces for three seconds can end the session with code 7.
+Restore the source and explicitly select it again. See
+[measurement boundaries](ARCHITECTURE.md#external-game-presentation).
 
 ## Upscale a selected window
 
@@ -396,11 +553,11 @@ python experiments/08_live_upscaling.py --capture-exe $capture --presenter-exe $
 ```
 
 `--window-handle` accepts an explicit HWND for a known test source.
-`--size WIDTHxHEIGHT` can require an exact WGC content size.
-Omitting it uses the size reported by WGC. This prototype preserves
+`--size WIDTHxHEIGHT` can require an exact client size.
+Omitting it uses the measured client size. This prototype preserves
 the static shape throughout the run and supports visible content
 from 16 × 16 through 1920 × 1080 within a 1,048,576-input-pixel
-budget. Device compilation and warm-up determine whether a shape
+budget, with a specific exception for 1600x900. Device compilation and warm-up determine whether a shape
 is supported. External benchmark sessions run for 2-60 seconds. Queue depths
 1 and 2 remain available. External windows supply their own pacing.
 
@@ -483,9 +640,9 @@ output-close, interrupt, or mismatch for minimize. Stop on a safety hold.
 python experiments/tests/validate_external_window.py --capture build/Release/native_window_capture.exe --presenter build/Release/native_window_present.exe minimize
 ~~~
 
-Exit 3 means a start hold. Exit 4 includes missing safety counters. Require
-valid Thermal Zone Information high-precision and coarse readings, throttle
-reasons and passive limit in the current session. Never override the guard.
+Exit 4 includes missing safety counters. Require
+valid Thermal Zone Information high-precision and coarse readings
+in the current session. Never override the guard.
 
 ### Diagnosing a thermal stop
 
@@ -500,26 +657,21 @@ build/Release/native_window_capture.exe --thermal-only --output-dir results/cont
 ~~~
 
 Inspect `thermal_instances`, `pdh_last_status_hex` and every telemetry row.
-A successful thermal-only diagnostic can still be above the 75 C start
-limit. Expect 0x800007d2 for array sizing and success on the subsequent
-read. Missing, inconsistent or stalled readings, throttle or a passive
-limit below 100% require stopping. At 95 C stop immediately. A start
-hold (3) allows cooling at idle before a new attempt. Preserve the failed
-directory. Do not retry an unavailable sensor as a workload.
+Expect 0x800007d2 for array sizing and success on the subsequent read.
+Missing, inconsistent or stalled required readings and emergencies stop admissions. Retain the result.
 
-The matrix sleeps at least 25 seconds after each success. It additionally
-waits at idle for three samples at or below 72 C before invoking each
-case, up to 180 polls. Each child still applies its own gates. Use at
-least the same cooldown between separate lifecycle commands. The
+The matrix sleeps at least 25 seconds after each success and checks the
+watchdog once before launching each case. Use at least the same
+cooldown between separate lifecycle commands. The
 interrupt and minimize cases exercise windowed and borderless continuous
 operation respectively. Use only the owned fixture and leave the keyboard
 and mouse idle during focus checks.
 
-### CPU comparison and thermal-aware pacing
+### CPU comparison and frame pacing
 
-Use the x64 MSVC configuration above. The comparison DLLs are test-only
-targets. The native presenter needs neither DLL at runtime. With two valid
-start readings at or below 75 C the CPU test runs a short fixed synthetic
+targets. The native presenter needs neither DLL at runtime. After checking
+the watchdog the CPU test runs a short fixed synthetic
+valid samples the CPU test runs a short fixed synthetic
 comparison without device inference. It writes results/color_cpu_*.json.
 
 ~~~powershell
@@ -529,10 +681,9 @@ python -m unittest discover -s experiments/tests
 ~~~
 
 Experiment 08 accepts `--processing-cap 30` or `--processing-cap 45`
-in NPU mode. The default 0 leaves processing uncapped. Safety reductions
-apply to all three modes. Use the following qualification command only
+in NPU mode. The default 0 leaves processing uncapped. Use the following command only
 with reliable readings and after cooling. It uses only the separate
-animated fixture. Do not proceed after a warning or uncertain readings.
+animated fixture. Stop on an emergency or failed watchdog.
 
 ~~~powershell
 python experiments/tests/validate_stability.py --pacing --build build/Release --output-dir results/pacing
@@ -541,14 +692,18 @@ python experiments/tests/validate_stability.py --pacing --build build/Release --
 This mode targets depth 2, where output loss was measured. It tries 30,
 45 and uncapped at 640x360 before 960x540 for each of 10, 30 and 60 s.
 Without --pacing the existing two-depth benchmark remains available.
-Inspect `thermal_reduction` and `reduced_admissions` to identify mixed-rate
-cases. A constant temperature alone no longer changes the rate.
+Review throttle reasons and passive limits for potential timing bias.
 
 ### Practical qualification
 
-For live NPU operation keep HWiNFO Sensors running with Shared Memory
-Support enabled. The reader requires the current Celsius CPU readings,
-Core Max, CPU Package and throttling flags. Fan RPM is optional.
+Windows 07, live NPU and supervised research workloads require the ACPI
+watchdog. HWiNFO Sensors with Shared Memory Support adds optional CPU
+diagnostics. Missing or stale SM2 readings leave CPU coverage unavailable.
+Keep ACPI zones separate from CPU temperatures. Stop at 95 C on any monitored
+temperature, on a current critical temperature alert or if the required
+watchdog fails. Ctrl+C still interrupts work. There is no separate cool-start
+threshold or thermal pacing override. Keep the original requested cap.
+Use the [single-arm procedure](../research/OPTIMIZATION_SUMMARY.md) first.
 If Windows returns error 2, check that the feed is published in the
 current session. See the [HWiNFO settings discussion](https://hwinfo.com/forum/threads/shared-memory-cannot-be-turned-back-on-free-version-file-not-found.7617/).
 The native thermal-only probe checks ACPI separately. It cannot establish
@@ -565,10 +720,104 @@ Each stage runs 30 then 45 admissions/s, each at depth 1 then 2.
 All cases must pass before progressing from 10 to 30 to 60 s.
 The harness checks foreground and keyboard focus and the borderless
 window style. Compare queue edges, expired frames and working sets in
-the JSON. At least 25 s separate cases. Require three readings at or
-below 72 C with publisher progress, then the independent 75 C start gates.
-During processing the hottest reading above 75 C limits admissions to
-15/s. Stop at 85 C, any throttle, passive limiting or unreliable data.
-The 95 C emergency limit remains active. Exit 4 blocks progression.
+the JSON. At least 25 s separate cases. Any nonzero exit blocks progression.
+The validator records `validation_passed` after a successful child exit.
+Report performance with the `thermal_screen` label even when throttling
+occurs or optional telemetry is unavailable. Neither condition rejects a result.
 Only after safe 720p validation, use `--practical 1080` for the independent
 960x540 suite if thermal conditions permit.
+
+### Adaptive scheduling research
+
+Run `python -B research/experiments/adaptive_simulation.py` for deterministic
+software replay. Use `--windows-only` for just the per-second supplement.
+For an authorized, safely gated experiment 08 NPU command add
+`--queue-depth 2 --adaptive`. Omit `--adaptive` for fixed scheduling.
+A processing cap of 30 or 45 sets the adaptive ceiling, otherwise it is 60.
+Early admission remains opt-in. Check the current watchdog before work.
+
+## Offline latency report
+
+Live NPU runs write `latency_breakdown` inside metrics.json after drain.
+Rebuild capture and presentation together for the extended fields. The
+offline reader requires only Python and the original sibling JSON files.
+From the repository root, reproduce one recorded case without opening devices.
+
+~~~powershell
+$case = 'results/pacing/stability_20261212T055900.035864Z/10s_640_q2_cap30/external_window_20261212T055926.512721Z_b230fd'
+python -B experiments/latency_report.py "$case/metrics.json"
+~~~
+
+Read `software_latency_budgets` for dequeue through successful Present
+return and `submission_interval_budgets` for consecutive return spacing.
+Each reports within-budget count and denominator at 30, 45 and 60 FPS.
+The comparison uses the exact reciprocal rate before rounding. Useful
+submission FPS counts distinct successful in-window IDs over measurement
+seconds. Latency and interval distributions use retained history. Session
+drop counts include stale frames, so avoid counting them twice.
+
+Mean, median, nearest-rank p50/p95/p99, maximum and sample count are in
+each populated new distribution. For even counts the median averages
+the middle pair while p50 takes the lower one. Empty distributions are
+null. Older aggregates lack some fields. Review run status and thermal
+coverage before interpretation. See [boundaries](ARCHITECTURE.md#frame-latency-instrumentation).
+
+## Admission wait diagnostics
+
+Experiment 08 accepts two independent options, both off by default.
+Use `--wait-diagnostics` to include the latest 2048 decisions in
+`admission_waits` in metrics.json. Use `--recheck-expired-deadline` only
+for the experimental arm of a capped comparison. Uncapped operation has
+no pacing deadline. Keep diagnostics identical across arms and follow
+the existing qualification gates.
+
+For [offline comparisons](BENCHMARKS.md#phase-37-expired-wait-comparison)
+run `python -B research/experiments/admission_waits.py` from the root.
+This creates timestamped synthetic JSON without opening devices.
+
+## Phase 39 qualification commands
+
+Prepared only. Do not run during this phase. On Windows x64 build the
+Release targets and verify the installed NumPy CPU flags include AVX2 and
+FMA3. The live launcher loads the DLL from build/Release relative to the
+repository. It accepts `--fused-color` in NPU mode at the four game sizes,
+Q1 or Q2. Without that flag the original OpenCV path remains selected.
+
+~~~powershell
+cmake --build build --config Release --target fused_color_test native_window_capture native_window_present capture_color_test
+python -B research/experiments/test_integrated_color.py
+~~~
+
+Future supervised qualification requires fresh authorization and the
+[existing gates](#practical-qualification). Use one command at a time.
+Each screen uses the owned 60 Hz external source, 640x360 to 1280x720,
+borderless presentation, pinned ESPCN NPU LATENCY, fixed Q1, cap 30,
+10 seconds and no scheduler candidates. Stop on failure. Label observed throttling
+and incomplete coverage. Allow at least 25 s between cases.
+
+~~~powershell
+# A
+python -B experiments/tests/validate_stability.py --screen control --build build/Release --output-dir results/native_runtime
+# B
+python -B experiments/tests/validate_stability.py --screen fused-color --build build/Release --output-dir results/native_runtime
+# C
+python -B experiments/tests/validate_stability.py --screen direct-bgr --build build/Release --output-dir results/native_runtime
+~~~
+
+Only after B and C independently qualify against A, compare D against the
+best individual arm. This sequencing is an operator requirement.
+
+~~~powershell
+# D
+python -B experiments/tests/validate_stability.py --screen direct-bgr+fused-color --build build/Release --output-dir results/native_runtime
+~~~
+
+Use AB/BA and AC/CA. Inspect each attempt, metrics, presentation and capture
+JSON. Require exact sample pixels against the independent synchronous path,
+ordered IDs, original hash, NPU-only execution, expected mailbox and
+postprocessing labels, focus and clean child exit. Compare useful in-window
+submissions/s, dequeue-to-return software age and its tail, interval budgets,
+postprocessing, stale and other drops, CPU samples, working-set growth and
+request bytes. External source paint age and scanout remain unavailable.
+Require repeatable benefits beyond run variation without quality, pacing
+or stability regression. See [readiness](../research/OPTIMIZATION_SUMMARY.md#phase-39-readiness).

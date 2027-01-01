@@ -1,0 +1,402 @@
+{
+  "utc": "2026-12-18T06:46:30.970985+00:00",
+  "synthetic": true,
+  "tick_ms": 1,
+  "deadline_ms": 50.0,
+  "presenter_period_ms": 16,
+  "fixed_cap": 60,
+  "trace": [
+    [
+      2000,
+      30,
+      8,
+      false
+    ],
+    [
+      5500,
+      60,
+      9,
+      false
+    ],
+    [
+      8000,
+      120,
+      23,
+      false
+    ],
+    [
+      10000,
+      120,
+      55,
+      false
+    ],
+    [
+      12000,
+      60,
+      14,
+      true
+    ],
+    [
+      13000,
+      0,
+      10,
+      false
+    ],
+    [
+      18000,
+      60,
+      10,
+      false
+    ]
+  ],
+  "cases": [
+    {
+      "mode": "q1",
+      "early": false,
+      "received": 1230,
+      "skipped_readbacks": 0,
+      "accepted": 631,
+      "completed": 631,
+      "drained": 0,
+      "deadline_misses": 32,
+      "output_ready_fps": 35.05555555555556,
+      "consumed": 630,
+      "useful": 598,
+      "useful_fps": 33.22222222222222,
+      "unused_in_window": 33,
+      "age_ms": {
+        "mean": 21.692551505546753,
+        "p50": 20,
+        "p95": 57,
+        "p99": 63
+      },
+      "latency_ms": {
+        "mean": 15.394611727416798,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "occupancy": {
+        "mean": 0.5396666666666666,
+        "p50": 1,
+        "p95": 1,
+        "p99": 1
+      },
+      "peak": 1,
+      "first_recovered_ms": 24,
+      "recovery_useful_fps": 53.4,
+      "scheduler": null
+    },
+    {
+      "mode": "q2",
+      "early": false,
+      "received": 1230,
+      "skipped_readbacks": 0,
+      "accepted": 726,
+      "completed": 726,
+      "drained": 0,
+      "deadline_misses": 63,
+      "output_ready_fps": 40.333333333333336,
+      "consumed": 724,
+      "useful": 662,
+      "useful_fps": 36.77777777777778,
+      "unused_in_window": 64,
+      "age_ms": {
+        "mean": 23.91322314049587,
+        "p50": 22,
+        "p95": 60,
+        "p99": 64
+      },
+      "latency_ms": {
+        "mean": 18.017906336088153,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "occupancy": {
+        "mean": 0.7267222222222223,
+        "p50": 1,
+        "p95": 2,
+        "p99": 2
+      },
+      "peak": 2,
+      "first_recovered_ms": 24,
+      "recovery_useful_fps": 53.4,
+      "scheduler": null
+    },
+    {
+      "mode": "adaptive",
+      "early": false,
+      "received": 1230,
+      "skipped_readbacks": 0,
+      "accepted": 559,
+      "completed": 559,
+      "drained": 0,
+      "deadline_misses": 42,
+      "output_ready_fps": 31.055555555555557,
+      "consumed": 558,
+      "useful": 514,
+      "useful_fps": 28.555555555555557,
+      "unused_in_window": 45,
+      "age_ms": {
+        "mean": 24.980322003577818,
+        "p50": 23,
+        "p95": 60,
+        "p99": 64
+      },
+      "latency_ms": {
+        "mean": 17.828264758497316,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "occupancy": {
+        "mean": 0.5536666666666666,
+        "p50": 0,
+        "p95": 2,
+        "p99": 2
+      },
+      "peak": 2,
+      "first_recovered_ms": 24,
+      "recovery_useful_fps": 35.8,
+      "scheduler": {
+        "cap": 60,
+        "depth": 1,
+        "changes": 9,
+        "forecast_rejections": 1,
+        "last_transitions": [
+          {
+            "ns": 3060000000,
+            "cap": 45,
+            "depth": 1,
+            "source_fps": 59.98317214161758,
+            "useful_fps": 29.41176470588235,
+            "pressure": false
+          },
+          {
+            "ns": 4087000000,
+            "cap": 60,
+            "depth": 1,
+            "source_fps": 60.434906242895984,
+            "useful_fps": 43.56435643564357,
+            "pressure": false
+          },
+          {
+            "ns": 6121000000,
+            "cap": 60,
+            "depth": 2,
+            "source_fps": 119.02971042893125,
+            "useful_fps": 31.31115459882583,
+            "pressure": false
+          },
+          {
+            "ns": 8665000000,
+            "cap": 45,
+            "depth": 1,
+            "source_fps": 119.71879086257185,
+            "useful_fps": 31.372549019607842,
+            "pressure": true
+          },
+          {
+            "ns": 9721000000,
+            "cap": 30,
+            "depth": 1,
+            "source_fps": 119.83318941368942,
+            "useful_fps": 15.625,
+            "pressure": true
+          },
+          {
+            "ns": 10721000000,
+            "cap": 15,
+            "depth": 1,
+            "source_fps": 119.85685263735117,
+            "useful_fps": 0.0,
+            "pressure": true
+          },
+          {
+            "ns": 14340000000,
+            "cap": 30,
+            "depth": 1,
+            "source_fps": 59.99272952717503,
+            "useful_fps": 14.925373134328359,
+            "pressure": false
+          },
+          {
+            "ns": 15360000000,
+            "cap": 45,
+            "depth": 1,
+            "source_fps": 60.02049703655975,
+            "useful_fps": 29.41176470588235,
+            "pressure": false
+          },
+          {
+            "ns": 16366000000,
+            "cap": 60,
+            "depth": 1,
+            "source_fps": 59.615325678309986,
+            "useful_fps": 39.761431411530815,
+            "pressure": false
+          }
+        ]
+      }
+    },
+    {
+      "mode": "q1",
+      "early": true,
+      "received": 1230,
+      "skipped_readbacks": 814,
+      "accepted": 416,
+      "completed": 416,
+      "drained": 0,
+      "deadline_misses": 30,
+      "output_ready_fps": 23.11111111111111,
+      "consumed": 416,
+      "useful": 386,
+      "useful_fps": 21.444444444444443,
+      "unused_in_window": 30,
+      "age_ms": {
+        "mean": 16.959134615384617,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "latency_ms": {
+        "mean": 16.959134615384617,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "occupancy": {
+        "mean": 0.39194444444444443,
+        "p50": 0,
+        "p95": 1,
+        "p99": 1
+      },
+      "peak": 1,
+      "first_recovered_ms": 24,
+      "recovery_useful_fps": 30.0,
+      "scheduler": null
+    },
+    {
+      "mode": "q2",
+      "early": true,
+      "received": 1230,
+      "skipped_readbacks": 761,
+      "accepted": 469,
+      "completed": 469,
+      "drained": 0,
+      "deadline_misses": 58,
+      "output_ready_fps": 26.055555555555557,
+      "consumed": 468,
+      "useful": 411,
+      "useful_fps": 22.833333333333332,
+      "unused_in_window": 58,
+      "age_ms": {
+        "mean": 20.360341151385928,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "latency_ms": {
+        "mean": 19.778251599147122,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "occupancy": {
+        "mean": 0.5153333333333333,
+        "p50": 0,
+        "p95": 2,
+        "p99": 2
+      },
+      "peak": 2,
+      "first_recovered_ms": 24,
+      "recovery_useful_fps": 30.0,
+      "scheduler": null
+    },
+    {
+      "mode": "adaptive",
+      "early": true,
+      "received": 1230,
+      "skipped_readbacks": 933,
+      "accepted": 297,
+      "completed": 297,
+      "drained": 0,
+      "deadline_misses": 38,
+      "output_ready_fps": 16.5,
+      "consumed": 297,
+      "useful": 259,
+      "useful_fps": 14.38888888888889,
+      "unused_in_window": 38,
+      "age_ms": {
+        "mean": 20.41750841750842,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "latency_ms": {
+        "mean": 20.296296296296298,
+        "p50": 12,
+        "p95": 57,
+        "p99": 57
+      },
+      "occupancy": {
+        "mean": 0.3348888888888889,
+        "p50": 0,
+        "p95": 1,
+        "p99": 2
+      },
+      "peak": 2,
+      "first_recovered_ms": 24,
+      "recovery_useful_fps": 18.2,
+      "scheduler": {
+        "cap": 30,
+        "depth": 1,
+        "changes": 5,
+        "forecast_rejections": 0,
+        "last_transitions": [
+          {
+            "ns": 6584000000,
+            "cap": 45,
+            "depth": 1,
+            "source_fps": 120.02030156346036,
+            "useful_fps": 24.0,
+            "pressure": false
+          },
+          {
+            "ns": 7617000000,
+            "cap": 45,
+            "depth": 2,
+            "source_fps": 120.00586285187205,
+            "useful_fps": 29.013539651837526,
+            "pressure": false
+          },
+          {
+            "ns": 8641000000,
+            "cap": 30,
+            "depth": 1,
+            "source_fps": 119.78606501242979,
+            "useful_fps": 28.957528957528957,
+            "pressure": true
+          },
+          {
+            "ns": 9666000000,
+            "cap": 15,
+            "depth": 1,
+            "source_fps": 119.8630035763035,
+            "useful_fps": 13.333333333333334,
+            "pressure": true
+          },
+          {
+            "ns": 14166000000,
+            "cap": 30,
+            "depth": 1,
+            "source_fps": 59.91796340911075,
+            "useful_fps": 12.0,
+            "pressure": false
+          }
+        ]
+      }
+    }
+  ]
+}

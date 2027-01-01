@@ -1,5 +1,362 @@
 # Benchmarks
 
+## Phase 51 tail latency
+
+The [Phase 50 comparison](../results/comparison_20261220T114636.629766Z/)
+preceded the new freshness check. The [tail analysis](../results/native_runtime/detail_tail_20261220T115504.501200Z.json)
+joins submitted markers and matching QPC dequeues, including drain for age
+and only in-window returns for useful rate. Percentiles use nearest rank.
+
+| Detail cap 30 | Useful/s | Mean / p95 age ms | Input mailbox p95 ms |
+|---|---:|---:|---:|
+| Reference Q1 | 20.9 | 29.56 / 32.21 | 0.15 |
+| Overlap Q1 | 23.8 | 28.98 / 31.46 | 0.14 |
+| Overlap Q2 | 29.2 | 30.54 / 44.37 | 12.82 |
+
+Q2 had 38 submissions with two occupied slots. The slowest 15 averaged
+14.52 ms waiting for input acquisition and 3.65 ms from ready to output
+acknowledgement. Across Q2, request p95 was 17.28 ms, callback-to-retirement
+p95 1.06 ms and GPU staging Map p95 1.64 ms. Map is aggregate only.
+Queue residence dominates the observed tail difference. The trace cannot
+assign all waiting to presenter contention. Of 13 returns over 45 ms, nine
+were already over 20 ms old at acquisition. Twelve inputs crossed that
+threshold, including three within budget. Median acquisition-to-return
+was 22.87 ms. The new gate trades possible drops for avoiding late work.
+
+Q2 averaged 15.58 ms request time, 12.79% system CPU, 37.94% busiest
+process NPU engine and 2.33/2.39% capture/presenter GPU engines. Sampled
+Python peak was 471,420,928 bytes. Interval SD was 10.73 ms. Admission used
+292 of 296 readbacks with no replacements. Both samples matched exactly.
+Session package power averaged 15.27 W. Matched-window estimates were
+0.528 J/submission or 1.89 submissions/s per watt. These counters cannot
+establish available compute capacity or isolate inference energy.
+
+The [new matrix](USAGE.md#performance-matrix) has no live results yet.
+Targets are 28/40/50 useful submissions/s at caps 30/45/60 respectively,
+mean age below 35 ms, p95 below 45 ms, replacements below 5% and exact
+sampled pixels. Compare against source delivery, jitter, energy and memory.
+Uncapped is exploratory. One fixed-order run cannot establish repeatability.
+
+## Phase 50 demand audit
+
+Reprocessing the [four Phase 49 cases](../results/comparison_20261220T113227.722849Z/)
+with `session_report.recover` produced this [offline audit](../results/native_runtime/overlap_audit_20261220T114256.395958Z.json).
+Spatial Strict and Phase delivered 20.9 and 28.8 useful submissions/s.
+Detail Strict and Phase delivered 17.2 and 20.4/s. These are single cases.
+
+Detail Phase recorded 426 dequeues, 98 pacing skips, 123 missing grants
+and 205 readbacks with no replacements. All 205 readback IDs yielded the
+same QPC origin after subtracting native relative time from Python dequeue.
+For each missing grant, compare its dequeue with the preceding readback's
+callback, ready and Present timestamps. 62 preceded callback. **61 were
+after ready**, including three before Present, three within the call and
+55 after return. At least 58 had passed the presenter's copy acknowledgement
+by program order. Waiting for that copy alone cannot explain these losses.
+The archive lacks actual grant, acknowledgement and release timestamps.
+Delayed consumer wakeup, publication and scheduling shares remain unknown.
+Rejected opportunities are not guaranteed additional useful frames.
+
+Detail Phase mean request was 16.940 ms. Mean/p95 software age was
+30.170/32.827 ms, interval population SD 9.679 ms and busiest process NPU
+engine 29.24%. The new [controlled comparison](USAGE.md#controlled-overlap-benchmark)
+is unmeasured. Compare A/B for grant timing and B/C for concurrency.
+Require at least 28 useful submissions/s, mean age below 35 ms, p95 below
+45 ms, fewer than 5% replaced readbacks and exact sampled verification.
+Check output drops, jitter and resource costs too. A single ordered run
+cannot establish repeatability.
+
+Package joules per useful submission estimate mean sampled in-window
+package watts times elapsed seconds divided by useful returns. Require
+at least two readings and positive power throughout the sampled window.
+This is a package proxy subject to counter and sampling error. It cannot
+isolate NPU energy. Working set growth compares first and last in-window
+Python samples. GPU/NPU values are process engine counters, CPU is system-wide.
+
+## Phase 49 throughput audit
+
+Run `python -B research/experiments/audit_pacing.py` from the root to
+recompute the [audit](../results/native_runtime/pacing_audit_20261220T112150.599502Z.json)
+from the [uploaded records](../results/comparison_20261220T111349.386741Z/).
+Both strict-cap sessions completed. Historical measurements only.
+
+| Ten-second measurement | Spatial | Detail |
+|---|---:|---:|
+| Dequeues / useful returns per second | 54.4 / 22.6 | 53.4 / 18.2 |
+| Skipped before GPU copy or readback | 318 | 351 |
+| Mean software age ms | 0.908 | 30.307 |
+| System CPU % | 5.63 | 11.19 |
+
+Spatial has 544 dequeues and 226 submissions but no per-return trace.
+Its age is the native aggregate. Detail joins all 183 markers to the
+presenter's QPC dequeues. One return missed the measurement end. Of 182
+in-window returns, 177 took at most 33.33 ms. All returns give a mean
+interval of 54.645 ms (population SD 8.937). Mean submission-to-callback
+was 17.025 ms and postprocessing 3.096 ms. The busiest process NPU
+engine averaged 25.94%. All 183 readbacks reached inference with zero
+replacements. Neither submission counts nor age measure game FPS or scanout.
+The Detail thermal screen reports insufficient coverage.
+
+**Confirmed timing loss.** Strict Detail starts its 33.333334 ms period
+at host acquisition, already 5.741 ms after dequeue on average. It requests
+the next readback only after expiry. Across 182 transitions the next chosen
+dequeue arrived another 15.676 ms after this gate on average. This accounts
+for about 54.75 ms between selected dequeues. Mean acquisition-to-ready
+was 21.878 ms. All 182 predecessors were ready within one period of
+dequeue and 181 had even returned from Present before the acquisition gate.
+Q2 cannot advance that gate. Preparing another frame earlier could overlap
+readback but risks older frames and invalidates the single retired-buffer
+duplicate check. Retain Q1 until new traces show a capacity problem.
+
+**Unresolved attribution.** Successive Detail dequeue IDs advanced by
+two 39 times, three 117 times and four 26 times. At perfect 60 Hz the
+second tick precedes Detail's delayed gate. Spatial's strict gate starts
+at dequeue, so a slightly early second tick also fails. Neither archive
+contains rejected timestamps. IDs count WGC dequeues, not source paints.
+Median intervals were 16.761/16.785 ms and p95 about 33 ms, inconsistent
+with assuming uninterrupted 60 Hz. Exact missed ticks, coalescing, cap
+rounding, focus, presenter and scheduler wake delays cannot be separated.
+No improvement is established. Test [the four cases](USAGE.md#phase-pacing)
+before considering adoption.
+
+## NPU Detail feasibility
+
+Rechecking the two [raw Q1](../results/external_window_20261218T154148.231750Z_1f4684/)
+and [Q2](../results/external_window_20261218T154413.737365Z_06544d/) sessions
+confirmed 723/971 (74.46%) and 509/876 (58.11%) replacements. Total
+submissions divided by capture duration give 13.73 and 18.76/s. See
+[recovery](#silksong-recovery) for the stricter in-window rates.
+
+The pinned graph costs 1,600 + 18,432 + 1,152 convolution MACs per input
+pixel. The middle layer accounts for 87%. Reducing just the prediction
+branch from 720p to 360p changes the estimate from 19.523 to 4.881 GMAC.
+The output BGR payload falls from 11,059,200 to 2,764,800 bytes.
+Detail explicitly retains 15,436,800 bytes plus a 2,764,800-byte source
+per slot, excluding IPC, snapshots, library scratch and device storage.
+These are logical sizes, not measured bandwidth or speedups.
+
+Run `python -B research/experiments/detail_quality.py` for the
+[offline quality check](../results/native_runtime/detail_quality_20261220T105502.653692Z.json).
+Five 144x96 center crops were reduced to 96x64. The Phase 31 software
+evaluator ran the trained weights at 48x32. Both variants used OpenCV
+linear resize as a display proxy. Mean BGR PSNR rose from 28.497 to
+29.110 dB and mean SSIM from 0.85684 to 0.86436. Both increased on all
+five crops. Zero pixels differed from the blend oracle. This small sample
+cannot establish temporal quality, DXGI filtering or gameplay benefit.
+
+All targets remain unverified on hardware. For each completed comparison
+inspect mean request time below 15 ms, postprocessing below 5 ms, dequeue
+to Present return below 40 ms and replacements below 15% of readbacks.
+Also examine tail latency, unused readbacks, CPU, memory, power and useful
+submissions. Spatial has no inference or readback denominator. The two
+paths differ in multiple stages and order is fixed. No causal timing or
+energy conclusion follows from one pair. Keep Spatial as the menu default.
+
+## Silksong recovery
+
+[Recovered session summaries](../results/native_runtime/silksong_recovery_20261220T101737Z.json)
+from December 18, 2026. Both used 1280x720 RGB24, NPU.0 ESPCN,
+2560x1440 reconstruction and 1920x1080 presentation. Both stopped on
+emergencies. Different caps and depths preclude isolating either effect.
+
+| Observed metric | 15:41:48 UTC Q1 uncapped | 15:44:13 UTC Q2 cap 30 |
+|---|---:|---:|
+| Capture seconds | 17.991 | 19.511 |
+| Captured, read back and published (each) | 971 | 876 |
+| Capture and readback rate (each/s) | 53.97 | 44.90 |
+| Unused readbacks (replaced) | 724 (723) | 509 (509) |
+| Accepted / completed / submitted | 247 / 247 / 247 | 367 / 366 / 366 |
+| Completed per capture second including drain | 13.73 | 18.76 |
+| In-window submissions (per second) | 246 (13.67) | 365 (18.71) |
+| Mean mailbox / preprocessing ms | 8.69 / 7.62 | 7.66 / 6.26 |
+| Request mean / p95 ms | 41.46 / 48.78 | 41.03 / 48.66 |
+| Mean postprocessing ms | 21.95 | 23.32 |
+| Mean dequeue to ready ms | 85.24 | 84.79 |
+| Dequeue to Present return mean / p95 ms | 93.05 / 106.94 | 93.53 / 113.28 |
+| System CPU / process busiest NPU engine % | 27.74 / 50.27 | 30.23 / 66.73 |
+| Capture / presenter busiest GPU engine % | 4.00 / 1.96 | 3.58 / 2.80 |
+| Peak sampled Python working set bytes | 526807040 | 867815424 |
+| PDH package W / peak ACPI zone °C | 37.23 / 95.05 | 38.46 / 98.05 |
+
+Q1 recorded both Python emergency and native thermal stop. Their order
+is unknown. Q2 recorded native thermal stop (exit 4), with one unfinished
+request and terminal confirmation after unsupported cancellation. Both
+presenters finished. Each returned once after the capture window. Only
+returns within the half-open QPC interval count toward useful rate.
+Completion timestamps were insufficient to filter processed totals.
+Request time includes submission through callback. Overlapping stages
+cannot be summed. No game render rate, physical display latency, whole-GPU
+load, core temperature, throttling state or attributable energy is established.
+Historical CPU topology is unknown. The user reports HT now disabled.
+
+Request time exceeded the 33.33 ms frame budget on average. Reconstruction
+and unused readbacks also cost work. Spatial removes these application
+steps by design. Its actual benefit remains [untested](GAMING_TESTS.md).
+On orderly interruption the supervisor retains bounded samples and joins
+available child records in metrics.json. Missing data remains null. A hard
+process kill can still prevent final writes.
+
+## Phase 43 sensor identity
+
+**BLOCKED**. Automatic approval review declined A pending evidence that the
+previous emergency had cleared. A [single passive read](../results/native_runtime/thermal_identity_20261218T131704.544784Z.json)
+on 2026-12-18 found a current emergency. No A or B window ran. Live FPS,
+latencies, drops, load resources, pixel equality and percentage changes
+remain unavailable. Production defaults are unchanged.
+
+| SM2 source | Group / reading ID | Current value |
+| --- | --- | --- |
+| DTS CPU Package | 2 / 16777726 | 78 C |
+| DTS Core Max | 2 / 16777727 | 74 C |
+| Enhanced CPU Package | 3 / 16777220 | 102 C |
+| Enhanced CPU Package Power | 3 / 83886080 | 26.31 W |
+
+The 14-core mean was 70.71 C and ACPI maximum 87.05 C. P-cores 8-11 and
+package/ring reported throttling. Critical flags were false. The Enhanced
+temperature crossed the independent 95 C boundary. Both package readings
+were current type 1 Celsius fields in SM2 poll 1797599822, not historical
+maxima. Phase 42 lacked group IDs, so its 101 and 75 C readings cannot be
+assigned retrospectively. The physical reason for the discrepancy is unknown.
+
+Windows PerformanceCounter.CounterHelp for Energy Meter / RAPL_Package0_PKG /
+Power confirms interval-average milliwatts. Dividing by 1000 gave 37.66 W.
+Host collection began at Unix 1797599824.780 s, roughly 2.78 seconds after
+the integer SM2 poll timestamp. SM2 type 5 reports watts. The sampling
+intervals were not synchronized. Neither this pair nor Phase 42's 90.92
+and 20.59 W establishes calibration or workload power. Passive CPU usage
+was 13.33% and working set 24,760,320 bytes.
+
+Release capture, presenter and both color targets built. Software suites
+passed 57 and 41 tests with the [existing commands](CODE_AUDIT.md#phase-41-thermal-policy).
+
+## Phase 42 controlled NPU comparison
+
+**BLOCKED** at revision `615553d`. The [control attempt](../results/native_runtime/stability_20261218T131050.468901Z/10s_640_q1_cap30/attempt.json)
+used [command A](USAGE.md#phase-39-qualification-commands) for the controlled
+60 Hz source, 640x360 to 1280x720, fixed Q1, cap 30 and 10 seconds.
+The [single preflight sample](../results/native_runtime/stability_20261218T131050.468901Z/10s_640_q1_cap30/cooldown.json)
+triggered the 95 C emergency stop before fixture launch. No retry, B or BA.
+
+| Preflight only | A | B |
+| --- | --- | --- |
+| Core average / maximum, C | 72.93 / 99 | Unavailable |
+| Package sensors / ACPI maximum, C | 101 and 75 / 88.05 | Unavailable |
+| Current SM2 throttling | P-cores 8 to 11 and package/ring | Unavailable |
+| Process working set / system RAM used, bytes | 77,127,680 / 12,317,085,696 | Unavailable |
+| PDH / SM2 package watts | 90.92 / 20.59 | Unavailable |
+
+Temperature triggered the stop independently of throttling. The two power
+sources disagree. CPU utilization and fan RPM were unavailable. No in-window
+submissions, postprocessing distribution, request latency, software age,
+mailbox wait, drops, pacing or workload resource samples exist for either arm.
+No percentage change or bottleneck can be established. NPU discovery did
+not verify live execution, exact pixels, ordering or child shutdown.
+Keep OpenCV as default.
+
+## Phase 41 measurement policy
+
+Earlier stops and rate reductions describe the policy in effect at collection.
+For new runs use the [current watchdog and classification rules](ENGINEERING_WORKFLOW.md#experiment-gates).
+The cleanup used software tests and a Release build only. No live timing or readiness change follows.
+
+## 720p RGB24 qualification
+
+On 2026-12-18 the [control attempt](../results/native_runtime/stability_20261218T092933.045981Z/10s_640_q1_cap30/attempt.json)
+stopped at the first [passive sample](../results/native_runtime/stability_20261218T092933.045981Z/10s_640_q1_cap30/cooldown.json).
+The command was `python -B experiments/tests/validate_stability.py --screen control --build build/Release --output-dir results/native_runtime`.
+Python 3.14.7 and OpenVINO 2026.5.1 were installed. The original ONNX SHA-256
+matched the [pinned provenance](../artifacts/espcn_x2/provenance.json).
+Requested settings were fixed Q1, 30 admissions/s, a controlled 60 Hz
+640x360 source, 1280x720 borderless output and ten seconds on NPU.
+
+SM2 was unavailable (WinError 2) despite a running HWiNFO process.
+The ACPI maximum of 76.05 C also exceeded the 75 C start limit. CPU
+temperature and throttling were unknown. The passive sample reported
+13,485,195,264 bytes system RAM in use and 77,172,736 bytes process
+working set. CPU utilization was unavailable and the raw zero watt
+reading was unverified. No workload ran and there was no retry. Direct
+BGR was skipped. Useful FPS, latency, frame age, drops, load resources,
+output equivalence and performance changes remain unmeasured.
+
+## Comparison eligibility after the thermal audit
+
+Use the [audit and qualification procedure](../research/OPTIMIZATION_SUMMARY.md).
+Compare completed, correct runs under matched settings and report coverage
+and throttling alongside the measurements. Missing optional data limits
+attribution. Aborted runs provide diagnostics only. The phase 24-31 review found no qualified
+live speedup. This audit ran software checks and Release builds only.
+
+## CPU color memory comparison
+
+[Untimed software verification](../results/native_runtime/color_verify_20261217T191009.393390Z.json)
+used two changing seeded frames per shape, gradients, high-contrast stripes,
+clipping extremes and half-code luma inputs. Native packing used 28 bytes of
+padding per row. Both mailbox formats reproduced the original BGR bytes.
+Live and scratch-reuse reconstruction each matched the separate sequential
+postprocess on synthetic luma. Each deliberately altered pixel was detected.
+
+| Input → output | Control bytes per slot | Reuse bytes per slot | Saved bytes | Changed pixels |
+|---|---:|---:|---:|---:|
+| 640×360 → 1280×720 | 35,020,800 | 23,961,600 | 11,059,200 | 0 |
+| 960×540 → 1920×1080 | 78,796,800 | 53,913,600 | 24,883,200 | 0 |
+| 641×361 → 1282×722 | 35,172,952 | 24,065,704 | 11,107,248 | 0 |
+
+Explicit retained array and tensor storage fell **31.58%** excluding source,
+the shared LUT and validation buffers. Both paths allocate zero additional
+explicit per-frame image scratch bytes. Library temporaries, allocator overhead,
+process memory and physical memory traffic were not measured. Capture needs
+three packed buffers totaling nine bytes per input pixel in either format.
+
+The [single timing preflight](../results/native_runtime/color_timing_20261217T191030.392227Z.json)
+recorded **53 °C core average**, core max 57 °C, package 58 °C and ACPI
+67.05 °C. HWiNFO reported throttling, so the guard stopped before warm-up.
+No latency mean, p50, p95, p99, speed change or relationship between throttling
+and performance can be estimated. No live throughput or energy claim follows.
+
+Reproduction from the repository root on Windows
+
+```powershell
+cmake --build build --config Release --target native_window_capture capture_color_test
+python -B research/experiments/color_memory.py --verify
+python -B -m unittest discover -s experiments/tests
+python -B -m unittest discover -s research/experiments
+```
+
+The Release build and 30 existing plus 14 research tests passed, including
+marker corruption, format mismatch, mapping lifetime, ordinary and early demand.
+Actual WGC and inference were excluded. The separate guarded timing command
+`python -B research/experiments/color_memory.py` plans one warm-up and 12
+alternating paired iterations per shape. It isolates native packing including
+the ctypes call, a NumPy copy modeling publication, actual consumer conversion
+or copy, and reconstruction excluding preprocessing. At 12 samples nearest-rank
+p95 and p99 both select the maximum. No combined candidate was timed.
+
+## Early admission simulation
+
+[One passive check](../results/native_runtime/admission_gate_20261217T185824.143242Z.json)
+stopped on HWiNFO throttling at 84 °C Core Max and 82 °C package. No matched
+device run started. There are no measured FPS, latency or power deltas.
+
+`python -B research/experiments/admission_simulation.py` writes a new
+[simulation record](../results/native_runtime/admission_sim_20261217T190103.986004Z.json).
+Each policy sees the same 54 two-second schedules, crossing 30/60/120 Hz
+sources with 30/45/60 caps, depths 1/2 and three service profiles.
+Each profile receives 2,520 frames across its 18 cases.
+
+| Simulated service | Control accepted | Early accepted | Readbacks skipped |
+|---|---:|---:|---:|
+| 14 ms | 1440 | 1360 | 1160 |
+| 52 ms | 963 | 843 | 1677 |
+| 14 ms with consumer stalled from 500 to 900 ms | 1156 | 1084 | 1428 |
+| Total | 3559 | 3287 | 4265 |
+
+The control models 7,560 readbacks, conversions and publications each,
+versus 3,295 each with early admission. At 18,000 virtual ticks per second
+the model checks capacity before coincident arrivals. Slots have independent
+service times and drain in order. Every completion assumes a successful
+submission. No driver, presentation contention, OS wakeup jitter, mutex
+failures or GPU cost is modeled. Waiting for a fresh surface can miss a
+processing opportunity. Keep the control default pending safe device evidence.
+
 The recorded runs used an Intel Core Ultra 5 125H system with Intel Arc
 integrated graphics and Intel AI Boost, Python 3.14.7, and OpenVINO 2026.5.1.
 Each result below links to its timestamped JSON. The reported rates and
@@ -1083,3 +1440,387 @@ trials or retries ran. Performance, output equivalence, focus, borderless
 presentation, memory stability and live shutdown remain unverified for
 this attempt. No capture or presenter process remained. All 30 software
 tests passed with `python -m unittest discover -s experiments/tests`.
+
+## ESPCN tensor ownership preflight, 2026-12-17
+
+The [first attempt](../results/native_runtime/ownership_20261217T185053.082403Z.json)
+stopped before Q1 A0 compilation. HWiNFO SM2 was unavailable (WinError 2).
+ACPI reported 72.05 °C with invalid combined safety status.
+On the [requested repeat](../results/native_runtime/ownership_20261217T185413.198524Z.json)
+HWiNFO responded and reported thermal throttling. This stopped admission despite
+62.29 °C core average, 71 °C core max, 67 °C package and 73.05 °C ACPI.
+Neither arm produced device timings, reference comparisons or resource deltas.
+Idle CPU and power fields cannot be interpreted as workload measurements.
+Retain A0. See the [experiment design](../research/EXPERIMENTS_AND_BENCHMARKS.md#tensor-ownership-experiment).
+
+### Adaptive scheduling and thermal guard
+
+The [single passive check](../results/native_runtime/color_timing_20261217T192109.291319Z.json)
+via `python -B research/experiments/color_memory.py` stopped before timing.
+Mean across 14 cores was 76 C, P-core 9 and package peaked at 98 C,
+P-core 11 read 92 C and ACPI read 78.05 C. Five current flags asserted
+(P-cores 8–11 and package/ring). Four E-core flags were maximum-only.
+One publication cannot establish duration. Fan, GPU and NPU activity were
+unavailable. The raw zero power counter is unverified. No live comparison,
+color timing, power savings or hardware performance conclusion followed.
+
+[Simulation](../results/native_runtime/scheduling_20261218T064630.970985Z.json)
+and [one-second replay](../results/native_runtime/windows_20261218T064820.437907Z.json)
+use the same 18 s synthetic trace. All admissions completed in order within
+the window. Age starts at simulated source arrival. Latency starts at admission.
+Misses count ready ages over 50 ms. Useful means consumed within 50 ms.
+Unused includes late, overwritten or unconsumed ready outputs.
+
+| Policy | Accepted | Ready/s | Useful/s | Misses | Unused | Mean slots | Age p95 ms | Changes |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Q1 | 631 | 35.06 | 33.22 | 32 | 33 | 0.54 | 57 | 0 |
+| Q2 | 726 | 40.33 | 36.78 | 63 | 64 | 0.73 | 60 | 0 |
+| Adaptive | 559 | 31.06 | 28.56 | 42 | 45 | 0.55 | 60 | 9 |
+| Early Q1 | 416 | 23.11 | 21.44 | 30 | 30 | 0.39 | 57 | 0 |
+| Early Q2 | 469 | 26.06 | 22.83 | 58 | 58 | 0.52 | 57 | 0 |
+| Early adaptive | 297 | 16.50 | 14.39 | 38 | 38 | 0.33 | 57 | 6 |
+
+All p95 processing latencies were 57 ms. Every case recovered its first
+fresh consumption after 24 ms. Adaptive reached 60/s again at 16.37 s,
+while early adaptive ended at 30/s. Changes stayed at least one second
+apart. Keep fixed scheduling as control. Lower waste versus Q2 came at
+lower useful throughput and no p95 benefit.
+
+Release capture rebuilt with `cmake --build build --config Release --target native_window_capture`.
+Software regressions passed with `python -B -m unittest discover -s experiments/tests`
+(37) and `python -B -m unittest discover -s research/experiments` (17).
+The six replay summaries matched exactly. Live quality and stability remain unverified.
+
+### Phase 29 — NPU remote host memory
+
+The [first preflight](../results/native_runtime/remote_host_20261218T065920.577526Z.json)
+stopped before A0 Q1. HWiNFO SM2 returned WinError 2. ACPI 62.05 C alone
+cannot satisfy safety requirements. No NPU compilation, remote allocation,
+latency, throughput or workload resource measurements were obtained.
+
+A [user-requested check after HWiNFO startup](../results/native_runtime/remote_host_20261218T070304.951907Z.json)
+still returned SM2 WinError 2. The ACPI zone reached 95.05 C, independently
+triggering the emergency stop before A0 Q1. Core temperatures and current
+throttling were unavailable. No workload started.
+
+[Software checks](../results/native_runtime/remote_host_software_20261218T070030.973803Z.json)
+verified the pinned model hash and static FP32 ports without compilation.
+Six focused tests used simulated requests and context with real host
+tensors. They cover changing inputs, wrong outputs, mixed-device rejection,
+aliasing, alignment, Q1/Q2 reuse and interrupted cleanup. Regression runs
+passed 23 research and 37 experiment tests via
+`python -B -m unittest discover -s research/experiments` and
+`python -B -m unittest discover -s experiments/tests`.
+Keep A0. Device correctness, staging and performance remain unresolved.
+[Commands and measurement boundaries](../research/EXPERIMENTS_AND_BENCHMARKS.md#phase-29--three-ownership-modes).
+
+### Cross-adapter heap feasibility
+
+[Historical resource-handle import](../results/native_interop_20261211T141230.777173Z.json)
+succeeded on GPU but NPU zeMemAllocHost returned
+`ZE_RESULT_ERROR_INVALID_ARGUMENT` (0x78000004). This does not identify
+the cause or establish whether the heap variant works.
+
+[Software result](../results/native_runtime/cross_adapter_20261218T081918.416328Z.json)
+passed with OpenVINO 2026.5.1, MSVC 19.52 and Windows SDK 10.0.26100.0
+in Release. Windows driver inventory reported Intel Arc 32.0.101.9261
+and AI Boost 32.0.100.5600. The self-test exercised eight changing host
+patterns, stale and corrupt values, invalid sizes, flags, offset and alignment,
+and NT handle cleanup after simulated failure. Python regression discovery
+passed 37 tests in experiments/tests and 27 in research/experiments.
+
+The [previous safety stop](../results/native_runtime/remote_host_20261218T070304.951907Z.json)
+recorded 95.05 C ACPI and unavailable HWiNFO. No new preflight or device
+work was performed. Adapter matching, heap creation, both imports, device
+visibility and timing remain unverified. A1 omits explicit intermediate
+application copies by design. Physical zero-copy remains unproven.
+Keep staged A0. No ESPCN or live integration was attempted.
+[Build and protocol](../research/EXPERIMENTS_AND_BENCHMARKS.md#shared-heap-feasibility-protocol).
+
+### ESPCN clamp before pixel shuffle
+
+Historical [Q2 live data](../results/pacing/stability_20261212T055900.035864Z)
+showed mean / p95 submission-to-callback latency of 9.55 / 11.07 ms
+at 640×360 (498 frames) and 30.76 / 38.49 ms at 960×540 (290).
+The latter session changed admission rate. These are context only.
+
+[Offline report](../results/native_runtime/espcn_clamp_20261218T083820.068845Z.json)
+and [reproduction](../research/EXPERIMENTS_AND_BENCHMARKS.md#espcn-clamp-experiment).
+
+| Static input | Output | Dense convolution MACs, both | Logical FP32 outputs of conv 1 / 2 / 3, bytes | Control / candidate IR bytes |
+|---|---|---:|---|---:|
+| 640×360 | 1280×720 | 4,880,793,600 | 58,982,400 / 29,491,200 / 3,686,400 | 111,912 / 110,131 |
+| 960×540 | 1920×1080 | 10,981,785,600 | 132,710,400 / 66,355,200 / 8,294,400 | 112,040 / 110,251 |
+
+Per low-resolution pixel, 5×5 (1→64), 3×3 (64→32) and 3×3 (32→4)
+cost 1,600 + 18,432 + 1,152 MACs, including padded positions.
+The middle layer accounts for 87.0%. Bias adds cover 100 channels and
+Tanh covers the first 96. DepthToSpace permutes four channels into one.
+Logical sizes exclude tiling, fusion and allocator overhead. The candidate
+reduces imported nodes from 48 to 45 including two scalar constants.
+Each IR retains 85,136 trained FP32 bytes. The ONNX source is 86,884 bytes.
+The roughly 1.6% smaller IR does not imply faster execution.
+
+All 2,995,200 static tail values matched exactly. Both IRs also passed the
+same four moving 32×20 HUD frames with saturated colors, thin lines and
+text. Against original reconstruction, SSIM was 1, PSNR infinite (JSON
+null for zero MSE), and there were zero BGR or temporal delta mismatches.
+Against the synthetic 64×40 high-resolution targets both scored
+13.18–13.54 dB and SSIM 0.716–0.743. Fine alternating lines are lost
+during area downsampling. This small stress fixture cannot predict
+general image quality. Corrupted outputs and swapped subpixels were detected.
+
+The [prior failed gate](../results/native_runtime/cross_adapter_20261218T082438.234369Z.json)
+reported HWiNFO SM2 unavailable. No new preflight or device work ran.
+NPU correctness, compile time, working set, throughput and latency changes
+remain unmeasured. Keep the original model. Regression commands
+`python -B -m unittest discover -s research/experiments` and
+`python -B -m unittest discover -s experiments/tests` passed 31 and 37 tests.
+
+## Passive SM2 follow-up
+
+After HWiNFO startup, automatic review blocked the combined qualification
+command before execution. A [single read-only observation](../results/native_runtime/hwinfo_observation_20261218T101355.920393Z.json)
+returned a core mean of 90.43 C, Core Max and CPU Package of 102 C and
+current throttling. This exceeds the 95 C emergency threshold. The timestamp
+records transcription of the returned fields. No sustained duration can
+be inferred. Neither RGB24 nor Direct BGR ran.
+
+## Phase 35 latency replay
+
+[Offline replay](../results/native_runtime/latency_replay_20261218T115438.442175Z.json)
+of six completed 10-second Q2 external fixture recordings. The original
+metrics and native submissions are unchanged. Parentheses give the requested
+cap, with 0 uncapped. Successful return intervals use consecutive in-window
+timestamps. The last three columns count intervals meeting the exact budgets
+of approximately 33.33, 22.22 and 16.67 ms.
+
+| Input width (cap) | Submissions/s | Intervals | 30 | 45 | 60 |
+|---|---:|---:|---:|---:|---:|
+| 640 (0) | 49.7 | 496 | 471 | 396 | 160 |
+| 640 (30) | 21.4 | 213 | 30 | 0 | 0 |
+| 640 (45) | 25.4 | 253 | 134 | 24 | 0 |
+| 960 (0) | 28.9 | 288 | 206 | 57 | 0 |
+| 960 (30) | 19.2 | 191 | 2 | 0 | 0 |
+| 960 (45) | 19.8 | 197 | 27 | 6 | 0 |
+
+The [640 cap-30 case](../results/pacing/stability_20261212T055900.035864Z/10s_640_q2_cap30/external_window_20261212T055926.512721Z_b230fd/metrics.json)
+recorded 488 readbacks, 274 pre-admission drops including one expired
+frame, 214 submissions and no presenter drops. It had 56 reduced admissions.
+Representative elapsed times in milliseconds follow. Legacy aggregates use
+nearest-rank p50. Only the last row has raw timestamps sufficient to derive
+a median (38.503 ms) and maximum.
+
+| Stage | n | Mean | p50 | p95 | p99 | Max |
+|---|---:|---:|---:|---:|---:|---:|
+| Staging Map | 488 | 0.744 | 0.716 | 1.186 | 1.699 | — |
+| BGRA to RGB | 488 | 0.622 | 0.578 | 1.126 | 1.411 | — |
+| Input mailbox wait | 214 | 11.119 | 12.144 | 29.477 | 30.697 | — |
+| Preprocessing | 214 | 1.410 | 1.406 | 2.240 | 2.489 | — |
+| Submit to callback | 214 | 16.765 | 16.791 | 18.031 | 19.812 | — |
+| Ordered retirement | 214 | 0.110 | 0.104 | 0.173 | 0.218 | — |
+| Postprocessing | 214 | 5.205 | 5.055 | 6.768 | 7.564 | — |
+| Output-ready to Present return | 214 | 2.154 | 2.076 | 2.645 | 3.136 | — |
+| Dequeue to Present return | 214 | 38.466 | 39.592 | 57.764 | 58.991 | — |
+| Return spacing | 213 | 46.612 | 38.503 | 78.514 | 81.497 | 82.753 |
+
+Request latency had the largest mean among the individual processing
+stages. Mailbox waiting had a longer p95. Cross-frame overlap and missing
+paired dequeue timestamps prevent attribution of individual long frames,
+reconstruction of latency compliance or inference of physical display FPS.
+Older native stage summaries can include drain submissions. Five cases
+had reduced admissions. None qualifies for a new adoption decision.
+
+The software checks used synthetic clocks and archived measurements only.
+Release capture, presentation and capture_color_test built successfully.
+Both [regression suites](../research/OPTIMIZATION_SUMMARY.md#software-regression-procedure)
+passed, 51 live/offline tests and 32 research tests. No live performance
+or instrumentation overhead was measured.
+
+## Phase 36 virtual admission
+
+[Machine-readable simulation](../results/native_runtime/deadline_20261218T120714.436252Z.json) at
+reference 4b0ab05. The [audit](ARCHITECTURE.md#phase-36-admission-audit)
+defines the production contract. No device or thermal workload ran.
+The four-second synthetic runs use integer nanoseconds and a single
+latest input, FIFO completion and one replaceable output. The source
+publishes at floor(i × 10^9 / Hz), starting at time zero. Dequeue is
+assumed 2 ms before publication. Inputs are 30/45/60/90/120 Hz, depths
+1/2 and caps 15/30/45/60 or zero. No Phase 35 percentile is used to
+invent an event. The [archived rates](#phase-35-latency-replay) include
+five cases with reduced admissions and cannot isolate pacing.
+
+### Policies
+
+A uses the last actual acquisition plus the rounded-up period. B uses
+the first acquisition of each cap segment as origin. After admission at
+offset t it schedules grid index floor(t × r / 10^9) + 1 directly, with
+a ceiling division to nanoseconds. No expired tick is replayed.
+This follows the missed-tick idea in Intel OpenVINO snapshot O,
+`src/plugins/intel_npu/tools/protopipe/src/simulation/dummy_source.cpp`,
+lines 44–64. Both variants use the same event and millisecond wait model.
+
+- Strict B takes the later of the grid deadline and A's eligibility.
+  The next grid tick is at most one rounded-up period from now. Thus the
+  minimum spacing dominates and strict B is algebraically equivalent to A.
+- Recovery B allows at most 20% shortening, retaining strict 15/s spacing.
+  It can correct phase at the cost of the original contract. After cap
+  changes all modes enforce the new spacing from the last actual admission
+  before reanchoring. Uncapped operation discards accumulated pacing debt.
+
+### Inputs and denominators
+
+The stable model spends 2 ms on input processing, 16 ms on independent
+request service, 5 ms on ordered postprocessing, 0.5 ms on presenter
+acquisition and 2 ms to return. Five single-scenario variations exercise
+9/27/12/40/7 ms request service indexed by source ID modulo five plus
+18 ms delayed callbacks every seventh ID, presenter stall from 1 to 1.6 s,
+24 ms postprocessing, cyclic wait lateness of 0/0.6/2/4 ms, or batched
+triples 0.5 ms apart with dropped IDs and a 350 ms gap. The separate
+reduced suite applies 15/s over [1,3) seconds, then restores the initial
+cap. It omits unchanged 15/s cases. This virtual recovery is independent
+of the live thermal latch.
+
+Arrays are nearest-rank p50/p95/p99 in ms. Residence runs from publication
+to acquisition. Age runs from dequeue to simulated submission return.
+Useful counts in-window returns aged at most 50 ms per second. Deadline
+misses are older returns. Replacements, input expiry, overwritten output
+and output expiry are separate. Phase error sums within-segment elapsed
+time minus the ideal span for the admission count, including gaps and
+stalls. Skipped ticks count crossed grid opportunities at admissions.
+Occupancy is the time integral of owned slots from request start through
+retirement divided by duration. Inference slot utilization divides summed
+service time by duration times depth. It cannot measure NPU utilization.
+Presenter blocking counts wait time while otherwise eligible until output
+acknowledgement or wake. Recovery measures time from presenter resumption
+to the first useful return from a fresh dequeue. Timer dispatch, real GPU
+contention, driver queues and mutex races are unmeasured.
+
+### Outcomes
+
+Equal-weight case averages below use per-case p95 values. Violations are
+total intervals shorter than the production minimum under the effective cap.
+
+| Suite | Policy | Useful/s | Residence p95 ms | Age p95 ms | Misses | Violations |
+|---|---|---:|---:|---:|---:|---:|
+| 300 constant | A or strict B | 23.965 | 12.864 | 48.573 | 4,804 | 0 |
+| 300 constant | Recovery B | 24.606 | 11.304 | 47.005 | 4,610 | 5,340 |
+| 40 reduced | A or strict B | 26.294 | 13.261 | 40.831 | 52 | 0 |
+| 40 reduced | Recovery B | 26.713 | 12.103 | 39.628 | 0 | 530 |
+
+At stable 60 Hz, cap 30 and Q2, A admitted 118 frames and returned 117.
+Admission intervals were 34.00/34.33/34.33 ms, residence 8.00/15.67/16.33
+and age 35.50/43.17/43.83. Recovery B returned 120 with 79 spacing
+violations. Across constant cases 4,073 shortfalls exceeded one nanosecond,
+the largest reaching 6.667 ms. Useful rate fell in 11 cases. In reduced
+runs 412 shortfalls exceeded one nanosecond outside the strict 15/s segment.
+
+A separate always-ready 45/s clock advanced 162,000 intervals with a fixed
+250 µs offset after each due time, without millisecond waits. A and strict
+B slipped 40.500126 s over one nominal hour. Recovery B slipped 250 µs
+but incurred 126,000 one-nanosecond violations from fractional periods.
+This isolates arithmetic drift from overload.
+
+**Decision:** retain A. All 340 strict comparisons matched. Recovery B fails
+the spacing contract. No runtime flag or production change is justified.
+The software suites passed 51 and 37 tests. Native code was unchanged.
+
+## Phase 37 expired wait comparison
+
+[Virtual results](../results/native_runtime/admission_waits_20261218T121431.658868Z.json)
+reuse the [Phase 36 model](#phase-36-virtual-admission) and production
+wait decision. Each group has 126 paired four-second cases at 30/60/120 Hz,
+caps 0/30/45, depths 1/2 and all seven scenarios. A uniform assumed
+decision cost of 0, 5 or 50 microseconds follows each failed attempt,
+including non-pacing blocks. These are sensitivity inputs. Shared periodic
+clocks can align within a nanosecond and exaggerate crossings. No occurrence
+probability is inferred. Forced tests separately exercise the one-nanosecond
+boundary and mock timeout or event return. An expired fallback counts a
+potentially avoidable request even if genuine blocking would follow.
+
+| Gap µs / mode | Fallbacks | Requested / actual fallback ms | All waits ms | Retries | Useful/s | Wakes/s | Attempts/s | Misses |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 both | 0 | 0 / 0 | 366106 | 0 | 26.260 | 130.76 | 161.29 | 1882 |
+| 5 control | 1156 | 11560 / 9819 | 367246 | 0 | 25.302 | 128.72 | 158.82 | 2160 |
+| 5 retry | 0 | 0 / 0 | 365736 | 350 | 26.292 | 130.74 | 161.96 | 1871 |
+| 50 control | 1164 | 11640 / 9822 | 364333 | 0 | 25.224 | 128.82 | 158.93 | 2196 |
+| 50 retry | 0 | 0 / 0 | 362755 | 364 | 26.228 | 130.74 | 162.00 | 1903 |
+
+Counts and times are totals. Rates and these p50/p95/p99 triplets in ms
+are equal-weight case averages. Attempts/s is a CPU activity proxy only.
+Wakeups include immediate signals. After a different admission, later
+event sequences can diverge. Retry and fallback totals need not match.
+
+| Gap µs / mode | Mailbox residence | Software age |
+|---|---|---|
+| 0 both | 4.51 / 12.00 / 12.50 | 36.30 / 46.59 / 47.83 |
+| 5 control | 5.07 / 11.95 / 12.31 | 36.80 / 46.33 / 47.37 |
+| 5 retry | 4.25 / 11.87 / 12.43 | 36.11 / 46.46 / 47.65 |
+| 50 control | 5.22 / 11.92 / 12.37 | 36.95 / 46.38 / 47.53 |
+| 50 retry | 4.33 / 11.85 / 12.46 | 36.18 / 46.46 / 47.70 |
+
+All 378 pairs had zero spacing violations. The synthetic median and useful
+rate justify retaining an opt-in experiment. Slightly higher age tails and
+wake counts, plus unknown incidence, rule out changing the default.
+No live gain was measured.
+
+## Phase 38 color fusion
+
+[Untimed validation](../results/native_runtime/fused_20261218T123023.115516Z.json)
+and the [guarded attempt](../results/native_runtime/fused_20261218T123040.427859Z.json)
+produced identical validation records. Each covered 14 inputs per size.
+Both 1280×720 and 1920×1080 outputs were contiguous BGR8. Every paired
+SHA-256 matched. Changed pixels, changed channels, maximum and mean absolute
+error were zero throughout. The harness detected one corrupted channel,
+checked independent backing arrays, retained input pixels, chroma and
+model output, and matched preprocessing. Tests also compare a separate
+sequential postprocessor on changing inputs and rounding boundaries.
+
+Fixtures include black, white, saturated bars, gradient, checkerboard,
+alternating luma extremes, text and edges, two seeded random frames,
+half-code neighbors and five resized archived inputs. Luma is synthetic,
+including grayscale-derived planes for archived images. No inference ran.
+Exact agreement applies to these fixtures and this OpenCV dispatch.
+
+The CPU timing gate stopped before warm-up. HWiNFO SM2 was unavailable
+(WinError 2) and ACPI measured 84.05 C above the 75 C start gate. CPU
+temperature was unavailable. Neither size has timing samples for either
+path. Median and p95 remain unavailable. No retry. The [structural
+estimates](../research/MEMORY_TRAFFIC.md) justify further study only.
+
+## Phase 39 integrated verification
+
+[Host-only record](../results/native_runtime/integrated_color_20261218T124148.337012Z.json).
+At each size and depth, 14 changing Phase 38 inputs passed through the live
+allocator and admission/retirement functions with mocked device completion.
+All 56 paired BGR8 hashes matched the frozen reference, with zero differing
+pixels. Q2 completed in reverse notification order and retired FIFO. The
+test checked disjoint slots, stable pixel pointers and preserved input
+and luma hashes. No archived real ESPCN NPU luma tensors were found.
+
+| Input | Control workspace/slot | Fused workspace/slot | Fused Q1 including source | Fused Q2 including sources |
+|---|---:|---:|---:|---:|
+| 640x360 | 35,020,800 | 20,275,200 | 20,966,400 | 41,932,800 |
+| 960x540 | 78,796,800 | 45,619,200 | 47,174,400 | 94,348,800 |
+
+Allocated storage bytes exclude shared mappings, validation scratch and
+driver storage. No device throughput, timing or process memory benefit
+was measured.
+
+## Phase 40 controlled A/B qualification
+
+**BLOCKED before A.** The [readiness record](../results/native_runtime/qualification_40_20261218T124904.588470Z.json)
+at 4c5ba0e contains the three x64 Release file hashes. AVX2 and FMA3
+were available, the DLL export loaded and the ESPCN digest matched
+provenance. OpenVINO discovered Intel AI Boost. No model was compiled.
+
+The first passive sample reported ACPI 66.05 C. HWiNFO SM2 was unavailable
+(WinError 2), leaving CPU temperature and current throttling unknown.
+The earlier monitoring policy blocked this attempt. Passive system CPU was 40% and
+the probe working set was 114,769,920 bytes. Raw zero package power
+was unverified. These readings describe the probe alone.
+
+Neither arm ran. Useful submissions, postprocessing distributions,
+software age, mailbox residence, request latency, pacing, drops, CPU,
+working set under load, live pixel equality and percentage changes are
+unavailable. Keep original RGB24 and OpenCV reconstruction.

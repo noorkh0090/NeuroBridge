@@ -1,0 +1,32 @@
+{
+ "grove_N": {
+  "max_rgb": 1,
+  "mae": 0.00820687585733882,
+  "wrong_frame_mae": 14.700576560356653
+ },
+ "grove_O": {
+  "max_rgb": 1,
+  "mae": 0.008258316186556928,
+  "wrong_frame_mae": 14.700563700274348
+ },
+ "canyon_N": {
+  "max_rgb": 1,
+  "mae": 0.04171087319958848,
+  "wrong_frame_mae": 27.439328542952676
+ },
+ "canyon_O": {
+  "max_rgb": 1,
+  "mae": 0.04171489197530864,
+  "wrong_frame_mae": 27.439380787037038
+ },
+ "chelsea_N": {
+  "max_rgb": 1,
+  "mae": 0.026081854423868314,
+  "wrong_frame_mae": 14.394410686728396
+ },
+ "chelsea_O": {
+  "max_rgb": 1,
+  "mae": 0.026057741769547324,
+  "wrong_frame_mae": 14.394410686728396
+ }
+}

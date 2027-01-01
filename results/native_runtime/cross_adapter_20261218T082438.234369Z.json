@@ -1,0 +1,46 @@
+{
+  "utc": "2026-12-18T08:24:38.234369+00:00",
+  "software": {
+    "native": {
+      "mode": "software",
+      "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+      "physical_zero_copy": "unverified",
+      "fp16_shape": [
+        1,
+        32768
+      ],
+      "bytes": 65536,
+      "software_checks": "passed",
+      "verified_device_patterns": 0,
+      "status": "passed"
+    },
+    "exit_code": 0
+  },
+  "cases": [
+    {
+      "mode": "staged",
+      "passive": [
+        {
+          "system_ram_used_bytes": 12568678400,
+          "process_working_set_bytes": 73965568,
+          "system_cpu_utilization_percent": 0.0,
+          "gpu_process_busiest_engine_percent": null,
+          "npu_process_busiest_engine_percent": null,
+          "package_power_watts": 0.0,
+          "thermal_zone_max_celsius": 81.05000000000001,
+          "safety_valid": false,
+          "throttle_reasons": 0.0,
+          "passive_limit_percent": 100.0,
+          "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+          "fan_rpm": null,
+          "safety_max_c": 81.05000000000001
+        }
+      ],
+      "launched": false
+    }
+  ],
+  "physical_zero_copy": "unverified",
+  "hardware": "incomplete",
+  "decision": "retain staged control",
+  "error": "RuntimeError: Thermal safety unavailable: HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support."
+}

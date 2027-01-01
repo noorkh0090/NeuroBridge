@@ -1,4 +1,46 @@
-# Elden Ring manual comparison
+# Silksong manual comparison
+
+## First manual trial
+
+**Deferred until controlled qualification passes.** No game starts automatically.
+Keep all watchdogs and protections enabled. Stop on emergency, failed monitoring,
+lost focus, stalls or incorrect output. Allow 25 seconds between cases.
+
+### Controlled qualification
+
+Run `.\nb.cmd build` and `.\nb.cmd check`. On a display larger than 1280x720,
+after current safety checks pass, run the owned source in one PowerShell terminal:
+
+~~~powershell
+.\build\Release\native_window_capture.exe --fixture-source --width 1280 --height 720 --fps 60 --seconds 45
+~~~
+
+In a second terminal run `.\nb.cmd`. Choose **NeuroBridge capture test**,
+Spatial, 30, 10 seconds and Y. Verify the crop, moving markers, aspect,
+foreground input, no recursion and clean child exit. Inspect metrics.json and
+the native record for nonzero useful submissions, no staging or readbacks,
+sensible drops and no watchdog failure. In a separate cooled trial verify
+Ctrl+Alt+F10 exits. Do not proceed if any check fails.
+
+Before any Detail game trial repeat controlled qualification with a fresh
+fixture using `--seconds 90` on the source and `.\nb.cmd benchmark` in the
+second terminal. Require both cases to complete with matching geometry,
+NPU-only execution for Detail, exact verification and no emergency.
+Watch moving text and edges for halos and flicker. Respect the same cooldown.
+
+### Manual Silksong
+
+Only after qualification, manually open an allowed windowed offline scene.
+Compare the same route and settings in native 1080p, unscaled 1280x720
+and 1280x720 Spatial. For bypass select 1 or simply leave NeuroBridge off.
+For Spatial use `.\nb.cmd`, select the actual source, then 2, 30, 10 and Y.
+Use a controller. Reverse order on a second pass. Record game frame times
+with an existing permitted counter, perceived input response, image quality
+and matched energy where available. Log HT disabled as user-reported.
+NeuroBridge submissions are not game FPS. Exit on any capture restriction.
+
+<details>
+<summary>Historical Elden Ring research protocol, superseded for game use</summary>
 
 **Status — no-go.** The [passive check for 640x360 to 1280x720 at 30 FPS,
 depth 1](BENCHMARKS.md#720p-at-30-fps-and-depth-1) detected throttling and
@@ -7,14 +49,62 @@ queue depth is qualified. Assess 720p independently with the
 [practical suite](USAGE.md#practical-qualification). A safe pass at 720p
 does not require a 1080p pass. The earlier [pacing revalidation](BENCHMARKS.md#color-and-pacing-revalidation)
 completed six ten-second trials without output loss. The first 30-second
-trial stopped because ACPI freshness was uncertain even after reducing
-work. Neither cap qualifies for gaming. The earlier [controlled run](BENCHMARKS.md#continuous-validation)
+trial stopped under the former equal-value rule. A plateau alone
+cannot establish whether firmware refreshed a reading. Neither cap qualifies for gaming. The earlier [controlled run](BENCHMARKS.md#continuous-validation)
 reached 97.05 C with no game running. Seven cases completed. The remaining
 matrix and interactive lifecycle checks are unqualified. Do not proceed
 with the manual comparison under these conditions. Complete the controlled
 [stability matrix and lifecycle checks](USAGE.md#continuous-operation)
 first. Stop if any stage fails, required thermal counters are unavailable,
 or capture is disallowed. This protocol launches nothing.
+
+## Historical first manual trial
+
+Offline checks on the launcher passed 62 experiment tests and 42 research
+tests. Both larger sizes passed offline shape and Q1 color equivalence checks. Release capture, presenter and both color targets built. Compile-time
+checks covered 16:9, wide and negative-origin monitor rectangles. Tests used
+mock windows and exit statuses, checked unsupported sizes before inference,
+and exercised existing child shutdown and request lifetime tests. No actual
+foreground, hotkey, game, display or live NPU behavior was verified.
+
+~~~powershell
+python -B -m unittest discover -s experiments/tests
+python -B -m unittest discover -s research/experiments
+~~~
+
+**Deferred.** The [last passive observation](BENCHMARKS.md#phase-43-sensor-identity)
+reached 102 C. No game was opened. First resolve the emergency, pass the
+controlled checks above and verify this launcher with the external fixture,
+including visible output, hotkey, focus, aspect ratio and clean shutdown.
+If the watchdog fails or an emergency occurs, stop.
+
+Elden Ring is a candidate only. [Bandai Namco's PC graphics notes](https://www.bandainamcoent.com/news/elden-ring-patch-notes-v1-09)
+do not establish the required client sizes or capture compatibility.
+Use the game's own offline and windowed options if available. A compatible
+borderless source must meet the same size rule. Exclusive fullscreen is
+outside this mode. Keep game protections enabled. Do not force a size,
+modify game files or work around blocked capture.
+
+After [building and listing windows](USAGE.md#external-game-mode), confirm
+the actual title and select 640x360 if offered. Replace the example title
+below with the complete listed text. The command attaches to an already
+running window. It does not start the game.
+
+~~~powershell
+python -B experiments/08_live_upscaling.py --window-title "ELDEN RING" --input-resolution 640x360 --output-resolution 1280x720 --processing-cap 30 --queue-depth 1 --seconds 10 --stats
+~~~
+
+The capture worker crops borders and title bars automatically. Stop if
+the client size is unsupported or the crop cannot be verified.
+960x540 to 1920x1080 requires separate qualification. Start with both
+experimental flags off. Use a controller and keep the game foreground.
+If Windows refuses the focus request, select the game with Alt+Tab.
+Expect a centered 16:9 preview on its initial monitor. Other desktop
+content can remain visible outside the preview. Clicks pass to underlying
+windows without coordinate conversion. Avoid pointer input outside the
+source. Stop with Ctrl+Alt+F10 or Ctrl+C on a blank or frozen picture,
+input loss, recursion or distortion. Check child exit and the saved
+metrics before any longer comparison.
 
 ## Prepare one reproducible scene
 
@@ -31,12 +121,10 @@ or capture is disallowed. This protocol launches nothing.
    Use a controller. Stand still for 10 seconds, pan for 20, walk out
    for 15 and retrace for 15. Discard trials interrupted by combat,
    loading or weather changes. Warm the scene before recording.
-4. Require valid thermal monitoring throughout every arm. Start at or
-   below 75 C on all safety readings, stop at 85 C (95 C emergency),
-   any throttle, passive limit below 100%,
-   missing readings or instability. Cool down between trials. Use only an
-   already available, permitted external monitor for baseline arms.
-   If none is available, defer those trials.
+4. Apply the [thermal gates](USAGE.md#practical-qualification) to every arm.
+   Stop on emergencies, failed required readings or instability.
+   Keep 25 seconds between trials. Record optional telemetry where permitted
+   and group affected or incomplete measurements separately.
 
 ## Compare the same view
 
@@ -57,7 +145,8 @@ an unmatched client size a native-resolution comparison.
 
 Use the same visible target area for C and D. If the game obscures the
 preview or loses focus, stop and record the failure. Do not judge quality
-from a partially occluded preview. Disable no protections. For D select
+from a partially occluded preview. Disable no protections. For the older
+resizable preview comparison below, record it as a separate mode. Select
 only the game from the numbered list and confirm the displayed size.
 For timed D runs use the command below, changing depth to 2 for D2.
 
@@ -88,3 +177,5 @@ Report medians and ranges across rounds. Reject gaming readiness on
 thermal stops, persistent stalls, lost input, accumulating delay, orphaned
 workers or failed correctness checks. Higher submission rates alone do
 not establish smoother gameplay.
+
+</details>

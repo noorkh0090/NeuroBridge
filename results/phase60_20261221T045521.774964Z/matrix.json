@@ -1,0 +1,8938 @@
+[
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "A",
+  "paints": 144,
+  "paint_ids": [
+   18,
+   161
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66821,
+   16.6357,
+   17.4272,
+   22.2653
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.91229,
+   0.85745,
+   1.19792,
+   1.26255
+  ],
+  "cpu_submit": [
+   0.21625,
+   0.1992,
+   0.3414,
+   0.4244
+  ],
+  "source_present": [
+   0.56478,
+   0.552,
+   0.6648,
+   0.8363
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 1,
+  "cpu_ms": 15.625
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "B",
+  "paints": 144,
+  "paint_ids": [
+   17,
+   160
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66554,
+   16.6595,
+   17.5729,
+   21.6815
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.53313,
+   0.48057,
+   0.85313,
+   0.88536
+  ],
+  "cpu_submit": [
+   0.25715,
+   0.2016,
+   0.3537,
+   0.5546
+  ],
+  "source_present": [
+   0.52781,
+   0.5152,
+   0.6221,
+   1.5545
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 3,
+  "cpu_ms": 62.5
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "G",
+  "paints": 144,
+  "paint_ids": [
+   17,
+   160
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66793,
+   16.6424,
+   17.5839,
+   23.0868
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.46407,
+   0.39167,
+   0.83964,
+   0.93703
+  ],
+  "cpu_submit": [
+   0.24328,
+   0.2144,
+   0.3791,
+   0.7117
+  ],
+  "source_present": [
+   0.47305,
+   0.5244,
+   0.6955,
+   0.8744
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 2,
+  "cpu_ms": 203.125,
+  "request": [
+   3.82687,
+   3.7995,
+   4.2427,
+   4.9556
+  ],
+  "requests": 144
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "C",
+  "paints": 144,
+  "paint_ids": [
+   24,
+   167
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66823,
+   16.6697,
+   17.4132,
+   18.7942
+  ],
+  "captured": 144,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   15.76757,
+   15.8427,
+   16.733,
+   17.0372
+  ],
+  "event_wait": [
+   0.02393,
+   0.0169,
+   0.0606,
+   0.1283
+  ],
+  "copy": [
+   0.54026,
+   0.5146,
+   0.8018,
+   1.2746
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.43656,
+   0.38505,
+   0.61156,
+   0.8051
+  ],
+  "cpu_submit": [
+   0.21927,
+   0.1855,
+   0.4009,
+   0.6631
+  ],
+  "source_present": [
+   0.29104,
+   0.271,
+   0.4453,
+   0.5993
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 97,
+  "cpu_ms": 156.25,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "D",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66967,
+   16.6754,
+   17.4792,
+   19.3118
+  ],
+  "captured": 144,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.4787,
+   17.5449,
+   18.3155,
+   18.7469
+  ],
+  "event_wait": [
+   0.0443,
+   0.0173,
+   0.1019,
+   0.5291
+  ],
+  "copy": [
+   0.74048,
+   0.6913,
+   1.0875,
+   1.4219
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.8745,
+   0.6912,
+   1.95036,
+   2.25703
+  ],
+  "cpu_submit": [
+   0.38951,
+   0.3105,
+   0.8181,
+   1.1388
+  ],
+  "source_present": [
+   0.56605,
+   0.5603,
+   0.7947,
+   1.2002
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 75,
+  "cpu_ms": 171.875,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "E",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66669,
+   16.6376,
+   17.108,
+   19.2122
+  ],
+  "captured": 143,
+  "missing": [
+   61
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   7.14021,
+   7.1346,
+   7.7768,
+   8.2262
+  ],
+  "event_wait": [
+   0.02172,
+   0.0139,
+   0.0455,
+   0.1477
+  ],
+  "copy": [
+   0.64676,
+   0.6273,
+   1.042,
+   1.3153
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.47834,
+   0.37188,
+   0.79917,
+   0.98542
+  ],
+  "cpu_submit": [
+   0.21131,
+   0.1943,
+   0.339,
+   0.4455
+  ],
+  "source_present": [
+   0.53835,
+   0.5394,
+   0.6073,
+   0.6452
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 33,
+  "cpu_ms": 156.25,
+  "pack": [
+   0.12261,
+   0.12141,
+   0.13417,
+   0.14375
+  ],
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.39185,
+   1.3621,
+   1.9016,
+   2.1439
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "H",
+  "paints": 144,
+  "paint_ids": [
+   22,
+   165
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66727,
+   16.6772,
+   17.217,
+   23.0496
+  ],
+  "captured": 143,
+  "missing": [
+   61
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   9.05999,
+   9.1384,
+   9.82,
+   10.0962
+  ],
+  "event_wait": [
+   0.02334,
+   0.016,
+   0.0465,
+   0.183
+  ],
+  "copy": [
+   0.63993,
+   0.622,
+   0.8795,
+   1.374
+  ],
+  "request": [
+   2.59591,
+   2.3581,
+   3.2408,
+   4.0109
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.60668,
+   0.53823,
+   0.97927,
+   1.14203
+  ],
+  "cpu_submit": [
+   0.22507,
+   0.1985,
+   0.3652,
+   0.7781
+  ],
+  "source_present": [
+   0.49136,
+   0.4479,
+   0.5882,
+   1.6959
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 88,
+  "cpu_ms": 328.125,
+  "pack": [
+   0.12173,
+   0.11958,
+   0.13823,
+   0.15292
+  ],
+  "compose": [
+   0.3249,
+   0.27297,
+   0.50547,
+   0.64938
+  ],
+  "swap_copy": null,
+  "requests": 143,
+  "to_ready": [
+   5.13677,
+   5.0223,
+   6.1566,
+   7.6039
+  ],
+  "retire_wait": [
+   1.14812,
+   1.1645,
+   1.5843,
+   1.7909
+  ]
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "K",
+  "paints": 144,
+  "paint_ids": [
+   24,
+   167
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.6674,
+   16.6305,
+   17.0829,
+   20.0784
+  ],
+  "captured": 143,
+  "missing": [
+   61
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   9.35678,
+   9.3343,
+   10.0143,
+   10.4686
+  ],
+  "event_wait": [
+   0.02396,
+   0.0186,
+   0.0546,
+   0.0949
+  ],
+  "copy": [
+   0.652,
+   0.6333,
+   0.9734,
+   1.0791
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.46458,
+   0.38812,
+   0.79839,
+   0.85562
+  ],
+  "cpu_submit": [
+   0.20808,
+   0.1999,
+   0.2941,
+   0.3582
+  ],
+  "source_present": [
+   0.51234,
+   0.5403,
+   0.599,
+   0.7471
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 49,
+  "cpu_ms": 218.75,
+  "pack": null,
+  "compose": [
+   0.20978,
+   0.20458,
+   0.24057,
+   0.26
+  ],
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.48992,
+   1.4601,
+   1.9815,
+   2.524
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "F",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66704,
+   16.6892,
+   17.6094,
+   24.5264
+  ],
+  "captured": 144,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 144,
+  "useful": 144,
+  "in_window": 144,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   14.07404,
+   14.0846,
+   15.3892,
+   16.7131
+  ],
+  "event_wait": [
+   0.02798,
+   0.0148,
+   0.0666,
+   0.1413
+  ],
+  "copy": [
+   0.78514,
+   0.6988,
+   1.3203,
+   2.6579
+  ],
+  "request": null,
+  "dequeue_age": [
+   2.31468,
+   2.2344,
+   3.4743,
+   5.0439
+  ],
+  "paint_age": [
+   16.4167,
+   16.3783,
+   18.3056,
+   23.1782
+  ],
+  "present": [
+   0.32907,
+   0.3337,
+   0.5295,
+   0.8793
+  ],
+  "period": [
+   16.66741,
+   16.6961,
+   18.762,
+   22.1128
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.38725,
+   0.33677,
+   0.5625,
+   0.90385
+  ],
+  "cpu_submit": [
+   0.2535,
+   0.2149,
+   0.4429,
+   0.9001
+  ],
+  "source_present": [
+   0.2835,
+   0.2605,
+   0.4764,
+   0.5388
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 1,
+  "cpu_ms": 234.375,
+  "pack": null,
+  "compose": [
+   0.20376,
+   0.19844,
+   0.24818,
+   0.26984
+  ],
+  "swap_copy": [
+   0.20594,
+   0.20693,
+   0.2487,
+   0.28901
+  ],
+  "requests": 0,
+  "to_ready": [
+   1.98561,
+   1.891,
+   2.979,
+   4.5606
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "L",
+  "paints": 144,
+  "paint_ids": [
+   22,
+   165
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.69216,
+   16.6419,
+   19.2735,
+   22.0202
+  ],
+  "captured": 128,
+  "missing": [
+   38,
+   53,
+   56,
+   58,
+   62,
+   85,
+   92,
+   99,
+   104,
+   106,
+   117,
+   123,
+   128,
+   135,
+   145,
+   157
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   14.72377,
+   18.2527,
+   19.6084,
+   20.488
+  ],
+  "event_wait": [
+   0.03628,
+   0.0169,
+   0.1221,
+   0.2858
+  ],
+  "copy": [
+   0.69916,
+   0.6899,
+   1.0422,
+   1.242
+  ],
+  "request": [
+   2.93439,
+   2.7153,
+   3.7653,
+   4.0109
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.56078,
+   0.40443,
+   1.06037,
+   2.69984
+  ],
+  "cpu_submit": [
+   0.27161,
+   0.2085,
+   0.3855,
+   1.9442
+  ],
+  "source_present": [
+   0.69852,
+   0.5582,
+   1.053,
+   4.201
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 1,
+  "cpu_ms": 218.75,
+  "pack": [
+   0.12334,
+   0.12005,
+   0.14151,
+   0.19062
+  ],
+  "compose": [
+   0.35136,
+   0.27557,
+   0.59323,
+   0.66146
+  ],
+  "swap_copy": null,
+  "requests": 128,
+  "to_ready": [
+   5.42861,
+   5.4581,
+   6.776,
+   7.7038
+  ],
+  "retire_wait": [
+   1.05276,
+   1.1139,
+   1.6886,
+   1.8716
+  ]
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "I",
+  "paints": 144,
+  "paint_ids": [
+   25,
+   168
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66723,
+   16.6719,
+   17.9997,
+   21.2789
+  ],
+  "captured": 142,
+  "missing": [
+   48,
+   61
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 142,
+  "useful": 142,
+  "in_window": 142,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   6.69225,
+   6.7547,
+   7.4974,
+   8.7306
+  ],
+  "event_wait": [
+   0.0557,
+   0.0156,
+   0.1504,
+   0.8609
+  ],
+  "copy": [
+   0.66551,
+   0.6273,
+   1.0534,
+   1.6145
+  ],
+  "request": [
+   3.00821,
+   2.7484,
+   3.7808,
+   4.3135
+  ],
+  "dequeue_age": [
+   6.1954,
+   6.1643,
+   7.4015,
+   9.6108
+  ],
+  "paint_age": [
+   12.94335,
+   13.0285,
+   14.5505,
+   16.5411
+  ],
+  "present": [
+   0.31878,
+   0.2525,
+   0.5771,
+   0.6155
+  ],
+  "period": [
+   16.90269,
+   16.6493,
+   19.1985,
+   34.219
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.52467,
+   0.38323,
+   0.85547,
+   1.12875
+  ],
+  "cpu_submit": [
+   0.23892,
+   0.1998,
+   0.3541,
+   1.033
+  ],
+  "source_present": [
+   0.45807,
+   0.4655,
+   0.647,
+   1.2794
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 38,
+  "cpu_ms": 265.625,
+  "pack": [
+   0.12301,
+   0.1188,
+   0.14255,
+   0.1924
+  ],
+  "compose": [
+   0.33315,
+   0.28109,
+   0.53594,
+   0.59292
+  ],
+  "swap_copy": [
+   0.20881,
+   0.20333,
+   0.27245,
+   0.29406
+  ],
+  "requests": 142,
+  "to_ready": [
+   5.87662,
+   5.8461,
+   7.0962,
+   9.4288
+  ],
+  "retire_wait": [
+   1.35234,
+   1.4247,
+   1.9378,
+   2.5631
+  ]
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "J",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66646,
+   16.6501,
+   17.3504,
+   20.1802
+  ],
+  "captured": 144,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 144,
+  "useful": 144,
+  "in_window": 144,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   11.99079,
+   12.0856,
+   12.7554,
+   13.1822
+  ],
+  "event_wait": [
+   0.02529,
+   0.0167,
+   0.0648,
+   0.2787
+  ],
+  "copy": [
+   0.68945,
+   0.6821,
+   0.9254,
+   1.2982
+  ],
+  "request": [
+   3.06949,
+   2.792,
+   3.886,
+   4.2417
+  ],
+  "dequeue_age": [
+   6.26543,
+   6.1984,
+   7.3013,
+   9.2305
+  ],
+  "paint_age": [
+   18.2815,
+   18.2725,
+   19.5974,
+   20.8987
+  ],
+  "present": [
+   0.33784,
+   0.2668,
+   0.6418,
+   1.4271
+  ],
+  "period": [
+   16.67043,
+   16.6639,
+   18.0022,
+   19.7359
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.60575,
+   0.47651,
+   1.37953,
+   1.49026
+  ],
+  "cpu_submit": [
+   0.22851,
+   0.1932,
+   0.3502,
+   1.0165
+  ],
+  "source_present": [
+   0.43832,
+   0.4534,
+   0.6203,
+   0.7414
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 52,
+  "cpu_ms": 250.0,
+  "pack": [
+   0.11828,
+   0.11661,
+   0.13037,
+   0.14219
+  ],
+  "compose": [
+   0.27953,
+   0.26276,
+   0.39037,
+   0.57323
+  ],
+  "swap_copy": [
+   0.19694,
+   0.19115,
+   0.22125,
+   0.235
+  ],
+  "requests": 144,
+  "to_ready": [
+   5.92759,
+   5.9026,
+   6.666,
+   7.9705
+  ],
+  "retire_wait": [
+   1.34111,
+   1.2733,
+   2.028,
+   2.2551
+  ]
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "J",
+  "paints": 144,
+  "paint_ids": [
+   26,
+   169
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.67273,
+   16.6515,
+   17.1898,
+   20.4819
+  ],
+  "captured": 142,
+  "missing": [
+   61,
+   122
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 142,
+  "useful": 142,
+  "in_window": 142,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   5.59548,
+   5.5941,
+   6.2291,
+   6.5947
+  ],
+  "event_wait": [
+   0.05187,
+   0.0226,
+   0.0881,
+   0.3717
+  ],
+  "copy": [
+   0.73903,
+   0.7101,
+   1.105,
+   2.3866
+  ],
+  "request": [
+   3.05938,
+   2.8536,
+   3.8358,
+   4.2575
+  ],
+  "dequeue_age": [
+   6.5868,
+   6.4413,
+   8.7203,
+   10.9096
+  ],
+  "paint_age": [
+   12.23415,
+   12.1916,
+   14.9052,
+   17.3258
+  ],
+  "present": [
+   0.44391,
+   0.3242,
+   0.6984,
+   1.7108
+  ],
+  "period": [
+   16.90924,
+   16.7515,
+   18.6383,
+   32.9799
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.52709,
+   0.42974,
+   0.84755,
+   1.05635
+  ],
+  "cpu_submit": [
+   0.27422,
+   0.2336,
+   0.3669,
+   1.6924
+  ],
+  "source_present": [
+   0.49235,
+   0.4975,
+   0.6448,
+   0.7436
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 9,
+  "cpu_ms": 343.75,
+  "pack": [
+   0.14091,
+   0.13828,
+   0.16005,
+   0.21698
+  ],
+  "compose": [
+   0.3348,
+   0.28792,
+   0.51729,
+   0.64062
+  ],
+  "swap_copy": [
+   0.20649,
+   0.20656,
+   0.24859,
+   0.2825
+  ],
+  "requests": 142,
+  "to_ready": [
+   6.14289,
+   6.0631,
+   7.8563,
+   10.1413
+  ],
+  "retire_wait": [
+   1.42806,
+   1.4524,
+   2.0329,
+   2.3498
+  ]
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "I",
+  "paints": 144,
+  "paint_ids": [
+   24,
+   167
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66067,
+   16.6397,
+   17.2896,
+   21.8047
+  ],
+  "captured": 142,
+  "missing": [
+   61,
+   122
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 142,
+  "useful": 142,
+  "in_window": 142,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   3.92412,
+   3.8919,
+   4.4821,
+   5.3144
+  ],
+  "event_wait": [
+   0.03025,
+   0.0175,
+   0.1033,
+   0.2451
+  ],
+  "copy": [
+   0.61462,
+   0.5496,
+   0.9309,
+   1.4209
+  ],
+  "request": [
+   2.96707,
+   2.7454,
+   3.7695,
+   3.9324
+  ],
+  "dequeue_age": [
+   6.09677,
+   6.1019,
+   7.2303,
+   8.8298
+  ],
+  "paint_age": [
+   10.05114,
+   10.068,
+   11.5332,
+   13.3777
+  ],
+  "present": [
+   0.37873,
+   0.3079,
+   0.6301,
+   0.7114
+  ],
+  "period": [
+   16.90646,
+   16.6716,
+   18.2133,
+   33.2265
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.52469,
+   0.40338,
+   0.84917,
+   0.98844
+  ],
+  "cpu_submit": [
+   0.23544,
+   0.2161,
+   0.3415,
+   0.4436
+  ],
+  "source_present": [
+   0.53551,
+   0.5446,
+   0.6362,
+   0.6802
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 10,
+  "cpu_ms": 312.5,
+  "pack": [
+   0.12119,
+   0.11927,
+   0.13307,
+   0.1476
+  ],
+  "compose": [
+   0.33504,
+   0.2774,
+   0.59167,
+   0.62297
+  ],
+  "swap_copy": [
+   0.19523,
+   0.19078,
+   0.22542,
+   0.2725
+  ],
+  "requests": 142,
+  "to_ready": [
+   5.71805,
+   5.6752,
+   6.6655,
+   8.2675
+  ],
+  "retire_wait": [
+   1.36142,
+   1.4035,
+   1.982,
+   2.1484
+  ]
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "L",
+  "paints": 144,
+  "paint_ids": [
+   22,
+   165
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.6677,
+   16.654,
+   17.4567,
+   23.2324
+  ],
+  "captured": 144,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   16.23281,
+   16.4229,
+   16.9862,
+   17.3025
+  ],
+  "event_wait": [
+   0.06533,
+   0.0207,
+   0.246,
+   1.0702
+  ],
+  "copy": [
+   0.91193,
+   0.7988,
+   1.6242,
+   2.8279
+  ],
+  "request": [
+   2.89859,
+   2.7157,
+   3.7027,
+   4.1135
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.53973,
+   0.39682,
+   0.95583,
+   1.7001
+  ],
+  "cpu_submit": [
+   0.29412,
+   0.2249,
+   0.6231,
+   1.0334
+  ],
+  "source_present": [
+   0.35948,
+   0.2678,
+   0.5697,
+   1.534
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 44,
+  "cpu_ms": 250.0,
+  "pack": [
+   0.12739,
+   0.12016,
+   0.13287,
+   0.47412
+  ],
+  "compose": [
+   0.38546,
+   0.36953,
+   0.5901,
+   0.61354
+  ],
+  "swap_copy": null,
+  "requests": 144,
+  "to_ready": [
+   6.03513,
+   5.876,
+   7.493,
+   7.9666
+  ],
+  "retire_wait": [
+   1.37348,
+   1.3579,
+   1.903,
+   2.1434
+  ]
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "F",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66835,
+   16.6428,
+   17.208,
+   19.8982
+  ],
+  "captured": 143,
+  "missing": [
+   61
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 143,
+  "useful": 143,
+  "in_window": 143,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   9.12692,
+   9.0777,
+   9.921,
+   10.182
+  ],
+  "event_wait": [
+   0.02652,
+   0.0175,
+   0.0824,
+   0.2085
+  ],
+  "copy": [
+   0.70349,
+   0.6689,
+   1.049,
+   1.4965
+  ],
+  "request": null,
+  "dequeue_age": [
+   2.28293,
+   2.2089,
+   2.9381,
+   3.2765
+  ],
+  "paint_age": [
+   11.43637,
+   11.3609,
+   12.546,
+   12.831
+  ],
+  "present": [
+   0.37068,
+   0.3732,
+   0.5309,
+   0.6368
+  ],
+  "period": [
+   16.78805,
+   16.626,
+   17.543,
+   20.5628
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.49876,
+   0.38927,
+   0.83844,
+   1.20911
+  ],
+  "cpu_submit": [
+   0.22089,
+   0.2025,
+   0.3314,
+   0.6044
+  ],
+  "source_present": [
+   0.4532,
+   0.4925,
+   0.5967,
+   0.6922
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 45,
+  "cpu_ms": 203.125,
+  "pack": null,
+  "compose": [
+   0.22784,
+   0.20786,
+   0.24682,
+   0.67495
+  ],
+  "swap_copy": [
+   0.21019,
+   0.21229,
+   0.23417,
+   0.24693
+  ],
+  "requests": 0,
+  "to_ready": [
+   1.91225,
+   1.8339,
+   2.4489,
+   2.7982
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "K",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66906,
+   16.6895,
+   17.1055,
+   20.4758
+  ],
+  "captured": 143,
+  "missing": [
+   61
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   6.76053,
+   6.763,
+   7.4043,
+   7.7579
+  ],
+  "event_wait": [
+   0.01978,
+   0.0163,
+   0.0421,
+   0.0757
+  ],
+  "copy": [
+   0.70378,
+   0.6795,
+   1.0246,
+   1.6832
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.57379,
+   0.48912,
+   1.00177,
+   1.59682
+  ],
+  "cpu_submit": [
+   0.20725,
+   0.1931,
+   0.3103,
+   0.3987
+  ],
+  "source_present": [
+   0.47081,
+   0.4725,
+   0.5692,
+   0.6409
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 1,
+  "cpu_ms": 171.875,
+  "pack": null,
+  "compose": [
+   0.22738,
+   0.2075,
+   0.26229,
+   0.86417
+  ],
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.59291,
+   1.5026,
+   2.1483,
+   3.7183
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "H",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66883,
+   16.6976,
+   17.3492,
+   19.6762
+  ],
+  "captured": 143,
+  "missing": [
+   61
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   11.30521,
+   11.6525,
+   12.7108,
+   13.4775
+  ],
+  "event_wait": [
+   0.02813,
+   0.0152,
+   0.0569,
+   0.4178
+  ],
+  "copy": [
+   0.73512,
+   0.7157,
+   1.1145,
+   1.5869
+  ],
+  "request": [
+   2.40756,
+   2.1538,
+   3.1621,
+   3.9268
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.5252,
+   0.38088,
+   1.26208,
+   2.64516
+  ],
+  "cpu_submit": [
+   0.22646,
+   0.1991,
+   0.348,
+   0.8519
+  ],
+  "source_present": [
+   0.34664,
+   0.3233,
+   0.5645,
+   0.9226
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 27,
+  "cpu_ms": 328.125,
+  "pack": [
+   0.13873,
+   0.13672,
+   0.15719,
+   0.17219
+  ],
+  "compose": [
+   0.3465,
+   0.30016,
+   0.535,
+   0.70505
+  ],
+  "swap_copy": null,
+  "requests": 143,
+  "to_ready": [
+   5.12516,
+   4.9017,
+   6.5101,
+   7.5115
+  ],
+  "retire_wait": [
+   1.17473,
+   1.1361,
+   1.7173,
+   2.3453
+  ]
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "E",
+  "paints": 144,
+  "paint_ids": [
+   22,
+   165
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66357,
+   16.6548,
+   17.4971,
+   19.3812
+  ],
+  "captured": 144,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.21243,
+   17.3729,
+   18.2908,
+   19.1735
+  ],
+  "event_wait": [
+   0.02112,
+   0.0162,
+   0.0515,
+   0.1123
+  ],
+  "copy": [
+   0.76326,
+   0.6974,
+   1.1774,
+   1.4327
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.84622,
+   0.54104,
+   1.92807,
+   2.74464
+  ],
+  "cpu_submit": [
+   0.36887,
+   0.289,
+   0.9352,
+   1.2735
+  ],
+  "source_present": [
+   0.58441,
+   0.5457,
+   0.8533,
+   1.428
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 52,
+  "cpu_ms": 203.125,
+  "pack": [
+   0.12202,
+   0.12047,
+   0.13474,
+   0.14698
+  ],
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.46994,
+   1.4007,
+   1.9808,
+   2.494
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "D",
+  "paints": 144,
+  "paint_ids": [
+   22,
+   165
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66588,
+   16.6378,
+   17.1619,
+   27.381
+  ],
+  "captured": 141,
+  "missing": [
+   61,
+   149,
+   152
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   7.76783,
+   7.5434,
+   9.2401,
+   14.8652
+  ],
+  "event_wait": [
+   0.05671,
+   0.0148,
+   0.0422,
+   0.7182
+  ],
+  "copy": [
+   0.7096,
+   0.6362,
+   1.1364,
+   2.1906
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.56447,
+   0.38047,
+   1.09432,
+   2.06969
+  ],
+  "cpu_submit": [
+   0.41357,
+   0.1977,
+   0.7997,
+   6.5784
+  ],
+  "source_present": [
+   0.66431,
+   0.5456,
+   0.8007,
+   4.2548
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 138,
+  "cpu_ms": 93.75,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "C",
+  "paints": 143,
+  "paint_ids": [
+   21,
+   163
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.82117,
+   16.6661,
+   19.0773,
+   19.4685
+  ],
+  "captured": 130,
+  "missing": [
+   83,
+   89,
+   91,
+   97,
+   99,
+   101,
+   103,
+   114,
+   117,
+   119,
+   121,
+   127,
+   147
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   -9.04458,
+   -9.3863,
+   -6.4025,
+   -2.7162
+  ],
+  "event_wait": [
+   0.03606,
+   0.019,
+   0.0467,
+   0.2739
+  ],
+  "copy": [
+   0.49021,
+   0.5018,
+   0.7223,
+   0.98
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 59.583333333333336,
+  "gpu": [
+   0.42399,
+   0.40172,
+   0.55823,
+   0.77568
+  ],
+  "cpu_submit": [
+   0.23892,
+   0.2291,
+   0.3319,
+   0.581
+  ],
+  "source_present": [
+   16.36696,
+   16.4266,
+   18.7977,
+   19.2447
+  ],
+  "dxgi_valid": 143,
+  "dxgi_distinct": 141,
+  "cpu_ms": 125.0,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "G",
+  "paints": 144,
+  "paint_ids": [
+   16,
+   159
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.67807,
+   16.67,
+   17.2251,
+   19.1441
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.38761,
+   0.37266,
+   0.49333,
+   0.68323
+  ],
+  "cpu_submit": [
+   0.20528,
+   0.198,
+   0.2716,
+   0.3013
+  ],
+  "source_present": [
+   16.30577,
+   16.4524,
+   17.0302,
+   18.8943
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 142,
+  "cpu_ms": 156.25,
+  "request": [
+   3.26719,
+   3.1633,
+   4.0036,
+   4.328
+  ],
+  "requests": 144
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "B",
+  "paints": 143,
+  "paint_ids": [
+   16,
+   158
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.67902,
+   16.6654,
+   16.8005,
+   19.3845
+  ],
+  "fps": 59.583333333333336,
+  "gpu": [
+   0.40438,
+   0.37193,
+   0.58115,
+   0.92391
+  ],
+  "cpu_submit": [
+   0.21143,
+   0.1957,
+   0.302,
+   0.4409
+  ],
+  "source_present": [
+   16.39279,
+   16.4524,
+   16.5988,
+   19.2237
+  ],
+  "dxgi_valid": 143,
+  "dxgi_distinct": 141,
+  "cpu_ms": 15.625
+ },
+ {
+  "hz": 60,
+  "pressure": false,
+  "mode": "A",
+  "paints": 143,
+  "paint_ids": [
+   16,
+   158
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.67674,
+   16.6642,
+   16.9456,
+   19.3796
+  ],
+  "fps": 59.583333333333336,
+  "gpu": [
+   0.78471,
+   0.76911,
+   0.9513,
+   1.11625
+  ],
+  "cpu_submit": [
+   0.20624,
+   0.1911,
+   0.265,
+   0.467
+  ],
+  "source_present": [
+   16.40582,
+   16.4559,
+   16.8341,
+   19.2602
+  ],
+  "dxgi_valid": 143,
+  "dxgi_distinct": 141,
+  "cpu_ms": 15.625
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "A",
+  "paints": 142,
+  "paint_ids": [
+   16,
+   157
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.79815,
+   16.6693,
+   16.8666,
+   24.486
+  ],
+  "fps": 59.166666666666664,
+  "gpu": [
+   0.90728,
+   0.68214,
+   1.67755,
+   1.86479
+  ],
+  "cpu_submit": [
+   0.19934,
+   0.1917,
+   0.2666,
+   0.3466
+  ],
+  "source_present": [
+   16.36023,
+   16.472,
+   16.7004,
+   18.9189
+  ],
+  "dxgi_valid": 142,
+  "dxgi_distinct": 139,
+  "cpu_ms": 171.875,
+  "worker_fps": 992.9166666666666,
+  "worker_gpu": [
+   0.72414,
+   0.6737,
+   0.93177,
+   1.19885
+  ],
+  "duty": 71.90073583333333
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "B",
+  "paints": 142,
+  "paint_ids": [
+   16,
+   157
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.79895,
+   16.6646,
+   16.8731,
+   19.4231
+  ],
+  "fps": 59.166666666666664,
+  "gpu": [
+   0.64328,
+   0.3837,
+   1.53698,
+   1.60536
+  ],
+  "cpu_submit": [
+   0.2363,
+   0.2365,
+   0.3052,
+   0.3712
+  ],
+  "source_present": [
+   16.45358,
+   16.4178,
+   16.6498,
+   24.2901
+  ],
+  "dxgi_valid": 142,
+  "dxgi_distinct": 140,
+  "cpu_ms": 187.5,
+  "worker_fps": 881.6666666666666,
+  "worker_gpu": [
+   0.8367,
+   0.83276,
+   0.95854,
+   1.27219
+  ],
+  "duty": 73.76880125000001
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "G",
+  "paints": 144,
+  "paint_ids": [
+   16,
+   159
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.6813,
+   16.6732,
+   16.9021,
+   18.2594
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.50033,
+   0.34708,
+   1.30937,
+   1.42443
+  ],
+  "cpu_submit": [
+   0.20413,
+   0.1994,
+   0.2618,
+   0.3437
+  ],
+  "source_present": [
+   15.74461,
+   16.4494,
+   16.6336,
+   16.695
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 142,
+  "cpu_ms": 250.0,
+  "request": [
+   3.30492,
+   3.2377,
+   3.8346,
+   4.614
+  ],
+  "requests": 144,
+  "worker_fps": 991.25,
+  "worker_gpu": [
+   0.74622,
+   0.71104,
+   0.8926,
+   1.16839
+  ],
+  "duty": 73.96945124999999
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "C",
+  "paints": 143,
+  "paint_ids": [
+   24,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.707,
+   16.6985,
+   16.9166,
+   17.0213
+  ],
+  "captured": 126,
+  "missing": [
+   61,
+   67,
+   72,
+   81,
+   83,
+   113,
+   133,
+   137,
+   139,
+   145,
+   147,
+   155,
+   157,
+   159,
+   161,
+   163,
+   165
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   -8.15653,
+   -9.2734,
+   -3.5114,
+   -2.8438
+  ],
+  "event_wait": [
+   0.01703,
+   0.0138,
+   0.0378,
+   0.1013
+  ],
+  "copy": [
+   0.59987,
+   0.5813,
+   0.9635,
+   1.0619
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 59.583333333333336,
+  "gpu": [
+   0.48632,
+   0.34885,
+   1.3099,
+   1.44125
+  ],
+  "cpu_submit": [
+   0.17593,
+   0.1705,
+   0.2536,
+   0.3462
+  ],
+  "source_present": [
+   14.51792,
+   15.4171,
+   16.6324,
+   16.7746
+  ],
+  "dxgi_valid": 143,
+  "dxgi_distinct": 142,
+  "cpu_ms": 296.875,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null,
+  "worker_fps": 1002.5,
+  "worker_gpu": [
+   0.73587,
+   0.68214,
+   0.97844,
+   1.34125
+  ],
+  "duty": 73.77078583333335
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "D",
+  "paints": 143,
+  "paint_ids": [
+   21,
+   163
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.8242,
+   16.666,
+   16.8441,
+   19.4114
+  ],
+  "captured": 114,
+  "missing": [
+   79,
+   85,
+   89,
+   95,
+   97,
+   105,
+   111,
+   113,
+   115,
+   117,
+   119,
+   121,
+   123,
+   127,
+   129,
+   131,
+   133,
+   135,
+   137,
+   139,
+   141,
+   143,
+   145,
+   147,
+   153,
+   155,
+   159,
+   161,
+   163
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   -9.78089,
+   -10.2044,
+   -7.8745,
+   -2.7933
+  ],
+  "event_wait": [
+   0.01864,
+   0.0171,
+   0.0314,
+   0.0404
+  ],
+  "copy": [
+   0.73765,
+   0.7028,
+   1.1489,
+   1.216
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 59.583333333333336,
+  "gpu": [
+   0.45706,
+   0.33094,
+   1.20693,
+   1.37401
+  ],
+  "cpu_submit": [
+   0.20168,
+   0.1956,
+   0.2469,
+   0.2815
+  ],
+  "source_present": [
+   16.48957,
+   16.4638,
+   16.656,
+   19.2391
+  ],
+  "dxgi_valid": 143,
+  "dxgi_distinct": 141,
+  "cpu_ms": 312.5,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null,
+  "worker_fps": 1039.5833333333333,
+  "worker_gpu": [
+   0.71011,
+   0.67344,
+   0.85271,
+   1.33312
+  ],
+  "duty": 73.82225875
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "E",
+  "paints": 143,
+  "paint_ids": [
+   22,
+   164
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.70562,
+   16.6695,
+   17.002,
+   17.2367
+  ],
+  "captured": 117,
+  "missing": [
+   61,
+   75,
+   81,
+   85,
+   94,
+   99,
+   101,
+   115,
+   117,
+   119,
+   121,
+   123,
+   131,
+   133,
+   136,
+   139,
+   141,
+   145,
+   149,
+   151,
+   153,
+   155,
+   157,
+   159,
+   161,
+   163
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   -9.49762,
+   -10.0254,
+   -5.422,
+   -1.9227
+  ],
+  "event_wait": [
+   0.01721,
+   0.0145,
+   0.0249,
+   0.0378
+  ],
+  "copy": [
+   0.76574,
+   0.7252,
+   1.2354,
+   1.4697
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 59.583333333333336,
+  "gpu": [
+   0.49153,
+   0.33604,
+   1.21328,
+   1.47094
+  ],
+  "cpu_submit": [
+   0.22808,
+   0.1937,
+   0.2517,
+   0.3283
+  ],
+  "source_present": [
+   16.22055,
+   16.46,
+   16.657,
+   16.9253
+  ],
+  "dxgi_valid": 143,
+  "dxgi_distinct": 141,
+  "cpu_ms": 234.375,
+  "pack": [
+   0.11887,
+   0.11703,
+   0.13344,
+   0.13854
+  ],
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.79869,
+   1.7313,
+   2.4095,
+   3.0336
+  ],
+  "retire_wait": null,
+  "worker_fps": 990.8333333333334,
+  "worker_gpu": [
+   0.72079,
+   0.67365,
+   0.92042,
+   1.40729
+  ],
+  "duty": 71.418565
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "H",
+  "paints": 143,
+  "paint_ids": [
+   21,
+   163
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.82291,
+   16.6677,
+   16.8673,
+   19.7416
+  ],
+  "captured": 114,
+  "missing": [
+   70,
+   76,
+   78,
+   82,
+   84,
+   96,
+   100,
+   102,
+   106,
+   108,
+   110,
+   112,
+   114,
+   116,
+   118,
+   121,
+   124,
+   132,
+   134,
+   136,
+   142,
+   144,
+   146,
+   150,
+   152,
+   156,
+   158,
+   160,
+   162
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   -9.43298,
+   -9.9163,
+   -7.5825,
+   7.6635
+  ],
+  "event_wait": [
+   0.01955,
+   0.019,
+   0.0289,
+   0.036
+  ],
+  "copy": [
+   0.81778,
+   0.8654,
+   1.359,
+   1.4241
+  ],
+  "request": [
+   2.73381,
+   2.454,
+   3.4675,
+   3.5698
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 59.583333333333336,
+  "gpu": [
+   0.56385,
+   0.36234,
+   1.3862,
+   1.45453
+  ],
+  "cpu_submit": [
+   0.21366,
+   0.2082,
+   0.2667,
+   0.3295
+  ],
+  "source_present": [
+   16.45785,
+   16.446,
+   16.6711,
+   19.5058
+  ],
+  "dxgi_valid": 143,
+  "dxgi_distinct": 141,
+  "cpu_ms": 453.125,
+  "pack": [
+   0.1183,
+   0.11719,
+   0.12703,
+   0.13672
+  ],
+  "compose": [
+   0.26916,
+   0.26917,
+   0.28286,
+   0.2899
+  ],
+  "swap_copy": null,
+  "requests": 114,
+  "to_ready": [
+   5.7738,
+   5.6979,
+   6.827,
+   7.0311
+  ],
+  "retire_wait": [
+   1.07307,
+   1.125,
+   1.3281,
+   1.3733
+  ],
+  "worker_fps": 915.8333333333334,
+  "worker_gpu": [
+   0.80674,
+   0.77771,
+   1.10479,
+   1.55385
+  ],
+  "duty": 73.88351708333333
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "K",
+  "paints": 144,
+  "paint_ids": [
+   22,
+   165
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.70985,
+   16.6706,
+   16.984,
+   17.0865
+  ],
+  "captured": 113,
+  "missing": [
+   61,
+   68,
+   70,
+   72,
+   74,
+   76,
+   80,
+   82,
+   86,
+   94,
+   96,
+   98,
+   100,
+   102,
+   106,
+   108,
+   114,
+   116,
+   120,
+   122,
+   130,
+   132,
+   134,
+   144,
+   146,
+   148,
+   150,
+   158,
+   160,
+   162,
+   164
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   -9.4261,
+   -10.2093,
+   -4.8651,
+   -4.3381
+  ],
+  "event_wait": [
+   0.01795,
+   0.0151,
+   0.0306,
+   0.1244
+  ],
+  "copy": [
+   0.74729,
+   0.7255,
+   1.1627,
+   1.2806
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.41846,
+   0.33208,
+   1.18865,
+   1.24891
+  ],
+  "cpu_submit": [
+   0.19127,
+   0.1875,
+   0.2454,
+   0.2656
+  ],
+  "source_present": [
+   16.02475,
+   16.4604,
+   16.6357,
+   16.8618
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 143,
+  "cpu_ms": 265.625,
+  "pack": null,
+  "compose": [
+   0.19361,
+   0.19266,
+   0.20521,
+   0.20854
+  ],
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.87476,
+   1.8516,
+   2.3737,
+   2.6725
+  ],
+  "retire_wait": null,
+  "worker_fps": 1017.9166666666666,
+  "worker_gpu": [
+   0.71876,
+   0.67354,
+   0.9101,
+   1.42385
+  ],
+  "duty": 73.16376541666668
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "F",
+  "paints": 144,
+  "paint_ids": [
+   24,
+   167
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66742,
+   16.6572,
+   17.2738,
+   21.7157
+  ],
+  "captured": 133,
+  "missing": [
+   28,
+   49,
+   54,
+   59,
+   62,
+   74,
+   77,
+   84,
+   122,
+   126,
+   155
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 133,
+  "useful": 133,
+  "in_window": 133,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.85651,
+   19.5256,
+   20.458,
+   20.9145
+  ],
+  "event_wait": [
+   0.02058,
+   0.0174,
+   0.0396,
+   0.0904
+  ],
+  "copy": [
+   0.74868,
+   0.7596,
+   1.1732,
+   1.294
+  ],
+  "request": null,
+  "dequeue_age": [
+   2.30483,
+   2.2887,
+   2.9256,
+   3.0229
+  ],
+  "paint_age": [
+   20.18191,
+   21.7847,
+   23.0659,
+   23.649
+  ],
+  "present": [
+   0.1886,
+   0.1858,
+   0.2415,
+   0.2686
+  ],
+  "period": [
+   18.05388,
+   16.7947,
+   31.8321,
+   33.0174
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.54963,
+   0.35167,
+   1.31656,
+   1.52734
+  ],
+  "cpu_submit": [
+   0.22403,
+   0.2072,
+   0.3157,
+   0.5717
+  ],
+  "source_present": [
+   0.29742,
+   0.2497,
+   0.491,
+   1.0733
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 26,
+  "cpu_ms": 421.875,
+  "pack": null,
+  "compose": [
+   0.19952,
+   0.19651,
+   0.21479,
+   0.23161
+  ],
+  "swap_copy": [
+   0.20076,
+   0.19823,
+   0.22203,
+   0.2312
+  ],
+  "requests": 0,
+  "to_ready": [
+   2.11623,
+   2.0919,
+   2.7454,
+   2.8039
+  ],
+  "retire_wait": null,
+  "worker_fps": 980.0,
+  "worker_gpu": [
+   0.74029,
+   0.67385,
+   1.06531,
+   1.49182
+  ],
+  "duty": 72.54879916666667
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "L",
+  "paints": 144,
+  "paint_ids": [
+   24,
+   167
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.62242,
+   16.6072,
+   17.0805,
+   19.412
+  ],
+  "captured": 104,
+  "missing": [
+   39,
+   61,
+   69,
+   71,
+   73,
+   75,
+   77,
+   79,
+   81,
+   83,
+   85,
+   87,
+   89,
+   91,
+   93,
+   95,
+   97,
+   99,
+   101,
+   103,
+   105,
+   107,
+   109,
+   111,
+   113,
+   115,
+   117,
+   119,
+   122,
+   125,
+   127,
+   129,
+   131,
+   133,
+   135,
+   137,
+   139,
+   141,
+   143,
+   151
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   4.36918,
+   4.5579,
+   5.4058,
+   6.2228
+  ],
+  "event_wait": [
+   0.01673,
+   0.016,
+   0.0239,
+   0.033
+  ],
+  "copy": [
+   0.81825,
+   0.8577,
+   1.1906,
+   1.3722
+  ],
+  "request": [
+   3.45754,
+   3.5883,
+   4.2237,
+   4.3028
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.51172,
+   0.35854,
+   1.35578,
+   1.46823
+  ],
+  "cpu_submit": [
+   0.22049,
+   0.216,
+   0.272,
+   0.3004
+  ],
+  "source_present": [
+   0.72,
+   0.2638,
+   3.975,
+   6.1494
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 141,
+  "cpu_ms": 453.125,
+  "pack": [
+   0.13983,
+   0.13646,
+   0.14724,
+   0.19703
+  ],
+  "compose": [
+   0.28978,
+   0.28906,
+   0.30302,
+   0.32026
+  ],
+  "swap_copy": null,
+  "requests": 104,
+  "to_ready": [
+   6.27689,
+   6.1882,
+   7.5088,
+   7.6548
+  ],
+  "retire_wait": [
+   0.86965,
+   0.7317,
+   1.3635,
+   1.4814
+  ],
+  "worker_fps": 928.3333333333334,
+  "worker_gpu": [
+   0.78217,
+   0.76719,
+   0.97562,
+   1.4562
+  ],
+  "duty": 72.61132625
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "I",
+  "paints": 144,
+  "paint_ids": [
+   24,
+   167
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66328,
+   16.6344,
+   17.4828,
+   20.3579
+  ],
+  "captured": 144,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 144,
+  "useful": 144,
+  "in_window": 144,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   18.93733,
+   19.0264,
+   19.9002,
+   20.4231
+  ],
+  "event_wait": [
+   0.01955,
+   0.0163,
+   0.0359,
+   0.0664
+  ],
+  "copy": [
+   0.81229,
+   0.826,
+   1.1957,
+   1.2702
+  ],
+  "request": [
+   3.10457,
+   2.7759,
+   3.9915,
+   4.1358
+  ],
+  "dequeue_age": [
+   6.32745,
+   6.2618,
+   7.4913,
+   8.2722
+  ],
+  "paint_age": [
+   25.28433,
+   25.3482,
+   26.758,
+   27.6511
+  ],
+  "present": [
+   0.17887,
+   0.1809,
+   0.2109,
+   0.2221
+  ],
+  "period": [
+   16.66787,
+   16.6654,
+   18.472,
+   19.4222
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.62802,
+   0.35089,
+   1.29531,
+   1.64531
+  ],
+  "cpu_submit": [
+   0.29128,
+   0.2358,
+   0.5679,
+   1.0746
+  ],
+  "source_present": [
+   0.33286,
+   0.3108,
+   0.5635,
+   0.756
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 11,
+  "cpu_ms": 515.625,
+  "pack": [
+   0.13558,
+   0.11547,
+   0.12391,
+   1.36208
+  ],
+  "compose": [
+   0.27293,
+   0.26958,
+   0.2851,
+   0.40885
+  ],
+  "swap_copy": [
+   0.18748,
+   0.17828,
+   0.20578,
+   0.26646
+  ],
+  "requests": 144,
+  "to_ready": [
+   6.14858,
+   6.0879,
+   7.3125,
+   8.0572
+  ],
+  "retire_wait": [
+   1.17582,
+   1.3191,
+   1.5682,
+   1.6417
+  ],
+  "worker_fps": 967.9166666666666,
+  "worker_gpu": [
+   0.746,
+   0.68766,
+   1.09875,
+   1.47266
+  ],
+  "duty": 72.206815
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "J",
+  "paints": 144,
+  "paint_ids": [
+   25,
+   168
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66569,
+   16.647,
+   17.0979,
+   26.9635
+  ],
+  "captured": 141,
+  "missing": [
+   61,
+   100,
+   122
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 141,
+  "useful": 141,
+  "in_window": 141,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   7.1477,
+   7.0585,
+   8.4849,
+   8.745
+  ],
+  "event_wait": [
+   0.01803,
+   0.0172,
+   0.0268,
+   0.0342
+  ],
+  "copy": [
+   0.91121,
+   0.9607,
+   1.325,
+   1.4533
+  ],
+  "request": [
+   3.49237,
+   3.1373,
+   4.3567,
+   4.6864
+  ],
+  "dequeue_age": [
+   6.90498,
+   6.9064,
+   8.1214,
+   8.4909
+  ],
+  "paint_age": [
+   14.07071,
+   13.8663,
+   15.9652,
+   17.0485
+  ],
+  "present": [
+   0.19472,
+   0.1906,
+   0.2631,
+   0.301
+  ],
+  "period": [
+   17.0037,
+   16.7152,
+   19.0344,
+   32.7634
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.48687,
+   0.38318,
+   1.41109,
+   1.48974
+  ],
+  "cpu_submit": [
+   0.23724,
+   0.2179,
+   0.3638,
+   0.5473
+  ],
+  "source_present": [
+   0.24063,
+   0.2239,
+   0.3368,
+   0.4729
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 137,
+  "cpu_ms": 468.75,
+  "pack": [
+   0.11981,
+   0.11802,
+   0.13214,
+   0.14234
+  ],
+  "compose": [
+   0.26783,
+   0.26792,
+   0.28557,
+   0.2951
+  ],
+  "swap_copy": [
+   0.18785,
+   0.19125,
+   0.20625,
+   0.21307
+  ],
+  "requests": 141,
+  "to_ready": [
+   6.71026,
+   6.7203,
+   7.9029,
+   8.2878
+  ],
+  "retire_wait": [
+   1.06701,
+   0.8558,
+   1.6731,
+   1.7491
+  ],
+  "worker_fps": 817.9166666666666,
+  "worker_gpu": [
+   0.86359,
+   0.82714,
+   1.23781,
+   1.64005
+  ],
+  "duty": 70.63461791666666
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "J",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66553,
+   16.6666,
+   17.1079,
+   20.6713
+  ],
+  "captured": 142,
+  "missing": [
+   61,
+   122
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 142,
+  "useful": 142,
+  "in_window": 142,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   6.25904,
+   6.2419,
+   7.1402,
+   7.4026
+  ],
+  "event_wait": [
+   0.01999,
+   0.0129,
+   0.0441,
+   0.1493
+  ],
+  "copy": [
+   0.82838,
+   0.8794,
+   1.1322,
+   1.1969
+  ],
+  "request": [
+   3.03702,
+   2.8065,
+   4.0573,
+   4.1527
+  ],
+  "dequeue_age": [
+   6.25954,
+   6.1258,
+   7.3997,
+   7.6814
+  ],
+  "paint_age": [
+   12.53857,
+   12.575,
+   14.0455,
+   14.573
+  ],
+  "present": [
+   0.17696,
+   0.1749,
+   0.2109,
+   0.278
+  ],
+  "period": [
+   16.8996,
+   16.6968,
+   18.6879,
+   31.3182
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.44995,
+   0.33464,
+   1.25443,
+   1.39115
+  ],
+  "cpu_submit": [
+   0.18908,
+   0.1843,
+   0.2569,
+   0.3093
+  ],
+  "source_present": [
+   0.18684,
+   0.1842,
+   0.2387,
+   0.3197
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 140,
+  "cpu_ms": 546.875,
+  "pack": [
+   0.11501,
+   0.11266,
+   0.12844,
+   0.13146
+  ],
+  "compose": [
+   0.26119,
+   0.2599,
+   0.27385,
+   0.36052
+  ],
+  "swap_copy": [
+   0.18161,
+   0.17766,
+   0.19656,
+   0.20542
+  ],
+  "requests": 142,
+  "to_ready": [
+   6.08258,
+   5.9545,
+   7.2544,
+   7.5353
+  ],
+  "retire_wait": [
+   1.15072,
+   1.263,
+   1.5778,
+   1.8233
+  ],
+  "worker_fps": 942.0833333333334,
+  "worker_gpu": [
+   0.75435,
+   0.69078,
+   1.04359,
+   1.47875
+  ],
+  "duty": 71.06603083333333
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "I",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66847,
+   16.672,
+   17.0935,
+   20.1382
+  ],
+  "captured": 144,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 144,
+  "useful": 144,
+  "in_window": 144,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   14.9187,
+   15.0927,
+   15.824,
+   16.4319
+  ],
+  "event_wait": [
+   0.0227,
+   0.0132,
+   0.0267,
+   0.1105
+  ],
+  "copy": [
+   0.79457,
+   0.8412,
+   1.1681,
+   1.3706
+  ],
+  "request": [
+   3.14452,
+   2.8376,
+   4.0949,
+   4.2678
+  ],
+  "dequeue_age": [
+   6.32368,
+   6.1392,
+   7.7105,
+   8.1656
+  ],
+  "paint_age": [
+   21.26508,
+   21.2823,
+   22.8985,
+   24.1902
+  ],
+  "present": [
+   0.16615,
+   0.1556,
+   0.2046,
+   0.2226
+  ],
+  "period": [
+   16.65893,
+   16.7011,
+   18.6641,
+   19.9426
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.48925,
+   0.36547,
+   1.32792,
+   1.42109
+  ],
+  "cpu_submit": [
+   0.19357,
+   0.1851,
+   0.2667,
+   0.3791
+  ],
+  "source_present": [
+   0.19549,
+   0.1897,
+   0.268,
+   0.314
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 115,
+  "cpu_ms": 437.5,
+  "pack": [
+   0.1188,
+   0.11792,
+   0.1276,
+   0.13792
+  ],
+  "compose": [
+   0.27136,
+   0.27063,
+   0.28917,
+   0.30177
+  ],
+  "swap_copy": [
+   0.18838,
+   0.18115,
+   0.20849,
+   0.21656
+  ],
+  "requests": 144,
+  "to_ready": [
+   6.15753,
+   5.9859,
+   7.5307,
+   8.0187
+  ],
+  "retire_wait": [
+   1.07252,
+   1.0352,
+   1.4846,
+   1.568
+  ],
+  "worker_fps": 924.1666666666666,
+  "worker_gpu": [
+   0.76438,
+   0.72094,
+   1.1087,
+   1.54797
+  ],
+  "duty": 70.6413175
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "L",
+  "paints": 144,
+  "paint_ids": [
+   22,
+   165
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.61378,
+   16.5908,
+   17.0687,
+   22.3343
+  ],
+  "captured": 105,
+  "missing": [
+   30,
+   33,
+   61,
+   76,
+   80,
+   86,
+   96,
+   100,
+   102,
+   104,
+   106,
+   108,
+   110,
+   112,
+   114,
+   116,
+   118,
+   120,
+   122,
+   123,
+   126,
+   128,
+   132,
+   134,
+   136,
+   138,
+   140,
+   142,
+   144,
+   146,
+   148,
+   150,
+   152,
+   154,
+   156,
+   158,
+   160,
+   162,
+   164
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   3.82748,
+   4.6226,
+   5.5131,
+   6.0583
+  ],
+  "event_wait": [
+   0.01911,
+   0.0175,
+   0.0323,
+   0.0597
+  ],
+  "copy": [
+   0.72548,
+   0.6935,
+   1.1099,
+   1.6317
+  ],
+  "request": [
+   3.30007,
+   3.4338,
+   4.0384,
+   4.4265
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   0.50461,
+   0.33375,
+   1.32037,
+   1.47281
+  ],
+  "cpu_submit": [
+   0.21151,
+   0.2015,
+   0.2746,
+   0.3189
+  ],
+  "source_present": [
+   1.33638,
+   0.265,
+   6.2039,
+   8.7119
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 140,
+  "cpu_ms": 437.5,
+  "pack": [
+   0.12061,
+   0.11807,
+   0.13641,
+   0.14807
+  ],
+  "compose": [
+   0.26823,
+   0.26865,
+   0.28177,
+   0.28734
+  ],
+  "swap_copy": null,
+  "requests": 105,
+  "to_ready": [
+   5.93202,
+   5.8902,
+   7.1053,
+   8.0838
+  ],
+  "retire_wait": [
+   0.82569,
+   0.8087,
+   1.251,
+   1.302
+  ],
+  "worker_fps": 984.5833333333334,
+  "worker_gpu": [
+   0.74001,
+   0.67734,
+   0.93182,
+   1.39214
+  ],
+  "duty": 72.85972625
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "F",
+  "paints": 144,
+  "paint_ids": [
+   22,
+   165
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66515,
+   16.6599,
+   17.0666,
+   22.3324
+  ],
+  "captured": 143,
+  "missing": [
+   61
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 143,
+  "useful": 143,
+  "in_window": 143,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   12.45811,
+   12.4911,
+   13.2998,
+   13.7954
+  ],
+  "event_wait": [
+   0.01823,
+   0.0148,
+   0.0269,
+   0.059
+  ],
+  "copy": [
+   0.68802,
+   0.6749,
+   1.0411,
+   1.2248
+  ],
+  "request": null,
+  "dequeue_age": [
+   2.16168,
+   2.1302,
+   2.633,
+   2.8405
+  ],
+  "paint_age": [
+   14.63802,
+   14.6668,
+   15.6993,
+   16.2766
+  ],
+  "present": [
+   0.16429,
+   0.1563,
+   0.2299,
+   0.2492
+  ],
+  "period": [
+   16.78028,
+   16.639,
+   17.9202,
+   18.4072
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.42924,
+   0.34078,
+   1.19667,
+   1.3513
+  ],
+  "cpu_submit": [
+   0.18141,
+   0.1706,
+   0.2517,
+   0.296
+  ],
+  "source_present": [
+   0.18773,
+   0.181,
+   0.2382,
+   0.2857
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 143,
+  "cpu_ms": 359.375,
+  "pack": null,
+  "compose": [
+   0.18423,
+   0.18422,
+   0.19609,
+   0.20078
+  ],
+  "swap_copy": [
+   0.19134,
+   0.18953,
+   0.20589,
+   0.22125
+  ],
+  "requests": 0,
+  "to_ready": [
+   1.9974,
+   1.9765,
+   2.4615,
+   2.7095
+  ],
+  "retire_wait": null,
+  "worker_fps": 986.25,
+  "worker_gpu": [
+   0.73094,
+   0.6737,
+   1.0525,
+   1.47641
+  ],
+  "duty": 72.08875958333333
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "K",
+  "paints": 143,
+  "paint_ids": [
+   21,
+   163
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.81992,
+   16.6675,
+   16.8518,
+   19.3666
+  ],
+  "captured": 123,
+  "missing": [
+   83,
+   87,
+   89,
+   93,
+   95,
+   99,
+   103,
+   105,
+   111,
+   113,
+   115,
+   121,
+   125,
+   131,
+   149,
+   151,
+   153,
+   157,
+   160,
+   163
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   -9.59542,
+   -9.9234,
+   -7.16,
+   -3.2703
+  ],
+  "event_wait": [
+   0.0195,
+   0.0183,
+   0.0279,
+   0.0671
+  ],
+  "copy": [
+   0.80764,
+   0.83,
+   1.2003,
+   1.2725
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 59.583333333333336,
+  "gpu": [
+   0.4916,
+   0.35083,
+   1.28323,
+   1.41734
+  ],
+  "cpu_submit": [
+   0.20837,
+   0.2013,
+   0.2762,
+   0.3301
+  ],
+  "source_present": [
+   16.42666,
+   16.4567,
+   16.6841,
+   19.1673
+  ],
+  "dxgi_valid": 143,
+  "dxgi_distinct": 141,
+  "cpu_ms": 296.875,
+  "pack": null,
+  "compose": [
+   0.19058,
+   0.19177,
+   0.2049,
+   0.2213
+  ],
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.99706,
+   1.9863,
+   2.5388,
+   2.6707
+  ],
+  "retire_wait": null,
+  "worker_fps": 957.9166666666666,
+  "worker_gpu": [
+   0.76028,
+   0.72099,
+   1.0263,
+   1.4449
+  ],
+  "duty": 72.82870458333333
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "H",
+  "paints": 145,
+  "paint_ids": [
+   25,
+   169
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.58302,
+   16.6654,
+   17.546,
+   21.0655
+  ],
+  "captured": 138,
+  "missing": [
+   41,
+   52,
+   72,
+   74,
+   76,
+   84,
+   87
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   7.48055,
+   18.317,
+   20.9471,
+   21.61
+  ],
+  "event_wait": [
+   0.08526,
+   0.0149,
+   0.0505,
+   2.1796
+  ],
+  "copy": [
+   0.91398,
+   0.9561,
+   1.3945,
+   1.6573
+  ],
+  "request": [
+   2.65218,
+   2.319,
+   3.7403,
+   3.985
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.416666666666664,
+  "gpu": [
+   3.14278,
+   1.35974,
+   10.17432,
+   13.4338
+  ],
+  "cpu_submit": [
+   0.25831,
+   0.2275,
+   0.3852,
+   0.8101
+  ],
+  "source_present": [
+   7.24228,
+   0.5268,
+   16.5498,
+   18.2777
+  ],
+  "dxgi_valid": 145,
+  "dxgi_distinct": 115,
+  "cpu_ms": 390.625,
+  "pack": [
+   0.11902,
+   0.1163,
+   0.13786,
+   0.14917
+  ],
+  "compose": [
+   0.27251,
+   0.26693,
+   0.28906,
+   0.32333
+  ],
+  "swap_copy": null,
+  "requests": 138,
+  "to_ready": [
+   5.92378,
+   5.8915,
+   7.6122,
+   8.3058
+  ],
+  "retire_wait": [
+   1.10928,
+   1.1562,
+   1.5232,
+   2.0368
+  ],
+  "worker_fps": 845.4166666666666,
+  "worker_gpu": [
+   0.83891,
+   0.81891,
+   1.22333,
+   1.67641
+  ],
+  "duty": 70.92310875
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "E",
+  "paints": 141,
+  "paint_ids": [
+   23,
+   163
+  ],
+  "source_skips": 2,
+  "paint_period": [
+   17.03953,
+   16.6838,
+   17.6256,
+   27.492
+  ],
+  "captured": 133,
+  "missing": [
+   28,
+   53,
+   55,
+   57,
+   59,
+   61,
+   122,
+   133
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   -2.92858,
+   -8.2782,
+   11.2104,
+   43.974
+  ],
+  "event_wait": [
+   0.02284,
+   0.018,
+   0.0331,
+   0.128
+  ],
+  "copy": [
+   0.80053,
+   0.8286,
+   1.2358,
+   1.5226
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 58.75,
+  "gpu": [
+   2.33326,
+   1.15401,
+   6.11287,
+   32.74323
+  ],
+  "cpu_submit": [
+   0.2126,
+   0.1934,
+   0.2713,
+   0.9751
+  ],
+  "source_present": [
+   11.6337,
+   16.3311,
+   16.6795,
+   17.2708
+  ],
+  "dxgi_valid": 141,
+  "dxgi_distinct": 131,
+  "cpu_ms": 312.5,
+  "pack": [
+   0.12078,
+   0.11911,
+   0.13297,
+   0.1374
+  ],
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.92658,
+   1.9491,
+   2.4863,
+   2.7967
+  ],
+  "retire_wait": null,
+  "worker_fps": 910.4166666666666,
+  "worker_gpu": [
+   0.82525,
+   0.79177,
+   1.33828,
+   1.63531
+  ],
+  "duty": 75.13191875
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "D",
+  "paints": 144,
+  "paint_ids": [
+   24,
+   167
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66761,
+   16.6732,
+   18.0129,
+   23.6225
+  ],
+  "captured": 124,
+  "missing": [
+   25,
+   35,
+   55,
+   57,
+   62,
+   66,
+   71,
+   74,
+   76,
+   78,
+   82,
+   88,
+   106,
+   112,
+   123,
+   134,
+   141,
+   148,
+   150,
+   166
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   8.41864,
+   7.7367,
+   23.2575,
+   24.6793
+  ],
+  "event_wait": [
+   0.0161,
+   0.0142,
+   0.0281,
+   0.0474
+  ],
+  "copy": [
+   0.77253,
+   0.8054,
+   1.1513,
+   1.3372
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   4.64322,
+   4.94026,
+   7.03828,
+   8.85401
+  ],
+  "cpu_submit": [
+   0.23937,
+   0.2162,
+   0.3514,
+   0.7705
+  ],
+  "source_present": [
+   0.31615,
+   0.2299,
+   0.4765,
+   1.2106
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 81,
+  "cpu_ms": 343.75,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null,
+  "worker_fps": 997.9166666666666,
+  "worker_gpu": [
+   0.72665,
+   0.6737,
+   0.9276,
+   1.28401
+  ],
+  "duty": 72.51319124999999
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "C",
+  "paints": 144,
+  "paint_ids": [
+   23,
+   166
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.66843,
+   16.6615,
+   17.7855,
+   21.8574
+  ],
+  "captured": 121,
+  "missing": [
+   33,
+   37,
+   42,
+   50,
+   52,
+   59,
+   76,
+   78,
+   83,
+   85,
+   93,
+   103,
+   106,
+   112,
+   117,
+   120,
+   126,
+   135,
+   141,
+   143,
+   145,
+   150,
+   165
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   15.111,
+   10.1438,
+   27.3624,
+   42.2288
+  ],
+  "event_wait": [
+   0.02239,
+   0.0193,
+   0.0308,
+   0.1404
+  ],
+  "copy": [
+   0.99678,
+   0.8573,
+   2.2672,
+   2.6277
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 60.0,
+  "gpu": [
+   7.18796,
+   5.85,
+   18.19255,
+   25.64297
+  ],
+  "cpu_submit": [
+   0.29886,
+   0.2259,
+   0.486,
+   2.4912
+  ],
+  "source_present": [
+   0.32437,
+   0.2582,
+   0.5513,
+   0.8968
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 90,
+  "cpu_ms": 500.0,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null,
+  "worker_fps": 725.8333333333334,
+  "worker_gpu": [
+   1.03802,
+   0.80146,
+   1.71703,
+   2.54396
+  ],
+  "duty": 75.34319708333334
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "G",
+  "paints": 142,
+  "paint_ids": [
+   16,
+   157
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.79789,
+   16.6676,
+   18.2607,
+   31.7646
+  ],
+  "fps": 59.166666666666664,
+  "gpu": [
+   0.55564,
+   0.38172,
+   1.44203,
+   1.53724
+  ],
+  "cpu_submit": [
+   0.20639,
+   0.1897,
+   0.3054,
+   0.4733
+  ],
+  "source_present": [
+   13.72421,
+   16.4615,
+   18.0972,
+   24.3117
+  ],
+  "dxgi_valid": 142,
+  "dxgi_distinct": 136,
+  "cpu_ms": 375.0,
+  "request": [
+   4.29856,
+   4.2516,
+   4.7954,
+   5.183
+  ],
+  "requests": 144,
+  "worker_fps": 971.6666666666666,
+  "worker_gpu": [
+   0.75757,
+   0.70802,
+   0.92568,
+   1.37083
+  ],
+  "duty": 73.61021041666667
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "B",
+  "paints": 144,
+  "paint_ids": [
+   16,
+   159
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   16.68226,
+   16.6765,
+   16.8939,
+   18.2249
+  ],
+  "fps": 60.0,
+  "gpu": [
+   0.43063,
+   0.33167,
+   1.19932,
+   1.33312
+  ],
+  "cpu_submit": [
+   0.19677,
+   0.1956,
+   0.2495,
+   0.2797
+  ],
+  "source_present": [
+   15.27749,
+   16.4126,
+   16.6214,
+   16.7166
+  ],
+  "dxgi_valid": 144,
+  "dxgi_distinct": 143,
+  "cpu_ms": 125.0,
+  "worker_fps": 1048.75,
+  "worker_gpu": [
+   0.69974,
+   0.67359,
+   0.84177,
+   1.05453
+  ],
+  "duty": 73.38515916666667
+ },
+ {
+  "hz": 60,
+  "pressure": true,
+  "mode": "A",
+  "paints": 142,
+  "paint_ids": [
+   16,
+   157
+  ],
+  "source_skips": 1,
+  "paint_period": [
+   16.79754,
+   16.6672,
+   16.8793,
+   19.5024
+  ],
+  "fps": 59.166666666666664,
+  "gpu": [
+   0.87836,
+   0.68104,
+   1.71714,
+   1.84813
+  ],
+  "cpu_submit": [
+   0.20526,
+   0.199,
+   0.2539,
+   0.4372
+  ],
+  "source_present": [
+   16.48,
+   16.4594,
+   16.6762,
+   24.1605
+  ],
+  "dxgi_valid": 142,
+  "dxgi_distinct": 140,
+  "cpu_ms": 156.25,
+  "worker_fps": 992.9166666666666,
+  "worker_gpu": [
+   0.71961,
+   0.67365,
+   0.89339,
+   1.14339
+  ],
+  "duty": 71.45098166666668
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "A",
+  "paints": 72,
+  "paint_ids": [
+   9,
+   80
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.32825,
+   33.3042,
+   33.9196,
+   44.7798
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.93026,
+   0.78661,
+   1.63755,
+   2.11589
+  ],
+  "cpu_submit": [
+   0.37898,
+   0.3374,
+   0.6831,
+   0.9315
+  ],
+  "source_present": [
+   0.62551,
+   0.5311,
+   0.7301,
+   6.5163
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 15.625
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "B",
+  "paints": 72,
+  "paint_ids": [
+   9,
+   80
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.32913,
+   33.3322,
+   33.6568,
+   44.7913
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.54534,
+   0.45703,
+   0.90865,
+   0.99776
+  ],
+  "cpu_submit": [
+   0.23562,
+   0.2264,
+   0.3126,
+   0.3953
+  ],
+  "source_present": [
+   0.53763,
+   0.5346,
+   0.5957,
+   0.6308
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 0.0
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "G",
+  "paints": 72,
+  "paint_ids": [
+   9,
+   80
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.32674,
+   33.3495,
+   33.6838,
+   46.2431
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.52343,
+   0.37906,
+   0.86135,
+   1.16526
+  ],
+  "cpu_submit": [
+   0.22863,
+   0.2211,
+   0.3301,
+   0.3551
+  ],
+  "source_present": [
+   0.55519,
+   0.5586,
+   0.6317,
+   0.6643
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 109.375,
+  "request": [
+   3.82359,
+   3.8114,
+   4.0071,
+   4.3856
+  ],
+  "requests": 72
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "C",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33705,
+   33.3432,
+   33.8159,
+   42.4605
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   6.56225,
+   4.6191,
+   21.3687,
+   21.9631
+  ],
+  "event_wait": [
+   0.01965,
+   0.0162,
+   0.0385,
+   0.0655
+  ],
+  "copy": [
+   0.51768,
+   0.4979,
+   0.7979,
+   0.9583
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.46096,
+   0.37463,
+   0.745,
+   0.99547
+  ],
+  "cpu_submit": [
+   0.23527,
+   0.2281,
+   0.309,
+   0.3643
+  ],
+  "source_present": [
+   0.54917,
+   0.5401,
+   0.6402,
+   0.7171
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 93.75,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "D",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.32738,
+   33.3392,
+   33.8524,
+   42.6028
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   7.82763,
+   4.4633,
+   21.2883,
+   22.2072
+  ],
+  "event_wait": [
+   0.02026,
+   0.0164,
+   0.0381,
+   0.0968
+  ],
+  "copy": [
+   0.69544,
+   0.7104,
+   0.953,
+   1.0676
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.48904,
+   0.3851,
+   0.865,
+   0.94755
+  ],
+  "cpu_submit": [
+   0.23444,
+   0.2306,
+   0.2958,
+   0.344
+  ],
+  "source_present": [
+   0.54533,
+   0.541,
+   0.632,
+   0.7103
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 46.875,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "E",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33967,
+   33.3413,
+   33.8488,
+   43.9475
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   21.36254,
+   15.771,
+   32.8742,
+   34.3003
+  ],
+  "event_wait": [
+   0.02128,
+   0.016,
+   0.0567,
+   0.0739
+  ],
+  "copy": [
+   0.70384,
+   0.6902,
+   0.9534,
+   1.1743
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.486,
+   0.37729,
+   0.88828,
+   1.35474
+  ],
+  "cpu_submit": [
+   0.24698,
+   0.2305,
+   0.3745,
+   0.6852
+  ],
+  "source_present": [
+   0.47758,
+   0.4033,
+   0.6518,
+   4.4073
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 140.625,
+  "pack": [
+   0.14158,
+   0.12349,
+   0.1537,
+   0.60771
+  ],
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.49801,
+   1.4633,
+   1.8995,
+   2.1239
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "H",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33694,
+   33.3241,
+   36.1335,
+   45.2142
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.24414,
+   12.7413,
+   31.6571,
+   32.4409
+  ],
+  "event_wait": [
+   0.01714,
+   0.0159,
+   0.0247,
+   0.0371
+  ],
+  "copy": [
+   0.67674,
+   0.6849,
+   0.8422,
+   0.9901
+  ],
+  "request": [
+   2.98141,
+   3.0225,
+   3.4402,
+   3.5225
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.52058,
+   0.39807,
+   1.02375,
+   1.11151
+  ],
+  "cpu_submit": [
+   0.30657,
+   0.2206,
+   0.3601,
+   5.5092
+  ],
+  "source_present": [
+   0.57296,
+   0.5322,
+   0.7137,
+   3.2283
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 156.25,
+  "pack": [
+   0.1307,
+   0.12187,
+   0.13771,
+   0.71708
+  ],
+  "compose": [
+   0.33516,
+   0.28187,
+   0.53526,
+   0.65969
+  ],
+  "swap_copy": null,
+  "requests": 72,
+  "to_ready": [
+   5.61438,
+   5.6176,
+   7.0117,
+   7.2482
+  ],
+  "retire_wait": [
+   1.12048,
+   1.0853,
+   1.6764,
+   1.7785
+  ]
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "K",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.34254,
+   33.3672,
+   34.025,
+   45.3641
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   19.04042,
+   14.4756,
+   31.3634,
+   32.2079
+  ],
+  "event_wait": [
+   0.02484,
+   0.0149,
+   0.0808,
+   0.3195
+  ],
+  "copy": [
+   0.70337,
+   0.6515,
+   1.1795,
+   1.3805
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.52406,
+   0.50406,
+   0.85338,
+   1.01089
+  ],
+  "cpu_submit": [
+   0.23031,
+   0.2201,
+   0.3483,
+   0.4308
+  ],
+  "source_present": [
+   0.50415,
+   0.4645,
+   0.6173,
+   3.6195
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 62.5,
+  "pack": null,
+  "compose": [
+   0.21882,
+   0.19339,
+   0.28417,
+   0.82484
+  ],
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.58233,
+   1.4836,
+   2.2153,
+   3.172
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "F",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33035,
+   33.3004,
+   33.8564,
+   42.2424
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 72,
+  "useful": 72,
+  "in_window": 72,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   17.4922,
+   17.5141,
+   18.7157,
+   19.1046
+  ],
+  "event_wait": [
+   0.02288,
+   0.0161,
+   0.0543,
+   0.1231
+  ],
+  "copy": [
+   0.65044,
+   0.6254,
+   0.9445,
+   1.18
+  ],
+  "request": null,
+  "dequeue_age": [
+   2.23082,
+   2.1935,
+   2.616,
+   3.0705
+  ],
+  "paint_age": [
+   19.7459,
+   19.6601,
+   21.2165,
+   21.608
+  ],
+  "present": [
+   0.39201,
+   0.3843,
+   0.4928,
+   0.5057
+  ],
+  "period": [
+   33.3069,
+   33.3347,
+   34.1656,
+   34.8626
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.61766,
+   0.39568,
+   1.50588,
+   2.56505
+  ],
+  "cpu_submit": [
+   0.32173,
+   0.2956,
+   0.5221,
+   0.6479
+  ],
+  "source_present": [
+   0.56508,
+   0.5511,
+   0.7291,
+   0.8011
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 7,
+  "cpu_ms": 156.25,
+  "pack": null,
+  "compose": [
+   0.19592,
+   0.19708,
+   0.21286,
+   0.22125
+  ],
+  "swap_copy": [
+   0.20718,
+   0.20771,
+   0.22896,
+   0.23906
+  ],
+  "requests": 0,
+  "to_ready": [
+   1.83881,
+   1.7884,
+   2.1982,
+   2.5929
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "L",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33515,
+   33.32,
+   34.3955,
+   44.2347
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   20.35207,
+   18.8835,
+   35.2569,
+   35.9867
+  ],
+  "event_wait": [
+   0.0194,
+   0.0168,
+   0.0287,
+   0.0976
+  ],
+  "copy": [
+   0.72679,
+   0.6616,
+   1.1235,
+   1.9116
+  ],
+  "request": [
+   3.59204,
+   3.6122,
+   3.996,
+   4.3941
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.47126,
+   0.41031,
+   0.79172,
+   1.88698
+  ],
+  "cpu_submit": [
+   0.22872,
+   0.2196,
+   0.2957,
+   0.4382
+  ],
+  "source_present": [
+   0.77233,
+   0.5885,
+   1.1004,
+   8.4045
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 140.625,
+  "pack": [
+   0.15534,
+   0.12698,
+   0.43255,
+   0.67245
+  ],
+  "compose": [
+   0.33362,
+   0.28719,
+   0.50359,
+   0.59396
+  ],
+  "swap_copy": null,
+  "requests": 72,
+  "to_ready": [
+   6.52311,
+   6.4854,
+   7.2279,
+   8.1706
+  ],
+  "retire_wait": [
+   1.38969,
+   1.3714,
+   1.7111,
+   1.814
+  ]
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "I",
+  "paints": 72,
+  "paint_ids": [
+   14,
+   85
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33339,
+   33.3534,
+   33.9338,
+   44.8322
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 72,
+  "useful": 72,
+  "in_window": 72,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   8.85583,
+   11.5882,
+   12.6672,
+   16.9585
+  ],
+  "event_wait": [
+   0.02603,
+   0.0171,
+   0.1007,
+   0.1801
+  ],
+  "copy": [
+   0.7121,
+   0.6889,
+   0.9623,
+   1.1432
+  ],
+  "request": [
+   3.56969,
+   3.5767,
+   3.8203,
+   3.8804
+  ],
+  "dequeue_age": [
+   7.3329,
+   7.2064,
+   8.2011,
+   10.2433
+  ],
+  "paint_age": [
+   16.21476,
+   18.5684,
+   20.918,
+   24.7038
+  ],
+  "present": [
+   0.53424,
+   0.5385,
+   0.7627,
+   3.2658
+  ],
+  "period": [
+   33.31712,
+   33.3858,
+   43.448,
+   49.3208
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.57409,
+   0.53318,
+   0.92182,
+   1.00865
+  ],
+  "cpu_submit": [
+   0.22923,
+   0.2085,
+   0.3335,
+   0.5636
+  ],
+  "source_present": [
+   0.52405,
+   0.5176,
+   0.6353,
+   0.7663
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 19,
+  "cpu_ms": 218.75,
+  "pack": [
+   0.13226,
+   0.13042,
+   0.14427,
+   0.1525
+  ],
+  "compose": [
+   0.29925,
+   0.2875,
+   0.38088,
+   0.56854
+  ],
+  "swap_copy": [
+   0.20964,
+   0.21448,
+   0.23151,
+   0.24057
+  ],
+  "requests": 72,
+  "to_ready": [
+   6.79865,
+   6.708,
+   7.5457,
+   7.6742
+  ],
+  "retire_wait": [
+   1.65014,
+   1.6264,
+   1.9631,
+   2.2123
+  ]
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "J",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33132,
+   33.3242,
+   33.8478,
+   44.6092
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 72,
+  "useful": 72,
+  "in_window": 73,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   6.043,
+   7.738,
+   9.0987,
+   13.969
+  ],
+  "event_wait": [
+   0.02381,
+   0.0154,
+   0.0615,
+   0.2449
+  ],
+  "copy": [
+   0.62763,
+   0.6122,
+   0.8344,
+   1.034
+  ],
+  "request": [
+   3.56282,
+   3.572,
+   3.8399,
+   4.1126
+  ],
+  "dequeue_age": [
+   6.84175,
+   6.76,
+   7.5939,
+   8.3941
+  ],
+  "paint_age": [
+   12.90855,
+   14.5201,
+   16.3893,
+   21.275
+  ],
+  "present": [
+   0.3515,
+   0.2767,
+   0.6241,
+   1.4164
+  ],
+  "period": [
+   33.31671,
+   33.3343,
+   39.2847,
+   51.32
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.52556,
+   0.44787,
+   0.84422,
+   0.9088
+  ],
+  "cpu_submit": [
+   0.21088,
+   0.1952,
+   0.3226,
+   0.5307
+  ],
+  "source_present": [
+   0.5292,
+   0.5235,
+   0.6116,
+   0.7113
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 21,
+  "cpu_ms": 171.875,
+  "pack": [
+   0.11978,
+   0.11724,
+   0.13714,
+   0.14453
+  ],
+  "compose": [
+   0.32026,
+   0.27161,
+   0.52948,
+   0.59932
+  ],
+  "swap_copy": [
+   0.19109,
+   0.19187,
+   0.21057,
+   0.28464
+  ],
+  "requests": 72,
+  "to_ready": [
+   6.49025,
+   6.4463,
+   7.0706,
+   7.3024
+  ],
+  "retire_wait": [
+   1.51525,
+   1.5203,
+   1.9159,
+   1.9667
+  ]
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "J",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.3316,
+   33.3351,
+   34.4069,
+   43.8074
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 72,
+  "useful": 72,
+  "in_window": 72,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   6.1432,
+   5.9492,
+   7.505,
+   12.6472
+  ],
+  "event_wait": [
+   0.03207,
+   0.0172,
+   0.1263,
+   0.2458
+  ],
+  "copy": [
+   0.71232,
+   0.7071,
+   0.9297,
+   0.998
+  ],
+  "request": [
+   3.60277,
+   3.5674,
+   3.9118,
+   4.1154
+  ],
+  "dequeue_age": [
+   7.1849,
+   7.0602,
+   8.1258,
+   9.0187
+  ],
+  "paint_age": [
+   13.36017,
+   13.3847,
+   15.0368,
+   19.1219
+  ],
+  "present": [
+   0.4366,
+   0.4171,
+   0.6446,
+   1.9866
+  ],
+  "period": [
+   33.32151,
+   33.262,
+   35.2998,
+   50.1097
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.53649,
+   0.4663,
+   0.85162,
+   0.93469
+  ],
+  "cpu_submit": [
+   0.25101,
+   0.2258,
+   0.4217,
+   0.6537
+  ],
+  "source_present": [
+   0.53327,
+   0.5189,
+   0.6191,
+   0.767
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 21,
+  "cpu_ms": 234.375,
+  "pack": [
+   0.1299,
+   0.1212,
+   0.19245,
+   0.20365
+  ],
+  "compose": [
+   0.30628,
+   0.26537,
+   0.48323,
+   0.5663
+  ],
+  "swap_copy": [
+   0.19315,
+   0.19255,
+   0.26068,
+   0.30031
+  ],
+  "requests": 72,
+  "to_ready": [
+   6.7483,
+   6.6317,
+   7.5519,
+   8.5005
+  ],
+  "retire_wait": [
+   1.55288,
+   1.5177,
+   1.8062,
+   2.2686
+  ]
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "I",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.3306,
+   33.3349,
+   33.9071,
+   43.5935
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 72,
+  "useful": 72,
+  "in_window": 71,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   10.30476,
+   3.8737,
+   19.9025,
+   21.2865
+  ],
+  "event_wait": [
+   0.02183,
+   0.0135,
+   0.0659,
+   0.1488
+  ],
+  "copy": [
+   0.64569,
+   0.6394,
+   0.9619,
+   1.2044
+  ],
+  "request": [
+   3.432,
+   3.5387,
+   3.9161,
+   4.1567
+  ],
+  "dequeue_age": [
+   6.96042,
+   6.95,
+   7.6898,
+   8.9674
+  ],
+  "paint_age": [
+   17.28701,
+   11.1236,
+   27.1305,
+   30.4027
+  ],
+  "present": [
+   0.43136,
+   0.3449,
+   0.7131,
+   0.7499
+  ],
+  "period": [
+   33.28075,
+   32.6646,
+   51.2441,
+   51.6325
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.53351,
+   0.39078,
+   0.97037,
+   1.11047
+  ],
+  "cpu_submit": [
+   0.23555,
+   0.2238,
+   0.3167,
+   0.3956
+  ],
+  "source_present": [
+   0.55325,
+   0.5586,
+   0.6215,
+   0.7609
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 28,
+  "cpu_ms": 234.375,
+  "pack": [
+   0.12682,
+   0.12391,
+   0.15234,
+   0.21115
+  ],
+  "compose": [
+   0.3291,
+   0.27646,
+   0.58667,
+   0.63172
+  ],
+  "swap_copy": [
+   0.19539,
+   0.19932,
+   0.21537,
+   0.2751
+  ],
+  "requests": 72,
+  "to_ready": [
+   6.52906,
+   6.539,
+   7.3336,
+   8.3976
+  ],
+  "retire_wait": [
+   1.59325,
+   1.5512,
+   1.9726,
+   2.2916
+  ]
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "L",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.3342,
+   33.3318,
+   34.3696,
+   44.0522
+  ],
+  "captured": 71,
+  "missing": [
+   31
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   10.20225,
+   9.6675,
+   11.0719,
+   27.3833
+  ],
+  "event_wait": [
+   0.01914,
+   0.0156,
+   0.0324,
+   0.1535
+  ],
+  "copy": [
+   0.67037,
+   0.6395,
+   0.8479,
+   1.6693
+  ],
+  "request": [
+   3.56989,
+   3.5926,
+   3.8098,
+   4.3029
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.5493,
+   0.50787,
+   0.97219,
+   1.05771
+  ],
+  "cpu_submit": [
+   0.1995,
+   0.1888,
+   0.2747,
+   0.3315
+  ],
+  "source_present": [
+   0.52563,
+   0.5247,
+   0.6115,
+   1.2713
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 187.5,
+  "pack": [
+   0.123,
+   0.12141,
+   0.13412,
+   0.14906
+  ],
+  "compose": [
+   0.39576,
+   0.34307,
+   0.58615,
+   0.66422
+  ],
+  "swap_copy": null,
+  "requests": 71,
+  "to_ready": [
+   6.39826,
+   6.3545,
+   7.2459,
+   8.0036
+  ],
+  "retire_wait": [
+   1.3985,
+   1.3965,
+   1.7352,
+   1.8543
+  ]
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "F",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.32775,
+   33.3408,
+   34.1924,
+   43.7103
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 72,
+  "useful": 72,
+  "in_window": 72,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   15.1457,
+   15.1946,
+   16.4645,
+   16.6066
+  ],
+  "event_wait": [
+   0.02528,
+   0.0195,
+   0.0641,
+   0.1446
+  ],
+  "copy": [
+   0.65889,
+   0.6326,
+   0.9694,
+   1.1388
+  ],
+  "request": null,
+  "dequeue_age": [
+   2.26797,
+   2.2268,
+   2.8058,
+   3.268
+  ],
+  "paint_age": [
+   17.43895,
+   17.4728,
+   18.5758,
+   18.9667
+  ],
+  "present": [
+   0.39953,
+   0.3892,
+   0.5017,
+   0.624
+  ],
+  "period": [
+   33.32591,
+   33.4116,
+   34.237,
+   34.7402
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.41506,
+   0.37203,
+   0.65057,
+   1.00338
+  ],
+  "cpu_submit": [
+   0.22942,
+   0.2085,
+   0.3815,
+   0.5518
+  ],
+  "source_present": [
+   0.35153,
+   0.3295,
+   0.5747,
+   0.9104
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 20,
+  "cpu_ms": 140.625,
+  "pack": null,
+  "compose": [
+   0.19352,
+   0.19365,
+   0.20969,
+   0.23599
+  ],
+  "swap_copy": [
+   0.19588,
+   0.19802,
+   0.21333,
+   0.23797
+  ],
+  "requests": 0,
+  "to_ready": [
+   1.86844,
+   1.8317,
+   2.3585,
+   2.9443
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "K",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33932,
+   33.3522,
+   33.7668,
+   44.0705
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   7.27519,
+   4.3524,
+   21.4797,
+   23.1489
+  ],
+  "event_wait": [
+   0.02057,
+   0.0159,
+   0.036,
+   0.1379
+  ],
+  "copy": [
+   0.68499,
+   0.6643,
+   1.0376,
+   1.3102
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.54969,
+   0.5625,
+   0.92588,
+   1.05411
+  ],
+  "cpu_submit": [
+   0.23326,
+   0.2225,
+   0.3456,
+   0.3961
+  ],
+  "source_present": [
+   0.53003,
+   0.5309,
+   0.6002,
+   0.6054
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 78.125,
+  "pack": null,
+  "compose": [
+   0.19373,
+   0.19391,
+   0.2162,
+   0.2762
+  ],
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.57838,
+   1.5086,
+   2.1998,
+   2.5234
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "H",
+  "paints": 72,
+  "paint_ids": [
+   11,
+   82
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.32695,
+   33.331,
+   33.867,
+   44.9626
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   10.28908,
+   9.1582,
+   25.098,
+   26.4808
+  ],
+  "event_wait": [
+   0.01922,
+   0.0158,
+   0.031,
+   0.0815
+  ],
+  "copy": [
+   0.65432,
+   0.649,
+   0.8091,
+   0.9301
+  ],
+  "request": [
+   2.92218,
+   2.9428,
+   3.1779,
+   3.5132
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.57368,
+   0.52448,
+   0.80208,
+   4.05469
+  ],
+  "cpu_submit": [
+   0.26983,
+   0.1986,
+   0.3405,
+   3.6255
+  ],
+  "source_present": [
+   0.52577,
+   0.5119,
+   0.7248,
+   1.0457
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 187.5,
+  "pack": [
+   0.12213,
+   0.12005,
+   0.13797,
+   0.19562
+  ],
+  "compose": [
+   0.34423,
+   0.2737,
+   0.56896,
+   0.59042
+  ],
+  "swap_copy": null,
+  "requests": 72,
+  "to_ready": [
+   5.5713,
+   5.5288,
+   6.1426,
+   6.8236
+  ],
+  "retire_wait": [
+   1.22809,
+   1.13,
+   1.5842,
+   1.8204
+  ]
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "E",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33503,
+   33.3372,
+   33.7135,
+   43.9917
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   8.90141,
+   6.1432,
+   23.4982,
+   24.0706
+  ],
+  "event_wait": [
+   0.01871,
+   0.0165,
+   0.0305,
+   0.0863
+  ],
+  "copy": [
+   0.67123,
+   0.6462,
+   0.875,
+   0.9414
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.53262,
+   0.51797,
+   0.84073,
+   0.96995
+  ],
+  "cpu_submit": [
+   0.22101,
+   0.2096,
+   0.3002,
+   0.321
+  ],
+  "source_present": [
+   0.52504,
+   0.5282,
+   0.5795,
+   0.5904
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 156.25,
+  "pack": [
+   0.12301,
+   0.12094,
+   0.13297,
+   0.19995
+  ],
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.43325,
+   1.38,
+   1.828,
+   1.9278
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "D",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33318,
+   33.2985,
+   33.7681,
+   43.1617
+  ],
+  "captured": 72,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   11.38498,
+   5.7699,
+   22.2593,
+   23.3068
+  ],
+  "event_wait": [
+   0.03659,
+   0.0155,
+   0.0893,
+   0.9103
+  ],
+  "copy": [
+   0.89498,
+   0.7225,
+   1.3506,
+   10.3011
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.50732,
+   0.46807,
+   0.76693,
+   0.9863
+  ],
+  "cpu_submit": [
+   0.24554,
+   0.2308,
+   0.3758,
+   0.433
+  ],
+  "source_present": [
+   0.54173,
+   0.5418,
+   0.6399,
+   0.7184
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 93.75,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "C",
+  "paints": 72,
+  "paint_ids": [
+   12,
+   83
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33518,
+   33.3404,
+   33.7544,
+   42.3549
+  ],
+  "captured": 69,
+  "missing": [
+   31,
+   62,
+   78
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   10.86218,
+   4.2831,
+   20.8051,
+   36.2569
+  ],
+  "event_wait": [
+   0.02036,
+   0.0164,
+   0.0458,
+   0.1263
+  ],
+  "copy": [
+   0.51282,
+   0.4736,
+   0.8113,
+   1.3842
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 30.0,
+  "gpu": [
+   0.54888,
+   0.55005,
+   0.92375,
+   0.97943
+  ],
+  "cpu_submit": [
+   0.24504,
+   0.2391,
+   0.3172,
+   0.4445
+  ],
+  "source_present": [
+   0.53787,
+   0.5345,
+   0.6344,
+   0.6692
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 93.75,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "G",
+  "paints": 72,
+  "paint_ids": [
+   9,
+   80
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.3279,
+   33.3148,
+   33.8932,
+   43.7299
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.56481,
+   0.56745,
+   0.91323,
+   1.1399
+  ],
+  "cpu_submit": [
+   0.20994,
+   0.2024,
+   0.2734,
+   0.4237
+  ],
+  "source_present": [
+   0.54251,
+   0.5406,
+   0.6526,
+   0.7963
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 62.5,
+  "request": [
+   3.90085,
+   3.801,
+   4.4394,
+   5.7691
+  ],
+  "requests": 69
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "B",
+  "paints": 72,
+  "paint_ids": [
+   9,
+   80
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.32654,
+   33.3589,
+   33.7318,
+   43.8559
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.55705,
+   0.57713,
+   0.89349,
+   1.01964
+  ],
+  "cpu_submit": [
+   0.21346,
+   0.2003,
+   0.2934,
+   0.4125
+  ],
+  "source_present": [
+   0.5262,
+   0.5266,
+   0.5744,
+   0.7537
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 15.625
+ },
+ {
+  "hz": 30,
+  "pressure": false,
+  "mode": "A",
+  "paints": 72,
+  "paint_ids": [
+   9,
+   80
+  ],
+  "source_skips": 71,
+  "paint_period": [
+   33.33259,
+   33.3252,
+   33.8239,
+   45.2399
+  ],
+  "fps": 30.0,
+  "gpu": [
+   0.87121,
+   0.82755,
+   1.13469,
+   1.31557
+  ],
+  "cpu_submit": [
+   0.20847,
+   0.1969,
+   0.2958,
+   0.4274
+  ],
+  "source_present": [
+   0.49714,
+   0.499,
+   0.5654,
+   0.5854
+  ],
+  "dxgi_valid": 72,
+  "dxgi_distinct": 72,
+  "cpu_ms": 31.25
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "A",
+  "paints": 108,
+  "paint_ids": [
+   13,
+   120
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.2191,
+   22.2237,
+   22.7308,
+   32.0688
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.92554,
+   0.81052,
+   1.31333,
+   1.39484
+  ],
+  "cpu_submit": [
+   0.20191,
+   0.1996,
+   0.2598,
+   0.3044
+  ],
+  "source_present": [
+   0.76724,
+   0.5297,
+   0.6625,
+   11.7753
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 106,
+  "cpu_ms": 15.625
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "B",
+  "paints": 108,
+  "paint_ids": [
+   13,
+   120
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.22168,
+   22.2044,
+   24.6558,
+   32.7286
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.51821,
+   0.42526,
+   0.82594,
+   0.98422
+  ],
+  "cpu_submit": [
+   0.20089,
+   0.1951,
+   0.2594,
+   0.2951
+  ],
+  "source_present": [
+   0.89203,
+   0.5259,
+   1.0352,
+   10.5154
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 105,
+  "cpu_ms": 15.625
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "G",
+  "paints": 108,
+  "paint_ids": [
+   13,
+   120
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.22119,
+   22.1814,
+   25.7336,
+   31.9955
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.50868,
+   0.39964,
+   0.88172,
+   0.96547
+  ],
+  "cpu_submit": [
+   0.20626,
+   0.1936,
+   0.3004,
+   0.4236
+  ],
+  "source_present": [
+   1.03539,
+   0.5535,
+   3.3107,
+   11.8957
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 105,
+  "cpu_ms": 203.125,
+  "request": [
+   3.77136,
+   3.7843,
+   4.1162,
+   4.2211
+  ],
+  "requests": 108
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "C",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.0667,
+   22.1934,
+   23.2553,
+   30.9908
+  ],
+  "captured": 96,
+  "missing": [
+   21,
+   25,
+   46,
+   48,
+   60,
+   69,
+   73,
+   82,
+   87,
+   93,
+   102,
+   108,
+   115
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   12.87381,
+   14.1126,
+   25.8003,
+   31.9655
+  ],
+  "event_wait": [
+   0.03196,
+   0.0171,
+   0.1006,
+   0.3311
+  ],
+  "copy": [
+   0.59093,
+   0.5184,
+   1.0479,
+   1.7754
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.51941,
+   0.43927,
+   0.82693,
+   0.95505
+  ],
+  "cpu_submit": [
+   0.24225,
+   0.2221,
+   0.3899,
+   0.442
+  ],
+  "source_present": [
+   0.86637,
+   0.4847,
+   0.7465,
+   9.2743
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 106,
+  "cpu_ms": 62.5,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "D",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.05068,
+   22.2008,
+   22.8435,
+   30.5939
+  ],
+  "captured": 91,
+  "missing": [
+   16,
+   24,
+   27,
+   30,
+   33,
+   36,
+   46,
+   52,
+   57,
+   61,
+   63,
+   66,
+   72,
+   79,
+   81,
+   93,
+   100,
+   103
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   12.30136,
+   11.1138,
+   32.533,
+   33.4218
+  ],
+  "event_wait": [
+   0.02342,
+   0.0163,
+   0.0508,
+   0.1839
+  ],
+  "copy": [
+   0.69874,
+   0.671,
+   0.9589,
+   2.2855
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.56109,
+   0.54063,
+   0.88865,
+   1.36052
+  ],
+  "cpu_submit": [
+   0.22661,
+   0.2133,
+   0.3174,
+   0.4694
+  ],
+  "source_present": [
+   0.94751,
+   0.5103,
+   2.8695,
+   11.5567
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 106,
+  "cpu_ms": 78.125,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "E",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.08605,
+   22.2359,
+   25.3033,
+   31.7664
+  ],
+  "captured": 96,
+  "missing": [
+   26,
+   39,
+   44,
+   47,
+   50,
+   56,
+   69,
+   87,
+   93,
+   95,
+   98,
+   102,
+   107
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   13.47664,
+   12.7914,
+   34.7722,
+   35.5151
+  ],
+  "event_wait": [
+   0.0187,
+   0.0148,
+   0.0389,
+   0.0811
+  ],
+  "copy": [
+   0.67309,
+   0.664,
+   0.9253,
+   0.9867
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.60194,
+   0.58729,
+   0.91865,
+   1.70016
+  ],
+  "cpu_submit": [
+   0.22638,
+   0.2173,
+   0.3111,
+   0.3627
+  ],
+  "source_present": [
+   1.12828,
+   0.535,
+   5.9175,
+   15.3144
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 107,
+  "cpu_ms": 78.125,
+  "pack": [
+   0.14701,
+   0.13943,
+   0.15167,
+   0.69521
+  ],
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.44321,
+   1.4024,
+   1.8316,
+   2.0907
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "H",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.09653,
+   22.2248,
+   22.7506,
+   31.6003
+  ],
+  "captured": 103,
+  "missing": [
+   48,
+   53,
+   84,
+   86,
+   89,
+   95
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   12.38273,
+   12.3575,
+   18.4358,
+   23.3309
+  ],
+  "event_wait": [
+   0.0209,
+   0.0173,
+   0.029,
+   0.0893
+  ],
+  "copy": [
+   0.70513,
+   0.7061,
+   1.0577,
+   1.2529
+  ],
+  "request": [
+   2.62437,
+   2.5089,
+   3.2391,
+   3.4605
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.5633,
+   0.43656,
+   1.01297,
+   1.31974
+  ],
+  "cpu_submit": [
+   0.24411,
+   0.2261,
+   0.3926,
+   0.5756
+  ],
+  "source_present": [
+   0.96492,
+   0.5677,
+   1.1349,
+   14.2907
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 107,
+  "cpu_ms": 171.875,
+  "pack": [
+   0.19,
+   0.14156,
+   0.61349,
+   0.79463
+  ],
+  "compose": [
+   0.33067,
+   0.29812,
+   0.46365,
+   0.5488
+  ],
+  "swap_copy": null,
+  "requests": 103,
+  "to_ready": [
+   5.48065,
+   5.4782,
+   6.5064,
+   7.0293
+  ],
+  "retire_wait": [
+   1.26277,
+   1.196,
+   1.6958,
+   1.8485
+  ]
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "K",
+  "paints": 108,
+  "paint_ids": [
+   17,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.06137,
+   22.1713,
+   22.7783,
+   32.4392
+  ],
+  "captured": 100,
+  "missing": [
+   30,
+   33,
+   55,
+   69,
+   82,
+   100,
+   103,
+   124
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   11.62619,
+   9.1011,
+   20.9531,
+   31.2175
+  ],
+  "event_wait": [
+   0.01817,
+   0.0148,
+   0.0322,
+   0.0547
+  ],
+  "copy": [
+   0.657,
+   0.6493,
+   0.8916,
+   0.9444
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.0,
+  "gpu": [
+   0.50453,
+   0.40604,
+   0.8362,
+   0.89682
+  ],
+  "cpu_submit": [
+   0.21354,
+   0.2121,
+   0.2752,
+   0.3097
+  ],
+  "source_present": [
+   0.92636,
+   0.5191,
+   3.5038,
+   11.2386
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 107,
+  "cpu_ms": 78.125,
+  "pack": null,
+  "compose": [
+   0.26341,
+   0.20682,
+   0.72234,
+   0.89125
+  ],
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.57336,
+   1.5269,
+   1.9508,
+   2.0905
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "F",
+  "paints": 108,
+  "paint_ids": [
+   17,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.21642,
+   22.2399,
+   22.7506,
+   24.9138
+  ],
+  "captured": 108,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 108,
+  "useful": 108,
+  "in_window": 108,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   10.64173,
+   11.1418,
+   16.1088,
+   17.0612
+  ],
+  "event_wait": [
+   0.02087,
+   0.0145,
+   0.0398,
+   0.1475
+  ],
+  "copy": [
+   0.6888,
+   0.6712,
+   0.9303,
+   1.0947
+  ],
+  "request": null,
+  "dequeue_age": [
+   2.30359,
+   2.2748,
+   2.6717,
+   2.7944
+  ],
+  "paint_age": [
+   12.96619,
+   13.3906,
+   18.495,
+   19.4371
+  ],
+  "present": [
+   0.41233,
+   0.4004,
+   0.5101,
+   0.6125
+  ],
+  "period": [
+   22.26816,
+   17.6129,
+   33.5103,
+   34.0681
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.48238,
+   0.38599,
+   0.77115,
+   0.8474
+  ],
+  "cpu_submit": [
+   0.24151,
+   0.2097,
+   0.4353,
+   0.6178
+  ],
+  "source_present": [
+   0.48379,
+   0.504,
+   0.6597,
+   1.4007
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 49,
+  "cpu_ms": 125.0,
+  "pack": null,
+  "compose": [
+   0.19542,
+   0.19203,
+   0.20802,
+   0.26453
+  ],
+  "swap_copy": [
+   0.19476,
+   0.19531,
+   0.21213,
+   0.23615
+  ],
+  "requests": 0,
+  "to_ready": [
+   1.89126,
+   1.8737,
+   2.2216,
+   2.4138
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "L",
+  "paints": 108,
+  "paint_ids": [
+   16,
+   123
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.16255,
+   22.2319,
+   22.969,
+   29.6567
+  ],
+  "captured": 101,
+  "missing": [
+   32,
+   37,
+   43,
+   46,
+   59,
+   79,
+   116
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   12.35976,
+   10.4909,
+   21.4089,
+   32.4444
+  ],
+  "event_wait": [
+   0.02792,
+   0.0148,
+   0.0263,
+   0.0625
+  ],
+  "copy": [
+   0.68382,
+   0.6782,
+   1.0859,
+   1.1662
+  ],
+  "request": [
+   3.15072,
+   2.9722,
+   3.77,
+   3.8086
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.0,
+  "gpu": [
+   0.4674,
+   0.38974,
+   0.73656,
+   0.98708
+  ],
+  "cpu_submit": [
+   0.22966,
+   0.2063,
+   0.3004,
+   0.8863
+  ],
+  "source_present": [
+   0.73697,
+   0.4913,
+   0.6291,
+   6.9456
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 107,
+  "cpu_ms": 171.875,
+  "pack": [
+   0.14985,
+   0.12365,
+   0.20776,
+   0.67208
+  ],
+  "compose": [
+   0.3753,
+   0.31984,
+   0.58745,
+   0.67651
+  ],
+  "swap_copy": null,
+  "requests": 101,
+  "to_ready": [
+   5.96655,
+   5.906,
+   6.7952,
+   7.5843
+  ],
+  "retire_wait": [
+   1.3116,
+   1.272,
+   1.6775,
+   1.9509
+  ]
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "I",
+  "paints": 108,
+  "paint_ids": [
+   17,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.22695,
+   22.2549,
+   23.0039,
+   24.397
+  ],
+  "captured": 107,
+  "missing": [
+   46
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 107,
+  "useful": 107,
+  "in_window": 107,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   12.06337,
+   12.6595,
+   17.1377,
+   17.9384
+  ],
+  "event_wait": [
+   0.01921,
+   0.0145,
+   0.0482,
+   0.0804
+  ],
+  "copy": [
+   0.67697,
+   0.6863,
+   0.9697,
+   1.0327
+  ],
+  "request": [
+   3.12423,
+   2.845,
+   3.7502,
+   3.8124
+  ],
+  "dequeue_age": [
+   6.71877,
+   6.7073,
+   7.8658,
+   8.1404
+  ],
+  "paint_age": [
+   18.80135,
+   19.8156,
+   24.0122,
+   24.3257
+  ],
+  "present": [
+   0.38428,
+   0.3114,
+   0.6314,
+   0.6644
+  ],
+  "period": [
+   22.4927,
+   18.8762,
+   33.779,
+   34.2565
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.59785,
+   0.49594,
+   1.01787,
+   1.62818
+  ],
+  "cpu_submit": [
+   0.22805,
+   0.2118,
+   0.3392,
+   0.4439
+  ],
+  "source_present": [
+   0.48536,
+   0.5053,
+   0.669,
+   1.1802
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 69,
+  "cpu_ms": 218.75,
+  "pack": [
+   0.12306,
+   0.12047,
+   0.13516,
+   0.14885
+  ],
+  "compose": [
+   0.38352,
+   0.29495,
+   0.6274,
+   0.66625
+  ],
+  "swap_copy": [
+   0.19653,
+   0.19787,
+   0.2513,
+   0.28563
+  ],
+  "requests": 107,
+  "to_ready": [
+   6.33449,
+   6.3874,
+   7.2523,
+   7.6781
+  ],
+  "retire_wait": [
+   1.66035,
+   1.6053,
+   2.126,
+   2.308
+  ]
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "J",
+  "paints": 108,
+  "paint_ids": [
+   17,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.22972,
+   22.2032,
+   23.1562,
+   25.8455
+  ],
+  "captured": 108,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 108,
+  "useful": 108,
+  "in_window": 108,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   13.38917,
+   13.9675,
+   19.0372,
+   19.5327
+  ],
+  "event_wait": [
+   0.05805,
+   0.0155,
+   0.0582,
+   0.1126
+  ],
+  "copy": [
+   0.7421,
+   0.642,
+   1.1054,
+   2.915
+  ],
+  "request": [
+   3.22878,
+   3.4434,
+   3.7692,
+   4.1863
+  ],
+  "dequeue_age": [
+   6.79117,
+   6.7935,
+   7.8473,
+   9.1276
+  ],
+  "paint_age": [
+   20.23839,
+   21.2601,
+   26.0265,
+   26.9839
+  ],
+  "present": [
+   0.4461,
+   0.4604,
+   0.6902,
+   0.8777
+  ],
+  "period": [
+   22.26349,
+   18.8329,
+   34.0191,
+   35.9077
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.54996,
+   0.48833,
+   0.94078,
+   1.76729
+  ],
+  "cpu_submit": [
+   0.23034,
+   0.2129,
+   0.3542,
+   0.5242
+  ],
+  "source_present": [
+   0.49413,
+   0.4392,
+   0.6889,
+   0.8441
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 71,
+  "cpu_ms": 234.375,
+  "pack": [
+   0.1217,
+   0.11792,
+   0.13911,
+   0.16422
+  ],
+  "compose": [
+   0.34908,
+   0.29271,
+   0.5674,
+   0.60583
+  ],
+  "swap_copy": [
+   0.18911,
+   0.18224,
+   0.22078,
+   0.26427
+  ],
+  "requests": 108,
+  "to_ready": [
+   6.34507,
+   6.3627,
+   7.2745,
+   8.6317
+  ],
+  "retire_wait": [
+   1.49088,
+   1.5156,
+   1.9343,
+   2.0345
+  ]
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "J",
+  "paints": 108,
+  "paint_ids": [
+   17,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.21375,
+   22.2181,
+   22.8121,
+   26.7526
+  ],
+  "captured": 108,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 108,
+  "useful": 108,
+  "in_window": 108,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   13.47164,
+   14.0499,
+   18.8348,
+   19.3492
+  ],
+  "event_wait": [
+   0.01708,
+   0.0145,
+   0.0287,
+   0.0522
+  ],
+  "copy": [
+   0.71485,
+   0.6966,
+   1.019,
+   1.5691
+  ],
+  "request": [
+   3.14254,
+   3.2784,
+   3.7576,
+   3.8737
+  ],
+  "dequeue_age": [
+   6.46153,
+   6.3831,
+   7.497,
+   7.8659
+  ],
+  "paint_age": [
+   19.95026,
+   21.0171,
+   25.4874,
+   26.4353
+  ],
+  "present": [
+   0.38299,
+   0.3585,
+   0.6351,
+   0.6786
+  ],
+  "period": [
+   22.10319,
+   18.2902,
+   34.107,
+   34.936
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.51366,
+   0.44026,
+   0.8475,
+   1.03391
+  ],
+  "cpu_submit": [
+   0.22341,
+   0.207,
+   0.3296,
+   0.602
+  ],
+  "source_present": [
+   0.47949,
+   0.4531,
+   0.6385,
+   0.916
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 69,
+  "cpu_ms": 203.125,
+  "pack": [
+   0.11853,
+   0.11557,
+   0.12937,
+   0.14844
+  ],
+  "compose": [
+   0.33254,
+   0.27865,
+   0.56828,
+   0.59984
+  ],
+  "swap_copy": [
+   0.18886,
+   0.18776,
+   0.25057,
+   0.2638
+  ],
+  "requests": 108,
+  "to_ready": [
+   6.07854,
+   6.0126,
+   7.1393,
+   7.5927
+  ],
+  "retire_wait": [
+   1.37402,
+   1.3525,
+   1.8012,
+   1.9116
+  ]
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "I",
+  "paints": 108,
+  "paint_ids": [
+   18,
+   125
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.22622,
+   22.23,
+   23.1608,
+   25.4608
+  ],
+  "captured": 108,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 108,
+  "useful": 108,
+  "in_window": 109,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   12.52991,
+   13.0758,
+   18.0878,
+   18.4265
+  ],
+  "event_wait": [
+   0.01795,
+   0.0144,
+   0.0293,
+   0.051
+  ],
+  "copy": [
+   0.69912,
+   0.7198,
+   0.8517,
+   0.9535
+  ],
+  "request": [
+   3.11657,
+   2.7953,
+   3.7725,
+   3.9572
+  ],
+  "dequeue_age": [
+   6.53427,
+   6.465,
+   7.4668,
+   7.8524
+  ],
+  "paint_age": [
+   19.08214,
+   20.1079,
+   24.0762,
+   25.1963
+  ],
+  "present": [
+   0.36015,
+   0.2672,
+   0.6407,
+   0.703
+  ],
+  "period": [
+   22.28944,
+   18.448,
+   33.3866,
+   33.9125
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.59559,
+   0.55479,
+   0.98599,
+   1.33891
+  ],
+  "cpu_submit": [
+   0.22669,
+   0.2023,
+   0.3564,
+   0.4092
+  ],
+  "source_present": [
+   0.48742,
+   0.474,
+   0.6437,
+   0.9208
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 70,
+  "cpu_ms": 156.25,
+  "pack": [
+   0.12341,
+   0.12141,
+   0.1363,
+   0.14573
+  ],
+  "compose": [
+   0.35353,
+   0.28078,
+   0.63052,
+   0.67787
+  ],
+  "swap_copy": [
+   0.1919,
+   0.18333,
+   0.22422,
+   0.2399
+  ],
+  "requests": 108,
+  "to_ready": [
+   6.17413,
+   6.109,
+   7.0166,
+   7.3081
+  ],
+  "retire_wait": [
+   1.54327,
+   1.5263,
+   2.0001,
+   2.1536
+  ]
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "L",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.04336,
+   22.2052,
+   24.5473,
+   32.0434
+  ],
+  "captured": 102,
+  "missing": [
+   21,
+   46,
+   75,
+   82,
+   90,
+   99,
+   102
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   11.54754,
+   12.2536,
+   18.4884,
+   18.9463
+  ],
+  "event_wait": [
+   0.01778,
+   0.0154,
+   0.028,
+   0.0592
+  ],
+  "copy": [
+   0.70276,
+   0.6918,
+   0.9066,
+   1.0813
+  ],
+  "request": [
+   3.12898,
+   2.8853,
+   3.7698,
+   3.8561
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.5336,
+   0.42,
+   0.85172,
+   1.08135
+  ],
+  "cpu_submit": [
+   0.23478,
+   0.2101,
+   0.4066,
+   0.4492
+  ],
+  "source_present": [
+   1.21385,
+   0.5372,
+   5.4408,
+   13.4952
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 106,
+  "cpu_ms": 203.125,
+  "pack": [
+   0.1395,
+   0.12328,
+   0.14427,
+   0.61547
+  ],
+  "compose": [
+   0.33904,
+   0.28286,
+   0.58609,
+   0.64724
+  ],
+  "swap_copy": null,
+  "requests": 102,
+  "to_ready": [
+   5.8774,
+   5.8272,
+   6.627,
+   7.3438
+  ],
+  "retire_wait": [
+   1.24237,
+   1.2288,
+   1.6529,
+   1.9005
+  ]
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "F",
+  "paints": 109,
+  "paint_ids": [
+   17,
+   125
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.21857,
+   22.2407,
+   22.7546,
+   25.5608
+  ],
+  "captured": 109,
+  "missing": [],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 109,
+  "useful": 109,
+  "in_window": 108,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   13.62894,
+   14.3661,
+   19.6048,
+   20.3581
+  ],
+  "event_wait": [
+   0.01794,
+   0.0159,
+   0.0297,
+   0.0482
+  ],
+  "copy": [
+   0.67475,
+   0.6492,
+   1.0145,
+   1.159
+  ],
+  "request": null,
+  "dequeue_age": [
+   2.2901,
+   2.238,
+   2.7806,
+   2.9914
+  ],
+  "paint_age": [
+   15.93698,
+   16.8902,
+   21.8002,
+   22.4799
+  ],
+  "present": [
+   0.40337,
+   0.4129,
+   0.5161,
+   0.5619
+  ],
+  "period": [
+   22.20957,
+   17.7489,
+   33.77,
+   34.2324
+  ],
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.49173,
+   0.40057,
+   0.80969,
+   0.88417
+  ],
+  "cpu_submit": [
+   0.21594,
+   0.2044,
+   0.2959,
+   0.3375
+  ],
+  "source_present": [
+   0.49212,
+   0.5242,
+   0.6423,
+   0.9149
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 71,
+  "cpu_ms": 218.75,
+  "pack": null,
+  "compose": [
+   0.19537,
+   0.19401,
+   0.21552,
+   0.25906
+  ],
+  "swap_copy": [
+   0.19756,
+   0.19953,
+   0.22031,
+   0.24088
+  ],
+  "requests": 0,
+  "to_ready": [
+   1.88672,
+   1.8472,
+   2.3442,
+   2.6267
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "K",
+  "paints": 109,
+  "paint_ids": [
+   17,
+   125
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.17571,
+   22.2184,
+   22.8156,
+   31.6303
+  ],
+  "captured": 106,
+  "missing": [
+   29,
+   80,
+   123
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   12.93135,
+   12.6977,
+   19.2271,
+   23.6541
+  ],
+  "event_wait": [
+   0.03935,
+   0.0181,
+   0.0826,
+   0.2396
+  ],
+  "copy": [
+   0.71955,
+   0.6679,
+   1.1011,
+   1.3001
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.53366,
+   0.41505,
+   0.89422,
+   1.31875
+  ],
+  "cpu_submit": [
+   0.23497,
+   0.2116,
+   0.3532,
+   0.5853
+  ],
+  "source_present": [
+   0.85333,
+   0.5494,
+   1.1341,
+   7.9217
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 108,
+  "cpu_ms": 93.75,
+  "pack": null,
+  "compose": [
+   0.22793,
+   0.19531,
+   0.26687,
+   1.0688
+  ],
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.66916,
+   1.5578,
+   2.4526,
+   3.0393
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "H",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.09667,
+   22.2038,
+   22.7917,
+   31.549
+  ],
+  "captured": 106,
+  "missing": [
+   47,
+   54,
+   117
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   11.79169,
+   11.8339,
+   17.7523,
+   34.3621
+  ],
+  "event_wait": [
+   0.02099,
+   0.0175,
+   0.0356,
+   0.1025
+  ],
+  "copy": [
+   0.69893,
+   0.6915,
+   0.9765,
+   1.4494
+  ],
+  "request": [
+   2.53685,
+   2.2057,
+   3.22,
+   3.2482
+  ],
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.47938,
+   0.38838,
+   0.79109,
+   1.33234
+  ],
+  "cpu_submit": [
+   0.23574,
+   0.218,
+   0.3635,
+   0.4721
+  ],
+  "source_present": [
+   0.9057,
+   0.5551,
+   0.8319,
+   13.923
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 107,
+  "cpu_ms": 93.75,
+  "pack": [
+   0.13658,
+   0.12187,
+   0.1412,
+   0.45578
+  ],
+  "compose": [
+   0.36836,
+   0.32219,
+   0.59313,
+   0.66287
+  ],
+  "swap_copy": null,
+  "requests": 106,
+  "to_ready": [
+   5.32118,
+   5.2643,
+   6.3282,
+   6.6419
+  ],
+  "retire_wait": [
+   1.27534,
+   1.2231,
+   1.7053,
+   1.8688
+  ]
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "E",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.02691,
+   22.1837,
+   22.9706,
+   31.1393
+  ],
+  "captured": 101,
+  "missing": [
+   18,
+   24,
+   30,
+   40,
+   52,
+   70,
+   78,
+   94
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   13.9635,
+   13.5488,
+   24.8676,
+   35.3772
+  ],
+  "event_wait": [
+   0.02173,
+   0.0167,
+   0.0395,
+   0.1106
+  ],
+  "copy": [
+   0.66117,
+   0.625,
+   0.9462,
+   1.2485
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.50667,
+   0.42047,
+   0.83177,
+   0.93463
+  ],
+  "cpu_submit": [
+   0.22169,
+   0.2081,
+   0.353,
+   0.5028
+  ],
+  "source_present": [
+   1.3036,
+   0.5436,
+   6.9263,
+   14.6904
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 106,
+  "cpu_ms": 203.125,
+  "pack": [
+   0.15399,
+   0.12354,
+   0.4688,
+   0.61797
+  ],
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": [
+   1.45978,
+   1.4116,
+   1.9235,
+   2.1604
+  ],
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "D",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.06554,
+   22.2163,
+   22.8297,
+   30.7817
+  ],
+  "captured": 100,
+  "missing": [
+   46,
+   51,
+   54,
+   57,
+   64,
+   94,
+   97,
+   100,
+   102
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   10.44111,
+   9.6357,
+   18.1375,
+   31.2173
+  ],
+  "event_wait": [
+   0.01873,
+   0.0147,
+   0.0345,
+   0.0924
+  ],
+  "copy": [
+   0.6485,
+   0.6444,
+   0.9197,
+   0.9559
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.49751,
+   0.38682,
+   0.90224,
+   1.23823
+  ],
+  "cpu_submit": [
+   0.22479,
+   0.2061,
+   0.3404,
+   0.4182
+  ],
+  "source_present": [
+   0.77811,
+   0.504,
+   0.6991,
+   9.8051
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 106,
+  "cpu_ms": 31.25,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "C",
+  "paints": 109,
+  "paint_ids": [
+   16,
+   124
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.17275,
+   22.2246,
+   22.8196,
+   29.4926
+  ],
+  "captured": 106,
+  "missing": [
+   37,
+   97,
+   106
+  ],
+  "duplicates": 0,
+  "superseded": 0,
+  "expired": 0,
+  "busy": 0,
+  "submissions": 0,
+  "useful": 0,
+  "in_window": 0,
+  "max_queue": 1.0,
+  "paint_to_event": [
+   10.88886,
+   9.1773,
+   20.4362,
+   25.3153
+  ],
+  "event_wait": [
+   0.03462,
+   0.0162,
+   0.0446,
+   0.1574
+  ],
+  "copy": [
+   0.49479,
+   0.4646,
+   0.779,
+   0.9027
+  ],
+  "request": null,
+  "dequeue_age": null,
+  "paint_age": null,
+  "present": null,
+  "period": null,
+  "fps": 45.416666666666664,
+  "gpu": [
+   0.51196,
+   0.44037,
+   0.8638,
+   1.04109
+  ],
+  "cpu_submit": [
+   0.21002,
+   0.2031,
+   0.2862,
+   0.3223
+  ],
+  "source_present": [
+   0.72151,
+   0.5079,
+   0.6122,
+   5.6635
+  ],
+  "dxgi_valid": 109,
+  "dxgi_distinct": 108,
+  "cpu_ms": 125.0,
+  "pack": null,
+  "compose": null,
+  "swap_copy": null,
+  "requests": 0,
+  "to_ready": null,
+  "retire_wait": null
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "G",
+  "paints": 108,
+  "paint_ids": [
+   13,
+   120
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.22152,
+   22.2196,
+   24.3919,
+   33.4265
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.53011,
+   0.48401,
+   0.86245,
+   1.3
+  ],
+  "cpu_submit": [
+   0.264,
+   0.2446,
+   0.4119,
+   0.5132
+  ],
+  "source_present": [
+   1.11616,
+   0.5418,
+   4.3778,
+   13.5775
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 105,
+  "cpu_ms": 109.375,
+  "request": [
+   3.95847,
+   3.841,
+   4.5461,
+   6.2287
+  ],
+  "requests": 107
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "B",
+  "paints": 108,
+  "paint_ids": [
+   13,
+   120
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.22297,
+   22.181,
+   25.7096,
+   34.069
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.53565,
+   0.47505,
+   0.9176,
+   1.1075
+  ],
+  "cpu_submit": [
+   0.27073,
+   0.2382,
+   0.4859,
+   0.5362
+  ],
+  "source_present": [
+   1.10021,
+   0.5426,
+   5.1475,
+   14.9366
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 106,
+  "cpu_ms": 0.0
+ },
+ {
+  "hz": 45,
+  "pressure": false,
+  "mode": "A",
+  "paints": 108,
+  "paint_ids": [
+   13,
+   120
+  ],
+  "source_skips": 0,
+  "paint_period": [
+   22.22179,
+   22.2399,
+   26.0521,
+   33.6896
+  ],
+  "fps": 45.0,
+  "gpu": [
+   0.93429,
+   0.87838,
+   1.26338,
+   1.39875
+  ],
+  "cpu_submit": [
+   0.22662,
+   0.209,
+   0.3271,
+   0.4349
+  ],
+  "source_present": [
+   1.15554,
+   0.528,
+   6.5082,
+   16.077
+  ],
+  "dxgi_valid": 108,
+  "dxgi_distinct": 105,
+  "cpu_ms": 31.25
+ }
+]

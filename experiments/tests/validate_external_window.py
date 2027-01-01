@@ -46,6 +46,10 @@ def verify_fixture_pixels(path, shape):
 
 
 def run(args):
+    if not __debug__:
+        raise RuntimeError("Validation requires enabled assertions.")
+    if args.candidate != "control" and args.case != "sustained":
+        raise ValueError("Candidate comparisons require the sustained case.")
     odd = args.case == "odd"
     width, height, depth = (481, 271, 2) if odd else (640, 360, 1)
     sustained = args.case == "sustained"
@@ -69,7 +73,7 @@ def run(args):
             raise RuntimeError("Controlled fixture did not announce its HWND.") from None
         if not announcement.startswith("Fixture HWND: "):
             status = fixture.wait(timeout=2)
-            if status in (3, 4):
+            if status == 4:
                 return status
             raise RuntimeError("Controlled fixture did not start.")
         hwnd = int(announcement.split(": ")[1])
@@ -80,6 +84,8 @@ def run(args):
                 "--output-dir", str(args.output_dir)]
         if args.case in ("normal", "odd", "chooser"):
             argv += ["--sample-image"]
+        if args.candidate != "control":
+            argv.extend("--" + flag for flag in args.candidate.split("+"))
         if sustained and args.borderless:
             argv.append("--borderless")
         if args.case in ("minimize", "interrupt"):
@@ -204,7 +210,7 @@ def run(args):
             status = live.main()
         assert all(child.poll() is not None for child in children)
         actions.append("live_children_exited")
-        if status in (3, 4):
+        if status == 4:
             return status
         directory, = set(args.output_dir.glob("external_window_*")) - before
         report = json.loads((directory / "metrics.json").read_text())
@@ -229,6 +235,9 @@ def run(args):
             assert native["fixture_marker_validation"] is None
             assert native["latency_ms"]["paint_to_present_return"] is None
             if sustained:
+                assert report["early_admission"] == (args.candidate == "early-admission")
+                assert report["mailbox_format"] == ("BGR24-v1" if "direct-bgr" in args.candidate else "RGB24")
+                assert report["postprocessing"] == ("fused_color" if "fused-color" in args.candidate else "lut_merge_add")
                 assert report["seconds"] == seconds and report["processing_fps"] > 0
                 assert report["processing_cap"] == args.processing_cap
                 if args.processing_cap:
@@ -292,6 +301,7 @@ if __name__ == "__main__":
     parser.add_argument("--depth", type=int, choices=(1, 2), default=1)
     parser.add_argument("--duration", type=int, choices=(10, 30, 60), default=10)
     parser.add_argument("--processing-cap", type=int, choices=(0, 30, 45), default=0)
+    parser.add_argument("--candidate", choices=("control", "direct-bgr", "early-admission", "fused-color", "direct-bgr+fused-color"), default="control")
     parser.add_argument("--borderless", action="store_true")
     parser.add_argument("case", choices=("sustained", "minimize", "normal", "odd", "chooser", "resize", "source-close", "output-close", "interrupt", "mismatch"))
     sys.exit(run(parser.parse_args()))

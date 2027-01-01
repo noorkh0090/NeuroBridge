@@ -1,0 +1,35 @@
+{
+  "utc": "2026-12-18T07:00:30.973803+00:00",
+  "mode": "software_only",
+  "model_sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044",
+  "static_fp32_shapes": [
+    [
+      1,
+      1,
+      360,
+      640
+    ],
+    [
+      1,
+      1,
+      720,
+      1280
+    ]
+  ],
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "python": "3.14.7",
+  "device_compilation": false,
+  "npu_inference": false,
+  "host_context_simulated": true,
+  "request_simulated": true,
+  "passed": [
+    "test_remote_host.RemoteHost.test_both_depths",
+    "test_remote_host.RemoteHost.test_context_rejects_fallback",
+    "test_remote_host.RemoteHost.test_interruption_preserves_active_storage",
+    "test_remote_host.RemoteHost.test_no_substitution",
+    "test_remote_host.RemoteHost.test_reject_alias_and_misalignment",
+    "test_remote_host.RemoteHost.test_trial_contract"
+  ],
+  "real_device_correctness": null,
+  "real_device_performance": null
+}

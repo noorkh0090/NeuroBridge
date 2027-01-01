@@ -1,0 +1,82 @@
+{
+  "utc": "2026-12-20T10:55:02.653692+00:00",
+  "model_sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044",
+  "method": "Offline 144x96 center crops, area to 96x64, 48x32 ESPCN software evaluation, linear display proxy. No device, DXGI or performance measurement.",
+  "rows": [
+    {
+      "source": "astronaut_reference.png",
+      "spatial": {
+        "psnr_db": 28.892805577285827,
+        "ssim": 0.914676575657441,
+        "identical_to_reference": false
+      },
+      "detail": {
+        "psnr_db": 29.443610803897243,
+        "ssim": 0.9233219917916831,
+        "identical_to_reference": false
+      },
+      "max_channel_change": 6,
+      "oracle_changed_pixels": 0
+    },
+    {
+      "source": "brick_reference.png",
+      "spatial": {
+        "psnr_db": 37.407172634421045,
+        "ssim": 0.9810557276085191,
+        "identical_to_reference": false
+      },
+      "detail": {
+        "psnr_db": 39.455399019963025,
+        "ssim": 0.9854018305617285,
+        "identical_to_reference": false
+      },
+      "max_channel_change": 6,
+      "oracle_changed_pixels": 0
+    },
+    {
+      "source": "canyon_reference.png",
+      "spatial": {
+        "psnr_db": 19.71478985354335,
+        "ssim": 0.6728702537489398,
+        "identical_to_reference": false
+      },
+      "detail": {
+        "psnr_db": 19.809714930751465,
+        "ssim": 0.6860262917100602,
+        "identical_to_reference": false
+      },
+      "max_channel_change": 6,
+      "oracle_changed_pixels": 0
+    },
+    {
+      "source": "chelsea_reference.png",
+      "spatial": {
+        "psnr_db": 32.286607335182744,
+        "ssim": 0.8529911612411631,
+        "identical_to_reference": false
+      },
+      "detail": {
+        "psnr_db": 32.50150749842679,
+        "ssim": 0.8590862331845821,
+        "identical_to_reference": false
+      },
+      "max_channel_change": 6,
+      "oracle_changed_pixels": 0
+    },
+    {
+      "source": "neon_corridor_reference.png",
+      "spatial": {
+        "psnr_db": 24.18312903831886,
+        "ssim": 0.862594533300446,
+        "identical_to_reference": false
+      },
+      "detail": {
+        "psnr_db": 24.33977771715182,
+        "ssim": 0.8679827223299217,
+        "identical_to_reference": false
+      },
+      "max_channel_change": 6,
+      "oracle_changed_pixels": 0
+    }
+  ]
+}

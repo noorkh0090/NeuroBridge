@@ -1,0 +1,71 @@
+{
+  "utc": "2026-12-20T16:36:46.266016+00:00",
+  "passive": [
+    {
+      "system_ram_used_bytes": 13184401408,
+      "process_working_set_bytes": 43569152,
+      "system_cpu_utilization_percent": 14.285714285714286,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 0.0,
+      "thermal_zone_max_celsius": 67.05000000000001,
+      "pdh_read_start_unix_ns": 1797784606496485900,
+      "pdh_read_end_unix_ns": 1797784606498784400,
+      "safety_valid": true,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0,
+      "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+      "fan_rpm": null,
+      "core_clocks_mhz": null,
+      "core_average_c": null,
+      "core_max_c": null,
+      "cpu_package_c": null,
+      "hwinfo_package_watts": null,
+      "critical_temperature": null,
+      "thermal_throttling": null,
+      "cpu_safety_max_c": null,
+      "safety_max_c": 67.05000000000001,
+      "thermal_state": "acpi_only"
+    }
+  ],
+  "hresult": {
+    "factory": 0,
+    "device": 0,
+    "custom_heap": 0,
+    "placed": 0,
+    "export": 0,
+    "gpu": 0,
+    "npu": 0
+  },
+  "errors": [
+    "",
+    ""
+  ],
+  "visibility": "untested",
+  "post": {
+    "system_ram_used_bytes": 13241131008,
+    "process_working_set_bytes": 109948928,
+    "system_cpu_utilization_percent": 13.958810068649885,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 23.36738071624557,
+    "thermal_zone_max_celsius": 67.05000000000001,
+    "pdh_read_start_unix_ns": 1797784606995956900,
+    "pdh_read_end_unix_ns": 1797784607007881700,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0,
+    "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+    "fan_rpm": null,
+    "core_clocks_mhz": null,
+    "core_average_c": null,
+    "core_max_c": null,
+    "cpu_package_c": null,
+    "hwinfo_package_watts": null,
+    "critical_temperature": null,
+    "thermal_throttling": null,
+    "cpu_safety_max_c": null,
+    "safety_max_c": 67.05000000000001,
+    "thermal_state": "acpi_only"
+  }
+}

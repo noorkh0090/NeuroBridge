@@ -1,0 +1,1245 @@
+{
+ "utc": "2026-12-20T17:19:17.599697+00:00",
+ "cases": [
+  {
+   "stage": "overlap",
+   "blocks": [
+    {
+     "depth": 0,
+     "frames": 48,
+     "source_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "skipped_ticks": 0,
+     "inferred": 0,
+     "applied": 0,
+     "applied_ids": [],
+     "no_admission": 48,
+     "expired": 0,
+     "overlapping_requests": 0,
+     "render_during_npu": 0,
+     "render_pending_ms": null,
+     "fallback_pct": null,
+     "useful_neural_s": 0.0,
+     "elapsed_ms": 409.9269999973476,
+     "process_cpu_ms": 31.25,
+     "cpu_frame_ms": [
+      0.28618,
+      0.2644,
+      0.5828,
+      0.6394
+     ],
+     "working_set": 417910784,
+     "ms": {
+      "gpu": [
+       0.47926,
+       0.48354,
+       0.60198,
+       0.65224
+      ],
+      "render": [
+       0.23489,
+       0.22276,
+       0.34443,
+       0.37245
+      ],
+      "extract_or_download": null,
+      "detail_or_upload": null,
+      "resolve": [
+       0.24378,
+       0.25823,
+       0.34656,
+       0.39328
+      ],
+      "gpu_fence": [
+       1.79099,
+       1.726,
+       2.4413,
+       2.7617
+      ],
+      "npu": null,
+      "npu_submit": null,
+      "input_handoff": null,
+      "ready_to_compose": null,
+      "output_host": null,
+      "software": [
+       16.67374,
+       16.5864,
+       17.9176,
+       18.6048
+      ],
+      "pacing": [
+       8.34003,
+       8.3888,
+       9.2874,
+       10.9905
+      ]
+     }
+    },
+    {
+     "depth": 1,
+     "frames": 48,
+     "source_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "skipped_ticks": 0,
+     "inferred": 24,
+     "applied": 23,
+     "applied_ids": [
+      0,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46
+     ],
+     "no_admission": 24,
+     "expired": 1,
+     "overlapping_requests": 0,
+     "render_during_npu": 24,
+     "render_pending_ms": [
+      0.2589,
+      0.22661,
+      0.4451,
+      0.45359
+     ],
+     "fallback_pct": 52.083333333333336,
+     "useful_neural_s": 56.17657812857702,
+     "elapsed_ms": 409.42329999804497,
+     "process_cpu_ms": 31.25,
+     "cpu_frame_ms": [
+      0.22887,
+      0.2196,
+      0.306,
+      0.3571
+     ],
+     "working_set": 417914880,
+     "ms": {
+      "gpu": [
+       0.60276,
+       0.61661,
+       0.89443,
+       0.92693
+      ],
+      "render": [
+       0.23559,
+       0.21995,
+       0.42922,
+       0.45359
+      ],
+      "extract_or_download": [
+       0.07451,
+       0.07385,
+       0.0787,
+       0.08328
+      ],
+      "detail_or_upload": [
+       0.24744,
+       0.23724,
+       0.35417,
+       0.35516
+      ],
+      "resolve": [
+       0.2111,
+       0.18568,
+       0.32073,
+       0.32984
+      ],
+      "gpu_fence": [
+       1.46955,
+       1.4268,
+       2.1039,
+       2.3348
+      ],
+      "npu": [
+       9.2027,
+       8.3362,
+       14.21,
+       14.6658
+      ],
+      "npu_submit": [
+       0.02869,
+       0.023,
+       0.0452,
+       0.1136
+      ],
+      "input_handoff": [
+       0.00021,
+       0.0002,
+       0.0003,
+       0.0003
+      ],
+      "ready_to_compose": [
+       5.94358,
+       6.5441,
+       7.0419,
+       7.0509
+      ],
+      "output_host": [
+       0.08469,
+       0.0662,
+       0.1428,
+       0.1597
+      ],
+      "software": [
+       16.68857,
+       16.5857,
+       17.4164,
+       18.5041
+      ],
+      "pacing": [
+       8.31673,
+       8.187,
+       9.0865,
+       9.5074
+      ]
+     }
+    },
+    {
+     "depth": 2,
+     "frames": 48,
+     "source_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "skipped_ticks": 0,
+     "inferred": 48,
+     "applied": 48,
+     "applied_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "no_admission": 0,
+     "expired": 0,
+     "overlapping_requests": 11,
+     "render_during_npu": 30,
+     "render_pending_ms": [
+      0.23276,
+      0.22443,
+      0.27531,
+      0.51406
+     ],
+     "fallback_pct": 0.0,
+     "useful_neural_s": 117.08265157066202,
+     "elapsed_ms": 409.96680000051856,
+     "process_cpu_ms": 15.625,
+     "cpu_frame_ms": [
+      0.26116,
+      0.2568,
+      0.3781,
+      0.4717
+     ],
+     "working_set": 417918976,
+     "ms": {
+      "gpu": [
+       0.77412,
+       0.73651,
+       0.94974,
+       1.19542
+      ],
+      "render": [
+       0.23077,
+       0.22349,
+       0.28625,
+       0.51406
+      ],
+      "extract_or_download": [
+       0.07642,
+       0.07542,
+       0.0876,
+       0.10531
+      ],
+      "detail_or_upload": [
+       0.26904,
+       0.24786,
+       0.36911,
+       0.39146
+      ],
+      "resolve": [
+       0.19789,
+       0.18198,
+       0.28083,
+       0.30766
+      ],
+      "gpu_fence": [
+       1.9415,
+       1.9053,
+       2.3854,
+       3.0407
+      ],
+      "npu": [
+       7.99534,
+       7.7541,
+       9.099,
+       11.7066
+      ],
+      "npu_submit": [
+       0.03533,
+       0.0191,
+       0.1137,
+       0.1209
+      ],
+      "input_handoff": [
+       0.00016,
+       0.0002,
+       0.0002,
+       0.0003
+      ],
+      "ready_to_compose": [
+       6.58294,
+       6.7841,
+       7.4809,
+       8.6633
+      ],
+      "output_host": [
+       0.11164,
+       0.1069,
+       0.1706,
+       0.2814
+      ],
+      "software": [
+       16.69837,
+       16.5881,
+       18.102,
+       19.9696
+      ],
+      "pacing": [
+       8.33692,
+       8.2894,
+       9.0222,
+       11.0855
+      ]
+     }
+    },
+    {
+     "depth": 2,
+     "frames": 48,
+     "source_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "skipped_ticks": 0,
+     "inferred": 47,
+     "applied": 47,
+     "applied_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "no_admission": 1,
+     "expired": 0,
+     "overlapping_requests": 18,
+     "render_during_npu": 31,
+     "render_pending_ms": [
+      0.22754,
+      0.22026,
+      0.28953,
+      0.32042
+     ],
+     "fallback_pct": 2.0833333333333335,
+     "useful_neural_s": 114.64295427589701,
+     "elapsed_ms": 409.96849999949336,
+     "process_cpu_ms": 15.625,
+     "cpu_frame_ms": [
+      0.30954,
+      0.2616,
+      0.4814,
+      1.3694
+     ],
+     "working_set": 417918976,
+     "ms": {
+      "gpu": [
+       0.8021,
+       0.75021,
+       1.01776,
+       1.06896
+      ],
+      "render": [
+       0.23839,
+       0.22333,
+       0.32042,
+       0.59469
+      ],
+      "extract_or_download": [
+       0.08183,
+       0.07635,
+       0.10943,
+       0.12333
+      ],
+      "detail_or_upload": [
+       0.27681,
+       0.23984,
+       0.39641,
+       0.42375
+      ],
+      "resolve": [
+       0.21071,
+       0.19844,
+       0.28667,
+       0.30979
+      ],
+      "gpu_fence": [
+       2.06201,
+       1.9476,
+       2.9526,
+       5.6211
+      ],
+      "npu": [
+       8.4685,
+       7.9117,
+       12.442,
+       13.0779
+      ],
+      "npu_submit": [
+       0.03346,
+       0.0231,
+       0.1008,
+       0.1673
+      ],
+      "input_handoff": [
+       0.00018,
+       0.0002,
+       0.0003,
+       0.0004
+      ],
+      "ready_to_compose": [
+       6.12531,
+       6.7048,
+       8.4186,
+       9.2806
+      ],
+      "output_host": [
+       0.12011,
+       0.1122,
+       0.165,
+       0.7058
+      ],
+      "software": [
+       16.67553,
+       16.5821,
+       18.5023,
+       22.5535
+      ],
+      "pacing": [
+       8.32854,
+       8.2944,
+       9.2249,
+       14.0674
+      ]
+     }
+    },
+    {
+     "depth": 1,
+     "frames": 48,
+     "source_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "skipped_ticks": 0,
+     "inferred": 24,
+     "applied": 24,
+     "applied_ids": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20,
+      22,
+      24,
+      26,
+      28,
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46
+     ],
+     "no_admission": 24,
+     "expired": 0,
+     "overlapping_requests": 0,
+     "render_during_npu": 24,
+     "render_pending_ms": [
+      0.24029,
+      0.22583,
+      0.28927,
+      0.39391
+     ],
+     "fallback_pct": 50.0,
+     "useful_neural_s": 58.59744095200339,
+     "elapsed_ms": 409.5742000006139,
+     "process_cpu_ms": 62.5,
+     "cpu_frame_ms": [
+      0.29891,
+      0.2774,
+      0.5014,
+      0.6875
+     ],
+     "working_set": 417918976,
+     "ms": {
+      "gpu": [
+       0.63817,
+       0.62318,
+       0.96266,
+       0.99714
+      ],
+      "render": [
+       0.23744,
+       0.22432,
+       0.31724,
+       0.39391
+      ],
+      "extract_or_download": [
+       0.07964,
+       0.07786,
+       0.08932,
+       0.09073
+      ],
+      "detail_or_upload": [
+       0.26754,
+       0.21104,
+       0.35901,
+       0.35974
+      ],
+      "resolve": [
+       0.22687,
+       0.19885,
+       0.36255,
+       0.3787
+      ],
+      "gpu_fence": [
+       1.98912,
+       1.9589,
+       2.3987,
+       3.6035
+      ],
+      "npu": [
+       8.6043,
+       8.3737,
+       9.3989,
+       9.5238
+      ],
+      "npu_submit": [
+       0.06497,
+       0.028,
+       0.3839,
+       0.4011
+      ],
+      "input_handoff": [
+       0.0002,
+       0.0002,
+       0.0003,
+       0.0003
+      ],
+      "ready_to_compose": [
+       5.68169,
+       5.6689,
+       6.8613,
+       6.9781
+      ],
+      "output_host": [
+       0.11579,
+       0.1023,
+       0.1985,
+       0.2152
+      ],
+      "software": [
+       16.68416,
+       16.6061,
+       18.0085,
+       18.726
+      ],
+      "pacing": [
+       8.31526,
+       8.3288,
+       9.3185,
+       10.0601
+      ]
+     }
+    },
+    {
+     "depth": 0,
+     "frames": 48,
+     "source_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "skipped_ticks": 0,
+     "inferred": 0,
+     "applied": 0,
+     "applied_ids": [],
+     "no_admission": 48,
+     "expired": 0,
+     "overlapping_requests": 0,
+     "render_during_npu": 0,
+     "render_pending_ms": null,
+     "fallback_pct": null,
+     "useful_neural_s": 0.0,
+     "elapsed_ms": 409.7373000010848,
+     "process_cpu_ms": 31.25,
+     "cpu_frame_ms": [
+      0.23916,
+      0.2177,
+      0.3592,
+      0.9911
+     ],
+     "working_set": 417918976,
+     "ms": {
+      "gpu": [
+       0.50042,
+       0.49542,
+       0.64771,
+       0.81531
+      ],
+      "render": [
+       0.25638,
+       0.25203,
+       0.38453,
+       0.52057
+      ],
+      "extract_or_download": null,
+      "detail_or_upload": null,
+      "resolve": [
+       0.24338,
+       0.24448,
+       0.32469,
+       0.33484
+      ],
+      "gpu_fence": [
+       1.58749,
+       1.5857,
+       1.8845,
+       1.9478
+      ],
+      "npu": null,
+      "npu_submit": null,
+      "input_handoff": null,
+      "ready_to_compose": null,
+      "output_host": null,
+      "software": [
+       16.67957,
+       16.6477,
+       17.0486,
+       17.6698
+      ],
+      "pacing": [
+       8.34141,
+       8.361,
+       8.656,
+       8.9942
+      ]
+     }
+    }
+   ],
+   "passive": [
+    {
+     "system_ram_used_bytes": 12877160448,
+     "process_working_set_bytes": 69128192,
+     "system_cpu_utilization_percent": 8.695652173913043,
+     "gpu_process_busiest_engine_percent": null,
+     "npu_process_busiest_engine_percent": null,
+     "package_power_watts": 22.829134831460674,
+     "thermal_zone_max_celsius": 61.05000000000001,
+     "pdh_read_start_unix_ns": 1797787159324009500,
+     "pdh_read_end_unix_ns": 1797787159325310900,
+     "safety_valid": true,
+     "throttle_reasons": 0.0,
+     "passive_limit_percent": 100.0,
+     "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+     "fan_rpm": null,
+     "core_clocks_mhz": null,
+     "core_average_c": null,
+     "core_max_c": null,
+     "cpu_package_c": null,
+     "hwinfo_package_watts": null,
+     "critical_temperature": null,
+     "thermal_throttling": null,
+     "cpu_safety_max_c": null,
+     "safety_max_c": 61.05000000000001,
+     "thermal_state": "acpi_only"
+    }
+   ],
+   "pair_exact": true,
+   "wrong_owner_rejected": true,
+   "source_hz": 120,
+   "budget_ms": 16.666666666666668,
+   "samples": [
+    {
+     "monotonic_ns": 30214033846300,
+     "offset_seconds": 1.0249553,
+     "values": {
+      "system_ram_used_bytes": 13188923392,
+      "process_working_set_bytes": 417898496,
+      "system_cpu_utilization_percent": 7.4316939890710385,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 13.827964397709996,
+      "thermal_zone_max_celsius": 61.05000000000001,
+      "pdh_read_start_unix_ns": 1797787160340715000,
+      "pdh_read_end_unix_ns": 1797787160353126300,
+      "safety_valid": true,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0,
+      "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+      "fan_rpm": null,
+      "core_clocks_mhz": null,
+      "core_average_c": null,
+      "core_max_c": null,
+      "cpu_package_c": null,
+      "hwinfo_package_watts": null,
+      "critical_temperature": null,
+      "thermal_throttling": null,
+      "cpu_safety_max_c": null,
+      "safety_max_c": 61.05000000000001,
+      "thermal_state": "acpi_only"
+     }
+    },
+    {
+     "monotonic_ns": 30215026163900,
+     "offset_seconds": 2.0172729,
+     "values": {
+      "system_ram_used_bytes": 13189836800,
+      "process_working_set_bytes": 417914880,
+      "system_cpu_utilization_percent": 2.0179372197309418,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 14.88504680045135,
+      "thermal_zone_max_celsius": 61.05000000000001,
+      "pdh_read_start_unix_ns": 1797787161340278400,
+      "pdh_read_end_unix_ns": 1797787161345023600,
+      "safety_valid": true,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0,
+      "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+      "fan_rpm": null,
+      "core_clocks_mhz": null,
+      "core_average_c": null,
+      "core_max_c": null,
+      "cpu_package_c": null,
+      "hwinfo_package_watts": null,
+      "critical_temperature": null,
+      "thermal_throttling": null,
+      "cpu_safety_max_c": null,
+      "safety_max_c": 61.05000000000001,
+      "thermal_state": "acpi_only"
+     }
+    },
+    {
+     "monotonic_ns": 30216027030100,
+     "offset_seconds": 3.0181391,
+     "values": {
+      "system_ram_used_bytes": 13200412672,
+      "process_working_set_bytes": 417918976,
+      "system_cpu_utilization_percent": 4.8834628190899005,
+      "gpu_process_busiest_engine_percent": null,
+      "npu_process_busiest_engine_percent": null,
+      "package_power_watts": 18.406482910198438,
+      "thermal_zone_max_celsius": 61.05000000000001,
+      "pdh_read_start_unix_ns": 1797787162340435300,
+      "pdh_read_end_unix_ns": 1797787162345244100,
+      "safety_valid": true,
+      "throttle_reasons": 0.0,
+      "passive_limit_percent": 100.0,
+      "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+      "fan_rpm": null,
+      "core_clocks_mhz": null,
+      "core_average_c": null,
+      "core_max_c": null,
+      "cpu_package_c": null,
+      "hwinfo_package_watts": null,
+      "critical_temperature": null,
+      "thermal_throttling": null,
+      "cpu_safety_max_c": null,
+      "safety_max_c": 61.05000000000001,
+      "thermal_state": "acpi_only"
+     }
+    }
+   ],
+   "failure": null,
+   "post": {
+    "system_ram_used_bytes": 13186613248,
+    "process_working_set_bytes": 417914880,
+    "system_cpu_utilization_percent": 1.7582417582417582,
+    "gpu_process_busiest_engine_percent": null,
+    "npu_process_busiest_engine_percent": null,
+    "package_power_watts": 8.33117760547512,
+    "thermal_zone_max_celsius": 61.05000000000001,
+    "pdh_read_start_unix_ns": 1797787162854043800,
+    "pdh_read_end_unix_ns": 1797787162860592200,
+    "safety_valid": true,
+    "throttle_reasons": 0.0,
+    "passive_limit_percent": 100.0,
+    "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+    "fan_rpm": null,
+    "core_clocks_mhz": null,
+    "core_average_c": null,
+    "core_max_c": null,
+    "cpu_package_c": null,
+    "hwinfo_package_watts": null,
+    "critical_temperature": null,
+    "thermal_throttling": null,
+    "cpu_safety_max_c": null,
+    "safety_max_c": 61.05000000000001,
+    "thermal_state": "acpi_only"
+   },
+   "coverage": "insufficient_coverage",
+   "complete": true
+  }
+ ],
+ "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+ "stats": [
+  "mean",
+  "p50",
+  "p95",
+  "p99"
+ ],
+ "sequence": [
+  [
+   0,
+   0
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   2,
+   0
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   4,
+   1
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   4,
+   3
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   3,
+   0
+  ]
+ ],
+ "sha256": "6c806349be7f963f3d0895050a771a5de15e9950361e2a2f92624e4b1f675044",
+ "device": "NPU.0",
+ "compile_ms": 18.2562,
+ "gpu_luid_match": true,
+ "status": "completed"
+}

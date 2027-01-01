@@ -1,0 +1,25 @@
+{
+  "requested_seconds": 10,
+  "queue_depth": 1,
+  "candidate": "control",
+  "input_wh": [
+    640,
+    360
+  ],
+  "output_wh": [
+    1280,
+    720
+  ],
+  "source": "controlled external fixture",
+  "target_fps": 60,
+  "processing_cap": 30,
+  "requested_device": "NPU",
+  "scheduler": "fixed",
+  "borderless": true,
+  "utc": "2026-12-18T09:29:34.165062+00:00",
+  "status": "thermal_stop",
+  "error": "Thermal safety unavailable: HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+  "stage": "cooldown",
+  "workload_started": false,
+  "exit_code": 4
+}

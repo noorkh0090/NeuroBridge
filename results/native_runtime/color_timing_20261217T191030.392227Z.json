@@ -1,0 +1,47 @@
+{
+  "utc": "2026-12-17T19:10:30.392227+00:00",
+  "mode": "timing",
+  "synthetic_cpu_only": true,
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "seed": 42,
+  "cases": [],
+  "passive": [
+    [
+      {
+        "system_ram_used_bytes": 9511477248,
+        "process_working_set_bytes": 73994240,
+        "system_cpu_utilization_percent": 0.0,
+        "gpu_process_busiest_engine_percent": null,
+        "npu_process_busiest_engine_percent": null,
+        "package_power_watts": 0.0,
+        "thermal_zone_max_celsius": 67.05000000000001,
+        "safety_valid": true,
+        "throttle_reasons": 0.0,
+        "passive_limit_percent": 100.0,
+        "hwinfo_poll_unix_s": 1797534628,
+        "core_average_c": 53.0,
+        "cpu_sensor_counts": [
+          14,
+          0,
+          1,
+          2,
+          15
+        ],
+        "core_max_c": 57.0,
+        "cpu_package_c": 58.0,
+        "package_readings_c": [
+          58.0,
+          58.0
+        ],
+        "hottest_core_reading_c": 57.0,
+        "thermal_throttling": true,
+        "fan_rpm": null,
+        "safety_max_c": 67.05000000000001
+      }
+    ]
+  ],
+  "safety": [],
+  "status": "passive_stop",
+  "error": "Thermal warning at 67.05 C."
+}

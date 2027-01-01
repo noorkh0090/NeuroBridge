@@ -1,0 +1,65 @@
+{
+  "started": "2026-12-18T07:03:04.951907+00:00",
+  "python": "3.14.7",
+  "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "5.1.0",
+  "shapes": [
+    [
+      1,
+      1,
+      360,
+      640
+    ],
+    [
+      1,
+      1,
+      720,
+      1280
+    ]
+  ],
+  "hint": "LATENCY",
+  "seed": 42,
+  "decision": "retain A0 pending evidence",
+  "trials": [
+    {
+      "depth": 1,
+      "variant": "A0",
+      "passive": [
+        {
+          "system_ram_used_bytes": 12174696448,
+          "process_working_set_bytes": 76435456,
+          "system_cpu_utilization_percent": 0.0,
+          "gpu_process_busiest_engine_percent": null,
+          "npu_process_busiest_engine_percent": null,
+          "package_power_watts": 168.1784789272031,
+          "thermal_zone_max_celsius": 95.05000000000001,
+          "safety_valid": false,
+          "throttle_reasons": 0.0,
+          "passive_limit_percent": 100.0,
+          "hwinfo_error": "HWiNFO SM2 unavailable (WinError 2). Check Sensors and Shared Memory Support.",
+          "fan_rpm": null,
+          "safety_max_c": 95.05000000000001
+        }
+      ],
+      "workload_started": false
+    }
+  ],
+  "order_per_depth": [
+    "A0",
+    "A1",
+    "A2",
+    "A2",
+    "A1",
+    "A0"
+  ],
+  "depths": [
+    1,
+    2
+  ],
+  "logical_fp32_bytes_per_slot": [
+    921600,
+    3686400
+  ],
+  "status": "passive_stop",
+  "error": "RuntimeError: Thermal emergency at 95.05 C."
+}
