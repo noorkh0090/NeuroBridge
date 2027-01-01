@@ -13,6 +13,10 @@ def crops(screen, scale, dest):
             [(0,1920),(3,1600),(3,1536),(2,1536),(3,1280)]
             or not all(compatible(a,native) for a in arms)):
         raise ValueError("Mismatched screen and scale replays")
+    contact_sheet(columns,dest)
+
+
+def contact_sheet(columns,dest):
     panels=[]
     for p in columns:
         a=rgb(p,0)

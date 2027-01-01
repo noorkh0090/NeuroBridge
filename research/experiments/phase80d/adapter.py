@@ -15,12 +15,35 @@ def extend(app, lib):
     includes='''#include "probe.hpp"
 #include "DepthBuffer.h"
 #include "timing.hpp"'''
+    update("Core/SSAO.cpp",('#include "CommandContext.h"','#include "CommandContext.h"\n#include "CommandListManager.h"\n'+includes),
+           ("// Phase 1:  Decompress, linearize, downsample, and deinterleave the depth buffer",'''auto& exporter=early::trace();
+    const bool share=exporter.fused && exporter.input;
+    if(share){
+        probe::check(!AsyncCompute && Depth.GetWidth()==1280 && Depth.GetHeight()==720 &&
+                     g_DepthTiled2.GetWidth()==80 && g_DepthTiled2.GetHeight()==45,125);
+        Context.SetRootSignature(exporter.sig);
+    }'''),
+           ("Context.SetPipelineState(s_DepthPrepare1CS);",'''if(share){
+        Context.GetCommandList()->SetComputeRootUnorderedAccessView(4,exporter.input->GetGPUVirtualAddress());
+        Context.SetPipelineState(exporter.pack);
+    }else Context.SetPipelineState(s_DepthPrepare1CS);'''),
+           ("Context.Dispatch2D(g_DepthTiled2.GetWidth() * 8, g_DepthTiled2.GetHeight() * 8);",
+            '''Context.Dispatch2D(g_DepthTiled2.GetWidth() * 8, g_DepthTiled2.GetHeight() * 8);
+    if(share){
+        exporter.produced=true;
+        Context.SetRootSignature(s_RootSignature);
+    }'''))
     update("ModelViewer/ModelViewer.cpp",
            ("float x=-880.f+5.f*t;", "float x=(early::trace().calibrate?-570.f:-880.f)+5.f*t;"),
            ('#include "probe.hpp"',includes+f'\n#pragma comment(lib,"{(lib/"early80.lib").as_posix()}")'),
            ('ScopedTimer _prof(L"Depth Pre-Pass", gfxContext);',
             'early::trace().mark(gfxContext.GetCommandList(),0);\n            ScopedTimer _prof(L"Depth Pre-Pass", gfxContext);'),
            ('SSAO::Render(gfxContext, m_Camera);','''auto& work=early::trace();
+        work.reserve();
+        if(work.fused){
+            work.current().ao=probe::now();
+            SSAO::Render(gfxContext, m_Camera);
+        }
 #ifdef QUERY_PSINVOCATIONS
         // A pipeline statistics query cannot straddle a command list reset.
         if(early::needsSplit(work.arm)){
@@ -34,7 +57,7 @@ def extend(app, lib):
         if(early::needsSplit(work.arm))
             gfxContext.BeginQuery(Renderer::m_queryHeap,D3D12_QUERY_TYPE_PIPELINE_STATISTICS,0);
 #endif
-        SSAO::Render(gfxContext, m_Camera);
+        if(!work.fused) SSAO::Render(gfxContext, m_Camera);
         work.mark(gfxContext.GetCommandList(),3);'''),
            ('shadowSorter.RenderMeshes(MeshSorter::kZPass, gfxContext, globals);',
             '''shadowSorter.RenderMeshes(MeshSorter::kZPass, gfxContext, globals);

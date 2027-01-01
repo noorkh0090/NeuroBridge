@@ -14,7 +14,10 @@ from upstream80c import ROOT, REV
 ARMS=("intact","split","pack","signal","shadow","hybrid","gpu","fixed")
 STAGES={"screen":ARMS[:4], "reverse":ARMS[:4][::-1],
         "probe":("shadow",), "compare":("intact","gpu","hybrid","fixed"),
-        "paired":("fixed","hybrid","gpu","intact"), "life":("hybrid",)}
+        "paired":("fixed","hybrid","gpu","intact"), "life":("hybrid",),
+        "fusion":("intact","signal","gpu","hybrid"),
+        "fusion-ba":("hybrid","gpu","signal","intact"),
+        "visible":("intact","hybrid","gpu")}
 
 
 def cases(stage):
@@ -28,8 +31,10 @@ def cases(stage):
                        mode=0 if w==1920 else 2,arm=arm,valar=REV,tail=128,count=32)
     else:
         for i,arm in enumerate(STAGES[stage]):
-            yield dict(next(host.cases("confirm")),stage=stage,index=i,width=1280,
+            replay="visible" if stage=="visible" else "confirm"
+            yield dict(next(host.cases(replay)),stage=stage,index=i,width=1280,
                        mode=2,arm=arm,valar=REV,tail=128,
+                       fused=(stage.startswith("fusion") or stage=="visible") and arm!="intact",
                        life=int(stage=="life"), count=64 if stage in ("probe","life") else 192)
 
 
@@ -56,6 +61,7 @@ def campaign(stage):
                 if not d or d["primary_wh"]!=[1920,1080] or d["refresh_hz"]!=60:
                     raise RuntimeError("Requires a 1080p60 desktop")
                 if runtime:
+                    runtime["extra"]["NB_FUSE"]=str(int(c.get("fused", False)))
                     runtime["extra"]["NB_ARM"]=str(ARMS.index(c["arm"]))
                     runtime["extra"]["NB_CAL"]=str(int(stage=="fit"))
                 host.run(folder,c,check,owner,**runtime)

@@ -2,6 +2,8 @@
 #include "early.hpp"
 #include "Depth80.h"
 #include "Gpu80.h"
+#include "Fused80.h"
+#include "Local80.h"
 
 // The host retains its native graphics queue, state tracker, PS statistics
 // and final presentation fence. This second query heap measures pass boundaries.
@@ -13,6 +15,9 @@ struct Trace {
     UINT arm=probe::option("NB_ARM");
     UINT calibrate=probe::option("NB_CAL");
     UINT64 generation=1;
+    bool fused=probe::option("NB_FUSE")!=0;
+    ID3D12Resource* input=nullptr;
+    bool produced=false;
     D3D12_FEATURE_DATA_D3D12_OPTIONS6 vrs{};
     ComPtr<ID3D12QueryHeap> queries;
     ComPtr<ID3D12Resource> times;
@@ -26,6 +31,7 @@ struct Trace {
 
     void init(ID3D12Device* device, ID3D12CommandQueue* q){
         auto& s=probe::session();
+        check(!fused || (needsPack(arm) && s.level>0),122);
         check(arm<Pack || (s.width==1280 && s.mode==2),112);
         check(SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS6,&vrs,sizeof(vrs))),113);
         D3D12_QUERY_HEAP_DESC h={D3D12_QUERY_HEAP_TYPE_TIMESTAMP,s.total()*Count};
@@ -39,13 +45,25 @@ struct Trace {
             b.Width=4*(Input+Output);
             check(SUCCEEDED(device->CreateCommittedResource(&mem,D3D12_HEAP_FLAG_NONE,&b,
                     D3D12_RESOURCE_STATE_COPY_DEST,nullptr,IID_PPV_ARGS(&samples))),118);
-            sig.Reset(3,0);
-            sig[0].InitAsConstants(0,1);
-            sig[1].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV,0,1);
-            sig[2].InitAsBufferUAV(0);
+            if(fused){
+                // Preserve the first four SSAO parameters, bind the export at u5.
+                sig.Reset(5,0);
+                sig[0].InitAsConstants(0,4);
+                sig[1].InitAsConstantBuffer(1);
+                sig[2].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV,0,5);
+                sig[3].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV,0,5);
+                sig[4].InitAsBufferUAV(5);
+            }else{
+                sig.Reset(3,0);
+                sig[0].InitAsConstants(0,1);
+                sig[1].InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV,0,1);
+                sig[2].InitAsBufferUAV(0);
+            }
             sig.Finalize(L"Early depth");
             pack.SetRootSignature(sig);
-            if(arm==GpuMap) pack.SetComputeShader(Gpu80,sizeof(Gpu80));
+            if(fused && arm==GpuMap) pack.SetComputeShader(Local80,sizeof(Local80));
+            else if(fused) pack.SetComputeShader(Fused80,sizeof(Fused80));
+            else if(arm==GpuMap) pack.SetComputeShader(Gpu80,sizeof(Gpu80));
             else pack.SetComputeShader(Depth80,sizeof(Depth80));
             pack.Finalize();
         }
@@ -77,14 +95,18 @@ struct Trace {
         if(k==Count-1) list->ResolveQueryData(queries.Get(),D3D12_QUERY_TYPE_TIMESTAMP,at,Count,
                                              times.Get(),8ull*at);
     }
-    void produce(GraphicsContext& gfx,DepthBuffer& depth,float zMagic){
+    void reserve(){
         auto& r=current();
         auto& s=probe::session();
         r.id=s.frame+1;
         r.generation=generation;
-        ID3D12Resource* input=nullptr;
-        if(needsPack(arm)) input=reserve80(&r,s.fence->GetCompletedValue());
-        if(input){
+        produced=false;
+        input=needsPack(arm)?reserve80(&r,s.fence->GetCompletedValue()):nullptr;
+    }
+    void produce(GraphicsContext& gfx,DepthBuffer& depth,float zMagic){
+        auto& r=current();
+        if(input && !fused){
+            check(depth.GetWidth()==1280 && depth.GetHeight()==720,123);
             auto& ctx=gfx.GetComputeContext();
             ctx.TransitionResource(depth,D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
             ctx.SetRootSignature(sig);
@@ -94,6 +116,11 @@ struct Trace {
             auto list=ctx.GetCommandList();
             list->SetComputeRootUnorderedAccessView(2,input->GetGPUVirtualAddress());
             ctx.Dispatch(10,18,1);
+            produced=true;
+        }
+        if(input){
+            check(produced,124);
+            auto list=gfx.GetCommandList();
             // A UAV barrier publishes the placed buffer. No GPU access again
             // before the worker terminates and the frame fence retires.
             D3D12_RESOURCE_BARRIER barrier={};
@@ -110,7 +137,7 @@ struct Trace {
         }
         if(input) submit80(&r);
         mark(gfx.GetCommandList(),2);
-        r.ao=probe::now();
+        if(!fused) r.ao=probe::now();
     }
     void finish(){
         auto& s=probe::session();
@@ -142,7 +169,7 @@ struct Trace {
              <<r.terminal<<" "<<r.ao<<" "<<r.shading<<" "<<r.dof<<" "<<r.post<<" "<<r.decision
              <<" "<<r.hit<<" "<<r.consumed;
             for(UINT k=0;k<Count;++k) f<<" "<<*data++;
-            f<<"\n";
+            f<<" "<<r.retired<<"\n";
         }
         f.close();
         check(f.good(),117);

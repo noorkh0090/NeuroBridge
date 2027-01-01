@@ -10,7 +10,7 @@ inline bool usesNpu(UINT a){return a==Shadow || a==Hybrid;}
 struct Record {
     UINT64 id, generation, slot;
     UINT64 beforeFlush, afterFlush, published, wake, submit, returned, callback, terminal;
-    UINT64 ao, shading, dof, post, decision, hit, consumed;
+    UINT64 ao, shading, dof, post, decision, hit, consumed, retired;
 };
 #ifdef EARLY_EXPORT
 #define NB80 __declspec(dllexport)

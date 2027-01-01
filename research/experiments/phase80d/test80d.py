@@ -97,6 +97,28 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.reduce()
 
+    def test_retirement(self):
+        self.r=np.column_stack([self.r,[0,0,0]])
+        with self.assertRaisesRegex(ValueError,"graphics owner"):
+            self.reduce()
+        self.r[-1,-1]=1
+        self.assertTrue(self.reduce()["retirement_trace"])
+
+    def test_fused_timing(self):
+        self.hybrid()
+        self.c["fused"]=True
+        self.r[:,11]=self.r[:,3]-1
+        result=self.reduce()
+        self.assertIn("ssao_with_features",result["gpu_pass_ms"])
+        self.assertNotIn("pack_region",result["gpu_pass_ms"])
+
+    def test_fused_and_visible(self):
+        for stage in ("fusion","fusion-ba","visible"):
+            for case in bench80d.cases(stage):
+                self.assertEqual(bool(case["sync"] and case["limit"]),stage=="visible")
+                self.assertEqual(case["fused"],case["arm"]!="intact")
+                self.assertLessEqual(case["warm"]+case["count"]+case["tail"],512)
+
     def test_distinct_replays(self):
         baseline=list(bench80d.cases("compare"))
         paired=list(bench80d.cases("paired"))

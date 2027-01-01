@@ -46,11 +46,25 @@ def put(path, data):
         path.write_bytes(data)
 
 
-def shader(name, profile):
+def fused_shader(local):
+    path=APP/"Core/Shaders/AoPrepareDepthBuffers1CS.hlsl"
+    template=path.read_text()
+    tag="[RootSignature(SSAO_RootSig)]"
+    if template.count(tag)!=1 or template.count("groupshared float g_CacheW[256];")!=1:
+        raise ValueError("Unknown VALAR depth kernel")
+    source=template.replace(tag,'#include "Fused80.hlsli"')
+    source=source.rstrip().removesuffix("}")+"    exportDepth(Gid.xy, GTid.xy);\n}\n"
+    name="Local80" if local else "Fused80"
+    path=DEST/(name+".hlsl")
+    put(path,(("#define GPU_ONLY\n" if local else "")+source).encode())
+    shader(name,"cs_6_2",path)
+
+
+def shader(name, profile, path=None):
     dxc=sorted(Path(os.environ["ProgramFiles(x86)"]).glob("Windows Kits/10/bin/*/x64/dxc.exe"))[-1]
     tmp=DEST/(name+".tmp")
-    subprocess.run([dxc,"-I",APP/"Core/Shaders","-I",DEST,"-T",profile,"-HV","2018","-E","main",
-                    "-O3","-Vn",name,"-Fh",tmp,HERE/(name+".hlsl")],check=True)
+    subprocess.run([dxc,"-I",APP/"Core/Shaders","-I",DEST,"-I",HERE,"-T",profile,"-HV","2018","-E","main",
+                    "-O3","-Vn",name,"-Fh",tmp,path or HERE/(name+".hlsl")],check=True)
     put(APP/"Core"/(name+".h"),tmp.read_bytes())
 
 
@@ -73,6 +87,8 @@ def build():
     root=Path(base.launch.ov.__file__).parent
     dll=base.native_tools.configure(HERE,DEST/"lane",root/"cmake")
     subprocess.run(["cmake","--build",dll,"--config","Release","--parallel","1"],check=True)
+    fused_shader(False)
+    fused_shader(True)
     shader("Depth80","cs_6_2")
     shader("Gpu80","cs_6_2")
     shader("Learned80","ps_6_2")

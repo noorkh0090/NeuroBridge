@@ -107,6 +107,7 @@ void init80(ID3D12Device* d,ID3D12CommandQueue* q,UINT arm) try {
 
 ID3D12Resource* reserve80(Record* r,UINT64 retired) try {
     require(retired<r->id,"Invalid graphics retirement");
+    r->retired=retired;
     for(UINT i=0;i<2;i++){
         auto& s=lane->slots[(i+r->id)%2];
         if(s.last>retired || s.done.load(std::memory_order_acquire)!=s.last) continue;

@@ -27,7 +27,7 @@ float3 main(float4 pos:SV_Position, float2 uv:TexCoord0) : SV_Target0 {
 #ifdef FIXED_GAIN
     float k=fixed80;
 #else
-    float k=filterGain(pos.xy);
+    float k=filterGain(uv*float2(1920,1080));
 #endif
     float3 c=scene.SampleLevel(linearClamp,uv,0);
     float3 avg=.25*(scene.SampleLevel(linearClamp,uv+stepUV,0)
