@@ -5,7 +5,7 @@ from pathlib import Path
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("action",choices=("build","capture","verify","evaluate","probe"))
+    p.add_argument("action",choices=("build","capture","verify","evaluate","ablate","probe","detail"))
     p.add_argument("dataset",nargs="?",type=Path)
     args=p.parse_args()
     if args.action in ("capture","build"):
@@ -14,9 +14,12 @@ def main():
     else:
         if args.dataset is None:
             p.error("Supply build/phase81a_<timestamp> from capture")
-        if args.action=="probe":
+        if args.action in ("probe","detail"):
             from probe81 import profile
-            profile(args.dataset)
+            profile(args.dataset,args.action=="detail")
+        elif args.action=="ablate":
+            from ablation81 import ablate
+            ablate(args.dataset)
         else:
             import replay81
             getattr(replay81,args.action)(args.dataset)

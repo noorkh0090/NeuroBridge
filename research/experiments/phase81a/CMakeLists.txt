@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.26)
+project(temporal81 LANGUAGES CXX)
+find_package(OpenVINO REQUIRED COMPONENTS Runtime)
+add_executable(probe81 probe81.cpp)
+target_compile_features(probe81 PRIVATE cxx_std_17)
+target_compile_definitions(probe81 PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_include_directories(probe81 PRIVATE ../../../experiments/native/cpp)
+target_link_libraries(probe81 PRIVATE openvino::runtime d3d12 dxgi)

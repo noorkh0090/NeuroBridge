@@ -206,3 +206,131 @@ def verify(root):
     clips=dataset(root)
     report=validate(root,clips)
     save(output(root)/"manifest.json",report)
+
+
+def regions(ref,state):
+    from temporal81 import gray
+    y=gray(ref)
+    contrast=cv2.absdiff(y,cv2.blur(y,(5,5)))
+    edges=cv2.Canny(y,50,110)>0
+    thin=(cv2.morphologyEx(y,cv2.MORPH_TOPHAT,np.ones((3,3),np.uint8))>18)
+    masks=dict(edges=edges,thin_bright=thin,texture=contrast>13,highlight=(y>218),
+               shadow=(y<45),static=state["speed"]<.1,moving=state["speed"]>1,
+               disocclusion=state["disocc"])
+    if state["flow"] is None:
+        masks.pop("static")
+    return {k:v[48:].astype(np.uint8) for k,v in masks.items() if v[48:].any()}
+
+
+def metrics(ref,img,state,masks,last):
+    from reduce80c import quality
+    from temporal81 import gray
+    a,b=ref[48:],img[48:]
+    q,err=quality(a,b,None if last is None else last[48:])
+    q["rgb_mae"]=cv2.norm(a,b,cv2.NORM_L1)/a.size
+    q["psnr_db"]=cv2.PSNR(a,b) if q["max_rgb"] else None
+    q["y_mae"]=cv2.norm(err,cv2.NORM_L1)/err.size
+    abs_error=cv2.convertScaleAbs(err)
+    for k,m in masks.items():
+        q[k+"_mae"]=cv2.mean(abs_error,mask=m)[0]
+    q["detail_energy_ratio"]=cv2.norm(cv2.Laplacian(gray(b),cv2.CV_16S))/max(1,cv2.norm(cv2.Laplacian(gray(a),cv2.CV_16S)))
+    if last is not None:
+        warped=warp(last,*state["flow"])[48:]
+        valid=state["warped"][0][1][48:].astype(np.uint8)
+        if valid.any():
+            q["mc_flicker_mae"]=cv2.mean(cv2.absdiff(err,warped),mask=valid)[0]
+        if "disocclusion" in masks:
+            ghost=(abs_error>20).astype(np.uint8)
+            q["reveal_error_gt20_fraction"]=cv2.mean(ghost,mask=masks["disocclusion"])[0]
+    prev=np.zeros((1080,1920),np.int16)
+    prev[48:]=err
+    return q,prev
+
+
+def summarize(rows):
+    out={}
+    for name in rows[0]:
+        data=[f[name] for f in rows]
+        out[name]={k:round(float(np.mean(vs)),7) for k in sorted(set().union(*data))
+                   if (vs:=[r[k] for r in data if r.get(k) is not None])}
+    base=out["low"]["ssim"]
+    gap=out["high"]["ssim"]-base
+    for row in out.values():
+        row["recovery_pct"]=round(100*(row["ssim"]-base)/gap,4) if gap else None
+    return out
+
+
+def write_diagnostics(folder,i,state,images,mv):
+    from temporal81 import gray
+    if i not in (30,37,38,44,53):
+        return
+    # Fixed coordinates, adjacent samples for the lateral movement.
+    x,y={30:(480,520),37:(860,460),38:(860,460),44:(1200,410),53:(620,530)}[i]
+    crop=np.hstack([images[k][y:y+144,x:x+192] for k in ("native","high","low","easu","temporal","oracle4")])
+    if not cv2.imwrite(str(folder/f"crop{i}.png"),crop[:,:,::-1]):
+        raise OSError("crop write")
+    if i!=44:
+        return
+    mag,angle=cv2.cartToPolar(mv[:,:,0],mv[:,:,1],angleInDegrees=True)
+    hue=cv2.merge([angle/2,np.full_like(mag,255),np.minimum(255,mag*2)]).astype(np.uint8)
+    def small(a):
+        if a.ndim==2:
+            a=cv2.cvtColor(np.clip(a,0,255).astype(np.uint8),cv2.COLOR_GRAY2RGB)
+        return cv2.resize(a,(384,216),interpolation=cv2.INTER_AREA)
+    old=state["warped"][0][0]
+    views=[cv2.cvtColor(hue,cv2.COLOR_HSV2RGB),state["depth"]*900,old,
+           cv2.absdiff(gray(old),gray(state["current"])).astype(float)*4,
+           state["confidence"]*255,state["disocc"]*255,
+           cv2.absdiff(gray(images["native"]),gray(images["temporal"])).astype(float)*4,images["native"]]
+    chart=np.vstack([np.hstack(list(map(small,views[j:j+4]))) for j in (0,4)])
+    if not cv2.imwrite(str(folder/"diagnostics.png"),chart[:,:,::-1]):
+        raise OSError("chart write")
+
+
+def evaluate(root):
+    from temporal81 import Replay,oracle
+    clips=dataset(root)
+    folder=output(root)
+    if (folder/"quality.json").exists():
+        raise FileExistsError("Preserve previous evaluation")
+    report=validate(root,clips)
+    recorded=json.loads((folder/"manifest.json").read_text())
+    if any(x["sha256"]!=recorded["controls"][k]["sha256"] for k,x in report["controls"].items()):
+        raise ValueError("Different dataset")
+    replay=Replay(clips["single"])
+    rows=[]
+    previous={}
+    title=[]
+    region_counts=[]
+    for i in range(COUNT):
+        images={k:clips[k].rgb(i) for k in ("native","low","high","easu")}
+        truth=images["native"]
+        ink=(truth[10:34,12:240]==255).all(axis=2)
+        title.append([int(ink.sum()),sum(int(np.any(img[10:34,12:240][ink]!=255,axis=1).sum()) for img in images.values())])
+        if clips["low"].cut[i]:
+            previous.clear()
+        state=replay.next(i)
+        images.update(current=state["current"],temporal=state["temporal"])
+        # Exclude HUD before grid fitting too.
+        clean=images["low"].copy()
+        clean[:48]=state["current"][:48]
+        target=truth.copy()
+        target[:48]=clean[:48]
+        images.update(oracle(state,clean,target))
+        masks=regions(truth,state)
+        region_counts.append({k:int(v.sum()) for k,v in masks.items()})
+        row={}
+        for k,img in images.items():
+            row[k],previous[k]=metrics(truth,img,state,masks,previous.get(k))
+        rows.append(row)
+        write_diagnostics(folder,i,state,images,clips["low"].mv(i))
+        if i%8==7:
+            scores=summarize(rows[-8:])
+            print(i,TRACKS[i//8],{k:round(v["ssim"],5) for k,v in scores.items()},flush=True)
+            save(root/(TRACKS[i//8]+".json"),rows[-8:])
+    report=dict(dataset=root.name, hud_min_white_pixels=min(x[0] for x in title),
+                lost_white_pixels=sum(x[1] for x in title),region_pixels={k:sum(x.get(k,0) for x in region_counts)
+                for k in sorted(set().union(*region_counts))},
+                test=summarize(rows[24:]),all_frames=summarize(rows),
+                tracks={name:summarize(rows[i*8:i*8+8]) for i,name in enumerate(TRACKS)})
+    save(folder/"quality.json",report)
