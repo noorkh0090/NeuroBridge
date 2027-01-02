@@ -17,7 +17,7 @@ def compile_probe():
     return build/"Release/probe81.exe",dict(os.environ,PATH=str(runtime/"libs")+os.pathsep+os.environ["PATH"])
 
 
-def reduce(path,width,case,detail=False):
+def reduce(path,width,case,detail=False,trained=False):
     with path.open() as f:
         names=[f.readline().strip() for _ in range(2)]
         n,g,compile_n,compile_g,bind,shared=f.readline().split()
@@ -26,7 +26,7 @@ def reduce(path,width,case,detail=False):
         or not np.isfinite(data).all() or (data[:,2:]<0).any() or data[:,9].max()>.012):
         raise ValueError("Device, evidence or output mismatch")
     hz=width*9//16
-    result=dict(npu=names[0],gpu=names[1],devices=[n,g],input_shape=[1,8,hz,width],output_shape=[1,9 if detail else 1,hz,width],
+    result=dict(npu=names[0],gpu=names[1],devices=[n,g],input_shape=[1,8,hz,width],output_shape=[1,3 if trained else 9 if detail else 1,hz,width],
                 shared_heap_bytes=int(shared),compile_npu_ms=float(compile_n),compile_gpu_ms=float(compile_g),
                 bind_both_ms=float(bind),max_abs_error=float(data[:,9].max()),peak_working_set=int(data[:,10].max()),
                 coverage=case["coverage"],acpi_session_max_c=max((s["values"]["thermal_zone_max_celsius"] for s in case["samples"]
@@ -36,7 +36,9 @@ def reduce(path,width,case,detail=False):
         if not np.array_equal(block[:,0],np.arange(68)):
             raise ValueError("Unpaired trials")
         steady=block[4:]
-        metrics=dict(prep=2,producer=3,consumer=7,roundtrip=8)
+        metrics=dict(producer=3,consumer=7,roundtrip=8)
+        if not trained:
+            metrics["prep"]=2
         if i!=0:
             metrics.update(npu_submit=4,npu_wait_inclusive=5,npu_callback=11)
         if i!=1:
@@ -46,6 +48,8 @@ def reduce(path,width,case,detail=False):
         row={k+"_ms":quantiles(steady[:,j]) for k,j in metrics.items()}
         row.update(warm_roundtrip_ms=block[:4,8].tolist(),serial_capacity_per_s=1000/steady[:,8].mean())
         result[label+"_trial"]=row
+    if trained:
+        del result["max_abs_error"]
     return result
 
 

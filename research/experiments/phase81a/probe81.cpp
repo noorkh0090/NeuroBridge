@@ -1,7 +1,8 @@
-// Synthetic timing only. The GPU writes and consumes both D3D12 shared heaps.
+// Synthetic controls and optional Phase 81B trained replay. GPU produces and consumes shared tensors.
 // Synchronous drains are for measuring dependencies outside the renderer.
 #include "interop_common.hpp"
 #include <atomic>
+#include <fstream>
 #include <psapi.h>
 
 namespace {
@@ -54,14 +55,25 @@ void terminal(ov::InferRequest& r) {
 double duration(Clock::time_point start){
     return std::chrono::duration<double,std::milli>(Clock::now()-start).count();
 }
-void screen(size_t w,bool detail) {
+void screen(size_t w,bool detail,bool trained) {
     ov::Core core;
     auto gpu=core.get_default_context("GPU");
     npu_api::level_zero::ZeroContext npu{core};
     D3DResource adapter;
     create_matching_device(core,gpu,adapter);
-    const ov::Shape in{1,8,w*9/16,w},out{1,detail?9u:1u,w*9/16,w};
-    auto model=graph(in,detail);
+    const ov::Shape in{1,8,w*9/16,w},out{1,trained?3u:detail?9u:1u,w*9/16,w};
+    auto model=trained?core.read_model("trained.xml"):graph(in,detail);
+    if(model->input().get_shape()!=in || model->output().get_shape()!=out)
+        throw std::runtime_error("Wrong graph shape");
+    std::ifstream inputs;
+    std::ofstream outputs[3];
+    if(trained) {
+        inputs.open("input.fp16",std::ios::binary);
+        outputs[0].open("gpu.fp16",std::ios::binary);
+        outputs[1].open("npu.fp16",std::ios::binary);
+        outputs[2].open("mixed.fp16",std::ios::binary);
+        if(!inputs || !outputs[0] || !outputs[1] || !outputs[2]) throw std::runtime_error("Replay files");
+    }
     auto neural=compile(core,model,npu,"NPU");
     auto spatial=compile(core,model,gpu,"GPU");
     auto write=compile(core,add_one(in),gpu,"GPU");
@@ -90,11 +102,18 @@ void screen(size_t w,bool detail) {
              <<" "<<spatial.compilation_ms<<" "<<bindMs<<" "
              <<source.mem.heap->GetDesc().SizeInBytes+result.mem.heap->GetDesc().SizeInBytes<<"\n";
     // Round-robin, then reverse order. Overlap only immutable input reads.
-    for(int i=0;i<68;++i) for(int j=0;j<3;++j){
+    for(int i=0;i<68;++i){
+      if(trained){
+        const auto bytes=pattern.get_byte_size();
+        inputs.seekg(std::streamoff(std::max(0,i-4))*bytes);
+        if(!inputs.read(reinterpret_cast<char*>(pattern.data<Half>()),bytes))
+            throw std::runtime_error("Truncated replay");
+      }
+      for(int j=0;j<3;++j){
         int arm=i%2?2-j:j; // 0 GPU, 1 NPU, 2 independent GPU and NPU
         consumer.set_input_tensor(arm?result.gpu:gpuOut);
         float v=float((i*3+j)%13)*0.0625f;
-        double prep=time_ms([&]{std::fill_n(pattern.data<Half>(),pattern.get_size(),Half(v));});
+        double prep=trained?0:time_ms([&]{std::fill_n(pattern.data<Half>(),pattern.get_size(),Half(v));});
         auto start=Clock::now();
         double produce=time_ms([&]{producer.start_async(); terminal(producer);});
         double submit=0,npuMs=0,gpuMs=0;
@@ -123,23 +142,29 @@ void screen(size_t w,bool detail) {
             float scale=detail?1.f:(x==0 || x+1==w ? 2.f/3 : 1.f)*(y==0 || y+1==out[2] ? 2.f/3 : 1.f);
             float actual=float(data[p]);
             if(!std::isfinite(actual)) throw std::runtime_error("Nonfinite result");
-            err=std::max(err,double(std::abs(actual-(1+(1+v)*scale))));
+            if(!trained) err=std::max(err,double(std::abs(actual-(1+(1+v)*scale))));
         }
+        // The external reducer checks every trained scalar after removing the GPU +1.
+        if(trained && i>=4 &&
+           !outputs[arm].write(reinterpret_cast<char*>(data),check.get_byte_size()))
+            throw std::runtime_error("Writing replay results");
         if(err>.012) throw std::runtime_error("Changing shared tensor mismatch");
         PROCESS_MEMORY_COUNTERS mem{};
         if(!GetProcessMemoryInfo(GetCurrentProcess(),&mem,sizeof(mem))) throw std::runtime_error("Working set");
         std::cout<<i<<" "<<arm<<" "<<prep<<" "<<produce<<" "<<submit<<" "<<npuMs
                  <<" "<<gpuMs<<" "<<consume<<" "<<end<<" "<<err<<" "<<mem.WorkingSetSize
                  <<" "<<nc<<" "<<gc<<"\n";
+      }
     }
 }
 }
 int main(int argc,char** argv) try{
     if(argc!=2) return 2;
     bool detail=std::string(argv[1])=="detail";
-    int w=detail?640:std::stoi(argv[1]);
+    bool trained=std::string(argv[1])=="trained";
+    int w=(detail||trained)?640:std::stoi(argv[1]);
     if(w!=160 && w!=320 && w!=640) return 2;
-    screen(w,detail);
+    screen(w,detail,trained);
     return 0;
 }catch(const std::exception& e){
     std::cerr<<e.what()<<std::endl;

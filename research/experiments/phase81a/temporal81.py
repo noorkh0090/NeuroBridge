@@ -22,8 +22,9 @@ def luma_sharpen(a):
 
 
 class Replay:
-    def __init__(self,c):
+    def __init__(self,c,source=None):
         self.c=c
+        self.source=source
         self.frames=[]
         self.key=self.last=None
         y,x=np.mgrid[:1080,:1920].astype(np.float32)
@@ -42,7 +43,7 @@ class Replay:
             self.frames.clear()
         self.key=key
         self.last=i if valid else None
-        image=sdr(c.plane["sdr"][i])
+        image=sdr(c.plane["sdr"][i]) if self.source is None else self.source(i)
         if not np.isfinite(image).all():
             raise ValueError("Invalid scene color")
         rawx=self.x+c.jitter[i,0]
