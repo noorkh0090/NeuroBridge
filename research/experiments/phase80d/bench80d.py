@@ -11,14 +11,15 @@ sys.path.insert(0, str(HERE.parent / "phase80c"))
 import suite80c as host
 from upstream80c import ROOT, REV
 
-ARMS=("intact","split","pack","signal","shadow","hybrid","gpu","fixed","fullrate","coarse","half")
+ARMS=("intact","split","pack","signal","shadow","hybrid","gpu","fixed","fullrate","coarse","half","mixed")
 STAGES={"screen":ARMS[:4], "reverse":ARMS[:4][::-1],
         "probe":("shadow",), "compare":("intact","gpu","hybrid","fixed"),
         "paired":("fixed","hybrid","gpu","intact"), "life":("hybrid",),
         "fusion":("intact","signal","gpu","hybrid"),
         "fusion-ba":("hybrid","gpu","signal","intact"),
         "visible":("intact","hybrid","gpu"),
-        "rates":("intact","fullrate","coarse","half")}
+        "rates":("intact","fullrate","coarse","half"),
+        "rates-ba":("half","coarse","fullrate","intact")}
 
 
 def cases(stage):
@@ -40,7 +41,7 @@ def cases(stage):
                        life=int(stage=="life"), count=64 if stage in ("probe","life") else 192)
 
 
-def campaign(stage):
+def campaign(stage, experiments=None):
     runtime={}
     if stage=="stock":
         host.build()
@@ -49,11 +50,12 @@ def campaign(stage):
         runtime=build80d.build()
     if stage=="build":
         return
-    session=ROOT/"build"/datetime.now(timezone.utc).strftime("phase80d_%Y%m%dT%H%M%S.%fZ")
+    prefix="phase80e_" if experiments is not None else "phase80d_"
+    session=ROOT/"build"/(prefix+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ"))
     session.mkdir()
     print(session.name,flush=True)
     owner=host.Owner()
-    for c in cases(stage):
+    for c in (cases(stage) if experiments is None else experiments):
         folder=session/str(c["index"])
         folder.mkdir()
         try:
@@ -63,6 +65,8 @@ def campaign(stage):
                 if not d or d["primary_wh"]!=[1920,1080] or d["refresh_hz"]!=60:
                     raise RuntimeError("Requires a 1080p60 desktop")
                 if runtime:
+                    runtime["extra"]["NB_ADAPT"]=str(int(c.get("adaptive",False)))
+                    runtime["extra"]["NB_TARGET"]=str(c.get("target",0))
                     runtime["extra"]["NB_RATE"]=str(c.get("rate",0))
                     runtime["extra"]["NB_FUSE"]=str(int(c.get("fused", False)))
                     runtime["extra"]["NB_ARM"]=str(ARMS.index(c["arm"]))

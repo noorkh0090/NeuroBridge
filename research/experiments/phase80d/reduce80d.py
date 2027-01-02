@@ -31,9 +31,9 @@ def timeline(folder,c):
     meta,x=read(folder/"early.txt")
     arm,tier,tile,rates=meta[:4]
     rate=c.get("rate",0)
-    if (rate!={"fullrate":1,"coarse":5,"half":4}.get(c["arm"],0) or meta[4:] not in ([],[rate])
+    if (rate!={"fullrate":1,"coarse":5,"half":4,"mixed":6}.get(c["arm"],0) or meta[4:] not in ([],[rate])
             or (rate and (tier!=2 or tile!=8 or len(meta)!=5
-            or not c.get("fused") or rate not in (1,4,5)))):
+            or not c.get("fused") or rate not in (1,4,5,6)))):
         raise ValueError("Unverified shading rate")
     clock,t=read(folder/"ticks.txt")
     ghz,g0,q0,g1,q1=clock[:5]
@@ -250,7 +250,7 @@ def publish(folder, reference=None):
             comparison=prev.assess(gpu,path)
             used=[s["consumer_id"]>0 for s in row["excluded_snapshots"]]
             row["learned_gpu_reference"]=[r if active else None for r,active in zip(comparison,used)]
-    if rows[0]["stage"]=="rates":
+    if rows[0]["stage"] in ("rates","rates-ba"):
         baseline=next((r for r in rows if r["arm"]=="fullrate" and r["complete"]),None)
         for row in rows:
             if not row.get("rate"):

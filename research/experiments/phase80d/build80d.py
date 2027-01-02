@@ -55,7 +55,7 @@ def fused_shader(name, defines):
     source=template.replace(tag,'#include "Fused80.hlsli"')
     source=source.rstrip().removesuffix("}")+"    exportDepth(Gid.xy, GTid.xy);\n}\n"
     if "RATE" in defines:
-        source=source.replace("float ZMagic;","float ZMagic; uint NbRate;")
+        source=source.replace("float ZMagic;","float ZMagic; uint NbRate; uint NbCut;")
     path=DEST/(name+".hlsl")
     put(path,("".join("#define "+item+"\n" for item in defines)+source).encode())
     shader(name,"cs_6_2",path)
@@ -96,7 +96,7 @@ def build():
     shader("Learned80","ps_6_2")
     shader("Fixed80","ps_6_2")
     shader("Calibrate80","ps_6_2")
-    for header in ("early.hpp","timing.hpp"):
+    for header in ("early.hpp","timing.hpp","adaptive.hpp","budget.hpp"):
         put(APP/"Core"/header,(HERE/header).read_bytes())
     from adapter import extend
     prev.build(DEST,lambda app:extend(app,dll/"Release"))

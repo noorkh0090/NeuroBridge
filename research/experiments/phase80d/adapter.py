@@ -19,23 +19,26 @@ def extend(app, lib):
            ("// Phase 1:  Decompress, linearize, downsample, and deinterleave the depth buffer",'''auto& exporter=early::trace();
     const bool share=exporter.fused && (exporter.input || !early::needsPack(exporter.arm));
     if(share){
-        probe::check(!AsyncCompute && Depth.GetWidth()==1280 && Depth.GetHeight()==720 &&
-                     g_DepthTiled2.GetWidth()==80 && g_DepthTiled2.GetHeight()==45,125);
+        probe::check(!AsyncCompute && Depth.GetWidth()==probe::session().width && Depth.GetHeight()==probe::session().width*9/16 &&
+                     g_DepthTiled2.GetWidth()*16==Depth.GetWidth() && g_DepthTiled2.GetHeight()==(Depth.GetHeight()+15)/16,125);
         Context.SetRootSignature(exporter.sig);
     }'''),
            ("Context.SetPipelineState(s_DepthPrepare1CS);",'''if(share){
         if(exporter.rate){
-            probe::check(g_VRSTier2Buffer.GetWidth()==160 && g_VRSTier2Buffer.GetHeight()==90,128);
+            probe::check(g_VRSTier2Buffer.GetWidth()==Depth.GetWidth()/8 && g_VRSTier2Buffer.GetHeight()==(Depth.GetHeight()+7)/8,128);
             Context.TransitionResource(g_VRSTier2Buffer,D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
             Context.SetDynamicDescriptor(4,0,g_VRSTier2Buffer.GetUAV());
-            Context.SetConstant(0,1,exporter.rate==1?0u:exporter.rate);
+            Context.SetConstant(0,1,exporter.adaptive.selected);
+            Context.SetConstant(0,2,probe::session().pose()==0?1u:0u);
         }
         if(exporter.input)
             Context.GetCommandList()->SetComputeRootUnorderedAccessView(4,exporter.input->GetGPUVirtualAddress());
         Context.SetPipelineState(exporter.pack);
     }else Context.SetPipelineState(s_DepthPrepare1CS);'''),
            ("Context.Dispatch2D(g_DepthTiled2.GetWidth() * 8, g_DepthTiled2.GetHeight() * 8);",
-            '''Context.Dispatch2D(g_DepthTiled2.GetWidth() * 8, g_DepthTiled2.GetHeight() * 8);
+            '''exporter.adaptive.stamp(Context.GetCommandList(),0);
+    Context.Dispatch2D(g_DepthTiled2.GetWidth() * 8, g_DepthTiled2.GetHeight() * 8);
+    exporter.adaptive.stamp(Context.GetCommandList(),1);
     if(share){
         exporter.produced=true;
         Context.SetRootSignature(s_RootSignature);
@@ -64,6 +67,10 @@ def extend(app, lib):
         if(early::needsSplit(work.arm))
             gfxContext.BeginQuery(Renderer::m_queryHeap,D3D12_QUERY_TYPE_PIPELINE_STATISTICS,0);
 #endif
+        if(!probe::session().level){
+            work.adaptive.stamp(gfxContext.GetCommandList(),0);
+            work.adaptive.stamp(gfxContext.GetCommandList(),1);
+        }
         if(!work.fused) SSAO::Render(gfxContext, m_Camera);
         work.mark(gfxContext.GetCommandList(),3);'''),
            ('shadowSorter.RenderMeshes(MeshSorter::kZPass, gfxContext, globals);',
@@ -72,6 +79,7 @@ def extend(app, lib):
                 work.current().shading=probe::now();'''),
            ('                sorter.RenderMeshes(MeshSorter::kOpaque, gfxContext, globals);',
             '''                auto list80=gfxContext.GetCommandList();
+                if(work.adaptive.enabled) work.adaptive.segment(gfxContext,Renderer::m_queryHeap,0);
                 if(work.rate && work.produced){
                     D3D12_SHADING_RATE_COMBINER c[]={D3D12_SHADING_RATE_COMBINER_PASSTHROUGH,
                                                     D3D12_SHADING_RATE_COMBINER_OVERRIDE};
@@ -82,8 +90,10 @@ def extend(app, lib):
                 sorter.RenderMeshes(MeshSorter::kOpaque, gfxContext, globals);
                 if(work.rate && work.produced){
                     list80->RSSetShadingRateImage(nullptr);
+                    if(work.adaptive.enabled) work.adaptive.capture(gfxContext,g_VRSTier2Buffer);
                     list80->RSSetShadingRate(D3D12_SHADING_RATE_1X1,nullptr);
-                }'''),
+                }
+                if(work.adaptive.enabled) work.adaptive.segment(gfxContext,Renderer::m_queryHeap,1);'''),
            ('TemporalEffects::ResolveImage(gfxContext);','''TemporalEffects::ResolveImage(gfxContext);
     early::trace().mark(gfxContext.GetCommandList(),5);'''),
            ('if (DepthOfField::Enable)','early::trace().current().dof=probe::now();\n    if (DepthOfField::Enable)'))
@@ -137,6 +147,13 @@ def extend(app, lib):
            ("probe::session().init(g_Device,g_CommandManager.GetCommandQueue(),s_SwapChain1);",
             '''probe::session().init(g_Device,g_CommandManager.GetCommandQueue(),s_SwapChain1);
     early::trace().init(g_Device,g_CommandManager.GetCommandQueue());'''),
+           ("probe::check(((g_DisplayWidth==1920","bool validGeometry=((g_DisplayWidth==1920"),
+           ("g_OverlayBuffer.GetHeight()==g_DisplayHeight,104);",'''g_OverlayBuffer.GetHeight()==g_DisplayHeight;
+        if(!validGeometry){
+            std::ofstream(s.dir+"geometry.txt")<<s.frame<<" "<<g_DisplayWidth<<" "<<g_DisplayHeight
+                <<" "<<g_OverlayBuffer.GetWidth()<<" "<<g_OverlayBuffer.GetHeight();
+            probe::check(false,104);
+        }'''),
            ("bool use=s.mode==1||s.mode==3;",
             '''bool use=s.mode==1||s.mode==3;
         auto& work=early::trace();

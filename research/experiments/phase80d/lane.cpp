@@ -61,13 +61,13 @@ struct Lane {
                 s.done.store(r->id,std::memory_order_release);
             }
             // The host can publish one last job between done.store and this test.
-            if(s.stop.load() && s.job.load()==r) return;
+            if(drained(s.stop,s.job,r)) return;
         }
     } catch(const std::exception& e){ abortRun(e); }
     void init(ID3D12Device* d,ID3D12CommandQueue* q,UINT a){
         arm=a;
         queue=q;
-        require(a<=Half,"Invalid arm");
+        require(a<=Mixed,"Invalid arm");
         if(usesNpu(a)) network=std::make_unique<Network>();
         bool threaded=a==Signal || usesNpu(a);
         if(threaded) require_success(d->CreateFence(0,D3D12_FENCE_FLAG_NONE,IID_PPV_ARGS(&fence)),"Producer fence");

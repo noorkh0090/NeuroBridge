@@ -11,7 +11,9 @@
 namespace early {
 using Microsoft::WRL::ComPtr;
 using probe::check;
+#include "adaptive.hpp"
 struct Trace {
+    Adaptive80 adaptive;
     static constexpr UINT Count=9;
     UINT arm=probe::option("NB_ARM");
     UINT calibrate=probe::option("NB_CAL");
@@ -34,11 +36,11 @@ struct Trace {
     void init(ID3D12Device* device, ID3D12CommandQueue* q){
         auto& s=probe::session();
         check(!fused || ((needsPack(arm) || rate) && s.level>0),122);
-        check(arm<Pack || (s.width==1280 && s.mode==2),112);
+        check(!needsPack(arm) || (s.width==1280 && s.mode==2),112);
         check(SUCCEEDED(device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS6,&vrs,sizeof(vrs))),113);
-        check(rate==(arm==FullRate?1u:arm==Coarse?5u:arm==Half?4u:0u),129);
+        check(rate==(arm==FullRate?1u:arm==Coarse?5u:arm==Half?4u:arm==Mixed?6u:0u),129);
         if(rate){
-            check(fused && s.level==2 && s.width==1280 && s.mode==2 &&
+            check(fused && s.level==2 && (adaptive.enabled || (s.width==1280 && s.mode==2)) &&
                   vrs.VariableShadingRateTier==D3D12_VARIABLE_SHADING_RATE_TIER_2 &&
                   vrs.ShadingRateImageTileSize==8,126);
             D3D12_FEATURE_DATA_FORMAT_SUPPORT fmt={DXGI_FORMAT_R8_UINT};
@@ -82,6 +84,7 @@ struct Trace {
             else pack.SetComputeShader(Depth80,sizeof(Depth80));
             pack.Finalize();
         }
+        adaptive.init(device,rate);
         init80(device,q,arm);
     }
     static void barrier(ID3D12GraphicsCommandList* list,ID3D12Resource* r,
@@ -115,6 +118,7 @@ struct Trace {
         auto& s=probe::session();
         r.id=s.frame+1;
         r.generation=generation;
+        adaptive.choose(rate,generation);
         produced=false;
         input=needsPack(arm)?reserve80(&r,s.fence->GetCompletedValue()):nullptr;
     }
@@ -157,6 +161,7 @@ struct Trace {
     void finish(){
         auto& s=probe::session();
         close80(s.dir.c_str());
+        adaptive.finish();
         if(samples){
             // Write only initialized tensor bytes for valid samples.
             char* p;

@@ -7,3 +7,6 @@ target_compile_definitions(early80 PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN EARLY_EX
 target_include_directories(early80 PRIVATE ../../../experiments/native/cpp "${CMAKE_BINARY_DIR}/..")
 target_compile_options(early80 PRIVATE /EHsc)
 target_link_libraries(early80 PRIVATE openvino::runtime d3d12 dxgi)
+add_executable(check80e EXCLUDE_FROM_ALL checks.cpp)
+target_compile_features(check80e PRIVATE cxx_std_17)
+target_compile_options(check80e PRIVATE /EHsc)
