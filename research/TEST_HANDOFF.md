@@ -1,5 +1,15 @@
 # Gaming integration handoff
 
+## Phase 81B - playable GPU control
+
+Run `.\nb.cmd play platformer quality` for a pinned Godot demo with
+900p linear scaling at 1080p. See [measurements and commands](PHASE_81B.md).
+Confirm motion and real focus transitions manually. The rate attachment
+is diagnostic only. No live NPU path here. Keep the 81A planes and
+81B fit/proof folders under build. Three learned coefficients lost to
+fixed detail. Eligible NPU maps were two frames old in replay. Before
+more training, test whether phase-aware features beat the fixed filter.
+
 ## Phase 81A - temporal evidence
 
 [Reproduction, results and decision](PHASE_81A.md). The 64-pose VALAR

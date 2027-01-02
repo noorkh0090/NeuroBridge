@@ -1,5 +1,14 @@
 # Usage
 
+### Playable D3D12 demo
+
+Run `.\nb.cmd play platformer quality` for 900p linear scaling on a
+1080p display. First use fetches a pinned portable Godot and Platformer 3D
+under build. Move with WASD, jump with Space, shoot with left click and
+exit with Esc. Try `.\nb.cmd play platformer native` as a reference.
+This experimental GPU path runs only in the included setup for the
+open-source demo. [Options and measurements](../research/PHASE_81B.md).
+
 Run commands from the repository root in PowerShell. The recorded experiments
 use Windows, Python 3.14.7, OpenVINO 2026.5.1, and NumPy. Use an interpreter
 that already has the required packages. Verify the executable as well as the

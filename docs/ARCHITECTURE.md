@@ -1,5 +1,14 @@
 # Architecture
 
+## Playable host adapter
+
+[81B](../research/PHASE_81B.md) configures a private Godot project through
+a viewport autoload. A temporary compositor callback verifies actual scene
+and target sizes. The engine owns drawing and presentation. Neither WGC
+nor inference is on that path. A separate VALAR replay tests learned
+coefficients with GPU and NPU remote tensors and immediate invalid-history
+fallback offline. The two experiments have different timing boundaries.
+
 ## Research-only temporal recording
 
 [VALAR 81A](../research/experiments/phase81a/README.md) records pre-resolve

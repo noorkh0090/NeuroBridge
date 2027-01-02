@@ -1,5 +1,8 @@
 # NeuroBridge native runtime research
 
+[Phase 81B](PHASE_81B.md) adds playable Godot D3D12 presets and rejects
+the tested learned detail predictor after real Arc and AI Boost replay.
+
 [Phase 81A](PHASE_81A.md) isolates recoverable temporal detail, validates
 camera motion and profiles synthetic shared GPU/NPU graphs in isolation.
 

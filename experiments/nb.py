@@ -23,6 +23,7 @@ PRESETS = {
 }
 HELP = """nb         Select a visible window and start a session
 nb gaming  Native observation, DXGI stretch, GPU Sharp or FSR 1 (optional RCAS)
+nb play platformer  Play the isolated Godot D3D12 demo (experimental, downloads on first use)
 nb refs    Optional research snapshots: list, status, missing, verify, restore [ID] [--dry-run]
 nb benchmark  Compare Spatial and experimental NPU Detail on one 720p window
 nb benchmark --pacing  Compare strict and average cap 30 for each mode

@@ -126,6 +126,13 @@ proposed a four-weight oracle for N07. [80F](PHASE_80F.md#four-filter-ceiling) r
 640×360 weights recovered 20.40%. X17 would need earlier valid features
 and a verified handoff. Avoid adding a blocking neural pass.
 
+[81B](PHASE_81B.md) updates G05, G08, G10, N07 and X17. Godot internal
+scaling worked, adaptive pressure recovery is open, and D3D12 attachment
+allocation did not establish effective VRS. The raw HDR oracle reached
+68.25% with target access. Reject the trained pointwise predictor and
+two-frame reuse for deployment. Test subpixel phase and local context
+against the fixed residual before allocating another shared model.
+
 - G04 - `D:/Intel Projects/XeSS_SDK_3.0.2/inc/xess/xess_d3d12.h` and
   `D:/Intel Projects/XeSS-VALAR-Demo-main/XeSS-VALAR-Demo-main/Source/DemoApp.cpp`.
   Compare temporal resolve when jitter, motion and history resets are trustworthy.
