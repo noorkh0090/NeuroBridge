@@ -17,9 +17,10 @@ APP = DEST/"source"
 EXE = APP/prev.EXE.relative_to(prev.APP)
 
 
-def prepare():
+def prepare(dest=DEST):
     # Start from the upstream blobs, including unmodified versions of 80C edits.
-    marker=DEST/"prepared"
+    app=dest/"source"
+    marker=dest/"prepared"
     if marker.exists() and marker.read_text()==pin.REV:
         return
     prev.build()
@@ -35,9 +36,9 @@ def prepare():
             src=prev.APP/rel
         if pin.blob(src.read_bytes())!=entry["sha"]:
             raise ValueError("Mismatched cached source: "+str(rel))
-        (APP/rel).parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(src,APP/rel)
-    shutil.copytree(prev.APP/"Packages",APP/"Packages",dirs_exist_ok=True)
+        (app/rel).parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(src,app/rel)
+    shutil.copytree(prev.APP/"Packages",app/"Packages",dirs_exist_ok=True)
     marker.write_text(pin.REV)
 
 
