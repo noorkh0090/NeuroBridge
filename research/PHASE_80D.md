@@ -1,5 +1,11 @@
 # Phase 80D — Early neural work inside VALAR
 
+**Follow-up, January 2.** The [later guarded rates run](../results/phase80d_20270101T195548.039652Z/summary.json)
+completed all four 720p controls. Full-rate matched exactly. Selective 2×2
+reduced total PS invocations 22.27% and improved submissions 12.86% versus
+full-rate. See [80E](PHASE_80E.md) for reverse order and limits. The earlier
+guard stop below remains part of the record.
+
 **2027-01-01 · Retain the host scaler.** Explicit NPU execution and same-frame
 consumption are verified on this replay. Faster rendering, improved visual quality
 and energy savings are unproven. The host owns the scene, HUD and only swap chain.
@@ -27,7 +33,7 @@ Use Ctrl+C to cancel. The existing supervisor waits 25 seconds before each case,
 checks current emergencies and keeps a process watchdog. Do not run the viewer directly.
 Other stages are `stock` (80C executable), `screen` / `reverse` (A–D), `probe`
 (NPU without consumption), `compare` / `paired` (standalone features), `life`
-and optional calibration `fit`. `rates` remains blocked. Raw evidence stays in
+and optional calibration `fit`. Use `rates` or `rates-ba` for VRS. Raw evidence stays in
 `build/phase80d_<UTC>`. Use the printed directory names in place of placeholders.
 Each report writes to a new destination. Use the stock reference only for matched
 192-frame unsynchronized image comparisons.
