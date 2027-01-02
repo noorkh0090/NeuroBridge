@@ -13,10 +13,10 @@ These are starting points for manual trials. Neither game is qualified. Respect 
 - **1 Native** leaves the source alone. **2 Stretch** uses DXGI. **5 EASU + RCAS** adds mild sharpening.
 - Presentation **1** uses interval zero. **2 Smooth** requests interval one and can increase delay. Both use standard HWND. Append D for experimental DirectComposition or F for unredirected HWND. If unavailable, restart with 1 or 2 alone. No automatic hardware retry.
 - Alt+Tab or minimize suspends continuous GPU play. Return to the same window to resume. Supported resize changes recreate capture. If the game replaces its window, reselect it. Borderless requires a capturable client below monitor size. Output preserves aspect ratio and is capped at the monitor or 1080p. Exclusive fullscreen and HDR are unverified. Clicks pass through without absolute pointer remapping.
-- **S** adds counters. **T** saves a ten-second sample under `results/gaming_*.json`. Keep focus and compare Native with your scaler on the same route, allowing 25 seconds between runs. Process Present calls and preview submissions do not measure game display FPS. Stop on any emergency. See [fixture results](../research/TEST_HANDOFF.md).
+- **S** adds counters. **T** saves a ten-second sample under `results/gaming_*.json`. Keep focus and compare Native with your scaler on the same route. Process Present calls and preview submissions do not measure game display FPS. Stop on any emergency. See [fixture results](../research/TEST_HANDOFF.md).
 
 Continuous play and optional counters need no temperature sensors or cooldown.
-Timed trials retain the research safeguards. A desktop-sized borderless client
+Timed trials also use passive-only telemetry. A desktop-sized borderless client
 may already be at the output ceiling. The capture size includes any decorations.
 Internal render size is unknown. Choose Native or use a smaller window.
 
@@ -53,8 +53,7 @@ The Windows project venv, OpenVINO GPU plugin, CMake, x64 MSVC and Windows SDK a
 ## First manual trial
 
 The following qualification procedure concerns the legacy launcher. No game starts automatically.
-Keep all watchdogs and protections enabled. Stop on emergency, failed monitoring,
-lost focus, stalls or incorrect output. Allow 25 seconds between cases.
+Keep device and process protections enabled. Stop on lost focus, stalls or incorrect output.
 
 ### Controlled qualification
 
@@ -69,7 +68,7 @@ In a second terminal run `.\nb.cmd`. Choose **NeuroBridge capture test**,
 Spatial, 30, 10 seconds and Y. Verify the crop, moving markers, aspect,
 foreground input, no recursion and clean child exit. Inspect metrics.json and
 the native record for nonzero useful submissions, no staging or readbacks,
-sensible drops and no watchdog failure. In a separate cooled trial verify
+sensible drops and no watchdog failure. In a separate trial verify
 Ctrl+Alt+F10 exits. Do not proceed if any check fails.
 
 Before any Detail game trial repeat controlled qualification with a fresh
@@ -172,7 +171,7 @@ metrics before any longer comparison.
    loading or weather changes. Warm the scene before recording.
 4. Record [passive telemetry](USAGE.md#practical-qualification) to every arm.
    Stop on emergencies, failed required readings or instability.
-   Keep 25 seconds between trials. Record optional telemetry where permitted
+   Record optional telemetry where permitted
    and group affected or incomplete measurements separately.
 
 ## Compare the same view

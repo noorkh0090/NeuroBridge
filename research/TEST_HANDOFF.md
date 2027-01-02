@@ -1,15 +1,22 @@
 # Gaming integration handoff
 
-## Phase 80E - VALAR shading
+## Phase 80F - VALAR presets
+
+[Current results and reproduction](PHASE_80F.md). Passive-only thermal policy supersedes
+all older cooldowns, thermal gates and thermal retries below. Keep execution timeouts
+and cancellation. 80D lifecycle subsequently passed. 80E screens now complete.
+For this host prefer 1080 mixed or 900 selective 2?2 and latency one only with sync.
+No production promotion. Avoid native 2?2 and training the four-filter head.
+Next check temporal information before reconstruction. Retain the existing GPU fallback.
+
+## Phase 80E - historical VALAR shading
 
 [Results and commands](PHASE_80E.md#validation-and-next-safe-run). The later
 80D rates and reverse sessions completed. Do not repeat them to recover data.
 Selective 2×2 passed the 720p sample screen. GPU mean 5.984 vs 6.652 ms for 1×1.
 Mixed policy and budget feedback passed build and offline checks only.
-Live worker lifecycle stopped at 96.05 °C ACPI with exit 104. No automatic retry.
-In a future safe session isolate life, inspect geometry.txt if present, then
-screen mixed at 1280. Require full-rate identity and query reconciliation
-before testing a second width or presentation policy. Keep production defaults.
+The earlier lifecycle attempt stopped at 96.05 °C ACPI with exit 104. No automatic retry.
+Later lifecycle and scene-size checks are recorded in 80F.
 
 ## Phase 80D - VALAR early depth
 

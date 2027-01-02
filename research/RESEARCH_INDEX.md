@@ -1,10 +1,13 @@
 # NeuroBridge native runtime research
 
+[Phase 80F](PHASE_80F.md) covers passive telemetry, verified lifecycle recovery,
+VALAR VRS presets, synchronized latency and the rejected four-filter oracle.
+
 [Phase 80D](PHASE_80D.md) measures same-frame depth guidance on Intel AI Boost.
 The host scaler remains preferred.
 
 [Phase 80E](PHASE_80E.md) confirms selective GPU VRS savings at 720p in both orders.
-Mixed VRS and retired-frame feedback are experimental and await live validation.
+See 80F for subsequent mixed and feedback trials.
 
 [Phase 80C](PHASE_80C.md) integrates the spatial resolve into Intel VALAR ModelViewer. Compare against the host scaler and native HUD.
 

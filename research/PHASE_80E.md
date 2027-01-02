@@ -1,5 +1,7 @@
 # Phase 80E — Selective shading in VALAR
 
+**Superseded by [80F](PHASE_80F.md).** The later lifecycle run passed. Thermal policy is now passive. The instructions below record the original campaign only.
+
 **2027-01-02 · Partially verified.** Real opaque shading work decreased in both
 720p orders. Keep stock rendering as the default. No VRS comparison at a
 second resolution or with synchronized presentation completed. No new neural

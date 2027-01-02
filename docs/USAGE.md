@@ -292,7 +292,7 @@ source playback rate. The output directory for each run includes
 memory, source and output hashes, and Windows resource samples.
 Compare hashes across runs to check pixel and frame-order equivalence.
 Ctrl+C stops submissions and drains outstanding requests before exit.
-An interrupted run or an emergency stop can leave an incomplete
+An interrupted run or a device failure can leave an incomplete
 output directory without a completed measurement record. A reported
 NPU compilation or execution failure stops the run.
 

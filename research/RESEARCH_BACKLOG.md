@@ -33,10 +33,10 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 | G02 | FidelityFX CAS R28 CasFilter | PROMISING 8/4 | Linear-light path missing. Compare 900p total conversion and dispatch against EASU. |
 | G03 | NVIDIA Image Scaling R35 NVScaler | PROMISING 8/5 | One pass may replace two. Include coefficient upload and ringing in a 720p comparison. |
 | G04 | XeSS R19 xessD3D12Execute | BLOCKED 3/9 | Temporal inputs unavailable externally. Require authorized depth and vectors for an owned quality bound. |
-| G05 | VRS and adaptive shading R14 VRS.cpp, R13 VALAR API ValarLPCS | NEEDS VALIDATION 3/8 | [80E](PHASE_80E.md) selective 2×2 saved 22.3% of scene PS calls at 720p. Submissions +12.86/+9.52% vs 1×1. Verify mixed shading, per-pass attribution and other scene sizes. |
+| G05 | VRS and adaptive shading R14 VRS.cpp, R13 VALAR API ValarLPCS | NEEDS VALIDATION 3/8 | [80E](PHASE_80E.md) selective 2×2 saved 22.3% of scene PS calls at 720p. Submissions +12.86/+9.52% vs 1×1. [80F](PHASE_80F.md) verified 1080 mixed and 900 selective savings. Native coarse missed sample quality. Test a second host. |
 | G06 | Dynamic Checkerboard Rendering R5 CheckerboardColorResolveCS | BLOCKED 3/8 | Needs renderer sample history. Test disocclusion on a camera pan only if renderer scope changes. |
 | G07 | Deferred Coarse Pixel Shading R2 ComputeShaderTile | BLOCKED 3/8 | Requires G-buffer. Measure tile classification and edge rejection on an owned deferred pass first. |
-| G08 | Dynamic resolution GameTechDev/DynamicResolutionRendering | NEEDS VALIDATION 6/5 | [80A](PHASE_80A.md) static scale and HUD, [80B](PHASE_80B.md) event coverage. [80E](PHASE_80E.md) VRS hysteresis tested offline. Validate live pressure, resource retirement and history before changing size. |
+| G08 | Dynamic resolution GameTechDev/DynamicResolutionRendering | NEEDS VALIDATION 6/5 | [80A](PHASE_80A.md) static scale and HUD, [80B](PHASE_80B.md) event coverage. [80E](PHASE_80E.md) VRS hysteresis tested offline and [80F](PHASE_80F.md) feedback live. Recovery remains offline only. Validate live pressure, resource retirement and history before changing size. |
 | G09 | Selective regional processing R32 ResolveSamples | PROMISING 7/6 | Full-frame filtering dominates static content only if unchanged regions persist. Measure dirty area with interpolation halos. |
 | G10 | Temporal reconstruction GameTechDev/TAA | DEFERRED 5/8 | No engine vectors. Compare current frame with confidence-clamped history on disocclusions before adding a history texture. |
 | G11 | GPU workload scheduling R4 DXCrossAdapterResources | NEEDS VALIDATION 7/6 | 79B measured copy and pack. Next isolate earlier GPU texture access with R37 SimpleCapture::OnFrameArrived and R31 GraphicsCaptureFrameSource. Require same-ID pixel replay before comparing age. |
@@ -121,7 +121,7 @@ G11, X17, N06 and N07 now have [80D](PHASE_80D.md) paired controls.
 NPU gains arrived for composition but missed shading and DoF, consistent
 with the G12 restriction. Depth alone left the quality gap to 900p.
 Require a later replaceable operation and matched GPU control. [80E](PHASE_80E.md#neural-decision-and-unused-techniques)
-proposes a four-weight oracle for N07 before any further neural training.
+proposed a four-weight oracle for N07. [80F](PHASE_80F.md#four-filter-ceiling) rejected this filter bank before training. Try motion-validated temporal samples before resolve.
 
 - G04 - `D:/Intel Projects/XeSS_SDK_3.0.2/inc/xess/xess_d3d12.h` and
   `D:/Intel Projects/XeSS-VALAR-Demo-main/XeSS-VALAR-Demo-main/Source/DemoApp.cpp`.

@@ -1,5 +1,7 @@
 # Phase 80D — Early neural work inside VALAR
 
+**Current policy and lifecycle** [80F](PHASE_80F.md) supersedes historical thermal waits and confirms worker shutdown.
+
 **Follow-up, January 2.** The [later guarded rates run](../results/phase80d_20270101T195548.039652Z/summary.json)
 completed all four 720p controls. Full-rate matched exactly. Selective 2×2
 reduced total PS invocations 22.27% and improved submissions 12.86% versus
