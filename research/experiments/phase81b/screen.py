@@ -5,7 +5,7 @@ import json
 import sys
 import time
 import subprocess
-from game import CACHE, HERE, command, config
+from game import HERE, command, config
 from prepare81b import REV, ROOT
 
 sys.path.insert(0,str(HERE.parent/"phase81a"))
@@ -16,8 +16,8 @@ from replay81 import quantiles, save
 
 def cases():
     return [config("original"),config("native"),config("optimized",vrs=True),
-            config("quality","linear"),config("quality"),config("quality",vrs=True),
-            config("balanced"),config("quality","fsr2"),config("quality",queue=True,vrs=True),
+            config("quality","linear"),config("quality","fsr"),config("quality","fsr",vrs=True),
+            config("balanced","fsr"),config("quality","fsr2"),config("quality","fsr",queue=True,vrs=True),
             config("original")]
 
 
@@ -113,13 +113,19 @@ def screen(a):
     session = ROOT/"build"/stamp
     session.mkdir()
     print(session.name,flush=True)
-    batch = a.preset=="screen"
-    queue = cases() if batch else [config(a.preset,a.scaler,a.queue,a.vrs)]
+    if a.preset=="confirm":
+        queue = [config("original"),config("balanced","fsr"),config("balanced","linear"),
+                 config("quality","linear"),config("original")]
+    elif a.preset=="screen":
+        queue = cases()
+    else:
+        queue = [config(a.preset,a.scaler,a.queue,a.vrs)]
     compact = dict(source=REV,engine="4.4.1-stable",warm=48,tail=28,vsync=False,rows=[])
     for i, opts in enumerate(queue):
         folder = session/str(i)
         folder.mkdir()
-        c = dict(settings=opts,frames=144,borderless=not a.windowed,qpc_hz=host.base.FREQ.value)
+        c = dict(settings=opts,frames=240 if a.preset=="confirm" else 144,
+                 borderless=not a.windowed,qpc_hz=host.base.FREQ.value)
         owner = host.Owner()
         try:
             with host.base.monitor72.monitor(owner,c) as check:

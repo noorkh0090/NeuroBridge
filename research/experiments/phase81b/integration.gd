@@ -62,6 +62,7 @@ func _ready():
 	if measured or cfg.preset == "adaptive":
 		rs.viewport_set_measure_render_time(win.get_viewport_rid(), true)
 	if cfg.vrs:
+		print("VRS diagnostic only. No verified D3D12 rate image binding.")
 		var map := Image.create(120,68,false,Image.FORMAT_RGBA8)
 		map.fill(Color(0.5,0.5,0))
 		map.fill_rect(Rect2i(12,7,96,54),Color.BLACK)
@@ -226,5 +227,5 @@ func _process(_delta):
 		output.store_string(JSON.stringify(report, "", true, true))
 		output.close()
 		# Retain the tracked PID while PresentMon drains, outside the measured window.
-		OS.delay_msec(2600)
+		OS.delay_msec(5500)
 		get_tree().quit()

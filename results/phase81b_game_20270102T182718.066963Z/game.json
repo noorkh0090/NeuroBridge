@@ -54,8 +54,9 @@
         "unavailable": "no unique ordered swap chain",
         "observed": 0
       },
-      "sampled_peak_mib": null,
-      "telemetry": "insufficient_coverage"
+      "sampled_peak_mib": 1060.9609375,
+      "telemetry": "insufficient_coverage",
+      "acpi_session_max_c": 63.05000000000001
     }
   ]
 }

@@ -18,6 +18,8 @@ class Play(unittest.TestCase):
             self.assertEqual(int(1920*((h+.01)/1080)),h*16//9)
             self.assertEqual(config(k)["height"],h)
         self.assertFalse(config("quality")["vrs"])
+        self.assertEqual(config("quality")["scaler"],"linear")
+        self.assertEqual(cases()[4]["scaler"],"fsr")
         self.assertTrue(config("optimized")["vrs"])
         self.assertEqual(cases()[0],cases()[-1])
 
