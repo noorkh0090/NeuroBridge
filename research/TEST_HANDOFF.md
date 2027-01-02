@@ -1,13 +1,21 @@
 # Gaming integration handoff
 
+## Phase 80E - VALAR shading
+
+[Results and commands](PHASE_80E.md#validation-and-next-safe-run). The later
+80D rates and reverse sessions completed. Do not repeat them to recover data.
+Selective 2×2 passed the 720p sample screen. GPU mean 5.984 vs 6.652 ms for 1×1.
+Mixed policy and budget feedback passed build and offline checks only.
+Live worker lifecycle stopped at 96.05 °C ACPI with exit 104. No automatic retry.
+In a future safe session isolate life, inspect geometry.txt if present, then
+screen mixed at 1280. Require full-rate identity and query reconciliation
+before testing a second width or presentation policy. Keep production defaults.
+
 ## Phase 80D - VALAR early depth
 
 [Commands and evidence](PHASE_80D.md). Fusion, reverse and visible completed.
 Keep host scaling. A learned gain reached composition but missed opaque shading.
-The subsequent Tier 2 `rates` control stopped at 98.05 °C ACPI. No VRS performance
-claim or automatic retry. On a future safe run use `nb.cmd research80d rates`
-alone, then reduce offline. Verify identity, PS work, title, edges and temporal
-error before any further offload. The final worker shutdown fix needs a live check.
+The first Tier 2 attempt stopped at 98.05 °C ACPI. See 80E for later evidence.
 
 ## Phase 80C - independent D3D12 host
 

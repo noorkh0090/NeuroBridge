@@ -219,7 +219,7 @@ The CPU post and scaling decisions were reachable. Offloading gain evaluation
 left all scene draws and five taps intact. About 1.66M PS invocations remained.
 No measurable original GPU work removed.
 
-**New VRS path, built only.** Confirmed D3D12 OPTIONS6 Tier 2, 8×8. The
+**VRS path at the first attempt.** Confirmed D3D12 OPTIONS6 Tier 2, 8×8. The
 [previous VALAR controls](PHASE67_ADVANCED_RASTER.md#sponza-tier-2) lost
 detail with uniform 2×2. Instead use the existing SSAO linear-depth cache
 and R8_UINT shading-rate image, require typed stores and apply only during
@@ -237,7 +237,7 @@ part of the launch window, so this failed case cannot serve as a clean baseline.
 No automatic retry. Earlier completed cases peaked at 81.05 °C ACPI and
 reported insufficient optional telemetry. No thermal cause assigned.
 
-**Decision.** Keep GPU-only and 80C controls. Next safe test is the isolated
+**Original decision, superseded by [80E](PHASE_80E.md).** Keep GPU-only and 80C controls. The next test was the isolated
 `rates` screen with no concurrent reduction. Require exact full-rate control,
 [65](PHASE65_RASTER_FEASIBILITY.md#quality-and-motion) quality criteria adapted
 to the VALAR title, fewer measured invocations and repeatable full-frame savings.
