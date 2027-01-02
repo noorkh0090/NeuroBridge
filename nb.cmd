@@ -11,6 +11,10 @@ if /i "%~1"=="refs" (
     )
     goto finish
 )
+if /i "%~1"=="play" if /i "%~2"=="platformer" (
+    ".venv\Scripts\python.exe" -X utf8 -B research\experiments\phase81b\game.py %3 %4 %5 %6 %7 %8 %9
+    goto finish
+)
 if /i "%~1"=="research81a" (
     ".venv\Scripts\python.exe" -B research\experiments\phase81a\run81a.py %2 %3
     goto finish

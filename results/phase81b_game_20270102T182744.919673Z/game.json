@@ -1,0 +1,701 @@
+{
+  "source": "52e30044658448149b04e8f69b475eebbfbd8f6e",
+  "engine": "4.4.1-stable",
+  "warm": 48,
+  "tail": 28,
+  "vsync": false,
+  "rows": [
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1920,
+          1080,
+          1920,
+          1080,
+          false
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "original",
+        "height": 1080,
+        "scaler": "native",
+        "queue": false,
+        "vrs": false
+      },
+      "frames": 144,
+      "engine_fps": 124.48692368605782,
+      "frame_ms": {
+        "n": 144,
+        "mean": 8.032972222222222,
+        "p50": 8.0445,
+        "p95": 8.90575,
+        "p99": 9.559289999999999
+      },
+      "jitter_ms": 0.6303056681797381,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.3690208336338401,
+        "p50": 0.3320000022649765,
+        "p95": 0.6097999989986416,
+        "p99": 0.7473600161075585
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 7.425944437583287,
+        "p50": 7.442000150680545,
+        "p95": 8.15550036430359,
+        "p99": 8.807119941711418
+      },
+      "events": {
+        "observed": 144,
+        "classification": {
+          "positive": 144
+        },
+        "positive_per_s": 124.5674849415761,
+        "present_to_event_ms": {
+          "n": 144,
+          "mean": 13.687490972222223,
+          "p50": 13.8335,
+          "p95": 14.67649,
+          "p99": 15.517307999999998
+        },
+        "boundary_uncertainty_ms": 1.91
+      },
+      "sampled_peak_mib": 1162.9921875,
+      "telemetry": "insufficient_coverage",
+      "acpi_session_max_c": 63.05000000000001
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1920,
+          1080,
+          1920,
+          1080,
+          false
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "native",
+        "height": 1080,
+        "scaler": "native",
+        "queue": false,
+        "vrs": false
+      },
+      "frames": 144,
+      "engine_fps": 123.46906928329638,
+      "frame_ms": {
+        "n": 144,
+        "mean": 8.099194444444443,
+        "p50": 8.0825,
+        "p95": 9.01185,
+        "p99": 9.452459999999999
+      },
+      "jitter_ms": 0.5529937999172447,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.3634722221435772,
+        "p50": 0.327000007033348,
+        "p95": 0.623449993133545,
+        "p99": 0.7388299816846846
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 7.460138897101085,
+        "p50": 7.45550012588501,
+        "p95": 8.28185005187988,
+        "p99": 8.843010234832763
+      },
+      "events": {
+        "observed": 144,
+        "classification": {
+          "positive": 144
+        },
+        "positive_per_s": 123.49915408425787,
+        "present_to_event_ms": {
+          "n": 144,
+          "mean": 13.841368055555556,
+          "p50": 13.908550000000002,
+          "p95": 15.195100000000002,
+          "p99": 15.833154
+        },
+        "boundary_uncertainty_ms": 1.861
+      },
+      "sampled_peak_mib": 1149.76953125,
+      "telemetry": "insufficient_coverage",
+      "acpi_session_max_c": 67.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 1.0,
+        "temporal_mae": null,
+        "max_rgb": 0,
+        "psnr_db": null
+      }
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1920,
+          1080,
+          1920,
+          1080,
+          true
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "optimized",
+        "height": 1080,
+        "scaler": "native",
+        "queue": true,
+        "vrs": true
+      },
+      "frames": 144,
+      "engine_fps": 122.45137447416063,
+      "frame_ms": {
+        "n": 144,
+        "mean": 8.166506944444444,
+        "p50": 8.1995,
+        "p95": 9.0724,
+        "p99": 9.80523
+      },
+      "jitter_ms": 0.5851738938665034,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.369736110791564,
+        "p50": 0.335999995470047,
+        "p95": 0.6359500199556348,
+        "p99": 0.7405499851703644
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 7.5223541756470995,
+        "p50": 7.5954999923706055,
+        "p95": 8.180000066757206,
+        "p99": 8.833719749450681
+      },
+      "events": {
+        "observed": 144,
+        "classification": {
+          "positive": 144
+        },
+        "positive_per_s": 122.4489672786752,
+        "present_to_event_ms": {
+          "n": 144,
+          "mean": 14.012263194444445,
+          "p50": 14.1033,
+          "p95": 15.251895,
+          "p99": 15.707229999999997
+        },
+        "boundary_uncertainty_ms": 1.903
+      },
+      "sampled_peak_mib": 1146.921875,
+      "telemetry": "insufficient_coverage",
+      "acpi_session_max_c": 67.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 1.0,
+        "temporal_mae": null,
+        "max_rgb": 0,
+        "psnr_db": null
+      }
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1600,
+          900,
+          1920,
+          1080,
+          false
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "quality",
+        "height": 900,
+        "scaler": "linear",
+        "queue": false,
+        "vrs": false
+      },
+      "frames": 144,
+      "engine_fps": 151.56714108585226,
+      "frame_ms": {
+        "n": 144,
+        "mean": 6.597736111111112,
+        "p50": 6.5195,
+        "p95": 7.7611,
+        "p99": 8.1044
+      },
+      "jitter_ms": 0.5778696626656578,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.35734722287290616,
+        "p50": 0.3155000060796735,
+        "p95": 0.5528499752283095,
+        "p99": 0.9464200085401532
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 5.986916677819358,
+        "p50": 5.90249991416931,
+        "p95": 6.868249940872192,
+        "p99": 7.181400113105769
+      },
+      "events": {
+        "observed": 144,
+        "classification": {
+          "positive": 144
+        },
+        "positive_per_s": 151.57897780146905,
+        "present_to_event_ms": {
+          "n": 144,
+          "mean": 10.92655277777778,
+          "p50": 10.96565,
+          "p95": 12.17749,
+          "p99": 12.378848999999999
+        },
+        "boundary_uncertainty_ms": 1.618
+      },
+      "sampled_peak_mib": 1084.24609375,
+      "telemetry": "insufficient_coverage",
+      "acpi_session_max_c": 76.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 0.992473840713501,
+        "temporal_mae": null,
+        "max_rgb": 188,
+        "psnr_db": 43.87329893581776
+      }
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1600,
+          900,
+          1920,
+          1080,
+          false
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "quality",
+        "height": 900,
+        "scaler": "fsr",
+        "queue": false,
+        "vrs": false
+      },
+      "frames": 144,
+      "engine_fps": 139.28115448601383,
+      "frame_ms": {
+        "n": 144,
+        "mean": 7.179722222222223,
+        "p50": 7.148999999999999,
+        "p95": 8.124649999999999,
+        "p99": 8.57889
+      },
+      "jitter_ms": 0.9043590075330553,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.3473888893301289,
+        "p50": 0.3194999992847445,
+        "p95": 0.5729000121355056,
+        "p99": 0.8778100228309627
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 6.535625000794728,
+        "p50": 6.525500059127809,
+        "p95": 7.204549956321713,
+        "p99": 7.504460077285763
+      },
+      "events": {
+        "observed": 144,
+        "classification": {
+          "positive": 144
+        },
+        "positive_per_s": 139.26500111830774,
+        "present_to_event_ms": {
+          "n": 144,
+          "mean": 12.08054861111111,
+          "p50": 12.217500000000001,
+          "p95": 13.18796,
+          "p99": 13.418141
+        },
+        "boundary_uncertainty_ms": 1.905
+      },
+      "sampled_peak_mib": 1114.9140625,
+      "telemetry": "insufficient_coverage",
+      "acpi_session_max_c": 76.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 0.9714469909667969,
+        "temporal_mae": null,
+        "max_rgb": 191,
+        "psnr_db": 40.5171933397044
+      }
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1600,
+          900,
+          1920,
+          1080,
+          true
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "quality",
+        "height": 900,
+        "scaler": "fsr",
+        "queue": false,
+        "vrs": true
+      },
+      "frames": 144,
+      "engine_fps": 137.02371176300989,
+      "frame_ms": {
+        "n": 144,
+        "mean": 7.298006944444444,
+        "p50": 7.2515,
+        "p95": 8.04205,
+        "p99": 8.84269
+      },
+      "jitter_ms": 0.4850649368974532,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.37405555540074903,
+        "p50": 0.3505000025033955,
+        "p95": 0.5376499980688098,
+        "p99": 0.6989399820566167
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 6.623666663964589,
+        "p50": 6.55200004577637,
+        "p95": 7.22284984588623,
+        "p99": 7.449000144004824
+      },
+      "events": {
+        "observed": 144,
+        "classification": {
+          "positive": 144
+        },
+        "positive_per_s": 137.01235375596556,
+        "present_to_event_ms": {
+          "n": 144,
+          "mean": 12.236997222222222,
+          "p50": 12.1954,
+          "p95": 13.318375,
+          "p99": 13.489998000000002
+        },
+        "boundary_uncertainty_ms": 1.889
+      },
+      "sampled_peak_mib": 1102.21875,
+      "telemetry": "insufficient_coverage",
+      "acpi_session_max_c": 77.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 0.9714469909667969,
+        "temporal_mae": null,
+        "max_rgb": 191,
+        "psnr_db": 40.5171933397044
+      }
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1280,
+          720,
+          1920,
+          1080,
+          false
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "balanced",
+        "height": 720,
+        "scaler": "fsr",
+        "queue": false,
+        "vrs": false
+      },
+      "frames": 144,
+      "engine_fps": 172.3789127918321,
+      "frame_ms": {
+        "n": 144,
+        "mean": 5.801173611111111,
+        "p50": 5.784,
+        "p95": 6.32855,
+        "p99": 6.6929799999999995
+      },
+      "jitter_ms": 0.45551111905353564,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.34620833241691185,
+        "p50": 0.3055000007152555,
+        "p95": 0.6209499865770335,
+        "p99": 0.7074199861288072
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 5.193520837359959,
+        "p50": 5.164999961853026,
+        "p95": 5.566849923133848,
+        "p99": 6.070590214729305
+      },
+      "events": {
+        "unavailable": "no unique ordered swap chain",
+        "observed": 0
+      },
+      "sampled_peak_mib": 1052.47265625,
+      "telemetry": "insufficient_coverage",
+      "acpi_session_max_c": 77.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 0.9726781845092773,
+        "temporal_mae": null,
+        "max_rgb": 198,
+        "psnr_db": 40.58927312724429
+      }
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1600,
+          900,
+          1920,
+          1080,
+          false
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "quality",
+        "height": 900,
+        "scaler": "fsr2",
+        "queue": false,
+        "vrs": false
+      },
+      "frames": 144,
+      "engine_fps": 83.66290125511783,
+      "frame_ms": {
+        "n": 144,
+        "mean": 11.952729166666664,
+        "p50": 11.8005,
+        "p95": 13.30825,
+        "p99": 14.47014
+      },
+      "jitter_ms": 0.835461650648826,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 1.0172430543849866,
+        "p50": 1.00749999284744,
+        "p95": 1.610499989986421,
+        "p99": 1.8239500010013578
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 11.159937487708198,
+        "p50": 11.007999897003149,
+        "p95": 12.52114973068238,
+        "p99": 13.37829002380367
+      },
+      "events": {
+        "observed": 144,
+        "classification": {
+          "positive": 144
+        },
+        "positive_per_s": 83.67228568891403,
+        "present_to_event_ms": {
+          "n": 144,
+          "mean": 17.47152847222222,
+          "p50": 17.372500000000002,
+          "p95": 20.90522,
+          "p99": 22.550174999999996
+        },
+        "boundary_uncertainty_ms": 2.283
+      },
+      "sampled_peak_mib": 1782.23046875,
+      "telemetry": "affected",
+      "acpi_session_max_c": 96.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 0.986266553401947,
+        "temporal_mae": null,
+        "max_rgb": 174,
+        "psnr_db": 42.868047096499055
+      }
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1600,
+          900,
+          1920,
+          1080,
+          true
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "quality",
+        "height": 900,
+        "scaler": "fsr",
+        "queue": true,
+        "vrs": true
+      },
+      "frames": 144,
+      "engine_fps": 136.26685592618878,
+      "frame_ms": {
+        "n": 144,
+        "mean": 7.338541666666667,
+        "p50": 7.253,
+        "p95": 8.400049999999998,
+        "p99": 8.83667
+      },
+      "jitter_ms": 0.5506620620645862,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.391868054245909,
+        "p50": 0.35050000250339497,
+        "p95": 0.6213999778032302,
+        "p99": 0.8868300157785409
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 6.702687501907349,
+        "p50": 6.630500078201295,
+        "p95": 7.612149834632869,
+        "p99": 8.017800126075747
+      },
+      "events": {
+        "observed": 24,
+        "classification": {
+          "positive": 24
+        },
+        "positive_per_s": 22.72727285042282,
+        "present_to_event_ms": {
+          "n": 24,
+          "mean": 11.7573125,
+          "p50": 11.946750000000002,
+          "p95": 12.55876,
+          "p99": 12.863128
+        },
+        "boundary_uncertainty_ms": 1.426
+      },
+      "sampled_peak_mib": 1120.00390625,
+      "telemetry": "affected",
+      "acpi_session_max_c": 96.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 0.9714469909667969,
+        "temporal_mae": null,
+        "max_rgb": 191,
+        "psnr_db": 40.5171933397044
+      }
+    },
+    {
+      "driver": "d3d12",
+      "gpu": "Intel(R) Arc(TM) Graphics",
+      "profiles": [
+        [
+          1,
+          1920,
+          1080,
+          1920,
+          1080,
+          false
+        ]
+      ],
+      "queue": 2,
+      "settings": {
+        "preset": "original",
+        "height": 1080,
+        "scaler": "native",
+        "queue": false,
+        "vrs": false
+      },
+      "frames": 144,
+      "engine_fps": 122.1500443642175,
+      "frame_ms": {
+        "n": 144,
+        "mean": 8.186652777777779,
+        "p50": 8.1495,
+        "p95": 9.058950000000001,
+        "p99": 9.539309999999999
+      },
+      "jitter_ms": 0.5276605511259168,
+      "viewport_cpu_ms": {
+        "n": 144,
+        "mean": 0.3894097237951225,
+        "p50": 0.3484999984502795,
+        "p95": 0.6263500154018402,
+        "p99": 1.132070015072819
+      },
+      "viewport_gpu_ms": {
+        "n": 144,
+        "mean": 7.537826402319802,
+        "p50": 7.492500066757205,
+        "p95": 8.24625024795532,
+        "p99": 8.402520112991331
+      },
+      "events": {
+        "observed": 144,
+        "classification": {
+          "positive": 144
+        },
+        "positive_per_s": 122.13741485483361,
+        "present_to_event_ms": {
+          "n": 144,
+          "mean": 13.929954166666667,
+          "p50": 13.948450000000001,
+          "p95": 15.194295,
+          "p99": 15.645602999999998
+        },
+        "boundary_uncertainty_ms": 1.947
+      },
+      "sampled_peak_mib": 1155.44921875,
+      "telemetry": "affected",
+      "acpi_session_max_c": 96.05000000000001,
+      "max_position_delta": 0.0,
+      "snapshot": {
+        "ssim": 1.0,
+        "temporal_mae": null,
+        "max_rgb": 0,
+        "psnr_db": null
+      }
+    }
+  ]
+}
