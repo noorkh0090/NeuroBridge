@@ -1,5 +1,8 @@
 # NeuroBridge native runtime research
 
+[Phase 81A](PHASE_81A.md) isolates recoverable temporal detail, validates
+camera motion and profiles synthetic shared GPU/NPU graphs in isolation.
+
 [Phase 80F](PHASE_80F.md) covers passive telemetry, verified lifecycle recovery,
 VALAR VRS presets, synchronized latency and the rejected four-filter oracle.
 

@@ -1,5 +1,13 @@
 # Architecture
 
+## Research-only temporal recording
+
+[VALAR 81A](../research/experiments/phase81a/README.md) records pre-resolve
+color, camera motion, linear depth and a separate TAA bypass. GPU work is
+timed before the readback replay. Reference-assisted evaluation and isolated
+OpenVINO timing run separately. None of these inputs are assumed available
+in an external game window. See [decision](../research/PHASE_81A.md).
+
 ## Optional BGR publication and isolated color workspace
 
 Experiment 08 accepts `--direct-bgr` in bridge and NPU modes. Omit it for

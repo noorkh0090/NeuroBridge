@@ -1,5 +1,15 @@
 # Gaming integration handoff
 
+## Phase 81A - temporal evidence
+
+[Reproduction, results and decision](PHASE_81A.md). The 64-pose VALAR
+capture and two synthetic graphs ran. Passive ACPI labels were affected.
+On held-out views the raw four-history selector recovered 43.57% with
+target access. Adding the host TAA anchor raised this to 58.39%. The
+causal baseline regressed. Keep GPU defaults. No training or live neural
+integration. Test a pre-DoF residual basis on saved HDR planes before any
+new capture. Keep depth and UI handling separate from the gaming path.
+
 ## Phase 80F - VALAR presets
 
 [Current results and reproduction](PHASE_80F.md). Passive-only thermal policy supersedes
@@ -7,7 +17,7 @@ all older cooldowns, thermal gates and thermal retries below. Keep execution tim
 and cancellation. 80D lifecycle subsequently passed. 80E screens now complete.
 For this host prefer 1080 mixed or 900 selective 2?2 and latency one only with sync.
 No production promotion. Avoid native 2?2 and training the four-filter head.
-Next check temporal information before reconstruction. Retain the existing GPU fallback.
+The temporal investigation continued in 81A. Retain the existing GPU fallback.
 
 ## Phase 80E - historical VALAR shading
 

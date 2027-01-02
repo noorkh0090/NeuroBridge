@@ -38,7 +38,7 @@ External shaders use SDR UNORM and the phase78a scaler harness. Compare identica
 | G07 | Deferred Coarse Pixel Shading R2 ComputeShaderTile | BLOCKED 3/8 | Requires G-buffer. Measure tile classification and edge rejection on an owned deferred pass first. |
 | G08 | Dynamic resolution GameTechDev/DynamicResolutionRendering | NEEDS VALIDATION 6/5 | [80A](PHASE_80A.md) static scale and HUD, [80B](PHASE_80B.md) event coverage. [80E](PHASE_80E.md) VRS hysteresis tested offline and [80F](PHASE_80F.md) feedback live. Recovery remains offline only. Validate live pressure, resource retirement and history before changing size. |
 | G09 | Selective regional processing R32 ResolveSamples | PROMISING 7/6 | Full-frame filtering dominates static content only if unchanged regions persist. Measure dirty area with interpolation halos. |
-| G10 | Temporal reconstruction GameTechDev/TAA | DEFERRED 5/8 | No engine vectors. Compare current frame with confidence-clamped history on disocclusions before adding a history texture. |
+| G10 | Temporal reconstruction GameTechDev/TAA | NEEDS VALIDATION 6/8 | [81A](PHASE_81A.md) validated owned-host camera motion. Causal SSIM .89818 vs host .89959. Raw oracle recovered 43.57%. Test pre-DoF HDR and moving objects. External games still lack these inputs. |
 | G11 | GPU workload scheduling R4 DXCrossAdapterResources | NEEDS VALIDATION 7/6 | 79B measured copy and pack. Next isolate earlier GPU texture access with R37 SimpleCapture::OnFrameArrived and R31 GraphicsCaptureFrameSource. Require same-ID pixel replay before comparing age. |
 | G12 | AO and DoF phase69 depth encoder | REJECTED WITH EVIDENCE 2/8 | Current depth misses deadlines before inference. Reopen only with earlier authorized inputs and over 1 ms removable p95. |
 | G13 | Bistro Forward phase71 lighting | BLOCKED 2/9 | Large inclusive cost does not establish removable lighting. Require renderer access and isolate punctual-light ablation before offload. |
@@ -121,7 +121,10 @@ G11, X17, N06 and N07 now have [80D](PHASE_80D.md) paired controls.
 NPU gains arrived for composition but missed shading and DoF, consistent
 with the G12 restriction. Depth alone left the quality gap to 900p.
 Require a later replaceable operation and matched GPU control. [80E](PHASE_80E.md#neural-decision-and-unused-techniques)
-proposed a four-weight oracle for N07. [80F](PHASE_80F.md#four-filter-ceiling) rejected this filter bank before training. Try motion-validated temporal samples before resolve.
+proposed a four-weight oracle for N07. [80F](PHASE_80F.md#four-filter-ceiling) rejected this filter bank before training.
+[81A](PHASE_81A.md) also rejected training a scalar temporal gate. Even target-assisted
+640×360 weights recovered 20.40%. X17 would need earlier valid features
+and a verified handoff. Avoid adding a blocking neural pass.
 
 - G04 - `D:/Intel Projects/XeSS_SDK_3.0.2/inc/xess/xess_d3d12.h` and
   `D:/Intel Projects/XeSS-VALAR-Demo-main/XeSS-VALAR-Demo-main/Source/DemoApp.cpp`.

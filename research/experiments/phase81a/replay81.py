@@ -206,6 +206,15 @@ def verify(root):
     clips=dataset(root)
     report=validate(root,clips)
     save(output(root)/"manifest.json",report)
+    save_camera(root,clips["low"].meta)
+
+
+def save_camera(root,rows):
+    # All five arms have identical metadata except for the final byte stride.
+    with (output(root)/"camera.csv").open("x") as f:
+        columns=["sample","frame","cut","jx","jy","exposure"]
+        columns.extend(f"{name}{i}" for name in ("view","proj","vp","reproject") for i in range(16))
+        np.savetxt(f,rows[:,:-1],delimiter=",",fmt="%.10g",comments="",header=",".join(columns))
 
 
 def regions(ref,state):
