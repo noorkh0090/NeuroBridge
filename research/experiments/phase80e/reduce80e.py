@@ -51,6 +51,9 @@ def measures(folder,c):
     if target:
         if not np.any(block[:,6]) or not set(a[:,5])<={0,6,5}:
             raise ValueError("Invalid feedback")
+        if c.get("controller_version")==2 and (a[:c["warm"],5].any() or
+                (c["width"] in (1536,1920) and (a[:,5]==5).any())):
+            raise ValueError("Unqualified feedback policy")
     elif np.any(a[:,5]!=(0 if c["rate"]==1 else c["rate"])):
         raise ValueError("Unexpected controller switch")
     row.update(target=target,tiles=[w,h],transitions=int(np.count_nonzero(np.diff(block[:,5]))),

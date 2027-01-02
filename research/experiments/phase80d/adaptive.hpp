@@ -43,12 +43,14 @@ struct Adaptive80 {
             }
             UINT64 done=s.fence->GetCompletedValue();
             probe::check(done<=s.frame,134);
-            if(done>last && done>=2){
+            if(done>last && done>=s.warm+2){
                 auto t=stamps+(done-1)*s.Marks;
                 LARGE_INTEGER hz; QueryPerformanceFrequency(&hz);
                 probe::check(t[5]>t[0],135);
                 budget.select(target,(t[5]-t[0])*1000./s.freq,
-                    (s.rows[done-1].returned-s.rows[done-2].returned)*1000./hz.QuadPart);
+                    (s.rows[done-1].returned-s.rows[done-2].returned)*1000./hz.QuadPart,s.sync!=0,
+                    (t[3]-t[0])*1000./s.freq,
+                    (s.width==1280 || s.width==1600) ? 2u : 1u);
                 last=done;
             }
             selected=budget.state==0?0:budget.state==1?6:5;

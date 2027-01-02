@@ -32,7 +32,7 @@ def trials(stage,width,target):
     for i,arm in enumerate(STAGES[stage]):
         c=next(prior.cases("rates"))
         flag=stage=="display"
-        c.update(stage=stage,index=i,width=width,arm=arm,adaptive=True,
+        c.update(stage=stage,index=i,width=width,arm=arm,adaptive=True,controller_version=2,
                  rate=RATES[arm],fused=arm!="intact",target=target if stage=="control" else 0,
                  level=0 if stage=="light" else 2,shadow=2048 if stage=="light" else 4096,
                  mode=0 if width==1920 else 3 if stage=="easu" else 2,
