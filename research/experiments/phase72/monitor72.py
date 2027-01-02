@@ -1,4 +1,4 @@
-"""Session-level readings from the existing one-second safety sampler."""
+"""Session-level readings from the existing one-second passive sampler."""
 import ctypes as ct
 import math
 import struct

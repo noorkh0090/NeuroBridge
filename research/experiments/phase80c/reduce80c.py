@@ -38,7 +38,7 @@ def summary(folder):
     compact=a[:,[0,1,2,3,5,6,7,8]]
     event=event_metrics(dict(c,frames=n),compact,gpu[:,-1] if abs(drift)<1 else None)
     start,end=cpu[0,0],cpu[-1,-1]
-    thermals=[s["values"]["thermal_zone_max_celsius"] for s in c["samples"]]
+    thermals=[s["values"]["thermal_zone_max_celsius"] for s in c["samples"] if s["values"].get("thermal_zone_max_celsius") is not None]
     samples=[s["values"] for s in c["samples"] if start<=s["monotonic_ns"]/1e6<end]
     return dict(row,**event,warm=c["warm"],tail=c["tail"],window_ms=end-start,submitted_hz=n*1000/(end-start),
                 interval_return=pacing(cpu[:,6]),previous_inflight=stats(a[t,7]),

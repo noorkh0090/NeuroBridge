@@ -43,7 +43,7 @@ class TimingTests(TestCase):
              patch.object(suite,"run",side_effect=RuntimeError("Emergency")) as run:
             with self.assertRaisesRegex(RuntimeError,"Emergency"):
                 suite.main()
-            delay.assert_called_once_with(25)
+            delay.assert_not_called()
             run.assert_called_once()
 
     def test_matrix(self):

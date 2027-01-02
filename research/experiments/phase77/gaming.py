@@ -284,6 +284,7 @@ def run(row,mode,seconds=0,stats=False,dll=None,*,backend="HWND",smooth=False,re
                         if timed:
                             samples.append({k:sample.get(k) for k in ("system_cpu_utilization_percent",
                                 "process_working_set_bytes","package_power_watts","thermal_zone_max_celsius",
+                                "acpi_zone_c","thermal_state","throttle_reasons","passive_limit_percent",
                                 "gpu_process_busiest_engine_percent","npu_process_busiest_engine_percent")})
                         if pm:
                             sample_events()

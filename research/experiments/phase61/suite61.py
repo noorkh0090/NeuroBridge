@@ -123,8 +123,6 @@ def run(root,queue=False):
             json.dump(report,stream,allow_nan=False)
     try:
         for stage,hz,load,order,duration in (confirmation() if queue else plans()):
-            if report["cases"]:
-                sleep(25)
             case=dict(stage=stage,hz=hz,pressure=load,blocks=[])
             report["cases"].append(case)
             print(stage,hz,load,flush=True)
@@ -162,9 +160,7 @@ def main():
     folder=fence.directory()
     fence.run(folder)
     reduce_log(folder,"fence")
-    sleep(25)
     run(folder)
-    sleep(25)
     run(folder,queue=True)
 
 

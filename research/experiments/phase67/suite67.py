@@ -1,4 +1,4 @@
-"""Run isolated Release samples, with the existing emergency watchdog."""
+"""Run isolated Release samples, with the existing telemetry sampler."""
 from datetime import UTC, datetime
 from pathlib import Path
 import gzip
@@ -81,7 +81,6 @@ if __name__=="__main__":
     root = ROOT/datetime.now(UTC).strftime("results/phase67_%Y%m%dT%H%M%S.%fZ")
     root.mkdir()
     failures = {}
-    last = None
     for name,builder in [("sponza",sponza.build),("oracle",None),("light",None),
                          ("bistro",bistro.build),("advanced",advanced.build)]:
         if not builder and "sponza" in failures:
@@ -97,11 +96,8 @@ if __name__=="__main__":
             failures[name]=type(err).__name__
             print(name,err)
             continue
-        if last is not None:
-            time.sleep(max(0,25+last-time.monotonic()))
         # Never catch a monitor trip or cancellation to start a new renderer.
         ok=run(root/name,name,app)
-        last=time.monotonic()
         if name=="oracle":
             manifest=dict(sha256=hashlib.sha256((app/"oracle.bin").read_bytes()).hexdigest(),
                           shape=[32,135,240],pitch=256)

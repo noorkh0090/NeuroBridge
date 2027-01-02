@@ -2,7 +2,6 @@
 from datetime import datetime, UTC
 from pathlib import Path
 import sys
-from time import sleep
 import numpy as np
 
 HERE=Path(__file__).resolve().parent
@@ -66,5 +65,4 @@ if __name__=="__main__":
     root=ROOT/datetime.now(UTC).strftime("results/phase71_%Y%m%dT%H%M%S.%fZ")
     root.mkdir()
     print(root,flush=True)
-    sleep(90)
     replay(root,app,summarize,marker="closed71.txt")

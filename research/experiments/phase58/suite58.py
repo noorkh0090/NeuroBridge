@@ -266,8 +266,6 @@ def main():
         cv2.setNumThreads(1)
         dll=build()
         for name in ("quality","compute","memory","external"):
-            if report["cases"]:
-                sleep(25)
             print(name,flush=True)
             case=dict(name=name,levels=[])
             report["cases"].append(case)

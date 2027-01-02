@@ -163,8 +163,6 @@ def run(tiers=("verification","heavy","medium","light","scheduling","distributed
             json.dump(result,f,allow_nan=False)
     try:
         for tier in tiers:
-            if result["cases"]:
-                sleep(25)
             case=dict(stage=tier,tier="heavy" if tier=="scheduling" else tier,blocks=[])
             result["cases"].append(case)
             print(tier,flush=True)

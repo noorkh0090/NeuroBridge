@@ -59,7 +59,6 @@ def diagnose(tearing=False):
     c = dict(stage="flip" if tearing else "late_read", diagnose_tearing=tearing,
              width=1920,light=1,sync=0,qpc_hz=run.base.FREQ.value,complete=False)
     try:
-        time.sleep(25)
         with run.base.monitor72.monitor(owner,c) as check:
             d = c["display"]
             if not d or d["primary_wh"]!=[1920,1080] or d["refresh_hz"]!=60:

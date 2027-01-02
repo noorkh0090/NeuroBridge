@@ -112,7 +112,7 @@ def timings(c, clock, rows):
                 sample_count=len(samples), system_cpu_pct=avg("system_cpu_utilization_percent"),
                 gpu_3d_pct=avg("gpu_3d",True), package_power_counter_w=avg("package_power_watts"),
                 thermal_coverage=c["coverage"],
-                acpi_session_max_c=max((s["values"]["thermal_zone_max_celsius"] for s in c["samples"]), default=None),
+                acpi_session_max_c=max((s["values"]["thermal_zone_max_celsius"] for s in c["samples"] if s["values"].get("thermal_zone_max_celsius") is not None), default=None),
                 **event_metrics(c, rows, gpu[:, 4] if calibrated else None))
 
 

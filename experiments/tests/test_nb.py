@@ -246,7 +246,7 @@ class LauncherTests(unittest.TestCase):
                     policies = ["strict","phase"] if pacing else ["strict"]
                     self.assertEqual([(c["mode"], c["policy"]) for c in cases],
                                      [(m,p) for m in ("spatial","detail") for p in policies])
-                    self.assertEqual([c.args for c in delay.call_args_list], [(25,)]*(len(cases)-1))
+                    delay.assert_not_called()
                 else:
                     self.assertEqual(len(cases), 1)
                     delay.assert_not_called()
@@ -291,7 +291,7 @@ class LauncherTests(unittest.TestCase):
     def test_overlap_fixture(self):
         source = Mock(pid=9)
         source.poll.return_value = None
-        source.wait.side_effect = [nb.subprocess.TimeoutExpired("fixture",25)]*2 + [0]
+        source.wait.return_value = 0
         def run(args, selected_owner):
             self.assertEqual(selected_owner,9)
             dest = Path(args[-1])/"external_window_test"
@@ -334,7 +334,7 @@ class LauncherTests(unittest.TestCase):
                 return nb.compare(runtime,dest,(1,2,"Test",(1280,720)),fixture=fixture,trial=trial)
             with patch.object(nb,"overlap_benchmark",side_effect=run_fixture):
                 self.assertEqual(nb.performance(live,Path(tmp)),0)
-            self.assertEqual([c.args for c in wait.call_args_list], [(25,)]*6)
+            wait.assert_not_called()
             report=json.loads(next(Path(tmp).glob("performance_*/comparison.json")).read_text())
             self.assertEqual(report["status"],"completed")
             self.assertEqual(len(report["cases"]),7)
@@ -378,6 +378,8 @@ class LauncherTests(unittest.TestCase):
         self.assertEqual([r["cap"] for r in plan],[30,45,60,0,30,30,30])
         self.assertEqual([r["source_hz"] for r in plan],[120]*4+[60]*3)
         def run(runtime,dest,trial):
+            if trial != plan[0]:
+                raise KeyboardInterrupt
             folder = dest/"comparison_test"
             raw = folder/"session"
             raw.mkdir(parents=True)
@@ -387,8 +389,7 @@ class LauncherTests(unittest.TestCase):
             case = dict(status="completed",record="session/metrics.json",session=dict(elapsed_s=2,capture_fps=0.5))
             (folder/"comparison.json").write_text(json.dumps(dict(cases=[case])))
             return 0
-        with TemporaryDirectory() as tmp, patch.object(nb,"overlap_benchmark",side_effect=run), \
-                patch.object(nb,"sleep",side_effect=KeyboardInterrupt):
+        with TemporaryDirectory() as tmp, patch.object(nb,"overlap_benchmark",side_effect=run):
             with self.assertRaises(KeyboardInterrupt):
                 nb.performance(live, Path(tmp))
             report = json.loads(next(Path(tmp).glob("*/comparison.json")).read_text())

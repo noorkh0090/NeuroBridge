@@ -105,7 +105,6 @@ def campaign(stage, reference=None):
         folder=session/str(c["index"])
         folder.mkdir()
         try:
-            time.sleep(25)
             with base.monitor72.monitor(owner,c) as check:
                 d=c["display"]
                 if not d or d["primary_wh"]!=[1920,1080] or d["refresh_hz"]!=60:

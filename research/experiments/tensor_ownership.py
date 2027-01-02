@@ -216,8 +216,6 @@ def trial(guard, record, frames, interrupted=lambda: False, remote_host=False):
     monitor = None
 
     def check():
-        if monitor is not None and monitor.error:
-            raise RuntimeError("Thermal safety sampling failed") from monitor.error
         if interrupted():
             raise KeyboardInterrupt
         guard.check()
@@ -313,8 +311,6 @@ def main():
     try:
         for depth in (1, 2):
             for variant in report["order_per_depth"]:
-                if report["trials"]:
-                    sleep(25)
                 record = dict(depth=depth, variant=variant, passive=[], workload_started=False)
                 report["trials"].append(record)
                 report["status"] = "passive_stop"

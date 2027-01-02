@@ -317,10 +317,7 @@ closes the window at the end. `--output-dir` defaults to `results/`;
 only a timestamped JSON record is written. Ctrl+C requests cleanup.
 Keep the test window visible during measurement.
 
-Leave at least 25 seconds between repetitions. Exit 4 indicates invalid safety counters
-or an emergency stop. Stop on this code. The safety check requires
-matching ACPI zones for high-precision and coarse temperature.
-Throttle reasons and passive limits are optional. It records missing readings as
+ACPI, throttle reasons and passive limits are optional. Missing metrics are
 `null`. `--thermal-only` samples the counters without opening a window.
 
 ## Run the controlled live ESPCN experiment
@@ -341,10 +338,7 @@ python experiments/08_live_upscaling.py --capture-exe $capture --mode npu --fps 
 host transfer without OpenVINO inference. `npu` measures the full
 pipeline through 1280 × 720 output-ready pixels in memory. Each run
 writes a timestamped result directory containing the live metrics and
-the native capture JSON. Keep the window visible and allow at least
-25 seconds of cooldown between runs. Both guards enforce the [emergency policy](#practical-qualification).
-Exit 4 means to stop the campaign and inspect the recorded safety
-samples. Ctrl+C stops admissions and lets submitted requests finish
+the native capture JSON. Keep the window visible. Ctrl+C stops admissions and lets submitted requests finish
 before releasing their buffers.
 
 ## Present the controlled live ESPCN output
@@ -367,8 +361,7 @@ Use 30 or 60 FPS and queue depth 1 or 2. `--sample-image` saves
 one controlled output image verified by GPU back-buffer readback.
 `--simulate-present-stall` pauses
 output consumption for 350 ms and resizes the window, then
-resumes from the latest frame. Leave at least 25 seconds between
-runs and keep the 95 C emergency stop enabled.
+resumes from the latest frame.
 Close the output window or press Ctrl+C to stop. If shutdown
 reports an unsettled inference request, keep its process alive
 so the owned buffers remain valid until the runtime settles.
@@ -417,8 +410,7 @@ bypass automatically. Unsupported clients are rejected without resizing.
    Confirm the full internal 2x workspace before proceeding. Standard, fused
    color, direct BGR and combined remain selectable. Early admission is opt-in.
 
-Confirm with Y. Ctrl+Alt+F10 ends capture. Ctrl+C interrupts. Allow 25 seconds
-between cases. Window titles stay local. Review the session section of metrics.json
+Confirm with Y. Ctrl+Alt+F10 ends capture. Ctrl+C interrupts. Window titles stay local. Review the session section of metrics.json
 even on interruption. See [qualification](GAMING_TESTS.md#first-manual-trial).
 
 ## External game mode
@@ -432,7 +424,7 @@ python -B experiments/08_live_upscaling.py --window-title "NeuroBridge capture t
 For NPU Detail replace `--spatial` above with `--detail`. For both paths use
 `.\nb.cmd benchmark` and select one 1280x720 source on a monitor supporting
 1920x1080. Confirm with Y. The launcher runs Spatial then Detail at Q1,
-cap 30, ten seconds each with a 25-second cooldown. Keep the scene and
+cap 30, ten seconds each. Keep the scene and
 foreground window stable. It checks geometry and owner again before each
 case and stops on cancellation, failed checks or incomplete runs.
 `results/comparison_*/comparison.json` retains each available session and
@@ -449,7 +441,7 @@ With the Release build current, run one command from the repository root.
 ~~~
 
 Keep a 1080p-capable primary monitor and the automatically created fixture
-in focus. The launcher closes each source before the 25-second cooldown.
+in focus. The launcher closes each source before the next case.
 Budget at least 220 seconds plus setup. Ctrl+Alt+F10 stops capture and
 Ctrl+C cancels the sequence. Failures stop the run without retries.
 
@@ -474,9 +466,9 @@ Build with `.\nb.cmd build` after updating. From the repository root run
 This starts only the owned 60 Hz fixture, selects its window by PID and
 title, then cleans it up. Use a 1080p-capable primary display and keep
 the source active. Detail Phase runs 720p to 1080p at cap 30 for ten
-seconds per case, with 25 seconds between cases. A uses existing Q1,
+seconds per case. A uses existing Q1,
 B uses early demand Q1, C uses early demand Q2. Ctrl+Alt+F10 exits
-capture. Ctrl+C cancels including cooldown. A source exit, emergency,
+capture. Ctrl+C cancels. A source exit,
 failed verification or incomplete case ends the comparison without retry.
 
 Read `results/comparison_*/comparison.json` and linked session records.
@@ -495,9 +487,9 @@ on a 1080p-capable desktop with one command:
 ~~~
 
 Run Spatial strict then phase, followed by Detail strict then phase.
-Each uses 10 seconds, Q1 and cap 30, with 25 seconds between cases.
+Each uses 10 seconds, Q1 and cap 30.
 For the [controlled source](GAMING_TESTS.md#controlled-qualification)
-use `--seconds 180` instead of 45 to cover setup and cooldown. The source
+use `--seconds 180` instead of 45 to cover setup. The source
 watchdog stays active. The launcher never starts a game. Keep the scene
 moving and comparable. Ctrl+C cancels. Normal benchmark keeps strict spacing.
 
@@ -565,8 +557,7 @@ If the source changes size, the program reports the new size and
 ends the session with code 5. Launch again to validate the new
 shape. Closing the source ends the session. Closing the output or
 pressing Ctrl+C interrupts capture and settles active requests.
-Exit 4 indicates unavailable thermal safety readings or a thermal
-stop. The output title reports software submission rate and
+The output title reports software submission rate and
 dequeue-to-submission time. Physical display timing is unavailable.
 
 To validate with a separate controlled application, run
@@ -632,21 +623,17 @@ The harness uses a separate animated source at 60 target FPS. For each
 duration (10, 30, 60 s) it tries 640x360 and 960x540 at depths 1 and 2.
 Each case has its own start gate and the first failure stops progression.
 Inspect the timestamped results under results/continuous. Do not run with
-Python assertions disabled. With valid thermal counters, repeat lifecycle
+Python assertions disabled. Repeat lifecycle
 checks individually, substituting normal, odd, chooser, resize, source-close,
-output-close, interrupt, or mismatch for minimize. Stop on a safety hold.
+output-close, interrupt, or mismatch for minimize.
 
 ~~~powershell
 python experiments/tests/validate_external_window.py --capture build/Release/native_window_capture.exe --presenter build/Release/native_window_present.exe minimize
 ~~~
 
-Exit 4 includes missing safety counters. Require
-valid Thermal Zone Information high-precision and coarse readings
-in the current session. Never override the guard.
+### Inspecting passive telemetry
 
-### Diagnosing a thermal stop
-
-Check the current session before any workload. Use the same Python that
+For optional diagnostics use the Python environment that
 imports OpenVINO and OpenCV. The capture-only CMake configuration above
 does not require the OpenVINO C++ package.
 
@@ -658,11 +645,9 @@ build/Release/native_window_capture.exe --thermal-only --output-dir results/cont
 
 Inspect `thermal_instances`, `pdh_last_status_hex` and every telemetry row.
 Expect 0x800007d2 for array sizing and success on the subsequent read.
-Missing, inconsistent or stalled required readings and emergencies stop admissions. Retain the result.
+Missing or stale readings indicate incomplete telemetry.
 
-The matrix sleeps at least 25 seconds after each success and checks the
-watchdog once before launching each case. Use at least the same
-cooldown between separate lifecycle commands. The
+The
 interrupt and minimize cases exercise windowed and borderless continuous
 operation respectively. Use only the owned fixture and leave the keyboard
 and mouse idle during focus checks.
@@ -683,7 +668,7 @@ python -m unittest discover -s experiments/tests
 Experiment 08 accepts `--processing-cap 30` or `--processing-cap 45`
 in NPU mode. The default 0 leaves processing uncapped. Use the following command only
 with reliable readings and after cooling. It uses only the separate
-animated fixture. Stop on an emergency or failed watchdog.
+animated fixture. Stop on execution failure.
 
 ~~~powershell
 python experiments/tests/validate_stability.py --pacing --build build/Release --output-dir results/pacing
@@ -696,20 +681,16 @@ Review throttle reasons and passive limits for potential timing bias.
 
 ### Practical qualification
 
-Windows 07, live NPU and supervised research workloads require the ACPI
-watchdog. HWiNFO Sensors with Shared Memory Support adds optional CPU
-diagnostics. Missing or stale SM2 readings leave CPU coverage unavailable.
-Keep ACPI zones separate from CPU temperatures. Stop at 95 C on any monitored
-temperature, on a current critical temperature alert or if the required
-watchdog fails. Ctrl+C still interrupts work. There is no separate cool-start
-threshold or thermal pacing override. Keep the original requested cap.
+Temperature monitoring is optional in every mode. HWiNFO can supply CPU readings.
+Missing readings remain unknown. ACPI zones do not measure individual cores.
+Keep requested pacing. Ctrl+C interrupts work.
 Use the [single-arm procedure](../research/OPTIMIZATION_SUMMARY.md) first.
 If Windows returns error 2, check that the feed is published in the
 current session. See the [HWiNFO settings discussion](https://hwinfo.com/forum/threads/shared-memory-cannot-be-turned-back-on-free-version-file-not-found.7617/).
 The native thermal-only probe checks ACPI separately. It cannot establish
 NPU readiness by itself.
 
-After a safe cooldown, with both Release targets built, use the owned
+With both Release targets built, use the owned
 fixture and leave keyboard focus on the source.
 
 ~~~powershell
@@ -720,7 +701,7 @@ Each stage runs 30 then 45 admissions/s, each at depth 1 then 2.
 All cases must pass before progressing from 10 to 30 to 60 s.
 The harness checks foreground and keyboard focus and the borderless
 window style. Compare queue edges, expired frames and working sets in
-the JSON. At least 25 s separate cases. Any nonzero exit blocks progression.
+the JSON. Any nonzero exit blocks progression.
 The validator records `validation_passed` after a successful child exit.
 Report performance with the `thermal_screen` label even when throttling
 occurs or optional telemetry is unavailable. Neither condition rejects a result.
@@ -793,7 +774,7 @@ Future supervised qualification requires fresh authorization and the
 Each screen uses the owned 60 Hz external source, 640x360 to 1280x720,
 borderless presentation, pinned ESPCN NPU LATENCY, fixed Q1, cap 30,
 10 seconds and no scheduler candidates. Stop on failure. Label observed throttling
-and incomplete coverage. Allow at least 25 s between cases.
+and incomplete coverage.
 
 ~~~powershell
 # A

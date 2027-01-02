@@ -303,17 +303,8 @@ def compare(live, root, row, pacing=False, fixture=None, trial=None):
         if trial:
             cases = [(trial["mode"], "phase" if cap else "uncapped", trial["depth"], trial["mode"]=="detail")]
         for mode, policy, depth, overlap in cases:
-            if report["cases"]:
-                print("25 second cooldown. Keep the source active.", flush=True)
-                if fixture:
-                    try:
-                        fixture.wait(timeout=25)
-                    except subprocess.TimeoutExpired:
-                        pass  # Successful cooldown with the fixture still running.
-                    else:
-                        raise RuntimeError(f"Fixture stopped during cooldown (exit {fixture.returncode}).")
-                else:
-                    sleep(25)
+            if fixture and fixture.poll() is not None:
+                raise RuntimeError(f"Fixture stopped (exit {fixture.returncode}).")
             inspect_source(live, row)
             if client_size(row[0], monitor=True) != monitor:
                 raise ValueError("Monitor changed. Comparison stopped.")
@@ -414,9 +405,6 @@ def performance(live, root=ROOT / "results"):
 
     try:
         for index, trial in enumerate(performance_plan()):
-            if index:
-                print("25 second cooldown. Ctrl+C cancels.", flush=True)
-                sleep(25)
             dest = folder / f"{index+1}_{trial['category']}"
             report["cases"].append(trial)
             save()
@@ -440,7 +428,6 @@ def performance(live, root=ROOT / "results"):
 
 
 def menu(live):
-    next_start = 0
     print("NeuroBridge | Max 1080p | Ctrl+Alt+F10 exits capture | q quits")
     while True:
         rows = listing(live.window_selection)
@@ -462,16 +449,11 @@ def menu(live):
             continue
         if "--spatial" not in args:
             binaries("--fused-color" in args)
-        if "--continuous" not in args and monotonic() < next_start:
-            print("Wait for the 25-second cooldown before another trial.")
-            continue
         if choose("Start session? n/y" if "--continuous" in args else "Start after qualification? n/y", ("n", "y")) == "n":
             continue
         code = live.main(args, selected_owner=row[1])
         if code:
             return code
-        if "--continuous" not in args:
-            next_start = monotonic() + 25
 
 
 def main(argv):

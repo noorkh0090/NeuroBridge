@@ -100,14 +100,12 @@ All performance and interoperability claims must be validated experimentally.
 - If hardware or telemetry is unavailable, report it as unavailable, not zero.
 
 ## 7. Safety and System Boundaries
-- Follow the [emergency and measurement policy](docs/ENGINEERING_WORKFLOW.md#experiment-gates).
-  Ordinary interactive play (gaming, play and continuous selected-window modes)
-  never requires sensors, thermal polling, temperature stops, FPS limits or cooldowns.
-  Preserve cancellation, device errors and OS/hardware protections. For automated
-  research, timed benchmarks and qualification keep cooldowns, ACPI watchdogs, critical stops and cancellation. Retain buffers through terminal confirmation.
-  Keep HWiNFO optional. Do not restore historical startup or warning thresholds, thermal FPS limits
-  or throttle-based correctness failures. Report completed measurements even with throttling
-  or missing optional sensors. Prior holds never decide a new run. Check current emergencies.
+- [Thermal telemetry](docs/ENGINEERING_WORKFLOW.md#experiment-gates) is passive in all
+  launchers, benchmarks, research and gameplay. No sensor requirements, temperature
+  gates, cooldowns, thermal pacing or application thermal stops. Keep ordinary play
+  independent of sampling. Flag affected measurements and unknown coverage.
+- Preserve cancellation, bounded research runs, device and process watchdogs,
+  measurement drains and buffer ownership through terminal confirmation.
 - Do not modify BIOS, registry, drivers, power limits, firmware, or system settings.
 - Do not bypass hardware protections, thermal limits, or anti-cheat mechanisms.
 - Prefer controlled scenes in an owned renderer or authorized offline test environments.

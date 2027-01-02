@@ -18,27 +18,18 @@ No skill authorizes implementation, device work, publication or a change to safe
 
 ## Experiment gates
 
-These gates apply to qualification, timed benchmarks, stress tests and automated
-fixtures, including continuous-mode lifecycle tests. Interactive gameplay (GPU
-or NPU, including optional counters) has no application thermal guard, sensor
-dependency, temperature-driven pacing or cooldown. Keep the research entry
-points guarded by default. Preserve device loss, timeouts, cancellation,
-safe resource retirement and OS, processor and driver protections in both.
+Temperature is passive in every application path from 80F. Interactive gameplay
+does not need sampling. Timed qualification and research can record optional
+Windows ACPI zone names, CPU sensors, throttling and coverage. Missing sensors
+remain unknown. Affected labels (including the historical 95 ?C indicator)
+provide context for comparisons. They never control startup, pacing,
+termination, cooldowns or correctness. Do not infer CPU temperature from ACPI
+or throttling from temperature alone. Historical instructions reflect older runs.
 
-
-For controlled live qualification follow [the existing procedure](USAGE.md#practical-qualification)
-and [current readiness decision](GAMING_TESTS.md). Keep at least 25 seconds between cases.
-Guarded paths validate the ACPI watchdog once before work and throughout execution.
-Stop on missing, inconsistent or stalled required zone data, any monitored temperature
-at or above 95 C, a current critical temperature alert, cancellation or execution failure.
-Keep the evidence and do not retry failed cases automatically. Preserve OS and hardware protections.
-
-HWiNFO is optional. ACPI cannot establish core temperatures. Record unavailable diagnostics
-explicitly. Current throttling or passive limiting marks affected measurements. Historical
-maxima alone do not. Neither changes pacing, completion or correctness.
-Report matched measurements with their operating conditions even if optional telemetry is
-incomplete. State uncertainty about cause. Evaluate the current watchdog independently of
-archived stops. See the [comparison rules](../research/OPTIMIZATION_SUMMARY.md).
+Keep experiments bounded. Stop on cancellation, device loss, execution failure
+or timeout. Preserve synchronization, observation drains, safe request retirement
+and OS, firmware, processor and driver protections. Keep interrupted evidence.
+Do not automatically retry failures.
 
 ## Choose one starting skill
 

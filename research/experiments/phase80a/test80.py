@@ -104,7 +104,7 @@ class Contracts(unittest.TestCase):
                 patch.object(run,"trial") as trial:
             with self.assertRaisesRegex(RuntimeError, "stop"):
                 run.collect(None, Path(temp), "screen")
-            delay.assert_called_once_with(25)
+            delay.assert_not_called()
             trial.assert_not_called()
             self.assertEqual(len(list(Path(temp).glob("*/raw.json"))),1)
 

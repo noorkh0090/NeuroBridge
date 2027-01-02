@@ -19,7 +19,7 @@ class DeliveryTests(unittest.TestCase):
              patch.object(suite59,"delivery",lambda p,kind="base":events.append(kind)), \
              patch.object(quality59,"compare",lambda p:events.append("quality")):
             main()
-        self.assertEqual(events,["pressure",25,"confirm",25,"base",25,True,25,"swap","quality"])
+        self.assertEqual(events,["pressure","confirm","base",True,"swap","quality"])
 
     def setUp(self):
         self.paints=[[i-2,i-1,i-.5,i] for i in range(10,80,10)]

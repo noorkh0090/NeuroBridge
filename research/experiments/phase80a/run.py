@@ -128,7 +128,6 @@ def collect(exe, root, stage):
         case = dict(stage=stage, sequence=index, width=width, light=light, sync=sync, preset=PRESETS[width],
                     qpc_hz=base.FREQ.value, complete=False)
         try:
-            time.sleep(25)
             with base.monitor72.monitor(owner, case) as check:
                 d = case["display"]
                 if not d or d["primary_wh"] != [1920,1080] or d["refresh_hz"] != 60:

@@ -105,8 +105,7 @@ reached 97.05 C with no game running. Seven cases completed. The remaining
 matrix and interactive lifecycle checks are unqualified. Do not proceed
 with the manual comparison under these conditions. Complete the controlled
 [stability matrix and lifecycle checks](USAGE.md#continuous-operation)
-first. Stop if any stage fails, required thermal counters are unavailable,
-or capture is disallowed. This protocol launches nothing.
+first. Stop if any stage fails or capture is disallowed. This protocol launches nothing.
 
 ## Historical first manual trial
 
@@ -171,7 +170,7 @@ metrics before any longer comparison.
    Use a controller. Stand still for 10 seconds, pan for 20, walk out
    for 15 and retrace for 15. Discard trials interrupted by combat,
    loading or weather changes. Warm the scene before recording.
-4. Apply the [thermal gates](USAGE.md#practical-qualification) to every arm.
+4. Record [passive telemetry](USAGE.md#practical-qualification) to every arm.
    Stop on emergencies, failed required readings or instability.
    Keep 25 seconds between trials. Record optional telemetry where permitted
    and group affected or incomplete measurements separately.
@@ -224,7 +223,7 @@ shimmer in motion, camera response, focus and stale frames.
 Compare B against A for rendering headroom and D against B for overhead.
 Compare D against C at matched size for image benefit and pacing.
 Report medians and ranges across rounds. Reject gaming readiness on
-thermal stops, persistent stalls, lost input, accumulating delay, orphaned
+persistent stalls, lost input, accumulating delay, orphaned
 workers or failed correctness checks. Higher submission rates alone do
 not establish smoother gameplay.
 

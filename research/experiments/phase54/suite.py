@@ -214,8 +214,6 @@ def main():
         report["status"] = "compiled"
         cv2.setNumThreads(1)
         for i in range(6):
-            if i:
-                time.sleep(25)
             case = dict(index=i, passive=[], blocks=[])
             report["cases"].append(case)
             print("Replay", i+1, flush=True)
@@ -227,8 +225,6 @@ def main():
 
                     def draw(mode, scene, frame, mask, image=None):
                         guard.check()
-                        if monitor.error:
-                            raise RuntimeError("Monitor failed")
                         times = (ct.c_double*8)()
                         check(dll.draw54(MODES.index(mode), scene, frame, mask.ctypes.data,
                                          image.ctypes.data if image is not None else None, times))
@@ -255,7 +251,6 @@ def main():
         print("GPU screen:", report["gpu_screen"]["decision"], flush=True)
         report["status"] = "custom_heap_probe"
         save()
-        time.sleep(25)
         report["custom_probe"] = guarded_imports(report["dx12"]["intel_device_id"])
         report["status"] = "completed"
         return 0

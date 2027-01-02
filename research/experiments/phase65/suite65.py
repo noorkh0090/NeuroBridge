@@ -243,9 +243,6 @@ def main():
         (root/"comparison.json").write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
     try:
         for scene,name in enumerate(("court","quay")):
-            if scene:
-                print("Cooling down 25s",flush=True)
-                sleep(25)
             case=dict(scene=name)
             report["cases"].append(case)
             report["status"]="preflight"

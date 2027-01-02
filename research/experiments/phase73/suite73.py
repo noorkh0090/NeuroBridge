@@ -169,7 +169,6 @@ def main(stage):
             json.dump(data,f,allow_nan=False)
     try:
         for i,order in groups(stage):
-            time.sleep(25)
             case=dict(blocks=[],complete=False,round=i)
             data["rounds"].append(case)
             with monitor72.monitor(owner,case) as check:

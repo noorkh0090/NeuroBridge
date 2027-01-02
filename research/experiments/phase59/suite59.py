@@ -146,13 +146,9 @@ def delivery(root,interval_test=False):
 def main():
     root=pressure.directory()
     pressure.main(root)
-    sleep(25)
     pressure.confirmation(root)
-    sleep(25)
     delivery(root)
-    sleep(25)
     delivery(root,True)
-    sleep(25)
     delivery(root,"swap")
     from quality59 import compare
     compare(root)

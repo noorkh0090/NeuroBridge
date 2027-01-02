@@ -216,8 +216,6 @@ def main():
         dll, report["espcn_sha256"] = build()
         cv2.setNumThreads(1)
         for stage in ("shadow","quality","replay"):
-            if report["cases"]:
-                sleep(25)
             case = dict(stage=stage,quality=[],timing=[])
             report["cases"].append(case)
             print(stage,flush=True)

@@ -237,8 +237,6 @@ def run(args) -> None:
     def check_stop():
         if monitor:
             monitor.check()
-            if window and window.error:
-                raise RuntimeError("Thermal safety sampling failed") from window.error
         if interrupted.is_set():
             raise KeyboardInterrupt
 
@@ -315,7 +313,7 @@ def run(args) -> None:
             resources.update(initial=initial, before_processing=before, after_processing=after,
                              metadata=monitor.describe({"video": {"telemetry": resources}}),
                              thermal_counter_registration=monitor.thermal_paths,
-                             thermal_abort_temperature_c=95, thermal_screen=monitor.screen(window.samples))
+                             thermal_policy="passive", thermal_screen=monitor.screen(window.samples))
         check_stop()
         if not count or (count_expected > 0 and count != count_expected):
             raise RuntimeError(f"Decoded {count} of {count_expected} reported source frames.")

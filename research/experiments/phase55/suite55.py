@@ -55,35 +55,19 @@ def build():
 @contextmanager
 def watchdog(dll, case, luids=None, guard_factory=Guard):
     case["passive"] = []
-    done = threading.Event()
     with guard_factory(luids or {}, sample_cpu=True) as guard:
         passive_gate(guard, case["passive"])
         with guard.capture() as monitor:
             monitor.begin(perf_counter_ns(), 2**63-1)
 
-            def authorize():
-                guard.check()
-                if monitor.error:
-                    raise RuntimeError("Telemetry failure") from monitor.error
-
-            def supervise():
-                while not done.wait(.02):
-                    try:
-                        authorize()
-                    except Exception:
-                        dll.cancel55()
-                        return
-
-            worker = threading.Thread(target=supervise)
-            worker.start()
+            # Cancellation and timeout checks belong to the workload owner.
             try:
-                yield authorize
+                yield guard.check
             finally:
-                done.set()
-                worker.join()
+                monitor.stop.set()
+                monitor.worker.join()
                 case["samples"] = monitor.samples
-                case["failure"] = guard.failure_sample
-                authorize()
+                case["telemetry_error"] = str(monitor.error) if monitor.error else None
         case["post"] = guard.read()
         guard.check()
         case["coverage"] = guard.screen(case["samples"])
@@ -234,8 +218,6 @@ def main():
     try:
         dll = build()
         for index, name in enumerate(("tensor64", "render", *list(SIZES)[1:])):
-            if index:
-                sleep(25)
             case = dict(test=name)
             report["cases"].append(case)
             report["status"] = "preflight"

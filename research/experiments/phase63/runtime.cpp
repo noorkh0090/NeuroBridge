@@ -5,7 +5,6 @@
 #include "presentation.hpp"
 static std::atomic<int> pause78{0};
 API int reason78(){ return pause78.load(); }
-bool safety63();
 D3D11_BOX crop63(HWND,int,int,int,int);
 HWND open63(HWND,int,int,bool,bool);
 void close63();
@@ -136,7 +135,6 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
     if(cfg.ow<=0||cfg.oh<=0||depth<1||depth>2||cfg.w<1||cfg.h<1||cfg.ow>1920||cfg.oh>1080||
        ((detail||cfg.neural)&&(cfg.w!=1280||cfg.h!=720||cfg.ow!=1920||cfg.oh!=1080)))
         throw std::runtime_error("Unsupported configuration");
-    if(!interactive && !safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
     DWORD owner=0;
     if(!GetWindowThreadProcessId(hwnd,&owner)||owner!=pid||!IsWindowVisible(hwnd))
         throw std::runtime_error("Invalid source HWND");
@@ -437,7 +435,6 @@ void loop63(HWND hwnd,DWORD pid,Config cfg,const char* model,double* trace,doubl
         }
         auto tick=GetTickCount64();
         if(tick>=safetyDue){
-            if(!interactive && !safety63()) throw std::runtime_error("ACPI emergency or invalid safety reading");
             MONITORINFO current{sizeof(MONITORINFO)};
             if(gaming && (MonitorFromWindow(hwnd,MONITOR_DEFAULTTONEAREST)!=monitor ||
                GetDpiForWindow(hwnd)!=dpi || !GetMonitorInfoW(monitor,&current) ||
@@ -660,7 +657,6 @@ static const char* startSession(HWND hwnd,DWORD pid,Config* cfg,const wchar_t* s
         try {
             SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
             winrt::init_apartment(); initialized=true;
-            if(!interactive && !safety63()) throw std::runtime_error("ACPI emergency or unavailable");
             pipe56=std::make_unique<Pipeline>();
             auto& p=*pipe56;
             create_matching_device(p.core,p.core.get_default_context("GPU"),p.match);

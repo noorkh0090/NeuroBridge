@@ -868,12 +868,8 @@ def execute(args, directory, stop, result):
 
         if guard:
             def save_warning():
-                if guard.failed.is_set() or result.get("status") == "thermal_stop":
-                    result["thermal_screen"] = "excluded"
-                elif guard.affected:
+                if guard.affected:
                     result["thermal_screen"] = "affected"
-                if guard.failure_sample is not None:
-                    result["thermal_failure_sample"] = guard.failure_sample
 
             stack.callback(save_warning)
             result["initial_safety_samples"] = []
@@ -982,8 +978,6 @@ def execute(args, directory, stop, result):
                 process = subprocess.Popen(command)
                 while process.poll() is None:
                     check()
-                    if window and window.error is not None:
-                        raise RuntimeError("Thermal safety sampling failed.") from window.error
                     if stop.is_set():
                         raise KeyboardInterrupt
                     if presenter:
@@ -996,7 +990,7 @@ def execute(args, directory, stop, result):
                     else:
                         sleep(0.05)
                 if process.returncode != 0 and not (general and process.returncode in (5, 6, 7)):
-                    result["status"] = {4: "thermal_stop", 130: "interrupted"}.get(
+                    result["status"] = {130: "interrupted"}.get(
                         process.returncode, "capture_failed")
                     raise RuntimeError(f"Capture tool exited with status {process.returncode}.")
                 if pipeline:
@@ -1045,7 +1039,7 @@ def execute(args, directory, stop, result):
                 s for s in window.samples if begin_s <= s["monotonic_ns"] / 1e9 < end_s)
             if native.get("thermal_affected") is True:
                 result["thermal_screen"] = "affected"
-            elif "thermal_affected" not in native:
+            elif native.get("thermal_affected") is None and not guard.affected:
                 result["thermal_screen"] = "insufficient_coverage"
             resources["samples"] = list(window.samples)
             if depth:
@@ -1321,10 +1315,7 @@ def main(argv=None, *, selected_owner=None):
         code = 130
     except (OSError, ValueError, RuntimeError, cv2.error, subprocess.TimeoutExpired) as error:
         result["error"] = str(error)
-        if str(error).startswith("Thermal "):
-            result["status"] = "thermal_stop"
-            result["thermal_screen"] = "excluded"
-        code = {"thermal_stop": 4, "interrupted": 130}.get(result["status"], 1)
+        code = 130 if result["status"] == "interrupted" else 1
         print(f"Live capture failed: {error}", file=sys.stderr)
     finally:
         if code and "thermal_screen" in result:

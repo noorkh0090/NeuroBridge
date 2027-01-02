@@ -93,7 +93,5 @@ if __name__=="__main__":
         root.mkdir()
         print(root,flush=True)
         (root/"archived.json").write_text(json.dumps(historic(),indent=2)+"\n")
-        sleep(25)
         measure(root)
-        sleep(25)
         replay(root,app)

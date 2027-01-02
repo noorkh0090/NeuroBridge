@@ -69,7 +69,6 @@ def main(offline_only=False,archive_app=None):
         info["stage"]="qualification68"
         first=root/"qualification68"
         first.mkdir()
-        sleep(25)
         replay(first,app)
         control=json.loads((first/"bistro.json").read_text())
         if not control["complete"]:
@@ -82,7 +81,6 @@ def main(offline_only=False,archive_app=None):
         shutil.copy2(dll.with_name("encoder69.dll"),app)
         shutil.copy2(HERE/"encoder.hlsl",app)
         info["stage"]="qualification69"
-        sleep(25)
         replay(root,app,lambda path:report69.summarize(path,best),timeout=300)
         result=json.loads((root/"bistro.json").read_text())
         info.update(qualified=result["hybrid_screen_pass"],stage="complete")

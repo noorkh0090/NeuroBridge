@@ -266,7 +266,7 @@ class TelemetryWindow:
         self.stop.set()
         self.ready.set()
         self.worker.join()
-        if exc_type is None and self.error is not None:
+        if exc_type is None and self.error is not None and not getattr(self.reader, 'passive', False):
             raise RuntimeError(f"Windows telemetry worker failed: {self.error}") from self.error
 
     def begin(self, started_ns: int, deadline_ns: int) -> None:

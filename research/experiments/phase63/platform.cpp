@@ -2,10 +2,6 @@
 #include "window_capture.cpp"
 #undef wmain
 
-bool safety63(){
-    thread_local CounterQuery query;
-    return sample(query).safe();
-}
 D3D11_BOX crop63(HWND hwnd,int w,int h,int sw,int sh){
     auto c=geometry(hwnd,{sw,sh},desktop_client(hwnd));
     require(c.width==w&&c.height==h,"Source client size changed");

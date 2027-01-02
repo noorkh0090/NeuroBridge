@@ -289,7 +289,7 @@ def run(args):
                 fixture.terminate()
                 fixture.wait(timeout=2)
         if fixture.returncode == 4 and hwnd:
-            raise RuntimeError("Controlled fixture stopped on an unsafe or unavailable thermal reading.")
+            raise RuntimeError("Controlled fixture exited with code 4.")
 
 
 if __name__ == "__main__":

@@ -696,8 +696,7 @@ overwrites timing slots in place and sorts only after capture ends. Native
 presentation evicts the oldest submission before inserting a new one.
 Python uses capped deques and retains the first 120 queue samples for
 comparison with the last 120. Native thermal history holds 128 readings,
-Python holds 1024. Safety checks run at acquisition regardless of retention.
-The live loop also rejects a thermal sampling gap over three seconds.
+Python holds 1024. Sampling gaps over three seconds reduce diagnostic coverage only.
 Totals count the whole session. Marker comparisons cover overlapping
 retained history, with monotonicity enforced as frames arrive. References
 remain limited to the first and thirtieth completed frames.
@@ -731,8 +730,7 @@ latency is for that frame alone. Interrupted snapshots can be partial.
 
 The native PDH query records open, registration, priming and latest collection
 codes and the latest thermal array calls. The first successful high-precision
-array identifies the zone set. Each reader requires both temperature arrays for
-those zones and rejects invalid entries and sampling gaps over three seconds.
+array identifies the zone set. Readers cross-check both arrays for diagnostics. Invalid entries reduce coverage.
 Equal successive temperatures alone do not imply a stalled poll. PDH cannot
 prove the firmware's refresh time or provide an independent die reading.
 The [PDH formatted array contract](https://learn.microsoft.com/en-us/windows/win32/api/pdh/nf-pdh-pdhgetformattedcounterarrayw)
@@ -782,15 +780,13 @@ highest valid fan RPM when present. Missing fan data is null.
 The guard derives ACPI maximum and zone checks from one strict PDH array
 per poll. The separate CPU maximum covers the individual readings, any
 reported aggregate, Core Max and package channels. Partial CPU coverage can still
-reveal an emergency. Missing or stale SM2 data leaves the independent ACPI
-watchdog active. ACPI zones cannot establish CPU core temperature. Native capture
-checks the same required zone data independently. Guarded runs validate the
-watchdog once before work and reject inconsistent zones or sampling gaps over
-three seconds. Equal values alone do not establish staleness.
+identify an affected measurement. Missing or stale SM2 data leaves core
+coverage unknown. ACPI zones cannot establish CPU core temperature.
+Equal values alone do not establish staleness.
 Throttle reasons and passive limits are optional in both readers.
 SM2 package channels retain the group name, sensor ID, instance, reading ID,
 array index, unit and current value. Equal labels do not imply equal sources.
-The maximum across valid current temperatures protects the run. A fresh
+The maximum across valid current temperatures is diagnostic. A fresh
 publication after a gap still participates, with continuity reset.
 SM2 poll seconds are distinct from the host UTC nanosecond bounds on
 resource collection. Neither identifies the firmware conversion instant.
@@ -805,8 +801,8 @@ the PDH energy meter. Missing channels are unavailable. A reported zero from
 a meter cannot establish a reliable energy measurement. Current throttling,
 asserted ambiguous flags and passive
 limiting mark affected runs without altering admissions or correctness.
-Either watchdog stops at 95 C. The Python guard also stops on a current SM2
-critical temperature flag. The live screen counts distinct CPU publications
+A 95 C observation or a current SM2 critical flag labels a run affected.
+The application does not enforce thermal stops. The live screen counts distinct CPU publications
 inside the native QPC measurement window, excluding setup and drain. See
 [comparison criteria](../research/OPTIMIZATION_SUMMARY.md). Optional telemetry
 in earlier benchmarks provides no equivalent safety supervision.
@@ -867,7 +863,7 @@ See [offline reporting](USAGE.md#offline-latency-report).
 At 4b0ab05, [Pipeline and the control loop](../experiments/08_live_upscaling.py)
 retire the oldest ready request first. A later callback can signal before
 the head finishes. The slot remains owned through ordered postprocessing.
-The loop checks the safety-adjusted cap and free slots before reading.
+The loop checks the requested cap and free slots before reading.
 For a positive effective rate r, consecutive accepted acquisitions must
 be at least ceil(10^9/r) ns apart. The first is immediately eligible.
 The input timestamp is sampled under the mailbox mutex before copying.

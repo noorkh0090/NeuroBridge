@@ -227,8 +227,6 @@ def device_case(core, model, w, h, row, guard, gold):
 
     def check():
         guard.check()
-        if monitor.error:
-            raise RuntimeError("Thermal sampler failed")
 
     results = []
     with guard.capture() as monitor:
@@ -291,7 +289,7 @@ def main():
     parser.add_argument("--export", action="store_true", help="Create missing IR pairs in a clean output directory")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--blocked-by", type=Path)
-    group.add_argument("--npu", action="store_true", help="Require new safety gates before every device arm")
+    group.add_argument("--npu", action="store_true", help="Run instrumented NPU comparisons")
     args = parser.parse_args()
     now = datetime.now(UTC)
     path = ROOT / f"results/native_runtime/espcn_clamp_{now:%Y%m%dT%H%M%S.%fZ}.json"
@@ -316,8 +314,6 @@ def main():
             for w, h in SIZES:
                 gold = None
                 for mode in report["graph_order"]:
-                    if report["device_trials"]:
-                        sleep(25)
                     row = dict(input_wh=[w, h], mode=mode, passive=[])
                     report["device_trials"].append(row)
                     with live.Guard({}, sample_cpu=True) as guard:

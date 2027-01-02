@@ -149,8 +149,6 @@ if __name__ == "__main__":
     if report["exact"] and args.timing:
         try:
             for size in SIZES:
-                if report["timings"]:
-                    sleep(25)
                 record = dict(input_wh=size)
                 report["timings"].append(record)
                 timing(*size,record)

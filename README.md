@@ -88,7 +88,7 @@ Pick a window, choose **3 Sharp** or **4 AMD EASU**, then press Enter twice for 
 
 The gaming experiment builds its own Release targets. For the original launcher use `.\nb.cmd build`, then `.\nb.cmd` or `nb` in the [activated environment](docs/USAGE.md#terminal-launcher). [NPU Detail](docs/USAGE.md#external-game-mode) provides Q1 and Q2 modes. The [performance matrix](docs/USAGE.md#performance-matrix) uses a controlled source. Output is limited to the monitor or 1080p. Full-input 2x ESPCN remains a [legacy comparison](docs/USAGE.md#legacy-espcn-research-flags).
 
-Follow the [native build instructions](docs/USAGE.md#run-native-capture-on-the-built-in-test-window) and [presenter setup](docs/USAGE.md#present-the-controlled-live-espcn-output) for [continuous ESPCN](docs/USAGE.md#continuous-operation). Guarded runs require working ACPI readings. HWiNFO is optional. An earlier [720p attempt](docs/BENCHMARKS.md#720p-at-30-fps-and-depth-1) stopped before capture. Follow the [qualification procedure](docs/USAGE.md#practical-qualification). [Sanitized results](results/) are tracked for review.
+Follow the [native build instructions](docs/USAGE.md#run-native-capture-on-the-built-in-test-window) and [presenter setup](docs/USAGE.md#present-the-controlled-live-espcn-output) for [continuous ESPCN](docs/USAGE.md#continuous-operation). ACPI and HWiNFO readings are optional diagnostics. An earlier [720p attempt](docs/BENCHMARKS.md#720p-at-30-fps-and-depth-1) stopped before capture. Follow the [qualification procedure](docs/USAGE.md#practical-qualification). [Sanitized results](results/) are tracked for review.
 
 </details>
 

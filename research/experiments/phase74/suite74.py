@@ -1,4 +1,4 @@
-"""Bounded owned-renderer only. Each group has a separate emergency watchdog."""
+"""Bounded owned-renderer only. Each group has a separate telemetry sampler."""
 import ctypes as ct
 import gzip
 import json
@@ -116,7 +116,6 @@ def campaign(stage, groups, run_block, report, phase):
                 rounds=[], complete=False, observer_drain_ms=1600, detail_fields=FIELDS)
     try:
         for i, order in enumerate(groups):
-            time.sleep(25)
             case = dict(blocks=[], complete=False, round=i)
             data["rounds"].append(case)
             with base.monitor72.monitor(owner, case) as check:

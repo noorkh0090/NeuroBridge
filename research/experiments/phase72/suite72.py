@@ -129,7 +129,6 @@ def run(profile,offline,cases=CASES):
                 record["stage"]=mode
                 save(out/"session.json",record)
                 print(mode,flush=True)
-                sleep(90 if mode==cases[0] else 25)
                 case=out/mode
                 case.mkdir()
                 replay(case,apps[mode],lambda p:reduce(p,mode),timeout=360,

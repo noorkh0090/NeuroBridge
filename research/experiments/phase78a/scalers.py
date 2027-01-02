@@ -133,7 +133,6 @@ def run(headers,build_only):
                   gpu_ms_order=["mean","p50","p95","p99"],filters=FILTERS,cases=[])
         try:
             for width in (1280,1600):
-                time.sleep(25)
                 case=dict(width=width,quality=[],pairs=[])
                 data["cases"].append(case)
                 with base.watchdog(dll,case) as check:

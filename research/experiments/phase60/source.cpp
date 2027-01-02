@@ -51,8 +51,6 @@ int wmain(int argc,wchar_t** argv) try {
     require(validWidth&&(hz==30||hz==45||hz==60),"Unsupported source configuration");
     require(SetConsoleCtrlHandler(stop_console,TRUE)!=0,"Console handler");
     SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    CounterQuery pdh;
-    require(sample(pdh).safe(),"Source safety gate");
     ComPtr<ID3D11Device> dev;
     ComPtr<ID3D11DeviceContext> ctx;
     CHECK60(D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,0,nullptr,0,
@@ -166,7 +164,7 @@ int wmain(int argc,wchar_t** argv) try {
                                               TIMER_MODIFY_STATE|SYNCHRONIZE));
     require(bool(timer),"Source timer");
     auto tick=[](){ return qpc_seconds()*1000; };
-    double origin=tick(), thermal=origin+1000;
+    double origin=tick();
     unsigned count=0, step=0;
 #ifdef NB_QUEUE73
     bool draining=false;
@@ -207,10 +205,6 @@ int wmain(int argc,wchar_t** argv) try {
             DispatchMessage(&msg);
         }
         if(!IsWindow(window)) break;
-        if(tick()>=thermal){
-            require(sample(pdh).safe(),"Source emergency");
-            thermal=tick()+1000;
-        }
 #ifdef NB_QUEUE73
         if(draining){
             MsgWaitForMultipleObjectsEx(0,nullptr,100,QS_ALLINPUT,MWMO_INPUTAVAILABLE);

@@ -1,22 +1,10 @@
-"""Controlled progressive validation. Stop at the first failure or emergency."""
+"""Controlled progressive validation with passive telemetry in the child."""
 import argparse
 from datetime import UTC, datetime
 import json
 from pathlib import Path
 import subprocess
 import sys
-from time import sleep
-
-from validate_external_window import live
-
-
-def cooled(directory: Path):
-    samples = []
-    with live.Guard({}, sample_cpu=True) as guard:
-        try:
-            live.passive_gate(guard, samples)
-        finally:
-            (directory / "cooldown.json").write_text(json.dumps(samples, indent=2) + "\n")
 
 
 def run(build: Path, root: Path, completed=(), pacing=False, practical=None, screen=None) -> int:
@@ -47,14 +35,6 @@ def run(build: Path, root: Path, completed=(), pacing=False, practical=None, scr
                               input_wh=[width, width * 9 // 16], output_wh=[width * 2, width * 9 // 8],
                               source="controlled external fixture", target_fps=60, processing_cap=cap,
                               requested_device="NPU", scheduler="fixed", borderless=bool(practical))
-                try:
-                    cooled(case)
-                except (RuntimeError, OSError) as error:
-                    record.update(utc=datetime.now(UTC).isoformat(), status="thermal_stop", error=str(error),
-                                  stage="cooldown", workload_started=False, exit_code=4)
-                    (case / "attempt.json").write_text(json.dumps(record, indent=2) + "\n")
-                    print(f"Stopped at {case}: {error}")
-                    return 4
                 started = datetime.now(UTC).isoformat()
                 code = subprocess.call(command + ["sustained", "--output-dir", str(case),
                                                   "--duration", str(seconds), "--width", str(width),
@@ -74,7 +54,6 @@ def run(build: Path, root: Path, completed=(), pacing=False, practical=None, scr
                 if code:
                     print(f"Stopped at {case} with exit code {code}.")
                     return code
-                sleep(25)
     return 0
 
 

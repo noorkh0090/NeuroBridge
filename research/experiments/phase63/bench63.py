@@ -110,8 +110,6 @@ def main():
         (root/"comparison.json").write_text(json.dumps(table,indent=1))
     try:
         for order in schedule():
-            if report["cases"]:
-                time.sleep(25)
             case=dict(blocks=[])
             report["cases"].append(case)
             with watchdog(dll,case) as auth:

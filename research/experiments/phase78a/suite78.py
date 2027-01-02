@@ -34,7 +34,7 @@ def schedule(stage):
         orders = [("sharp", "sync")[::(-1)**i] for i in range(6)]
     else:
         raise ValueError("Unknown stage")
-    # One independently supervised case and a 25 s cooldown per block.
+    # One independently supervised case per block.
     return [[(f"{i}:{arm}", True)] for i, order in enumerate(orders) for arm in order]
 
 

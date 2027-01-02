@@ -152,7 +152,6 @@ def collect(exe, root, stage):
         folder = root/str(c["sequence"])
         folder.mkdir()
         try:
-            time.sleep(25)
             with base.monitor72.monitor(owner,c) as check:
                 display = c["display"]
                 if not display or display["primary_wh"]!=[1920,1080] or display["refresh_hz"]!=60:

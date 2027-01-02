@@ -42,7 +42,6 @@ namespace fs = std::filesystem;
 constexpr auto format = DXGI_FORMAT_B8G8R8A8_UNORM;
 constexpr auto pool_format = dx::DirectXPixelFormat::B8G8R8A8UIntNormalized;
 constexpr int pool_depth = 2;
-constexpr double abort_limit_c = 95.0;
 constexpr COLORREF background = RGB(25, 82, 146);
 constexpr COLORREF swatch = RGB(212, 49, 100);
 std::atomic_bool interrupted{false};
@@ -126,20 +125,11 @@ struct CounterQuery {
     }
 };
 
-constexpr bool safe_sample(double celsius) {
-    return celsius >= 0 && celsius < abort_limit_c;
-}
-static_assert(safe_sample(85) && safe_sample(94.99) && !safe_sample(95) && !safe_sample(-1));
-
 struct Reading {
     double qpc{};
     std::optional<double> high_raw, coarse_kelvin, temperature, throttle, passive;
     std::optional<double> working_set, peak_working_set, ram_used, cpu, power, gpu_engine;
     bool safety_valid{};
-    bool safe() const {
-        // ACPI watchdog. The live supervisor independently checks per-core SM2 data.
-        return safety_valid && temperature && safe_sample(*temperature);
-    }
 };
 
 Reading sample(CounterQuery& pdh) {
@@ -195,7 +185,7 @@ Reading sample(CounterQuery& pdh) {
         if (celsius < 0 || celsius > 130) r.safety_valid = false;
         else r.temperature = std::max(r.temperature.value_or(celsius), celsius);
     }
-    if ((r.throttle && *r.throttle != 0) || (r.passive && *r.passive < 100))
+    if ((r.temperature && *r.temperature >= 95.0) || (r.throttle && *r.throttle != 0) || (r.passive && *r.passive < 100))
         pdh.thermal_affected = true;
     return r;
 }
@@ -881,7 +871,6 @@ void run_capture(const Settings& config, Fixture* fixture, Capture& capture, Cou
         if (!config.interactive && now >= next_sample) {
             if (readings.size() >= 128) readings.erase(readings.begin());
             readings.push_back(sample(pdh));
-            if (!readings.back().safe()) { status = "thermal_stop"; break; }
             next_sample = now + 1;
         }
         if (config.lifecycle && !resized && now >= begin + config.seconds / 2.0) {
@@ -1078,14 +1067,13 @@ fs::path write_result(const Settings& config, const std::string& contents) {
     return path;
 }
 
-int animate_fixture(const Settings& config, CounterQuery& pdh) {
+int animate_fixture(const Settings& config) {
     SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     Fixture fixture(config.width, config.height);
     fixture.draw(0);
     std::cout << "Fixture HWND: " << reinterpret_cast<uintptr_t>(fixture.hwnd()) << std::endl;
     const auto deadline = qpc_seconds() + config.seconds;
     auto next = qpc_seconds();
-    auto thermal = next + 1;
     unsigned frame = 0;
 #ifdef NB_TRACE59
     trace59.reserve(config.fps*config.seconds+2);
@@ -1098,16 +1086,11 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
         require(bool(tick), "Could not create fixture pacing timer.");
     }
     if (config.paint_log) paints.reserve(config.fps * config.seconds + 1);
-    bool emergency = false;
     while (!interrupted && IsWindow(fixture.hwnd()) && qpc_seconds() < deadline) {
         MSG message{};
         while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&message);
         const auto now = qpc_seconds();
         if (!IsWindow(fixture.hwnd())) break;
-        if (now >= thermal) {
-            if (!sample(pdh).safe()) { emergency = true; break; }
-            thermal = now + 1;
-        }
         if (now >= next) {
 #ifdef NB_TRACE59
             trace59.push_back({next,qpc_seconds(),0,0});
@@ -1143,7 +1126,6 @@ int animate_fixture(const Settings& config, CounterQuery& pdh) {
         write_result(config, out.str());
     }
 #endif
-    if (emergency) return 4;
     return interrupted ? 130 : 0;
 }
 
@@ -1175,16 +1157,11 @@ int execute(const Settings& config) {
     for (int i = 0; !config.interactive && i < (config.thermal_only ? 5 : 1); ++i) {
         if (i) Sleep(1000);
         readings.push_back(sample(pdh));
-        const auto& reading = readings.back();
         if (interrupted || (stop_event && WaitForSingleObject(stop_event.get(), 0) == WAIT_OBJECT_0)) {
             status = "interrupted"; break;
         }
-        if (!reading.safety_valid || !reading.safe()) {
-            status = reading.safety_valid ? "thermal_stop" : "thermal_unavailable";
-            break;
-        }
     }
-    if (config.fixture_source && std::string_view(status) == "completed") return animate_fixture(config, pdh);
+    if (config.fixture_source && std::string_view(status) == "completed") return animate_fixture(config);
     if ((config.enabled || config.target) && std::string_view(status) == "completed") {
         try {
             if (!config.mailbox.empty())
@@ -1209,7 +1186,6 @@ int execute(const Settings& config) {
             if (readings.size() >= 128) readings.erase(readings.begin());
             if (!config.interactive) {
                 readings.push_back(sample(pdh));
-                if (!readings.back().safe()) status = "thermal_stop";
             }
             const bool dimensions = capture && (config.lifecycle
                 ? run.verified_sizes.count({640, 360}) && run.verified_sizes.count({1280, 720}) && run.window_closed
@@ -1339,8 +1315,8 @@ int execute(const Settings& config) {
         out << std::quoted(winrt::to_string(zone));
         comma = true;
     }
-    out << "],\"thermal_affected\":" << std::boolalpha << (config.interactive ? "null" : pdh.thermal_affected ? "true" : "false")
-        << ",\"thermal_limits_c\":{\"abort_at_or_above\":" << abort_limit_c << "},\"telemetry\":[";
+    out << "],\"thermal_affected\":" << std::boolalpha << (pdh.thermal_affected ? "true" : readings.empty() || !readings.back().safety_valid ? "null" : "false")
+        << ",\"thermal_policy\":\"passive\",\"telemetry\":[";
     for (size_t i = 0; i < readings.size(); ++i) {
         if (i) out << ',';
         reading_json(out, readings[i]);
@@ -1370,7 +1346,6 @@ int execute(const Settings& config) {
     if (std::string_view(status) == "source_resized") return 5;
     if (std::string_view(status) == "source_unavailable") return 7;
     if (std::string_view(status) == "source_closed") return 6;
-    if (std::string_view(status) == "thermal_unavailable" || std::string_view(status) == "thermal_stop") return 4;
     return std::string_view(status) == "completed" || std::string_view(status) == "manual_exit" ? 0 : 1;
 }
 } // namespace

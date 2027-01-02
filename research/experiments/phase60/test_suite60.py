@@ -22,14 +22,14 @@ class IsolationTests(unittest.TestCase):
                 suite60.main()
             followup.assert_not_called()
 
-    def test_launcher_cooldown(self):
+    def test_launcher_no_cooldown(self):
         calls=[]
         with patch.object(suite60.Path,"mkdir"), \
              patch.object(suite60,"run",lambda root,conditions,order,tag:calls.append(tag)), \
              patch("compare60.summarize",lambda root,tag:calls.append("summary")), \
              patch.object(suite60,"sleep",calls.append):
             suite60.main()
-        self.assertEqual(calls,["matrix","summary",25,"fence","summary"])
+        self.assertEqual(calls,["matrix","summary","fence","summary"])
 
     def test_callback_during_source_present(self):
         b=fixture("C")

@@ -42,20 +42,19 @@ class ContinuousTest(unittest.TestCase):
         items[1].reading.status = 0
         self.assertEqual(list(counters.values(thermal.TEMP, require_all=True)), [])
 
-    def test_emergency_exit(self):
+    def test_device_error_exit(self):
         with TemporaryDirectory() as folder, redirect_stderr(StringIO()), patch.object(
                 sys, "argv", ["live", "--capture-exe", __file__, "--fps", "30", "--seconds", "3",
                               "--output-dir", folder]), patch.object(
-                live, "execute", side_effect=RuntimeError("Thermal emergency at 95 C.")):
-            self.assertEqual(live.main(), 4)
+                live, "execute", side_effect=RuntimeError("Device removed")):
+            self.assertEqual(live.main(), 1)
             metrics, = Path(folder).glob("*/metrics.json")
-            self.assertEqual(json.loads(metrics.read_text())["thermal_screen"], "excluded")
+            self.assertEqual(json.loads(metrics.read_text())["error"], "Device removed")
 
     def test_affected_arm_keeps_correctness(self):
         stability = import_module("validate_stability")
         for arm in ("control", "direct-bgr", "early-admission", "fused-color", "direct-bgr+fused-color"):
-            with (TemporaryDirectory() as folder, patch.object(stability, "cooled"),
-                  patch.object(stability, "sleep") as wait,
+            with (TemporaryDirectory() as folder, patch("time.sleep") as wait,
                   patch.object(stability.subprocess, "call") as launch):
                 def attempt(command):
                     for flag, value in (("--depth", "1"), ("--width", "640"), ("--duration", "10"),
@@ -72,13 +71,13 @@ class ContinuousTest(unittest.TestCase):
                 launch.side_effect = attempt
                 self.assertEqual(stability.run(Path(folder), Path(folder), screen=arm), 0)
                 launch.assert_called_once()
-                wait.assert_called_once_with(25)
+                wait.assert_not_called()
                 attempt, = Path(folder).rglob("attempt.json")
                 saved = json.loads(attempt.read_text())
                 self.assertTrue(saved["validation_passed"])
                 self.assertEqual(saved["thermal_screen"], "affected")
 
-    def test_matrix_cools_and_stops_on_first_error(self):
+    def test_matrix_skips_cooldown_and_stops_on_first_error(self):
         stability = import_module("validate_stability")
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -95,11 +94,10 @@ class ContinuousTest(unittest.TestCase):
                     presentation=dict(drop_breakdown=dict(expired=0)))))
                 return 0
 
-            with (patch.object(stability, "cooled", return_value=True),
-                  patch.object(stability, "sleep") as wait,
+            with (patch("time.sleep") as wait,
                   patch.object(stability.subprocess, "call", side_effect=attempt) as launch):
                 self.assertEqual(stability.run(root, root), 4)
-                wait.assert_called_once_with(25)
+                wait.assert_not_called()
                 self.assertEqual(launch.call_count, 2)
 
     def test_rollover_and_stale_drop(self):
@@ -158,24 +156,22 @@ class ContinuousTest(unittest.TestCase):
                         with self.assertRaises(SystemExit):
                             live.main()
 
-    def test_unsafe_sample_stops_guard(self):
+    def test_missing_sample_is_unknown(self):
         guard = live.Guard.__new__(live.Guard)
-        guard.failed = live.Event()
-        guard.reason = None
+        guard.affected = False
         guard.presenter_pid = None
         guard.zones = None
         guard.last_read_ns = 0
         guard.counters = SimpleNamespace(values=lambda _, **kw: [], temperature_scale=10)
         with patch.object(thermal.WindowsTelemetry, "read", return_value={}):
-            guard.read()
-            with self.assertRaises(RuntimeError):
-                guard.check()
+            self.assertEqual(guard.read()["thermal_state"], "unknown")
+            guard.check()
 
-    def test_late_sample_or_lost_zone_latches_failure(self):
+    def test_late_sample_or_lost_zone_invalidates_reading(self):
         for late in (True, False):
             guard = live.Guard.__new__(live.Guard)
-            guard.failed, guard.affected = live.Event(), False
-            guard.reason = guard.presenter_pid = guard.zones = None
+            guard.affected = False
+            guard.presenter_pid = guard.zones = None
             guard.last_read_ns = 0
             zones = ["a", "b"]
             values = {thermal.TEMP: 3302, "coarse_kelvin": 330, "throttle_reasons": 0, "passive_limit_percent": 100}
@@ -192,5 +188,4 @@ class ContinuousTest(unittest.TestCase):
                 else:
                     zones.pop()
                 self.assertFalse(guard.read()["safety_valid"])
-                with self.assertRaises(RuntimeError):
-                    guard.check()
+                guard.check()

@@ -154,8 +154,6 @@ def main(root):
     try:
         dll=old.build()
         for kind,level in ((1,50),(1,100),(2,50),(2,100)):
-            if report["cases"]:
-                sleep(25)
             case=dict(kind=kind,level=level,runs=[])
             report["cases"].append(case)
             report["status"]="running"

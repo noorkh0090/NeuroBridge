@@ -215,8 +215,6 @@ def main():
     try:
         dll, report["sha256"] = build()
         for stage in ("verify", "forward", "reverse", "overlap"):
-            if report["cases"]:
-                sleep(25)
             case = dict(stage=stage, blocks=[])
             report["cases"].append(case)
             report["status"] = "gate"

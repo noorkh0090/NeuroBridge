@@ -41,8 +41,6 @@ def run_native(exe, mode, record, check):
 
 def compare(exe, cases):
     for mode in ("staged", "shared"):
-        if cases:
-            sleep(25)
         case = dict(mode=mode, passive=[], launched=False)
         cases.append(case)
         with live.Guard({}, sample_cpu=True) as guard:
@@ -50,8 +48,6 @@ def compare(exe, cases):
 
             def authorize():
                 guard.check()
-                if monitor.error:
-                    raise RuntimeError("Thermal sampler failed") from monitor.error
 
             try:
                 with guard.capture() as monitor:

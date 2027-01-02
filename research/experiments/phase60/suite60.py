@@ -176,8 +176,6 @@ def run(root,conditions,order,tag,rng=None):
         dll=build()
         report["status"]="running"
         for hz,busy in conditions:
-            if report["cases"]:
-                sleep(25)
             case=dict(blocks=[])
             report["cases"].append(case)
             with watchdog(dll,case,report.get("luids")) as auth:
@@ -213,7 +211,6 @@ def main():
     print(root.name,flush=True)
     run(root,[(60,False),(60,True),(30,False),(45,False)],ORDER+ORDER[::-1],"matrix")
     summarize(root,"matrix")
-    sleep(25)
     optimize(root)
     summarize(root,"fence")
 

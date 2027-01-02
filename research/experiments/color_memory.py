@@ -172,8 +172,6 @@ def run(verify=False):
         else:
             report["status"] = "passive_stop"
             for size in SIZES:
-                if report["cases"]:
-                    sleep(25)
                 report["status"] = "passive_stop"
                 with live.Guard({}, sample_cpu=True) as guard:
                     samples = []
